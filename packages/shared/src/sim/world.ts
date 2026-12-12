@@ -138,6 +138,9 @@ export function lookFromAsset(assetSetId: string, size: number): Look {
   return { shape: `asset:${assetSetId}`, color: '#a0a0a0', size };
 }
 
+/** Snapshot coordinates/ratios are sent with 2 decimals (0.01 tile is below one rendered pixel). */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export class World {
   readonly id: string;
   readonly kind: 'field' | 'dungeon';
@@ -1539,22 +1542,32 @@ export class World {
       combo_step: p.comboStep, in_combat: this.inCombat(p), at_base: this.atBase(p), duel: p.duelId,
     };
     const players: PlayerSnap[] = [];
+    const near: { o: PlayerEnt; d: number; must: boolean }[] = [];
     for (const o of this.players.values()) {
       if (o === p) continue;
       const d = Math.hypot(o.st.pos.x - x, o.st.pos.y - y);
       if (d > r) continue;
+      near.push({ o, d, must: (!!p.partyId && o.partyId === p.partyId) || (!!o.duelId && o.duelId === p.duelId) });
+    }
+    near.sort((a, b) => (a.must === b.must ? a.d - b.d : a.must ? -1 : 1));
+    for (const { o, d } of near.slice(0, Math.max(0, this.cfg.world.max_snapshot_players))) {
       const sp = this.content.species.get(o.st.species_id);
       const color = this.content.body_color.get(o.st.color_id)?.hex ?? '#cccccc';
       const known = p.account.discovered_species.includes(o.st.species_id);
       const om = maxHpMp(o.st, this.ctx(o));
-      players.push({
-        id: o.id, x: o.st.pos.x, y: o.st.pos.y, dir: o.dir,
+      const ps: PlayerSnap = {
+        id: o.id, x: r2(o.st.pos.x), y: r2(o.st.pos.y), dir: o.dir,
         look: { ...lookFromAsset(sp?.asset_set_id ?? 'proc:blob', sp?.body_size ?? 0.4), color },
         name: d <= this.cfg.world.nameplate_radius ? o.st.name : undefined, // §17 nameplates nearby only
         species: known ? sp?.display_name : undefined,
-        hp_pct: om.hp ? o.st.hp / om.hp : 0, dead: o.st.life_state === 'dead', pvp: o.st.pvp_enabled,
-        party: !!p.partyId && o.partyId === p.partyId, duel: !!o.duelId && o.duelId === p.duelId, statuses: [...o.statuses.keys()],
-      });
+        hp_pct: om.hp ? r2(o.st.hp / om.hp) : 0,
+      };
+      if (o.st.life_state === 'dead') ps.dead = true;
+      if (o.st.pvp_enabled) ps.pvp = true;
+      if (p.partyId && o.partyId === p.partyId) ps.party = true;
+      if (o.duelId && o.duelId === p.duelId) ps.duel = true;
+      if (o.statuses.size) ps.statuses = [...o.statuses.keys()];
+      players.push(ps);
     }
     const enemies: EnemySnap[] = [];
     const tgs: TelegraphSnap[] = [];
@@ -1571,9 +1584,9 @@ export class World {
       }
       const known = p.account.discovered_species.includes(e.def.species_id);
       enemies.push({
-        id: e.id, x: e.x, y: e.y, dir: e.dir, look: lookFromAsset(e.def.asset_set_id, sp?.body_size ?? 0.45),
+        id: e.id, x: r2(e.x), y: r2(e.y), dir: e.dir, look: lookFromAsset(e.def.asset_set_id, sp?.body_size ?? 0.45),
         name: known ? e.def.display_name : undefined, species_id: known ? e.def.species_id : undefined,
-        hp_pct: e.hp / e.maxHp, boss: !['normal', 'strong', 'rare'].includes(e.def.enemy_class), level: e.level, statuses: [...e.statuses.keys()], state: e.state,
+        hp_pct: r2(e.hp / e.maxHp), boss: !['normal', 'strong', 'rare'].includes(e.def.enemy_class), level: e.level, statuses: [...e.statuses.keys()], state: e.state,
       });
       if (e.windup) tgs.push({ id: e.windup.tgId, src: e.id, shape: e.windup.attack.shape, x: e.windup.ox, y: e.windup.oy, fx: e.windup.fx, fy: e.windup.fy, start: e.windup.hitAt - e.windup.attack.windup_ms, hit_at: e.windup.hitAt, dodgeable: e.windup.attack.dodgeable });
     }

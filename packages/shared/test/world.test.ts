@@ -197,3 +197,22 @@ describe('world: transitions', () => {
     expect((a.st as CharacterState).dungeon_progress.cave_1?.highest_floor).toBe(1);
   });
 });
+
+describe('world: snapshot size control', () => {
+  it('sends only the nearest players up to the cap, always keeps party members, omits default flags and rounds positions', () => {
+    const t = setup();
+    t.w.cfg = { ...cfg, world: { ...cfg.world, max_snapshot_players: 2 } };
+    const me = t.add('me', 'pt', ['me', 'far_friend']);
+    const offsets: [string, number][] = [['n1', 0.5], ['n2', 1], ['n3', 1.5], ['far_friend', 3]];
+    for (const [id, dx] of offsets) {
+      const o = id === 'far_friend' ? t.add(id, 'pt', ['me', 'far_friend']) : t.add(id);
+      o.st.pos = { x: 11.5 + dx + 0.123456, y: 34.5 };
+    }
+    const snap = t.w.snapshotFor(me) as Extract<ServerMsg, { t: 's' }>;
+    expect(snap.p.map((p) => p.id)).toEqual(['far_friend', 'n1']);
+    const n1 = snap.p.find((p) => p.id === 'n1')!;
+    expect(n1.x).toBe(12.12);
+    expect('dead' in n1 || 'pvp' in n1 || 'party' in n1 || 'statuses' in n1).toBe(false);
+    expect(snap.p.find((p) => p.id === 'far_friend')!.party).toBe(true);
+  });
+});

@@ -393,4 +393,21 @@ export function registerAdminRoutes(r: Router) {
     if (await liveRoomOf(c.db, snap.character_id)) throw new GameError('CONFLICT', 'プレイ中のキャラクターは復元できません。切断後に再実行してください');
     return c.db.rpc('restore_snapshot', { p_snapshot_id: sid, p_actor: actor, p_reason: reason });
   });
+
+  // ---- world load (§113): per-shard occupancy and tick processing time ----
+  r.add('GET', '/api/v1/admin/rooms', async (c) => {
+    await requireRole(c, 'content.read');
+    const region = String(c.url.searchParams.get('region') ?? '');
+    if (!/^[a-z0-9_]{1,64}$/.test(region)) throw new GameError('VALIDATION_ERROR', '地域IDが不正です');
+    const reset = c.url.searchParams.get('reset') === '1' ? '?reset=1' : '';
+    const rooms: unknown[] = [];
+    for (let i = 0; i < 50; i++) {
+      const room = `field:${region}:${i}`;
+      const stub = c.env.AREA.get(c.env.AREA.idFromName(room));
+      const occ = (await (await stub.fetch(`https://room/occupancy${reset}`, { headers: { 'x-room-id': room } })).json()) as { players: number; capacity: number; tick: unknown };
+      rooms.push({ room_id: room, players: occ.players, capacity: occ.capacity, tick: occ.tick });
+      if (occ.players === 0) break; // shards fill in order; the first empty one ends the list
+    }
+    return { region_id: region, rooms };
+  });
 }

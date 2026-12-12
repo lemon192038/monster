@@ -44,7 +44,7 @@
 | §92–93 | 成長率、種族サイズ・当たり判定 | `rules/stats.ts`, `sim/world.ts` | U | 済 |
 | §107 | HUD 表示切替・サイズ | `menu/settings.ts` | E | 済(画面) |
 | §109 | 画像アップロード（形式・サイズ・寸法検査、審査） | `routes/media.ts` | — | 済（自動テストなし） |
-| §113, ワールドインスタンス分割 | 部屋の人数上限とシャード分割 | `routes/world.ts` chooseRoom, `region_instance_limit` | — | 未検証（100 人同時接続の負荷試験は未実施） |
+| §113, ワールドインスタンス分割 | 部屋の人数上限とシャード分割、スナップショットの人数上限（近い順、パーティ・決闘相手は常に含む）、部屋ごとの tick 監視 | `routes/world.ts` chooseRoom, `region_instance_limit`, `max_snapshot_players`, `/api/v1/admin/rooms` | U（上限・省略・丸め）, 負荷試験 `tests/load/ws-load.ts`（ローカルで 100 人） | ローカルで確認済み。Cloudflare 本番での負荷試験は未実施 |
 | §114, セーブスナップショット | バックアップ・復旧、復旧後の整合性検査、キャラクタースナップショット（死亡取り消しに使わない） | `scripts/backup.ts`, migration 0004, `routes/admin.ts` snapshots | I（自動記録・復元・死亡前拒否・改ざん検出）, 復旧演習（pg_restore → 件数一致・db:check ok） | 済 |
 | §115, 障害時の読み取り専用 | 利用量監視、縮退運転（読み取り専用・メンテナンス） | `index.ts` gate, `do/AreaRoom.ts` closeAllForOperations, `docs/OPERATIONS.md` | I（読み取り専用で進行停止・部屋切断・閲覧可・復帰） | 済（利用量は各サービスの請求画面で監視） |
 | §117 | プライバシー・ログ（秘密値を含めない、管理者閲覧の監査） | `routes/admin.ts` audit, `account/me` | I（account/me に秘密なし） | 済 |

@@ -46,7 +46,8 @@ export interface SelfSnap {
   duel: string | null;
 }
 
-export interface PlayerSnap { id: string; x: number; y: number; dir: Dir4; look: Look; name?: string; species?: string; hp_pct: number; dead: boolean; pvp: boolean; party: boolean; duel: boolean; statuses: StatusEffectId[] }
+/** Flags and status lists are omitted when false / empty to keep snapshots small. */
+export interface PlayerSnap { id: string; x: number; y: number; dir: Dir4; look: Look; name?: string; species?: string; hp_pct: number; dead?: boolean; pvp?: boolean; party?: boolean; duel?: boolean; statuses?: StatusEffectId[] }
 export interface EnemySnap { id: string; x: number; y: number; dir: Dir4; look: Look; name?: string; species_id?: string; hp_pct: number; boss: boolean; level: number; statuses: StatusEffectId[]; state: string }
 export interface DropSnap { id: string; x: number; y: number; item_id: string; name: string; qty: number }
 export interface TelegraphSnap { id: string; src: string; shape: ShapeDef; x: number; y: number; fx: number; fy: number; start: number; hit_at: number; dodgeable: boolean }

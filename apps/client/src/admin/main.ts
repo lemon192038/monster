@@ -337,7 +337,20 @@ async function statsTab(el: HTMLElement) {
     h('span', null, 'コンテンツ版'), h('span', null, String(r.content_revision)),
     h('span', null, '設定版'), h('span', null, String(r.config_version))),
   h('h3', { style: 'margin-top:1em' }, '公開中コンテンツ数'),
-  h('table', null, h('tbody', null, Object.entries(r.published_counts).map(([k, v]) => h('tr', null, h('td', null, k), h('td', { class: 'num' }, String(v)))))));
+  h('table', null, h('tbody', null, Object.entries(r.published_counts).map(([k, v]) => h('tr', null, h('td', null, k), h('td', { class: 'num' }, String(v)))))),
+  roomLoadPanel());
+}
+
+function roomLoadPanel() {
+  const region = h('input', { placeholder: '地域ID (例: grassland)', value: 'grassland' });
+  const out = h('tbody');
+  const go = h('button', null, '部屋の負荷を表示');
+  go.onclick = busy(go, async () => {
+    const r = await api<{ rooms: { room_id: string; players: number; capacity: number; tick: { count: number; avg_interval_ms: number; max_interval_ms: number; late_ticks: number } }[] }>('GET', `/admin/rooms?region=${encodeURIComponent(region.value.trim())}`);
+    mount(out, r.rooms.map((x) => h('tr', null, h('td', null, x.room_id), h('td', { class: 'num' }, `${x.players}/${x.capacity}`), h('td', { class: 'num' }, x.tick.avg_interval_ms.toFixed(1)), h('td', { class: 'num' }, String(x.tick.max_interval_ms)), h('td', { class: 'num' }, String(x.tick.late_ticks)))));
+  });
+  return h('div', null, h('h3', { style: 'margin-top:1em' }, '部屋の負荷'), h('div', { class: 'row' }, region, go),
+    h('table', null, h('thead', null, h('tr', null, h('th', null, '部屋'), h('th', null, '人数'), h('th', null, 'tick間隔 平均ms'), h('th', null, '最大ms'), h('th', null, '遅延tick'))), out));
 }
 
 void start();

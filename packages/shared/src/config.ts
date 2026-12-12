@@ -87,6 +87,7 @@ export interface TunableConfig {
     region_instance_limit: number;
     max_enemies_per_instance: number;
     interest_radius: number;
+    max_snapshot_players: number; // nearest players sent per snapshot (party members and duel opponent always included)
     chunk_size: number;
     spawn_update_interval_ms: number;
     far_ai_interval_ms: number;
@@ -186,6 +187,7 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     region_instance_limit: 40,
     max_enemies_per_instance: 60,
     interest_radius: 14,
+    max_snapshot_players: 40,
     chunk_size: 16,
     spawn_update_interval_ms: 2000,
     far_ai_interval_ms: 500,

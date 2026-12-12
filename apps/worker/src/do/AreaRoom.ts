@@ -47,6 +47,8 @@ export class AreaRoom implements DurableObject {
   private world: World | null = null;
   private conns = new Map<string, Conn>();
   private timer: ReturnType<typeof setInterval> | null = null;
+  // tick interval monitoring (workerd freezes timers during synchronous work, so the gap between tick starts is measured)
+  private tickStats = { n: 0, sum: 0, max: 0, late: 0, last: 0 };
   private tickN = 0;
   private lastGameCheck = 0;
   private emptySince = 0;
@@ -60,7 +62,12 @@ export class AreaRoom implements DurableObject {
     this.roomId = req.headers.get('x-room-id') ?? this.roomId;
     try {
       if (url.pathname === '/connect') return await this.handleConnect(req);
-      if (url.pathname === '/occupancy') return Response.json({ players: this.conns.size, capacity: (await this.getGame()).cfg.world.region_instance_limit, chars: [...this.conns.keys()] });
+      if (url.pathname === '/occupancy') {
+        const ts = this.tickStats;
+        const out = { players: this.conns.size, capacity: (await this.getGame()).cfg.world.region_instance_limit, chars: [...this.conns.keys()], tick: { count: ts.n, avg_interval_ms: ts.n ? ts.sum / ts.n : 0, max_interval_ms: ts.max, late_ticks: ts.late } };
+        if (url.searchParams.get('reset') === '1') this.tickStats = { n: 0, sum: 0, max: 0, late: 0, last: 0 };
+        return Response.json(out);
+      }
       if (url.pathname === '/command') return await this.command(await req.json());
       if (url.pathname === '/input') return await this.input(await req.json());
       if (url.pathname === '/party-update') {
@@ -149,6 +156,13 @@ export class AreaRoom implements DurableObject {
         const p = w.players.get(c.charId);
         if (p && c.ws) this.send(c.charId, w.snapshotFor(p));
       }
+      const ts = this.tickStats;
+      if (ts.last) {
+        const gap = now - ts.last;
+        ts.n++; ts.sum += gap; ts.max = Math.max(ts.max, gap);
+        if (gap > 2 * Math.floor(1000 / (this.game?.cfg.combat.tick_hz ?? 20))) ts.late++;
+      }
+      ts.last = now;
       for (const c of this.conns.values()) {
         if (!c.ws && now - c.disconnectedAt > GRACE_MS) { void this.leave(c.charId, 'disconnect'); continue; }
         if (c.dirty && (c.important || now - c.lastFlush > FLUSH_MS) && !c.flushing) void this.flush(c.charId);
