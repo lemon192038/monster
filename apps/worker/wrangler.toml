@@ -27,7 +27,7 @@ class_name = "SocialHub"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["AreaRoom", "SocialHub"]
+new_sqlite_classes = ["AreaRoom", "SocialHub"]
 
 [[r2_buckets]]
 binding = "ASSETS_BUCKET"

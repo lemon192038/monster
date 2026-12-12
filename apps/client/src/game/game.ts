@@ -341,8 +341,8 @@ export async function startGame(characterId: string) {
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVis);
     G = null;
-    const { showCharacterSelect } = await import('../screens/characters.ts');
-    await showCharacterSelect();
+    const { start } = await import('../main.ts');
+    await start(); // reloads boot: maintenance / read-only notices are shown there
     if (reason) toast(reason, 'warn', 6000);
   }
   (state as any).exit = () => backToSelect('');

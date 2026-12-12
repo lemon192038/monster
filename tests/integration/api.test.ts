@@ -426,3 +426,34 @@ describe('save snapshots', () => {
     expect((await api('POST', `/api/v1/admin/snapshots/${evo.snapshot_id}/restore`, adm.token, { reason: '改ざん' })).error?.code).toBe('CONFLICT');
   });
 });
+
+describe('degraded read-only mode', () => {
+  async function setClient(patch: Record<string, unknown>) {
+    const [cur] = await service<any[]>('game_config?select=version,data&order=version.desc&limit=1');
+    await service('rpc/config_update', { method: 'POST', body: JSON.stringify({ p_expected_version: cur.version, p_data: { ...cur.data, client: { ...(cur.data?.client ?? {}), ...patch } }, p_actor: null, p_reason: 'integration test' }) });
+  }
+  it('stops progress operations and live rooms, keeps saved data readable, then recovers', async () => {
+    const p = await player('閲覧');
+    const ws = await connectRoom(p.token, p.character.id);
+    await ws.wait((m) => m.t === 's');
+    const closed = new Promise<number>((res) => ws.ws.addEventListener('close', (ev) => res(ev.code)));
+    try {
+      await setClient({ read_only: true, read_only_message: '障害対応中' });
+      await sleep(5500);
+      const boot = await api('GET', '/api/v1/boot');
+      expect(boot.data.read_only).toBe(true);
+      expect((await api('GET', `/api/v1/characters/${p.character.id}`, p.token)).ok).toBe(true);
+      const w = await api('POST', '/api/v1/ws-ticket', p.token, { character_id: p.character.id });
+      expect(w.error?.code).toBe('TEMPORARY_UNAVAILABLE');
+      expect((w.error?.detail as any)?.read_only).toBe(true);
+      // the room notices within its config refresh interval, saves and closes the socket
+      const code = await Promise.race([closed, sleep(20000).then(() => -1)]);
+      expect(code).toBe(4002);
+      expect(ws.msgs.some((m) => m.t === 'kicked')).toBe(true);
+    } finally {
+      await setClient({ read_only: false, read_only_message: '' });
+      await sleep(5500);
+    }
+    expect((await api('POST', '/api/v1/ws-ticket', p.token, { character_id: p.character.id })).ok).toBe(true);
+  }, 45000);
+});

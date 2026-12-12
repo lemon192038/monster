@@ -46,6 +46,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (!MAINTENANCE_OPEN.has(url.pathname) && !url.pathname.startsWith('/api/v1/admin/')) {
       const game = await loadGame(new Db(env));
       if (game.cfg.client.maintenance) throw new GameError('TEMPORARY_UNAVAILABLE', game.cfg.client.maintenance_message || 'メンテナンス中です', { maintenance: true });
+      if (game.cfg.client.read_only && req.method !== 'GET') throw new GameError('TEMPORARY_UNAVAILABLE', game.cfg.client.read_only_message || '現在は閲覧のみ利用できます', { read_only: true });
     }
     const out = await m.route.handler(c);
     if (m.route.raw && out instanceof Response) return finish(out);

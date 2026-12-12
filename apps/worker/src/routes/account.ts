@@ -41,6 +41,7 @@ export function registerAccountRoutes(r: Router) {
     const tooOld = CLIENT_VERSION_RE.test(v) && cmpVersion(v, game.cfg.client.minimum_client_version) < 0;
     return {
       maintenance: game.cfg.client.maintenance, maintenance_message: game.cfg.client.maintenance_message,
+      read_only: game.cfg.client.read_only, read_only_message: game.cfg.client.read_only_message,
       minimum_client_version: game.cfg.client.minimum_client_version, update_required: tooOld,
       terms_version: game.cfg.client.terms_version, terms_text: game.cfg.client.terms_text, content_revision: game.revision,
       body_colors: [...game.content.body_color.values()].filter((b) => isActive(game.content, 'body_color', b.color_id)).sort((a, b) => a.sort - b.sort),

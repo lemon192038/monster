@@ -112,6 +112,8 @@ export interface TunableConfig {
     minimum_client_version: string;
     maintenance: boolean;
     maintenance_message: string;
+    read_only: boolean; // degraded mode: progress operations stop, saved data stays readable
+    read_only_message: string;
     terms_version: string;
     terms_text: string; // operator-editable terms shown on the title screen
   };
@@ -194,7 +196,7 @@ export const DEFAULT_TUNABLES: TunableConfig = {
   },
   social: { chat_max_length: 200, chat_rate_per_minute: 20, chat_retention_days: 14, away_after_sec: 180, profile_image_max_bytes: 524288, profile_image_max_dimension: 1024 },
   security: { command_rate_per_minute: 120, max_move_tolerance: 1.25, guest_start_per_ip_per_hour: 30 },
-  client: { minimum_client_version: '1.0.0', maintenance: false, maintenance_message: '', terms_version: '1', terms_text: '本サービスの利用規約は運営者が管理画面の設定(client.terms_text)で定めます。ゲストで開始したデータは端末のログイン状態に紐づくため、アカウント連携を行わずにログアウト・端末変更をすると引き継げません。チャットでは他のプレイヤーへの迷惑行為を行わないでください。' },
+  client: { minimum_client_version: '1.0.0', maintenance: false, maintenance_message: '', read_only: false, read_only_message: '', terms_version: '1', terms_text: '本サービスの利用規約は運営者が管理画面の設定(client.terms_text)で定めます。ゲストで開始したデータは端末のログイン状態に紐づくため、アカウント連携を行わずにログアウト・端末変更をすると引き継げません。チャットでは他のプレイヤーへの迷惑行為を行わないでください。' },
   grade_down: { skill_retention: 'sp_synthesis' },
 };
 

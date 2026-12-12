@@ -93,8 +93,17 @@ export class AreaRoom implements DurableObject {
       if (this.game && this.world && g.revision !== this.game.revision) { this.world.content = g.content; this.world.cfg = g.cfg; }
       if (this.world && g.configVersion !== this.game?.configVersion) this.world.cfg = g.cfg;
       this.game = g;
+      if ((g.cfg.client.read_only || g.cfg.client.maintenance) && this.conns.size) void this.closeAllForOperations(g.cfg.client.maintenance ? 'メンテナンスのため接続を終了しました' : '閲覧のみの運用に切り替わったため接続を終了しました');
     }
     return this.game;
+  }
+
+  /** Read-only / maintenance: save every connected character, then close with 4002 (client returns to the start screen). */
+  private async closeAllForOperations(reason: string) {
+    for (const c of [...this.conns.values()]) {
+      try { await this.flush(c.charId); } catch (e) { console.error('flush before close failed', e); }
+      if (c.ws) { try { c.ws.send(JSON.stringify({ t: 'kicked', reason })); c.ws.close(4002, 'operations'); } catch { /* closed */ } }
+    }
   }
 
   private ensureWorld(game: Game): World {

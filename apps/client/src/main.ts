@@ -11,7 +11,7 @@ import { startGame } from './game/game.ts';
 export const CLIENT_VERSION = APP_VERSION;
 
 export interface Boot {
-  maintenance: boolean; maintenance_message: string; update_required: boolean; minimum_client_version: string;
+  maintenance: boolean; maintenance_message: string; read_only: boolean; read_only_message: string; update_required: boolean; minimum_client_version: string;
   terms_version: string; terms_text: string; content_revision: number;
   body_colors: { color_id: string; display_name: string; hex: string }[];
   rules: { max_level: number; evolution_unlock_level: number; stat_points_per_level: number; skill_points_per_level: number; skill_slots: number; party_max_members: number; friend_limit: number; synthesis_min: number; synthesis_max: number; parry_input: string };

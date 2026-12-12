@@ -23,8 +23,9 @@ export async function showCharacterSelect() {
   mount(panel,
     h('div', { class: 'row' }, h('h2', { class: 'grow', style: 'margin:0' }, 'キャラクター選択'),
       h('button', { class: 'small', on: { click: async () => { await signOut(); location.reload(); } } }, 'ログアウト')),
+    app.boot!.read_only ? h('p', { class: 'error' }, app.boot!.read_only_message || '現在は閲覧のみ利用できます。ゲームの開始・進行はできません。') : null,
     h('ul', { class: 'list', style: 'margin-top:0.8em' }, items.map((c) => {
-      const btn = h('button', { class: 'primary' }, '開始');
+      const btn = h('button', { class: 'primary', disabled: !!app.boot!.read_only }, '開始');
       btn.onclick = busy(btn, async () => { settings.lastCharacterId = c.character_id; saveSettings(); await enterGame(c.character_id); });
       return h('li', { class: c.character_id === settings.lastCharacterId ? 'sel' : '' },
         h('span', { class: 'swatch', style: `background:${colorOf(c.color_id)}` }),

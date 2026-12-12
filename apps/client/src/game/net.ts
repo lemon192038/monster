@@ -49,7 +49,7 @@ abstract class Conn<In> {
       this.pingTimer = null;
       if (this.ws !== ws) return;
       this.ws = null;
-      if (this.stopped || ev.code === 4001 || ev.code === 4004) { this.setState('closed', ev.code === 4001 ? '別の接続でログインされました' : undefined); return; }
+      if (this.stopped || ev.code === 4001 || ev.code === 4002 || ev.code === 4004) { this.setState('closed', ev.code === 4001 ? '別の接続でログインされました' : ev.code === 4002 ? '運用状態の変更により接続を終了しました' : undefined); return; }
       void this.retry('切断されました');
     };
   }

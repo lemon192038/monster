@@ -22,6 +22,9 @@
     "db:dry-run": "node scripts/migrate.mjs --dry-run",
     "content:validate": "tsx scripts/content.ts validate",
     "content:import": "tsx scripts/content.ts import",
+    "backup:create": "tsx scripts/backup.ts create",
+    "backup:verify": "tsx scripts/backup.ts verify",
+    "db:check": "tsx scripts/backup.ts check",
     "dev:worker": "npm run dev -w apps/worker",
     "dev:client": "npm run dev -w apps/client"
   },
