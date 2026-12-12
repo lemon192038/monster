@@ -1,7 +1,7 @@
 // Durable Object: one world instance (field shard or dungeon floor). Orders concurrent actions (drops, combat, PvP).
 import {
   World, base64ToBits, bitsToBase64, newExplored, runCommand, mulberry32, GameError, ERROR_MESSAGES, characterView,
-  type ClientMsg, type ServerMsg, type TransferDest, type PlayerEnt, type CharacterState, type AccountRecords,
+  type ClientMsg, type ServerMsg, type TransferDest, type CharacterState, type AccountRecords,
 } from '@monster/shared';
 import type { Env } from '../env.ts';
 import { Db, q } from '../db.ts';

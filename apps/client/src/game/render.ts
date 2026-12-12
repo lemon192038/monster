@@ -1,0 +1,289 @@
+// Canvas world renderer: tiles (explored only), POIs, drops, enemies, players, telegraphs, floating effects.
+// World layer is separate from the DOM UI layer; integer scaling with nearest-neighbor.
+import type { DropSnap, EnemySnap, PlayerSnap, PoiSnap, SelfSnap, TelegraphSnap } from '@monster/shared';
+import { S, assetImage, hasShape, shade, sprite, tileImage } from './sprites.ts';
+import { settings } from '../settings.ts';
+
+export interface Snap { now: number; you: SelfSnap; p: PlayerSnap[]; e: EnemySnap[]; dr: DropSnap[]; tg: TelegraphSnap[] }
+interface Fx { kind: string; x: number; y: number; text: string; color: string; born: number }
+
+const UNKNOWN = 255;
+
+export class Renderer {
+  ctx: CanvasRenderingContext2D;
+  w = 0; h = 0; scale = 3; dpr = 1;
+  mapW = 0; mapH = 0; tiles = new Uint8Array(0); tileSet = 'default';
+  pois: PoiSnap[] = [];
+  snaps: Snap[] = [];
+  offset = 0; // serverNow - performance.now()
+  fx: Fx[] = [];
+  selfLook = { shape: 'blob', color: '#888' };
+  cam = { x: 0, y: 0 };
+  lastSelf: SelfSnap | null = null;
+  period = 'day';
+  weather: string | null = null;
+
+  constructor(public canvas: HTMLCanvasElement, public minimap: HTMLCanvasElement) {
+    this.ctx = canvas.getContext('2d', { alpha: false })!;
+    this.resize();
+  }
+
+  resize() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = this.canvas.clientWidth;
+    this.h = this.canvas.clientHeight;
+    this.canvas.width = Math.round(this.w * this.dpr);
+    this.canvas.height = Math.round(this.h * this.dpr);
+    // integer scale so that roughly 22 tiles fit horizontally (game logic never depends on screen size)
+    const target = Math.max(this.w, this.h) * this.dpr / (22 * S);
+    this.scale = Math.max(2, Math.round(target));
+    this.ctx.imageSmoothingEnabled = false;
+  }
+
+  setMap(w: number, h: number, b64: string, tileSet: string) {
+    this.mapW = w; this.mapH = h; this.tileSet = tileSet;
+    const bin = atob(b64);
+    this.tiles = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) this.tiles[i] = bin.charCodeAt(i);
+    this.snaps = [];
+    this.drawMinimapFull();
+  }
+
+  setTiles(list: [number, number][]) {
+    for (const [i, t] of list) this.tiles[i] = t;
+    this.drawMinimapFull();
+  }
+
+  pushSnap(s: Snap) {
+    const est = s.now - performance.now();
+    this.offset = this.snaps.length === 0 ? est : this.offset * 0.9 + est * 0.1;
+    this.snaps.push(s);
+    if (this.snaps.length > 30) this.snaps.shift();
+    this.lastSelf = s.you;
+  }
+
+  addFx(kind: string, x: number, y: number, value?: number, text?: string) {
+    const color = kind === 'crit' ? '#ffd060' : kind === 'heal' ? '#70e090' : kind === 'parry' ? '#a0d8ff' : kind === 'miss' || kind === 'dodge' ? '#c0c0c0' : kind === 'levelup' || kind === 'evolve' ? '#ffe080' : '#ffffff';
+    const label = text ?? (value !== undefined ? String(value) : kind === 'parry' ? 'パリィ' : kind === 'miss' ? 'ミス' : kind === 'dodge' ? '回避' : kind === 'levelup' ? 'レベルアップ' : kind === 'evolve' ? '進化' : '');
+    if (label) this.fx.push({ kind, x, y, text: label, color, born: performance.now() });
+  }
+
+  /** Interpolated state at render time (snapshot interval ~ 2 ticks; delay one interval for smoothness). */
+  private interp(): Snap | null {
+    const n = this.snaps.length;
+    if (n === 0) return null;
+    if (n === 1) return this.snaps[0]!;
+    const interval = Math.max(30, this.snaps[n - 1]!.now - this.snaps[n - 2]!.now);
+    const t = performance.now() + this.offset - interval * 1.2;
+    let a = this.snaps[0]!, b = this.snaps[n - 1]!;
+    for (let i = n - 1; i > 0; i--) if (this.snaps[i - 1]!.now <= t) { a = this.snaps[i - 1]!; b = this.snaps[i]!; break; }
+    const k = b.now === a.now ? 1 : Math.max(0, Math.min(1, (t - a.now) / (b.now - a.now)));
+    const lerp = <T extends { id: string; x: number; y: number }>(la: T[], lb: T[]) => {
+      const m = new Map(la.map((e) => [e.id, e]));
+      return lb.map((e) => { const p = m.get(e.id); return p && Math.hypot(p.x - e.x, p.y - e.y) < 3 ? { ...e, x: p.x + (e.x - p.x) * k, y: p.y + (e.y - p.y) * k } : e; });
+    };
+    const you = Math.hypot(a.you.x - b.you.x, a.you.y - b.you.y) < 3 ? { ...b.you, x: a.you.x + (b.you.x - a.you.x) * k, y: a.you.y + (b.you.y - a.you.y) * k } : b.you;
+    return { now: t, you, p: lerp(a.p, b.p), e: lerp(a.e, b.e), dr: b.dr, tg: b.tg };
+  }
+
+  frame(): Snap | null {
+    const g = this.ctx;
+    const st = this.interp();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    if (!st) return null;
+    const px = S * this.scale;
+    const viewW = this.canvas.width / px, viewH = this.canvas.height / px;
+    // camera follows the player; never shows outside the map when the map is larger than the view
+    let cx = st.you.x - viewW / 2, cy = st.you.y - viewH / 2;
+    cx = this.mapW > viewW ? Math.max(0, Math.min(this.mapW - viewW, cx)) : (this.mapW - viewW) / 2;
+    cy = this.mapH > viewH ? Math.max(0, Math.min(this.mapH - viewH, cy)) : (this.mapH - viewH) / 2;
+    this.cam = { x: cx, y: cy };
+    const sx = (wx: number) => Math.round((wx - cx) * px);
+    const sy = (wy: number) => Math.round((wy - cy) * px);
+    // tiles
+    const x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy));
+    const x1 = Math.min(this.mapW - 1, Math.ceil(cx + viewW)), y1 = Math.min(this.mapH - 1, Math.ceil(cy + viewH));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const t = this.tiles[y * this.mapW + x]!;
+      if (t === UNKNOWN) continue;
+      g.drawImage(tileImage(this.tileSet, t), sx(x), sy(y), px, px);
+    }
+    // POIs (labels, never on unexplored tiles: the server only sends explored ones)
+    g.font = `${Math.max(11, 4 * this.scale)}px sans-serif`;
+    g.textAlign = 'center';
+    for (const p of this.pois) {
+      const X = sx(p.x), Y = sy(p.y);
+      g.strokeStyle = p.kind === 'boss' ? '#d86a6a' : p.kind === 'base' ? '#6cbf7a' : '#d8d8d8';
+      g.lineWidth = Math.max(1, this.scale / 2);
+      if (p.kind === 'treasure' || p.kind === 'hidden') {
+        g.fillStyle = p.opened ? '#5a4a3a' : '#a07838';
+        g.fillRect(X + px * 0.2, Y + px * 0.35, px * 0.6, px * 0.45);
+        g.strokeRect(X + px * 0.2, Y + px * 0.35, px * 0.6, px * 0.45);
+      } else if (p.kind !== 'boss') {
+        g.strokeRect(X + 1, Y + 1, px - 2, px - 2);
+      }
+      this.label(p.label, X + px / 2, Y - 2, '#e6e8ec');
+    }
+    // telegraphs (attack previews) drawn under units, clearly red/orange and fill as the hit approaches
+    for (const tg of st.tg) {
+      const prog = Math.max(0, Math.min(1, (st.now - tg.start) / Math.max(1, tg.hit_at - tg.start)));
+      g.save();
+      g.translate(sx(tg.x), sy(tg.y));
+      const ang = Math.atan2(tg.fy, tg.fx);
+      g.rotate(ang);
+      g.fillStyle = tg.dodgeable ? 'rgba(230,90,60,0.22)' : 'rgba(200,60,200,0.25)';
+      g.strokeStyle = tg.dodgeable ? 'rgba(255,120,80,0.9)' : 'rgba(230,100,230,0.9)';
+      g.lineWidth = Math.max(1, this.scale / 2);
+      const sh = tg.shape;
+      g.beginPath();
+      if (sh.kind === 'circle') g.arc((sh.offset ?? 0) * px, 0, sh.radius * px, 0, Math.PI * 2);
+      else if (sh.kind === 'cone') { g.moveTo(0, 0); g.arc(0, 0, sh.radius * px, (-sh.angle_deg / 2) * Math.PI / 180, (sh.angle_deg / 2) * Math.PI / 180); g.closePath(); }
+      else g.rect(0, (-sh.width / 2) * px, sh.length * px, sh.width * px);
+      g.fill();
+      g.stroke();
+      g.globalAlpha = 0.35;
+      g.beginPath();
+      if (sh.kind === 'circle') g.arc((sh.offset ?? 0) * px, 0, sh.radius * px * prog, 0, Math.PI * 2);
+      else if (sh.kind === 'cone') { g.moveTo(0, 0); g.arc(0, 0, sh.radius * px * prog, (-sh.angle_deg / 2) * Math.PI / 180, (sh.angle_deg / 2) * Math.PI / 180); g.closePath(); }
+      else g.rect(0, (-sh.width / 2) * px, sh.length * px * prog, sh.width * px);
+      g.fill();
+      g.restore();
+    }
+    // drops
+    for (const d of st.dr) {
+      const X = sx(d.x), Y = sy(d.y);
+      g.fillStyle = '#e8d890';
+      g.fillRect(X - px * 0.15, Y - px * 0.15, px * 0.3, px * 0.3);
+      g.strokeStyle = '#403820';
+      g.strokeRect(X - px * 0.15, Y - px * 0.15, px * 0.3, px * 0.3);
+    }
+    const frame = Math.floor(performance.now() / 400) % 2;
+    // enemies
+    for (const e of st.e) this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${e.name} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup');
+    // other players (nameplates only nearby: the server omits names otherwise)
+    for (const p of st.p) {
+      this.unit(p.x, p.y, p.look.shape, p.look.color, p.dir, frame, p.look.size, sx, sy, px, settings.showNames ? (p.name ?? '') : '', p.hp_pct, p.party ? '#6cbf7a' : '#6aa7d8', false, p.dead);
+      if (p.pvp && !p.dead) { g.fillStyle = '#d86a6a'; g.fillRect(sx(p.x) - 2, sy(p.y) - px * 0.9, 4, 4); }
+    }
+    // self
+    const you = st.you;
+    const blink = you.iframes_until > st.now && Math.floor(performance.now() / 60) % 2 === 0;
+    if (!blink) this.unit(you.x, you.y, this.selfLook.shape, this.selfLook.color, you.dir, frame, 0.4, sx, sy, px, '', -1, '#fff', false, you.dead);
+    // effects
+    const now = performance.now();
+    this.fx = this.fx.filter((f) => now - f.born < 900);
+    for (const f of this.fx) {
+      const age = (now - f.born) / 900;
+      g.globalAlpha = 1 - age;
+      this.label(f.text, sx(f.x), sy(f.y) - px * (0.8 + age), f.color, true);
+      g.globalAlpha = 1;
+    }
+    // day/night tint (subtle; never hides telegraphs because they are drawn with strong outlines)
+    if (this.period === 'night' || this.period === 'evening' || this.period === 'dawn') {
+      g.fillStyle = this.period === 'night' ? 'rgba(10,20,50,0.28)' : 'rgba(60,30,40,0.12)';
+      g.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+    this.drawMinimapView(you);
+    return st;
+  }
+
+  private unit(x: number, y: number, shape: string, color: string, dir: any, frame: number, size: number, sx: (n: number) => number, sy: (n: number) => number, px: number, name: string, hp: number, nameColor: string, windup: boolean, dead = false) {
+    const g = this.ctx;
+    const scale = Math.max(0.6, Math.min(3, size / 0.4));
+    const w = px * scale;
+    const X = sx(x) - w / 2, Y = sy(y) - w * 0.65;
+    g.fillStyle = 'rgba(0,0,0,0.25)';
+    g.beginPath(); g.ellipse(sx(x), sy(y) + w * 0.3, w * 0.35, w * 0.12, 0, 0, Math.PI * 2); g.fill();
+    if (dead) g.globalAlpha = 0.4;
+    if (shape.startsWith('asset:')) {
+      const img = assetImage(shape.slice(6));
+      if (img) g.drawImage(img, X, Y, w, w); else g.drawImage(sprite('blob', color, dir, frame), X, Y, w, w);
+    } else g.drawImage(sprite(hasShape(shape) ? shape : 'blob', color, dir, frame), X, Y, w, w);
+    g.globalAlpha = 1;
+    if (windup) { g.strokeStyle = '#ff7050'; g.lineWidth = Math.max(1, this.scale / 2); g.strokeRect(X, Y, w, w); }
+    if (hp >= 0) {
+      g.fillStyle = '#000';
+      g.fillRect(X, Y - 5, w, 4);
+      g.fillStyle = hp > 0.5 ? '#6cbf7a' : hp > 0.25 ? '#d8b25a' : '#d86a6a';
+      g.fillRect(X, Y - 5, w * Math.max(0, Math.min(1, hp)), 4);
+    }
+    if (name) this.label(name, sx(x), Y - 8, nameColor);
+  }
+
+  private label(text: string, x: number, y: number, color: string, bold = false) {
+    const g = this.ctx;
+    g.font = `${bold ? 'bold ' : ''}${Math.round(11 * this.dpr)}px sans-serif`;
+    g.textAlign = 'center';
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(0,0,0,0.8)';
+    g.strokeText(text, x, y);
+    g.fillStyle = color;
+    g.fillText(text, x, y);
+  }
+
+  // ---------- minimap: explored tiles only, unexplored stays black ----------
+  private mini: HTMLCanvasElement | null = null;
+  private drawMinimapFull() {
+    if (!this.mapW) return;
+    const c = this.mini ?? document.createElement('canvas');
+    this.mini = c;
+    c.width = this.mapW; c.height = this.mapH;
+    const g = c.getContext('2d')!;
+    const img = g.createImageData(this.mapW, this.mapH);
+    const cols = ['#4f7a3a', '#77706a', '#3a6ea8', '#25507e', '#2f5a2a', '#c8502a', '#8a847a', '#e0c070', '#f0f0c0'];
+    for (let i = 0; i < this.tiles.length; i++) {
+      const t = this.tiles[i]!;
+      const hex = t === UNKNOWN ? '#000000' : cols[t] ?? '#000000';
+      const n = parseInt(hex.slice(1), 16);
+      img.data[i * 4] = (n >> 16) & 255; img.data[i * 4 + 1] = (n >> 8) & 255; img.data[i * 4 + 2] = n & 255; img.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }
+
+  private drawMinimapView(you: SelfSnap) {
+    const m = this.minimap;
+    if (!this.mini || !settings.showMinimap) return;
+    const W = m.clientWidth * this.dpr, H = m.clientHeight * this.dpr;
+    if (m.width !== W) { m.width = W; m.height = H; }
+    const g = m.getContext('2d')!;
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, W, H);
+    const span = 48; // tiles shown around the player
+    const k = W / span;
+    const ox = you.x - span / 2, oy = you.y - span / 2;
+    g.drawImage(this.mini, ox, oy, span, span, 0, 0, W, H);
+    for (const p of this.pois) {
+      g.fillStyle = p.kind === 'base' ? '#6cbf7a' : p.kind === 'boss' ? '#d86a6a' : '#e6e8ec';
+      g.fillRect((p.x - ox) * k - 2, (p.y - oy) * k - 2, 4, 4);
+    }
+    g.fillStyle = '#ffffff';
+    g.fillRect(W / 2 - 3, H / 2 - 3, 6, 6);
+  }
+
+  /** Full explored map for the map screen. */
+  drawFullMap(c: HTMLCanvasElement, you: { x: number; y: number } | null) {
+    if (!this.mini) return;
+    const scale = Math.max(1, Math.floor(Math.min(c.clientWidth / this.mapW, c.clientHeight / this.mapH) * this.dpr));
+    c.width = this.mapW * scale; c.height = this.mapH * scale;
+    const g = c.getContext('2d')!;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(this.mini, 0, 0, c.width, c.height);
+    g.font = `${Math.max(10, scale * 4)}px sans-serif`;
+    for (const p of this.pois) {
+      g.fillStyle = p.kind === 'base' ? '#6cbf7a' : p.kind === 'boss' ? '#d86a6a' : '#e6e8ec';
+      g.fillRect(p.x * scale, p.y * scale, scale * 2, scale * 2);
+      g.fillText(p.label, p.x * scale + scale * 3, p.y * scale + scale * 2);
+    }
+    if (you) { g.fillStyle = '#ffffff'; g.fillRect(you.x * scale - scale, you.y * scale - scale, scale * 3, scale * 3); }
+  }
+
+  toWorld(clientX: number, clientY: number) {
+    const px = S * this.scale / this.dpr;
+    return { x: this.cam.x + clientX / px, y: this.cam.y + clientY / px };
+  }
+}
+
+export { shade };

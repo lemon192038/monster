@@ -1,0 +1,357 @@
+// Game screen: world canvas + HUD + input + room/hub connections + background/rotation/reconnect handling.
+import type { Dir4, HubServerMsg, PoiSnap, ServerMsg } from '@monster/shared';
+import { api } from '../api.ts';
+import { app } from '../main.ts';
+import { settings, onSettings } from '../settings.ts';
+import { confirmDialog, dialog, h, mount, toast } from '../ui/dom.ts';
+import { audio } from './audio.ts';
+import { Input } from './input.ts';
+import { HubConn, RoomConn } from './net.ts';
+import { Renderer, type Snap } from './render.ts';
+import { openMenu, closeMenu, menuOpen, refreshMenu } from '../menu/index.ts';
+import { ChatBox } from './chat.ts';
+
+export interface SkillInfo { skill_id: string; display_name: string; mp_cost?: number; cooldown_ms?: number; passive?: boolean; available?: boolean; description?: string; category?: string; attribute?: string; target_type?: string; range?: number; cast_time_ms?: number; acquired_method?: string; acquired_at?: string; equipped_slot?: number }
+
+export interface GameState {
+  characterId: string;
+  character: any;
+  skills: Map<string, SkillInfo>;
+  room: RoomConn;
+  hub: HubConn;
+  renderer: Renderer;
+  region: { id: string; name: string; kind: 'field' | 'dungeon'; dungeon: { dungeon_id: string; name: string; floor: number; floor_count: number; highest_floor: number } | null } | null;
+  snap: Snap | null;
+  party: { party_id: string; leader: string; members: { user_id: string; name: string; online: boolean }[] } | null;
+  friends: { user_id: string; name: string; status: string; area: string | null; floor: number | null }[];
+  duel: { duel_id: string; opponent: string; opponent_name: string } | null;
+  chat: ChatBox;
+  serverNow(): number;
+}
+
+export let G: GameState | null = null;
+
+function nearestPoi(pois: PoiSnap[], x: number, y: number): PoiSnap | null {
+  let best: PoiSnap | null = null;
+  let bd = 1.7;
+  for (const p of pois) {
+    if (p.kind === 'boss') continue;
+    const d = Math.hypot(p.x + 0.5 - x, p.y + 0.5 - y);
+    if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+
+export async function startGame(characterId: string) {
+  audio.unlock();
+  const canvas = h('canvas', { id: 'world', 'aria-label': 'ゲーム画面' });
+  const minimap = h('canvas', { class: 'minimap', 'aria-label': 'ミニマップ', on: { click: () => openMenu('map') } });
+  const hp = h('i', { style: 'background:var(--hp);width:0' });
+  const mp = h('i', { style: 'background:var(--mp);width:0' });
+  const ex = h('i', { style: 'background:var(--exp);width:0' });
+  const lvl = h('span');
+  const hpText = h('span', { class: 'muted' });
+  const statusLine = h('div', { class: 'muted', style: 'font-size:0.85em' });
+  const hudStatus = h('div', { class: 'hud-status' }, h('div', { class: 'row' }, lvl, h('span', { class: 'right' }, hpText)),
+    h('div', { class: 'bar' }, hp), h('div', { class: 'bar' }, mp), h('div', { class: 'bar', style: 'height:5px' }, ex), statusLine);
+  const areaName = h('div', { class: 'hud-top' }, '');
+  const connBadge = h('span', { class: 'warnc' });
+  const menuBtn = h('button', { class: 'small', on: { click: () => { audio.ui(); openMenu(); } } }, 'メニュー');
+  const chatBtn = h('button', { class: 'small', on: { click: () => chat.toggle() } }, 'チャット');
+  const knob = h('i');
+  const stick = h('div', { class: 'stick', 'aria-label': '移動スティック' }, knob);
+  const attackBtn = h('button', { class: 'act attack', 'aria-label': '通常攻撃' }, h('span', { class: 'nm' }, '攻撃'));
+  const dodgeBtn = h('button', { class: 'act dodge', 'aria-label': '回避' }, h('span', { class: 'nm' }, '回避'));
+  const skillBtns = [0, 1, 2, 3].map((i) => h('button', { class: `act skill s${i}`, 'aria-label': `スキル${i + 1}` }, h('div', { class: 'cd', style: 'height:0' }), h('span', { class: 'nm' }, ''), h('span', { class: 'sub' }, '')));
+  const actions = h('div', { class: 'actions' }, attackBtn, dodgeBtn, ...skillBtns);
+  const interactBtn = h('button', { class: 'primary', style: 'display:none' }, '調べる');
+  const escapeBtn = h('button', { style: 'display:none' }, '逃走');
+  const restBtn = h('button', { style: 'display:none' }, '休息');
+  const leaveBtn = h('button', { style: 'display:none' }, 'ダンジョンを出る');
+  const surrenderBtn = h('button', { class: 'danger', style: 'display:none' }, '降参');
+  const ctxBtns = h('div', { class: 'ctx-btns' }, interactBtn, restBtn, escapeBtn, leaveBtn, surrenderBtn);
+  const chat = new ChatBox();
+  const hud = h('div', { class: 'hud' }, hudStatus, areaName, h('div', { class: 'hud-menu' }, connBadge, chatBtn, menuBtn), minimap, stick, actions, ctxBtns, chat.el);
+  const root = h('div', { style: 'position:absolute;inset:0' }, canvas, hud);
+  mount(app.root, root);
+
+  const renderer = new Renderer(canvas, minimap);
+  const room = new RoomConn(characterId);
+  const hub = new HubConn();
+  const state: GameState = {
+    characterId, character: null, skills: new Map(), room, hub, renderer, region: null, snap: null, party: null, friends: [], duel: null, chat,
+    serverNow: () => performance.now() + renderer.offset,
+  };
+  G = state;
+  (window as unknown as { __G: GameState }).__G = state; // read-only diagnostics hook used by E2E tests
+  chat.bind(state);
+
+  const applyHudVisibility = () => {
+    hudStatus.style.display = settings.showHud ? '' : 'none';
+    minimap.style.display = settings.showMinimap ? '' : 'none';
+    chat.el.style.display = settings.showChat ? '' : 'none';
+  };
+  applyHudVisibility();
+  onSettings(applyHudVisibility);
+
+  // ---------- skills metadata for HUD ----------
+  let skillsKey = '';
+  const loadSkills = async () => {
+    try {
+      const r = await api<{ items: SkillInfo[] }>('GET', `/characters/${characterId}/skills`);
+      state.skills = new Map(r.items.map((s) => [s.skill_id, s]));
+    } catch { /* keep previous */ }
+  };
+  const onCharacter = (c: any) => {
+    const prevSpecies = state.character?.species_id;
+    const prevLevel = state.character?.level;
+    state.character = c;
+    const color = app.boot!.body_colors.find((b) => b.color_id === c.color_id)?.hex ?? '#888';
+    const asset = String(c.species_asset_set_id ?? 'proc:blob');
+    renderer.selfLook = { shape: asset.startsWith('proc:') ? asset.split(':')[1] ?? 'blob' : `asset:${asset}`, color };
+    const key = JSON.stringify([Object.keys(c.skills).sort(), c.equipped]);
+    if (key !== skillsKey) { skillsKey = key; void loadSkills(); }
+    if (prevSpecies && prevSpecies !== c.species_id) audio.sfx('evolve');
+    else if (prevLevel && c.level > prevLevel) audio.sfx('levelup');
+    if (menuOpen()) refreshMenu();
+  };
+
+  // ---------- room messages ----------
+  room.onMessage = (m: ServerMsg) => {
+    switch (m.t) {
+      case 'welcome':
+        renderer.setMap(m.width, m.height, m.tiles, m.tile_set);
+        renderer.pois = m.pois;
+        state.region = { id: m.region_id, name: m.region_name, kind: m.kind, dungeon: m.dungeon };
+        areaName.textContent = m.dungeon ? `${m.dungeon.name} ${m.dungeon.floor}階 / 最高${m.dungeon.highest_floor}階` : m.region_name;
+        audio.playBgm(m.bgm ?? m.region_id);
+        audio.ambient(m.kind === 'dungeon' ? 'cave' : 'field');
+        break;
+      case 's':
+        renderer.pushSnap(m);
+        break;
+      case 'tiles': renderer.setTiles(m.list); break;
+      case 'pois': renderer.pois = m.pois; break;
+      case 'self': onCharacter(m.character); break;
+      case 'clock': renderer.period = m.period; renderer.weather = m.weather; break;
+      case 'fx':
+        renderer.addFx(m.kind, m.x, m.y, m.value, m.text);
+        if (m.target === characterId || m.kind === 'parry' || m.kind === 'crit' || m.kind === 'hit') audio.sfx(m.kind === 'hit' ? 'hit' : m.kind);
+        break;
+      case 'notice': toast(m.text, m.level === 'error' ? 'error' : m.level === 'warn' ? 'warn' : 'info'); break;
+      case 'transfer':
+        toast('移動しています');
+        input.releaseAll();
+        renderer.snaps = [];
+        room.reconnectNow();
+        break;
+      case 'death': void deathDialog(m); break;
+      case 'duel': onDuel(m); break;
+      case 'chat': chat.add(m.channel, m.from_name, m.text, m.from); break;
+      case 'item_result':
+        if (!m.ok) toast(m.message ?? '使用できませんでした', 'warn'); else audio.sfx('heal');
+        break;
+      case 'dungeon_prompt': void dungeonPrompt(m); break;
+      case 'kicked': toast(m.reason, 'warn', 6000); break;
+      case 'pong': break;
+    }
+  };
+  room.onState = (s, detail) => {
+    connBadge.textContent = s === 'open' ? '' : s === 'reconnecting' ? '再接続中' : s === 'connecting' ? '接続中' : '切断';
+    if (s === 'closed' && detail) { toast(detail, 'warn', 6000); void backToSelect(detail); }
+  };
+
+  hub.onMessage = (m: HubServerMsg) => {
+    switch (m.t) {
+      case 'presence': state.friends = m.friends; if (menuOpen()) refreshMenu(); break;
+      case 'party': state.party = m.party; if (menuOpen()) refreshMenu(); break;
+      case 'invite': void inviteDialog(m); break;
+      case 'friend_request': toast(`${m.from_name || 'プレイヤー'} からフレンド申請が届きました`); break;
+      case 'chat': chat.add(m.channel, m.from_name, m.text, m.from, m.to); break;
+      case 'notice': toast(m.text); break;
+    }
+  };
+
+  // ---------- dialogs ----------
+  let deathOpen = false;
+  async function deathDialog(m: Extract<ServerMsg, { t: 'death' }>) {
+    if (deathOpen) return;
+    deathOpen = true;
+    audio.sfx('death');
+    const remain = Math.max(0, Math.round((m.timeout_at - state.serverNow()) / 1000));
+    const body = h('div', null,
+      h('p', null, m.in_dungeon ? 'ダンジョン内で倒れました。復活アイテムを使わない場合、保護されていない所持品の一部を失います。' : '倒れました。'),
+      h('p', { class: 'muted' }, `${remain}秒以内に選ばない場合は自動で処理されます。`),
+      m.options.length ? h('p', null, '使用できる復活アイテム:') : h('p', { class: 'muted' }, '復活アイテムを所持していません。'));
+    const buttons = [...m.options.map((o) => ({ label: `${o.name}を使う`, value: o.item_id, kind: 'primary' })), { label: '新しい個体として再開', value: '__new__', kind: 'danger' }];
+    const v = await dialog('死亡', body, buttons);
+    deathOpen = false;
+    if (v === '__new__') {
+      const ok = await confirmDialog('新しい個体として再開', h('p', null, '最後に進化した種族のLv.1として再開します。レベル・能力配分・習得スキルなどの成長データは失われます。図鑑・実績は保持されます。'), '再開する');
+      if (!ok) return void deathDialog(m);
+      room.send({ t: 'revive', item_id: null });
+    } else room.send({ t: 'revive', item_id: v });
+  }
+
+  function onDuel(m: Extract<ServerMsg, { t: 'duel' }>) {
+    if (m.state === 'challenged') {
+      void (async () => {
+        const v = await dialog('決闘の申請', h('div', null, h('p', null, `${m.opponent_name} から決闘を申し込まれました。`), h('p', { class: 'muted' }, '決闘は無罰則です。敗北してもアイテム・経験値・成長データは失われません。')), [{ label: '断る', value: 'no' }, { label: '受ける', value: 'yes', kind: 'primary' }]);
+        room.send(v === 'yes' ? { t: 'duel_accept', duel_id: m.duel_id } : { t: 'duel_decline', duel_id: m.duel_id });
+      })();
+    } else if (m.state === 'started') {
+      state.duel = { duel_id: m.duel_id, opponent: m.opponent, opponent_name: m.opponent_name };
+      toast(`${m.opponent_name} との決闘開始（無罰則）`);
+    } else {
+      state.duel = null;
+      if (m.state === 'ended') toast(m.winner === characterId ? '決闘に勝利しました' : '決闘が終了しました');
+      if (m.state === 'declined') toast(`${m.opponent_name} は決闘を断りました`);
+    }
+  }
+
+  async function inviteDialog(m: Extract<HubServerMsg, { t: 'invite' }>) {
+    const v = await dialog('パーティ招待', h('p', null, `${m.from_name || 'プレイヤー'} からパーティに招待されました。`), [{ label: '断る', value: 'no' }, { label: '参加する', value: 'yes', kind: 'primary' }]);
+    try {
+      await api('POST', `/parties/${m.party_id}/${v === 'yes' ? 'accept' : 'decline'}`, {});
+      if (v === 'yes') toast('パーティに参加しました');
+    } catch (e) { toast(e instanceof Error ? e.message : String(e), 'error'); }
+  }
+
+  async function dungeonPrompt(m: Extract<ServerMsg, { t: 'dungeon_prompt' }>) {
+    const maxStart = m.can_start_from_highest ? Math.max(1, Math.min(m.highest_floor, m.floor_count)) : 1;
+    const floors = Array.from({ length: maxStart }, (_, i) => i + 1);
+    const body = h('div', null, h('p', null, `全${m.floor_count}階 / 最高到達 ${m.highest_floor}階`), h('p', { class: 'muted' }, 'ダンジョン内に回復地点はありません。脱出は入口へ戻る・脱出アイテム・能力転移・特殊出口のいずれかです。'));
+    const v = await dialog(m.name, body, [{ label: 'やめる', value: '' }, ...floors.slice(-3).map((f) => ({ label: `${f}階から入る`, value: String(f), kind: 'primary' }))]);
+    if (v) room.send({ t: 'dungeon_enter', dungeon_id: m.dungeon_id, floor: Number(v) });
+  }
+
+  // ---------- input ----------
+  let seq = 0;
+  const input = new Input(stick, knob, {
+    move: (d: Dir4 | null) => room.send({ t: 'move', dir: d, seq: ++seq }),
+    attack: (down) => { if (down) audio.sfx('attack'); room.send({ t: 'attack', down, seq: ++seq, at: state.serverNow() }); },
+    dodge: (d) => room.send({ t: 'dodge', dir: d, seq: ++seq, at: state.serverNow() }),
+    skill: (slot) => useSkill(slot),
+    interact: () => room.send({ t: 'interact' }),
+    menu: () => (menuOpen() ? closeMenu() : openMenu()),
+    chat: () => chat.focus(),
+  });
+  input.bindAction(attackBtn, () => { audio.unlock(); audio.sfx('attack'); room.send({ t: 'attack', down: true, seq: ++seq, at: state.serverNow() }); }, () => room.send({ t: 'attack', down: false, seq: ++seq }));
+  input.bindAction(dodgeBtn, () => { audio.sfx('dodge'); room.send({ t: 'dodge', dir: input.dir, seq: ++seq, at: state.serverNow() }); });
+  skillBtns.forEach((b, i) => input.bindAction(b, () => useSkill(i)));
+  interactBtn.onclick = () => room.send({ t: 'interact' });
+  escapeBtn.onclick = () => room.send({ t: 'escape' });
+  restBtn.onclick = () => room.send({ t: 'base_rest' });
+  leaveBtn.onclick = async () => { if (await confirmDialog('ダンジョンを出る', h('p', null, '入口へ戻ります。'), '出る')) room.send({ t: 'dungeon_leave' }); };
+  surrenderBtn.onclick = async () => { if (await confirmDialog('降参', h('p', null, '決闘に降参します（無罰則）。'), '降参する')) room.send({ t: 'duel_surrender' }); };
+
+  function useSkill(slot: number) {
+    const id = state.character?.equipped?.[slot];
+    if (!id) return;
+    const sk = state.skills.get(id);
+    if (sk?.passive) { toast('パッシブスキルは常時発動です'); return; }
+    room.send({ t: 'skill', slot, seq: ++seq });
+  }
+
+  // tap another player to challenge a duel
+  canvas.addEventListener('pointerup', (e) => {
+    const st = state.snap;
+    if (!st) return;
+    const r = canvas.getBoundingClientRect();
+    const w = renderer.toWorld(e.clientX - r.left, e.clientY - r.top);
+    const target = st.p.find((p) => Math.hypot(p.x - w.x, p.y - w.y) < 0.7 && !p.dead);
+    if (!target || state.duel) return;
+    void (async () => {
+      const ok = await confirmDialog('決闘を申し込む', h('div', null, h('p', null, `${target.name ?? 'プレイヤー'} に決闘を申し込みますか。`), h('p', { class: 'muted' }, '相手の承認後に開始します。決闘は無罰則です。')), '申し込む');
+      if (ok) room.send({ t: 'duel_challenge', target: target.id });
+    })();
+  });
+
+  // ---------- frame loop & HUD ----------
+  let raf = 0;
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    const st = renderer.frame();
+    state.snap = st;
+    if (!st) return;
+    const you = st.you;
+    const c = state.character;
+    hp.style.width = `${(you.hp / Math.max(1, you.max_hp)) * 100}%`;
+    mp.style.width = `${(you.mp / Math.max(1, you.max_mp)) * 100}%`;
+    hpText.textContent = `HP ${Math.ceil(you.hp)}/${you.max_hp}  MP ${Math.floor(you.mp)}/${you.max_mp}`;
+    if (c) {
+      lvl.textContent = `${c.name}  Lv.${c.level}`;
+      ex.style.width = `${c.level >= app.boot!.rules.max_level ? 100 : (c.experience / Math.max(1, c.exp_to_next)) * 100}%`;
+    }
+    statusLine.textContent = [you.in_combat ? '戦闘中' : '', you.at_base ? '拠点' : '', you.statuses.length ? you.statuses.join(' ') : '', state.duel ? `決闘中: ${state.duel.opponent_name}` : '', c?.pvp_enabled ? 'PvP ON' : ''].filter(Boolean).join(' / ');
+    const now = st.now;
+    skillBtns.forEach((b, i) => {
+      const id = c?.equipped?.[i] as string | null | undefined;
+      const sk = id ? state.skills.get(id) : undefined;
+      const nm = b.querySelector('.nm')!, sub = b.querySelector('.sub')!, cd = b.querySelector('.cd') as HTMLElement;
+      b.classList.toggle('empty', !id);
+      nm.textContent = sk?.display_name ?? (id ? '…' : '空き');
+      const ready = id ? (c?.cooldowns?.[id] ?? 0) : 0;
+      const left = Math.max(0, ready - now);
+      const cdTotal = sk?.cooldown_ms ?? 1;
+      cd.style.height = left > 0 ? `${Math.min(100, (left / cdTotal) * 100)}%` : '0';
+      const noMp = !!sk && (sk.mp_cost ?? 0) > you.mp;
+      b.classList.toggle('nomp', noMp);
+      sub.textContent = !sk ? '' : sk.passive ? '常時' : left > 0 ? `${(left / 1000).toFixed(1)}秒` : noMp ? 'MP不足' : `MP${sk.mp_cost ?? 0}`;
+    });
+    const poi = nearestPoi(renderer.pois, you.x, you.y);
+    interactBtn.style.display = poi && !you.dead && poi.kind !== 'base' ? '' : 'none';
+    if (poi) interactBtn.textContent = poi.kind === 'dungeon' ? '入場' : poi.kind === 'stairs' ? '次の階層へ' : poi.kind === 'treasure' || poi.kind === 'hidden' ? '開ける' : poi.kind === 'special_exit' ? '特殊出口' : '調べる';
+    escapeBtn.style.display = you.in_combat && !you.dead && !state.duel ? '' : 'none';
+    restBtn.style.display = you.at_base && !you.dead && !you.in_combat ? '' : 'none';
+    leaveBtn.style.display = state.region?.kind === 'dungeon' && !you.dead ? '' : 'none';
+    surrenderBtn.style.display = state.duel ? '' : 'none';
+    const bossNear = st.e.some((e) => e.boss && Math.hypot(e.x - you.x, e.y - you.y) < 12);
+    audio.playBgm(state.region ? (state.region.dungeon?.dungeon_id ?? state.region.id) : null, bossNear);
+  };
+  raf = requestAnimationFrame(loop);
+
+  // ---------- lifecycle: rotation, background, foreground ----------
+  const onResize = () => renderer.resize();
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  const onVis = () => {
+    if (document.hidden) {
+      input.releaseAll();
+      hub.status(true);
+      audio.suspend();
+    } else {
+      audio.resume();
+      hub.status(false);
+      if (room.state !== 'open') room.reconnectNow();
+      else room.send({ t: 'resync' });
+      if (hub.state !== 'open') hub.reconnectNow();
+    }
+  };
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('blur', () => input.releaseAll());
+  window.addEventListener('online', () => { if (room.state !== 'open') room.reconnectNow(); if (hub.state !== 'open') hub.reconnectNow(); });
+
+  async function backToSelect(reason: string) {
+    cancelAnimationFrame(raf);
+    room.stop(); hub.stop(); input.destroy();
+    audio.stopBgm(); audio.ambient(null);
+    window.removeEventListener('resize', onResize);
+    document.removeEventListener('visibilitychange', onVis);
+    G = null;
+    const { showCharacterSelect } = await import('../screens/characters.ts');
+    await showCharacterSelect();
+    if (reason) toast(reason, 'warn', 6000);
+  }
+  (state as any).exit = () => backToSelect('');
+
+  // initial data then connect
+  try {
+    const r = await api<{ character: any }>('GET', `/characters/${characterId}`);
+    onCharacter(r.character);
+  } catch (e) { toast(e instanceof Error ? e.message : String(e), 'error'); }
+  void room.connect();
+  void hub.connect();
+}
+
+export function exitGame() { (G as any)?.exit?.(); }

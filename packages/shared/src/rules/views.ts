@@ -16,6 +16,8 @@ export function characterView(state: CharacterState, content: ContentBundle, cfg
   return {
     ...rest,
     species_name: sp?.display_name ?? null,
+    species_asset_set_id: sp?.asset_set_id ?? null,
+    species_body_size: sp?.body_size ?? null,
     region_name: content.region.get(state.region_id)?.name ?? null,
     dead_since: death_snapshot?.at ?? null,
     exp_to_next: expToNext(state.level, cfg),

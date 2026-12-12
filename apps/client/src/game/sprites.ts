@@ -1,0 +1,135 @@
+// Procedural 16x16 pixel sprites (proc:<shape>:<color>) with outline, single top-left light, nearest-neighbor scaling.
+// Registered (licensed) assets are loaded from /api/v1/assets/<id> when an asset_set_id is not procedural.
+import { API_BASE } from '../api.ts';
+
+export const S = 16;
+type Dir = 'up' | 'down' | 'left' | 'right';
+
+export function shade(hex: string, f: number): string {
+  const n = parseInt(hex.replace('#', '').padEnd(6, '0').slice(0, 6), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if (f >= 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; } else { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+
+type Mask = (x: number, y: number, frame: number) => boolean;
+const ell = (cx: number, cy: number, rx: number, ry: number) => (x: number, y: number) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+
+const SHAPES: Record<string, Mask> = {
+  blob: (x, y, f) => ell(8, 9 + (f ? 0.5 : 0), 6 - (f ? 0.3 : 0), 5 + (f ? 0.3 : 0))(x, y),
+  slime: (x, y, f) => y <= 13 && ell(8, 12, 6.5 + (f ? 0.4 : 0), 8 - (f ? 0.6 : 0))(x, y) && y >= 4,
+  cell: (x, y) => ell(8, 8.5, 6, 6)(x, y),
+  dot: (x, y, f) => ell(8, 9 + (f ? 0.5 : 0), 3.2, 3.2)(x, y),
+  crown: (x, y, f) => (y <= 13 && y >= 6 && ell(8, 13, 6.8, 7.5 - (f ? 0.5 : 0))(x, y)),
+  golem: (x, y) => (x >= 4 && x <= 11 && y >= 5 && y <= 13) || (x >= 5 && x <= 10 && y >= 1 && y <= 5) || ((x === 2 || x === 3 || x === 12 || x === 13) && y >= 6 && y <= 11) || ((x === 5 || x === 6 || x === 9 || x === 10) && y >= 13 && y <= 15),
+  spirit: (x, y, f) => { const yy = y - (f ? 1 : 0); return ell(8, 7, 4.5, 4.5)(x, yy) || (yy >= 9 && yy <= 14 && Math.abs(x + 0.5 - 8) <= 4.5 - (yy - 9) * 0.8); },
+  beast: (x, y) => ell(8, 10, 6, 4)(x, y) || ell(8, 6, 3.5, 3)(x, y) || ((x === 5 || x === 10) && y >= 13 && y <= 15),
+  humanoid: (x, y) => ell(8, 4, 2.6, 2.6)(x, y) || (x >= 6 && x <= 9 && y >= 6 && y <= 11) || ((x === 4 || x === 11) && y >= 6 && y <= 10) || ((x === 6 || x === 9) && y >= 11 && y <= 15),
+  bird: (x, y) => ell(8, 8, 4, 4)(x, y) || (y >= 6 && y <= 9 && (x <= 3 || x >= 12) && Math.abs(y - 7.5) <= (x <= 3 ? 4 - x : x - 11) * 0.6 + 0.5),
+  serpent: (x, y) => { const w = Math.sin((x / 15) * Math.PI * 2) * 2.5; return Math.abs(y + 0.5 - (9 + w)) <= 2 && x >= 1 && x <= 14; },
+  plant: (x, y) => (x >= 7 && x <= 8 && y >= 6) || ell(8, 5, 4.5, 3.5)(x, y) || ell(4.5, 10, 2.5, 1.5)(x, y) || ell(11.5, 10, 2.5, 1.5)(x, y),
+};
+
+export function hasShape(shape: string) { return shape in SHAPES; }
+
+const cache = new Map<string, HTMLCanvasElement>();
+
+function eyes(dir: Dir, shape: string): [number, number][] {
+  const cy = shape === 'golem' ? 3 : shape === 'humanoid' ? 4 : shape === 'spirit' ? 7 : shape === 'beast' ? 6 : 8;
+  switch (dir) {
+    case 'left': return [[4, cy], [6, cy]];
+    case 'right': return [[9, cy], [11, cy]];
+    case 'up': return [];
+    default: return [[6, cy], [9, cy]];
+  }
+}
+
+/** 16x16 sprite canvas for a shape/color/direction/frame (cached). */
+export function sprite(shape: string, color: string, dir: Dir, frame: number): HTMLCanvasElement {
+  const key = `${shape}|${color}|${dir}|${frame}`;
+  let c = cache.get(key);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  const g = c.getContext('2d')!;
+  const mask = SHAPES[shape] ?? SHAPES.blob!;
+  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < S && y < S && mask(x, y, frame);
+  const base = color, light = shade(color, 0.35), dark = shade(color, -0.35), outline = shade(color, -0.7);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (inside(x, y)) {
+      const edgeTL = !inside(x - 1, y) || !inside(x, y - 1);
+      const edgeBR = !inside(x + 1, y) || !inside(x, y + 1);
+      g.fillStyle = edgeBR ? dark : edgeTL ? light : base;
+      g.fillRect(x, y, 1, 1);
+    } else if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) {
+      g.fillStyle = outline;
+      g.fillRect(x, y, 1, 1);
+    }
+  }
+  if (shape === 'crown') { g.fillStyle = '#e0c040'; for (const [x, y] of [[5, 5], [8, 4], [11, 5], [5, 6], [6, 6], [7, 6], [8, 5], [8, 6], [9, 6], [10, 6], [11, 6]] as const) g.fillRect(x, y, 1, 1); }
+  if (shape === 'cell') { g.fillStyle = shade(color, -0.5); g.fillRect(9, 9, 2, 2); }
+  g.fillStyle = '#101010';
+  for (const [x, y] of eyes(dir, shape)) g.fillRect(x, y, 1, 2);
+  cache.set(key, c);
+  return c;
+}
+
+const images = new Map<string, HTMLImageElement | 'loading' | 'failed'>();
+
+/** Registered asset image (licensed registry) or null while loading / unavailable. */
+export function assetImage(assetId: string): HTMLImageElement | null {
+  const v = images.get(assetId);
+  if (v instanceof HTMLImageElement) return v;
+  if (!v) {
+    images.set(assetId, 'loading');
+    const img = new Image();
+    img.onload = () => images.set(assetId, img);
+    img.onerror = () => images.set(assetId, 'failed');
+    img.src = `${API_BASE}/api/v1/assets/${encodeURIComponent(assetId)}`;
+  }
+  return null;
+}
+
+export function drawSpritePreview(canvas: HTMLCanvasElement, shape: string, color: string) {
+  const g = canvas.getContext('2d')!;
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  const scale = Math.floor(Math.min(canvas.width, canvas.height) / S);
+  const off = (canvas.width - S * scale) / 2;
+  g.drawImage(sprite(shape, color, 'down', 0), off, off, S * scale, S * scale);
+}
+
+// ---------- tiles ----------
+export const TILE_COLORS: Record<string, string[]> = {
+  // floor, wall, water, deep_water, tree, lava, rock, stairs, exit
+  default: ['#4f7a3a', '#55504a', '#3a6ea8', '#25507e', '#2f5a2a', '#c8502a', '#7a746a', '#c8b070', '#d0d0a0'],
+  cave: ['#4a4440', '#2a2624', '#2f5a80', '#1f3c58', '#3a4a30', '#c8502a', '#605850', '#c8b070', '#d0d0a0'],
+  forest: ['#3f6a30', '#4a463f', '#33648f', '#214a70', '#24481f', '#c8502a', '#6a665c', '#c8b070', '#d0d0a0'],
+};
+
+const tileCache = new Map<string, HTMLCanvasElement>();
+
+/** 16x16 tile image with a simple deterministic texture. */
+export function tileImage(tileSet: string, t: number): HTMLCanvasElement {
+  const pal = TILE_COLORS[tileSet] ?? TILE_COLORS.default!;
+  const key = `${tileSet}|${t}`;
+  let c = tileCache.get(key);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  const g = c.getContext('2d')!;
+  const col = pal[t] ?? '#000';
+  g.fillStyle = col;
+  g.fillRect(0, 0, S, S);
+  let seed = (t + 1) * 9973;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  if (t === 0) { g.fillStyle = shade(col, 0.12); for (let i = 0; i < 10; i++) g.fillRect((rnd() * 16) | 0, (rnd() * 16) | 0, 1, 1); g.fillStyle = shade(col, -0.12); for (let i = 0; i < 8; i++) g.fillRect((rnd() * 16) | 0, (rnd() * 16) | 0, 1, 1); }
+  if (t === 1 || t === 6) { g.fillStyle = shade(col, -0.3); g.fillRect(0, 15, 16, 1); g.fillRect(0, 7, 16, 1); g.fillRect(7, 0, 1, 7); g.fillRect(3, 8, 1, 7); g.fillRect(12, 8, 1, 7); g.fillStyle = shade(col, 0.15); g.fillRect(0, 0, 16, 1); }
+  if (t === 2 || t === 3) { g.fillStyle = shade(col, 0.2); g.fillRect(2, 4, 4, 1); g.fillRect(9, 10, 5, 1); }
+  if (t === 4) { g.fillStyle = shade(pal[0]!, 0); g.fillRect(0, 0, 16, 16); g.fillStyle = col; g.beginPath(); g.arc(8, 7, 6, 0, Math.PI * 2); g.fill(); g.fillStyle = shade(col, 0.2); g.fillRect(5, 4, 3, 2); g.fillStyle = '#5a3a20'; g.fillRect(7, 12, 2, 4); }
+  if (t === 5) { g.fillStyle = shade(col, 0.3); g.fillRect(3, 3, 3, 2); g.fillRect(10, 9, 4, 2); }
+  if (t === 7) { g.fillStyle = shade(col, -0.4); for (let i = 0; i < 4; i++) g.fillRect(2, 2 + i * 3, 12 - i * 2, 2); }
+  if (t === 8) { g.strokeStyle = shade(col, -0.4); g.strokeRect(1.5, 1.5, 13, 13); }
+  tileCache.set(key, c);
+  return c;
+}

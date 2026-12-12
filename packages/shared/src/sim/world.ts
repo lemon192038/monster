@@ -951,7 +951,7 @@ export class World {
       for (const d of this.region.dungeon_entrances) if (close(d)) {
         const dd = this.content.dungeon.get(d.dungeon_id);
         if (!dd) throw new GameError('NOT_FOUND', 'ダンジョンは公開されていません');
-        this.host.send(p.id, { t: 'notice', level: 'info', text: `dungeon:${d.dungeon_id}` });
+        this.host.send(p.id, { t: 'dungeon_prompt', dungeon_id: dd.dungeon_id, name: dd.name, floor_count: dd.floor_count, highest_floor: p.st.dungeon_progress[dd.dungeon_id]?.highest_floor ?? 0, can_start_from_highest: this.cfg.dungeon.allow_start_from_highest });
         return;
       }
       for (const b of this.region.bases) if (Math.hypot(b.x + 0.5 - x, b.y + 0.5 - y) <= b.radius) {

@@ -69,7 +69,7 @@ export function validateName(raw: unknown): string {
   const name = raw.normalize('NFC').trim();
   if (name.length === 0) fail('VALIDATION_ERROR', '名前を入力してください');
   if ([...name].length > NAME_MAX) fail('VALIDATION_ERROR', `名前は${NAME_MAX}文字以内です`);
-  // eslint-disable-next-line no-control-regex
+   
   if (/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\ufeff]/.test(name)) fail('VALIDATION_ERROR', '使用できない文字が含まれています');
   if (!/^[\p{L}\p{N}\p{M}ー・_\- ]+$/u.test(name)) fail('VALIDATION_ERROR', '使用できない文字が含まれています');
   const lower = name.toLowerCase();

@@ -42,10 +42,12 @@ export function registerAccountRoutes(r: Router) {
     return {
       maintenance: game.cfg.client.maintenance, maintenance_message: game.cfg.client.maintenance_message,
       minimum_client_version: game.cfg.client.minimum_client_version, update_required: tooOld,
-      terms_version: game.cfg.client.terms_version, content_revision: game.revision,
+      terms_version: game.cfg.client.terms_version, terms_text: game.cfg.client.terms_text, content_revision: game.revision,
       body_colors: [...game.content.body_color.values()].filter((b) => isActive(game.content, 'body_color', b.color_id)).sort((a, b) => a.sort - b.sort),
       rules: { max_level: FIXED_RULES.max_level, evolution_unlock_level: FIXED_RULES.evolution_unlock_level, stat_points_per_level: FIXED_RULES.stat_points_per_level, skill_points_per_level: FIXED_RULES.skill_points_per_level, skill_slots: FIXED_RULES.skill_slots, party_max_members: FIXED_RULES.party_max_members, friend_limit: FIXED_RULES.friend_limit, synthesis_min: FIXED_RULES.synthesis_min, synthesis_max: FIXED_RULES.synthesis_max, parry_input: game.cfg.combat.parry_input },
       chat_max_length: game.cfg.social.chat_max_length,
+      // public Supabase values (anon key is designed to be public; RLS + server checks protect data)
+      auth: { supabase_url: c.env.SUPABASE_PUBLIC_URL || c.env.SUPABASE_URL, anon_key: c.env.SUPABASE_ANON_KEY },
       tick_hz: game.cfg.combat.tick_hz,
     };
   });

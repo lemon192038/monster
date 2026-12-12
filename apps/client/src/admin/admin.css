@@ -1,0 +1,11 @@
+body.admin { overflow: auto; }
+#admin { min-height: 100%; }
+.admin-head { display: flex; align-items: center; gap: 1em; padding: 0.4em 1em; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+.admin-body { padding: 1em; }
+.admin-cols { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.2fr); gap: 1em; align-items: start; }
+.admin-cols .scroll, .admin-body .scroll { max-height: 70vh; overflow: auto; }
+.admin tr.click { cursor: pointer; }
+.admin tr.click:hover { background: var(--panel2); }
+.pre { background: #111317; border: 1px solid var(--line); border-radius: 6px; padding: 0.6em; max-height: 40vh; overflow: auto; font-size: 0.8em; white-space: pre-wrap; -webkit-user-select: text; user-select: text; }
+.preview-box { border: 1px dashed var(--warn); border-radius: 6px; padding: 0.8em; margin-top: 0.8em; }
+@media (max-width: 900px) { .admin-cols { grid-template-columns: 1fr; } }

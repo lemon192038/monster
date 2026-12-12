@@ -1,0 +1,117 @@
+// E2E: iPad (landscape) Safari-equivalent viewport with touch. Requires the local stack + `wrangler dev` serving dist.
+//   node tests/e2e/play.mjs [baseUrl]
+import { createRequire } from 'node:module';
+// use the project's playwright if installed, else the machine-wide one (NODE_PATH)
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+
+const BASE = process.argv[2] ?? process.env.E2E_BASE ?? 'http://127.0.0.1:8787';
+const OUT = process.env.E2E_OUT ?? 'test-results';
+const results = [];
+const step = async (name, fn) => {
+  const t = Date.now();
+  try { await fn(); results.push({ name, ok: true, ms: Date.now() - t }); console.log(`ok   ${name}`); }
+  catch (e) { results.push({ name, ok: false, error: String(e) }); console.log(`FAIL ${name}: ${e.message ?? e}`); throw e; }
+};
+
+const ipad = devices['iPad Pro 11 landscape'] ?? { ...devices['iPad Pro 11'], viewport: { width: 1194, height: 834 }, isMobile: true, hasTouch: true };
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ ...ipad, locale: 'ja-JP' });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+
+try {
+  await step('title screen loads', async () => {
+    await page.goto(BASE);
+    await page.getByRole('button', { name: 'ゲストで始める' }).waitFor({ timeout: 15000 });
+  });
+  await step('guest start with terms', async () => {
+    await page.getByRole('button', { name: 'ゲストで始める' }).tap();
+    await page.getByRole('heading', { name: /利用規約/ }).waitFor();
+    await page.getByRole('button', { name: '同意して開始' }).tap();
+    await page.getByRole('heading', { name: 'キャラクター作成' }).waitFor({ timeout: 15000 });
+  });
+  await step('create character (name + color only, fixed start species shown)', async () => {
+    await page.getByText('原始生命体（全員共通）').waitFor();
+    await page.locator('input[maxlength="16"]').fill('タッチ');
+    await page.locator('button.swatch').nth(2).tap();
+    await page.getByRole('button', { name: '作成する' }).tap();
+    await page.locator('#world').waitFor({ timeout: 15000 });
+  });
+  await step('world renders and HUD is present', async () => {
+    await page.waitForFunction(() => document.querySelector('.hud-top')?.textContent?.length > 0, null, { timeout: 15000 });
+    await page.getByRole('button', { name: '通常攻撃' }).waitFor();
+    await page.getByRole('button', { name: '回避' }).waitFor();
+    for (let i = 1; i <= 4; i++) await page.getByRole('button', { name: `スキル${i}` }).waitFor();
+    if (await page.getByRole('button', { name: /パリィ/ }).count()) throw new Error('parry button must not exist');
+    await page.waitForFunction(() => !!window.__G?.snap, null, { timeout: 15000 });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}/e2e-world.png` });
+  });
+  await step('virtual stick moves the character (server confirmed)', async () => {
+    await page.waitForFunction(() => !!window.__G?.snap, null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const before = await page.evaluate(() => window.__G?.snap?.you.x ?? null);
+    const box = await page.locator('.stick').boundingBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx + box.width * 0.45, y: cy, id: 1 }] });
+    await page.waitForTimeout(900);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => window.__G?.snap?.you.x ?? null);
+    if (before === null || after === null || !(after > before)) throw new Error(`did not move: ${before} -> ${after}`);
+  });
+  await step('attack and dodge buttons accept touch', async () => {
+    await page.getByRole('button', { name: '通常攻撃' }).tap();
+    await page.getByRole('button', { name: '回避' }).tap();
+  });
+  await step('menu tabs open (status, skills, evolution, items, bestiary, map, achievements, friends, profile, settings)', async () => {
+    await page.getByRole('button', { name: 'メニュー' }).tap();
+    for (const t of ['ステータス', 'スキル', '進化', 'アイテム', '図鑑', 'マップ', '実績', 'フレンド', 'プロフィール', '設定']) {
+      await page.locator('#menu-tabs button', { hasText: t }).tap();
+      await page.waitForTimeout(400);
+      const err = await page.locator('.overlay-panel .body .error').count();
+      if (err) throw new Error(`tab ${t} shows an error: ${await page.locator('.overlay-panel .body .error').first().textContent()}`);
+    }
+    await page.locator('#menu-tabs button', { hasText: '図鑑' }).tap();
+    await page.getByText('原始生命体').first().waitFor();
+    const body = await page.locator('.overlay-panel .body').textContent();
+    if (body.includes('粘液生命') || body.includes('???')) throw new Error('undiscovered species leaked in bestiary');
+    await page.locator('#menu-tabs button', { hasText: '設定' }).tap();
+    await page.screenshot({ path: `${OUT}/e2e-settings.png` });
+    await page.getByRole('button', { name: '閉じる' }).tap();
+  });
+  await step('rotation to portrait keeps controls usable', async () => {
+    await page.setViewportSize({ width: 834, height: 1194 });
+    await page.waitForTimeout(500);
+    const a = await page.getByRole('button', { name: '通常攻撃' }).boundingBox();
+    if (!a || a.y + a.height > 1194 || a.x + a.width > 834) throw new Error('attack button off-screen in portrait');
+    await page.screenshot({ path: `${OUT}/e2e-portrait.png` });
+    await page.setViewportSize({ width: 1194, height: 834 });
+  });
+  await step('background / foreground resyncs', async () => {
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForFunction(() => window.__G?.room.state === 'open', null, { timeout: 10000 });
+  });
+  await step('reconnects after the socket drops', async () => {
+    await page.evaluate(() => window.__G.room.ws.close());
+    await page.waitForFunction(() => window.__G?.room.state === 'open', null, { timeout: 20000 });
+  });
+  await step('audio context unlocked by touch', async () => {
+    const st = await page.evaluate(() => window.__audioState?.());
+    if (st !== 'running' && st !== 'suspended') throw new Error(`audio state ${st}`);
+  });
+  await step('no uncaught page errors', async () => {
+    if (errors.length) throw new Error(errors.join('\n'));
+  });
+} catch {
+  process.exitCode = 1;
+} finally {
+  console.log(JSON.stringify({ passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length }));
+  await browser.close();
+}

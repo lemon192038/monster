@@ -67,6 +67,7 @@ export type ServerMsg =
   | { t: 'chat'; channel: 'area' | 'private' | 'party' | 'system'; from: string; from_name: string; text: string; at: number }
   | { t: 'item_result'; command_id: string; ok: boolean; code?: string; message?: string; result?: unknown }
   | { t: 'pong'; at: number; server_now: number }
+  | { t: 'dungeon_prompt'; dungeon_id: string; name: string; floor_count: number; highest_floor: number; can_start_from_highest: boolean }
   | { t: 'kicked'; reason: string };
 
 // SocialHub

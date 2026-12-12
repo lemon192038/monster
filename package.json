@@ -10,10 +10,10 @@
   "scripts": {
     "typecheck": "tsc -p packages/shared && tsc -p apps/worker && tsc -p apps/client && tsc -p scripts",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "vitest run packages apps",
     "test:unit": "vitest run packages",
     "test:integration": "vitest run tests/integration",
-    "test:e2e": "node scripts/e2e.mjs",
+    "test:e2e": "node tests/e2e/play.mjs",
     "build": "npm run build -w apps/client && npm run build -w apps/worker",
     "local:start": "bash scripts/local/stack.sh start",
     "local:stop": "bash scripts/local/stack.sh stop",
