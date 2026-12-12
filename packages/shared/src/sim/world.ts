@@ -12,8 +12,9 @@ import {
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
 import { worldClock } from '../rules/conditions.ts';
+import { characterView } from '../rules/views.ts';
 import {
-  STAT_KEYS, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
+  STAT_KEYS, isActive, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
   type EventDef, type MovementTrait, type PointDef, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
 } from '../types.ts';
 
@@ -335,7 +336,8 @@ export class World {
         if (alive) this.trySkill(p, msg.slot);
         return;
       case 'item':
-        return this.itemUse(p, msg.item_id, msg.target ?? null, msg.command_id);
+        this.itemUse(p, msg.item_id, msg.target ?? null, msg.command_id);
+        return;
       case 'interact':
         if (alive) this.interact(p);
         return;
@@ -670,7 +672,7 @@ export class World {
       }
       if (d.type !== 'guaranteed' && this.rng() >= d.chance) continue;
       const qty = d.min + Math.floor(this.rng() * (d.max - d.min + 1));
-      if (!this.content.item.has(d.item_id) || qty <= 0) continue;
+      if (!this.content.item.has(d.item_id) || !isActive(this.content, 'item', d.item_id) || qty <= 0) continue;
       const id = uid('d');
       this.drops.set(id, { id, item_id: d.item_id, qty, x: e.x + (this.rng() - 0.5), y: e.y + (this.rng() - 0.5), expiresAt: this.now + this.cfg.world.world_drop_lifetime_sec * 1000, claimedBy: null });
     }
@@ -833,6 +835,7 @@ export class World {
     const d = this.duels.get(duelId);
     if (!d) return;
     this.duels.delete(duelId);
+    if (d.state === 'active') this.host.audit('duel_end', d.a, { duel_id: d.id, a: d.a, b: d.b, winner, reason, users: [this.players.get(d.a)?.userId ?? null, this.players.get(d.b)?.userId ?? null], winner_user: winner ? this.players.get(winner)?.userId ?? null : null });
     for (const id of [d.a, d.b]) {
       const pl = this.players.get(id);
       if (!pl) continue;
@@ -905,9 +908,9 @@ export class World {
   }
 
   // ------------------------------------------------------------ items & interactions
-  private itemUse(p: PlayerEnt, itemId: string, target: string | null, commandId: string) {
+  itemUse(p: PlayerEnt, itemId: string, target: string | null, commandId: string): unknown {
     const prev = p.st.recent_commands.find((c) => c.id === commandId);
-    if (prev) { this.host.send(p.id, { t: 'item_result', command_id: commandId, ok: true, result: prev.result }); return; }
+    if (prev) { this.host.send(p.id, { t: 'item_result', command_id: commandId, ok: true, result: prev.result }); return prev.result; }
     const def = this.content.item.get(itemId);
     if (!def) throw new GameError('NOT_FOUND');
     let result: unknown;
@@ -936,6 +939,7 @@ export class World {
     this.refreshDerived(p);
     this.host.markDirty(p.id, true);
     this.host.send(p.id, { t: 'item_result', command_id: commandId, ok: true, result });
+    return result;
   }
 
   private interact(p: PlayerEnt) {
@@ -1029,7 +1033,7 @@ export class World {
   // ------------------------------------------------------------ enemies
   private spawnEnemy(enemyId: string, x: number, y: number, sourceKey: string, eventId: string | null): EnemyEnt | null {
     const def = this.content.enemy.get(enemyId);
-    if (!def) return null;
+    if (!def || !isActive(this.content, 'enemy', enemyId)) return null;
     if (this.enemies.size >= this.cfg.world.max_enemies_per_instance && !sourceKey.startsWith('boss')) return null;
     const lvl = def.level_range[0] + Math.floor(this.rng() * (def.level_range[1] - def.level_range[0] + 1));
     const mul = 1 + ((lvl - def.level_range[0]) * def.stat_growth_percent) / 100;
@@ -1455,16 +1459,7 @@ export class World {
   }
 
   characterView(p: PlayerEnt) {
-    const { recent_commands: _rc, death_snapshot, ...rest } = p.st;
-    return {
-      ...rest,
-      dead_since: death_snapshot?.at ?? null,
-      stats: characterStats(p.st, this.content, this.cfg),
-      effective_stats: p.stats,
-      at_base: this.atBase(p),
-      in_combat: this.inCombat(p),
-      in_dungeon: this.kind === 'dungeon',
-    };
+    return characterView(p.st, this.content, this.cfg, { atBase: this.atBase(p), inCombat: this.inCombat(p), inDungeon: this.kind === 'dungeon', effective: p.stats });
   }
 
   welcome(p: PlayerEnt): ServerMsg {

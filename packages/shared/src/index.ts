@@ -9,5 +9,6 @@ export * from './rules/conditions.ts';
 export * from './rules/character.ts';
 export * from './rules/account.ts';
 export * from './rules/combat.ts';
+export * from './rules/views.ts';
 export * from './content/validate.ts';
 export * from './sim/world.ts';

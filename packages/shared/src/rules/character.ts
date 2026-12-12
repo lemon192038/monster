@@ -2,7 +2,7 @@
 import type { GameConfig } from '../config.ts';
 import { fail } from '../errors.ts';
 import {
-  STAT_KEYS, type AccountRecords, type CharacterState, type ContentBundle, type LearnedSkill, type SkillAcquisition,
+  STAT_KEYS, isActive, type AccountRecords, type CharacterState, type ContentBundle, type LearnedSkill, type SkillAcquisition,
   type SpeciesDef, type StatKey, type Stats,
 } from '../types.ts';
 import { characterStats, correctCurrent, expToNext, zeroStats } from './stats.ts';
@@ -251,7 +251,7 @@ export function evolutionCandidates(state: CharacterState, account: AccountRecor
   for (const ev of ctx.content.evolution.values()) {
     if (ev.from_species_id !== state.species_id) continue;
     const to = ctx.content.species.get(ev.to_species_id);
-    if (!to) continue;
+    if (!to || !isActive(ctx.content, 'evolution', ev.evolution_id) || !isActive(ctx.content, 'species', to.species_id)) continue;
     const g = ev.condition_group;
     if (!evaluateGroup(g, cc)) continue;
     if (g.is_hidden && !account.discovered_evolutions.includes(g.discovery_key ?? ev.evolution_id)) continue;
@@ -354,6 +354,7 @@ export function learnableSkills(state: CharacterState, ctx: Pick<RuleCtx, 'conte
   return [...ctx.content.skill.values()].filter(
     (s) =>
       s.sp_cost !== null &&
+      isActive(ctx.content, 'skill', s.skill_id) &&
       s.acquisition_methods.includes('sp') &&
       !state.skills[s.skill_id] &&
       state.level >= s.min_level &&
@@ -417,7 +418,7 @@ export function synthesize(state: CharacterState, input: { skill_ids: unknown; r
   if (!item || item.effect_type !== 'recipe' || !item.effect_value.recipe_id) fail('VALIDATION_ERROR', 'レシピを選択してください');
   if ((state.inventory[item.item_id] ?? 0) < 1) fail('INSUFFICIENT_ITEM');
   const recipe = ctx.content.recipe.get(item.effect_value.recipe_id);
-  if (!recipe) fail('TEMPORARY_UNAVAILABLE');
+  if (!recipe || !isActive(ctx.content, 'recipe', recipe.recipe_id)) fail('TEMPORARY_UNAVAILABLE');
   const hasDup = new Set(list).size !== list.length;
   const ok =
     (!hasDup || recipe.allow_duplicate_ingredient) &&

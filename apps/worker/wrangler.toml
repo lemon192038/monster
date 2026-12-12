@@ -1,0 +1,38 @@
+# Cloudflare Worker: API + Durable Objects + static client (built into ../client/dist).
+# Secrets are NOT stored here. Set them with `wrangler secret put` (see README / .env.example).
+name = "monster-game"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "../client/dist"
+binding = "STATIC"
+
+[vars]
+ENVIRONMENT = "production"
+# Comma separated origins allowed for CORS (same-origin requests need no entry)
+ALLOWED_ORIGINS = ""
+# Public values from your Supabase project (Project Settings > API). Not secrets.
+SUPABASE_URL = ""
+SUPABASE_ANON_KEY = ""
+
+[[durable_objects.bindings]]
+name = "AREA"
+class_name = "AreaRoom"
+
+[[durable_objects.bindings]]
+name = "SOCIAL"
+class_name = "SocialHub"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["AreaRoom", "SocialHub"]
+
+[[r2_buckets]]
+binding = "ASSETS_BUCKET"
+bucket_name = "monster-assets"
+preview_bucket_name = "monster-assets-dev"
+
+[observability]
+enabled = true

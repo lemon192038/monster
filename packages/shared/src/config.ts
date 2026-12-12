@@ -100,6 +100,8 @@ export interface TunableConfig {
     chat_rate_per_minute: number;
     chat_retention_days: number;
     away_after_sec: number;
+    profile_image_max_bytes: number;
+    profile_image_max_dimension: number;
   };
   security: {
     command_rate_per_minute: number;
@@ -188,7 +190,7 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     nameplate_radius: 6,
     base_only_actions: ['evolve', 'grade_down', 'respec', 'learn', 'synthesize', 'equip', 'manual_save'],
   },
-  social: { chat_max_length: 200, chat_rate_per_minute: 20, chat_retention_days: 14, away_after_sec: 180 },
+  social: { chat_max_length: 200, chat_rate_per_minute: 20, chat_retention_days: 14, away_after_sec: 180, profile_image_max_bytes: 524288, profile_image_max_dimension: 1024 },
   security: { command_rate_per_minute: 120, max_move_tolerance: 1.25 },
   client: { minimum_client_version: '1.0.0', maintenance: false, maintenance_message: '', terms_version: '1' },
   grade_down: { skill_retention: 'sp_synthesis' },

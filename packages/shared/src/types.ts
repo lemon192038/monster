@@ -419,6 +419,12 @@ export interface ContentBundle {
   decoration: Map<string, DecorationDef>;
   event: Map<string, EventDef>;
   revision: number;
+  /** kind:id of disabled records: kept for existing holdings, excluded from new spawns/acquisition (§30). */
+  disabled: Set<string>;
+}
+
+export function isActive(content: ContentBundle, kind: ContentKind, id: string): boolean {
+  return !content.disabled.has(`${kind}:${id}`);
 }
 
 export const ID_FIELD: Record<ContentKind, string> = {

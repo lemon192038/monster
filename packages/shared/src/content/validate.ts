@@ -251,7 +251,7 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
   const errors: Issue[] = [];
   const warnings: Issue[] = [];
   const key = (k: string, id: string) => `${k}:${id}`;
-  const live = (r: ContentRecord) => r.status === 'published' || publishingIds.has(key(r.kind, r.id));
+  const live = (r: ContentRecord) => r.status === 'published' || r.status === 'disabled' || publishingIds.has(key(r.kind, r.id));
   const byKind = new Map<ContentKind, Map<string, Obj>>();
   for (const k of CONTENT_KINDS) byKind.set(k, new Map());
   const seen = new Set<string>();
@@ -399,10 +399,11 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
 
 /** Build a typed bundle from published records. */
 export function buildBundle(records: ContentRecord[], revision: number): ContentBundle {
-  const b = { revision } as ContentBundle;
+  const b = { revision, disabled: new Set<string>() } as ContentBundle;
   for (const k of CONTENT_KINDS) (b as unknown as Record<string, Map<string, unknown>>)[k] = new Map();
   for (const r of records) {
-    if (r.status !== 'published') continue;
+    if (r.status === 'disabled' && r.kind !== 'event') b.disabled.add(`${r.kind}:${r.id}`);
+    else if (r.status !== 'published') continue;
     (b as unknown as Record<string, Map<string, unknown>>)[r.kind]!.set(r.id, r.data);
   }
   return b;
