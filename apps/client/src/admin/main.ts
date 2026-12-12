@@ -31,8 +31,8 @@ function loginView(err = '') {
 
 type Tab = [string, string, (el: HTMLElement) => Promise<void>];
 function shell() {
-  const tabs: Tab[] = [['content', 'コンテンツ', contentTab], ['import', 'インポート', importTab], ['config', '設定値', configTab], ['audit', '監査ログ', auditTab], ['assets', 'アセット', assetsTab], ['images', 'プロフィール画像', imagesTab], ['roles', '権限', rolesTab], ['stats', '稼働状況', statsTab]];
-  const visible = tabs.filter(([id]) => (id === 'audit' ? can('audit.read') : id === 'images' ? can('moderation') : id === 'roles' ? can('roles') : id === 'import' ? can('content.write') : true));
+  const tabs: Tab[] = [['content', 'コンテンツ', contentTab], ['import', 'インポート', importTab], ['config', '設定値', configTab], ['audit', '監査ログ', auditTab], ['assets', 'アセット', assetsTab], ['images', 'プロフィール画像', imagesTab], ['roles', '権限', rolesTab], ['recovery', '復旧', recoveryTab], ['stats', '稼働状況', statsTab]];
+  const visible = tabs.filter(([id]) => (id === 'audit' ? can('audit.read') : id === 'images' ? can('moderation') : id === 'roles' ? can('roles') : id === 'recovery' ? can('recovery') : id === 'import' ? can('content.write') : true));
   let cur = visible[0]![0];
   const bar = h('div', { class: 'tabs grow' });
   const body = h('div', { class: 'admin-body' });
@@ -227,6 +227,45 @@ async function auditTab(el: HTMLElement) {
   go.onclick = busy(go, load);
   mount(el, h('div', { class: 'row' }, action, target, from, to, go), h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, '日時'), h('th', null, '操作'), h('th', null, '対象'), h('th', null, '実行者'), h('th', null, '結果'), h('th', null, '詳細'))), list)));
   await load();
+}
+
+// ---------------- recovery (save snapshots) ----------------
+const SNAP_REASON: Record<string, string> = { evolution: '進化', death: '死亡', life_state: '生存状態の変化', periodic: '定期' };
+async function recoveryTab(el: HTMLElement) {
+  const term = h('input', { placeholder: 'キャラクターIDまたは名前' });
+  const found = h('tbody');
+  const snaps = h('div');
+  const showSnaps = async (ch: any) => {
+    const r = await api<{ items: any[] }>('GET', `/admin/characters/${ch.character_id}/snapshots`);
+    mount(snaps, h('h3', null, `${ch.name} のスナップショット`),
+      h('p', { class: 'muted' }, '復旧・調査用です。死亡確定より前の状態には戻せません。プレイ中のキャラクターは切断後に復元してください。'),
+      r.items.length ? h('table', null, h('thead', null, h('tr', null, h('th', null, '日時'), h('th', null, '理由'), h('th', null, '種族'), h('th', null, 'Lv'), h('th', null, '版'), h('th', null, '死亡数'), h('th', null, ''))),
+        h('tbody', null, r.items.map((x) => {
+          const b = h('button', { class: 'small' }, '復元');
+          b.onclick = busy(b, async () => {
+            const reason = h('input', { placeholder: '理由（必須・監査ログに残ります）' });
+            if (!(await confirmDialog('スナップショットを復元', h('div', null, h('p', null, `${fmtTime(x.created_at)} の状態を新しい版として保存します。`), reason), '復元する'))) return;
+            await api('POST', `/admin/snapshots/${x.snapshot_id}/restore`, { reason: reason.value });
+            toast('復元しました');
+            await showSnaps(ch);
+          });
+          return h('tr', null, h('td', null, fmtTime(x.created_at)), h('td', null, SNAP_REASON[x.reason] ?? x.reason), h('td', null, x.species_name ?? ''), h('td', null, String(x.level ?? '')), h('td', null, String(x.character_version ?? '')), h('td', null, String(x.deaths)), h('td', null, b));
+        }))) : h('p', null, 'スナップショットはまだありません'));
+  };
+  const go = h('button', { class: 'primary' }, '検索');
+  go.onclick = busy(go, async () => {
+    const r = await api<{ items: any[] }>('GET', `/admin/characters?q=${encodeURIComponent(term.value.trim())}`);
+    mount(found, r.items.map((ch) => {
+      const b = h('button', { class: 'small' }, '表示');
+      b.onclick = busy(b, () => showSnaps(ch));
+      return h('tr', null, h('td', null, ch.name), h('td', null, ch.species_name), h('td', null, String(ch.level)), h('td', null, ch.life_state), h('td', null, fmtTime(ch.updated_at)), h('td', null, b));
+    }));
+    if (!r.items.length) toast('見つかりません', 'warn');
+  });
+  mount(el, h('div', { class: 'row' }, term, go),
+    h('div', { class: 'admin-cols' },
+      h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, '名前'), h('th', null, '種族'), h('th', null, 'Lv'), h('th', null, '状態'), h('th', null, '更新'), h('th', null, ''))), found)),
+      h('div', { class: 'scroll' }, snaps)));
 }
 
 // ---------------- assets ----------------

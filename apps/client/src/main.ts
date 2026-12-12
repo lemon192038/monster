@@ -2,12 +2,13 @@
 import { api, ApiError } from './api.ts';
 import { initAuth, currentSession } from './auth.ts';
 import { applyScales } from './settings.ts';
-import { h, mount } from './ui/dom.ts';
+import { h, mount, toast } from './ui/dom.ts';
+import { APP_VERSION } from '@monster/shared';
 import { showTitle } from './screens/title.ts';
 import { showCharacterSelect } from './screens/characters.ts';
 import { startGame } from './game/game.ts';
 
-export const CLIENT_VERSION = '1.0.0';
+export const CLIENT_VERSION = APP_VERSION;
 
 export interface Boot {
   maintenance: boolean; maintenance_message: string; update_required: boolean; minimum_client_version: string;
@@ -15,6 +16,7 @@ export interface Boot {
   body_colors: { color_id: string; display_name: string; hex: string }[];
   rules: { max_level: number; evolution_unlock_level: number; stat_points_per_level: number; skill_points_per_level: number; skill_slots: number; party_max_members: number; friend_limit: number; synthesis_min: number; synthesis_max: number; parry_input: string };
   chat_max_length: number; tick_hz: number; auth: { supabase_url: string; anon_key: string };
+  release: { app_version: string; api_version: string; schema_version: string; content_version: number; minimum_client_version: string; update_available: boolean };
 }
 export interface Me { user_id: string; registered: boolean; is_guest: boolean; terms_accepted?: boolean; account_status?: string; linked_methods: string[] }
 
@@ -56,6 +58,7 @@ export async function start() {
   }
   if (app.boot.maintenance) return fatal('メンテナンス中', app.boot.maintenance_message || 'しばらくお待ちください。');
   if (app.boot.update_required) return fatal('更新が必要です', 'ページを再読み込みして最新版を取得してください。');
+  if (app.boot.release?.update_available) toast('新しいバージョンがあります。再読み込みで更新できます。', 'info', 6000);
   initAuth(app.boot.auth.supabase_url, app.boot.auth.anon_key);
   const s = await currentSession();
   if (!s) return showTitle({ mode: 'start' });

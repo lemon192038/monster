@@ -392,3 +392,37 @@ describe('duels and concurrency over the live room', () => {
     expect(final.alloc.hp).toBe(7);
   });
 });
+
+describe('save snapshots', () => {
+  it('records snapshots on evolution/death, restores with integrity checks and never undoes a death', async () => {
+    const p = await player('復旧');
+    const id = p.character.id;
+    const adm = await emailUser();
+    await service('admins', { method: 'POST', body: JSON.stringify([{ user_id: adm.id, role: 'admin' }]) });
+    // general users cannot see or restore snapshots
+    expect((await api('GET', `/api/v1/admin/characters/${id}/snapshots`, p.token)).error?.code).toBe('FORBIDDEN');
+    await patchState(id, (s) => { s.level = 7; s.records.evolutions = (s.records.evolutions ?? 0) + 1; });
+    const list = await api('GET', `/api/v1/admin/characters/${id}/snapshots`, adm.token);
+    expect(list.ok, list.raw).toBe(true);
+    const evo = list.data.items.find((x: any) => x.reason === 'evolution');
+    expect(evo?.level).toBe(7);
+    const found = await api('GET', `/api/v1/admin/characters?q=${id}`, adm.token);
+    expect(found.data.items[0].character_id).toBe(id);
+    await patchState(id, (s) => { s.level = 9; });
+    expect((await api('POST', `/api/v1/admin/snapshots/${evo.snapshot_id}/restore`, adm.token, { reason: '' })).error?.code).toBe('VALIDATION_ERROR');
+    expect((await api('POST', '/api/v1/admin/snapshots/999999999/restore', adm.token, { reason: '調査' })).error?.code).toBe('NOT_FOUND');
+    const before = await current(p.token, id);
+    const rs = await api('POST', `/api/v1/admin/snapshots/${evo.snapshot_id}/restore`, adm.token, { reason: '不具合の復旧' });
+    expect(rs.ok, rs.raw).toBe(true);
+    const restored = await current(p.token, id);
+    expect(restored.level).toBe(7);
+    expect(restored.version).toBe(before.version + 1); // a new version, never a rewind
+    // after a death, older snapshots cannot be restored
+    await patchState(id, (s) => { s.records.deaths = (s.records.deaths ?? 0) + 1; });
+    const denied = await api('POST', `/api/v1/admin/snapshots/${evo.snapshot_id}/restore`, adm.token, { reason: '死亡取り消し' });
+    expect(denied.error?.code).toBe('CONFLICT');
+    // tampering is detected
+    await service(`save_snapshots?id=eq.${evo.snapshot_id}`, { method: 'PATCH', body: JSON.stringify({ deaths: 99, snapshot_hash: 'x' }) });
+    expect((await api('POST', `/api/v1/admin/snapshots/${evo.snapshot_id}/restore`, adm.token, { reason: '改ざん' })).error?.code).toBe('CONFLICT');
+  });
+});

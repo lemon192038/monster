@@ -7,15 +7,15 @@ import {
 import { q } from '../db.ts';
 import { loadGame } from '../game.ts';
 import { audit } from '../repo.ts';
-import { hubCall, type Ctx, type Router } from '../ctx.ts';
+import { hubCall, liveRoomOf, type Ctx, type Router } from '../ctx.ts';
 import { uuid } from '../http.ts';
 
-export type Permission = 'content.read' | 'content.write' | 'content.publish' | 'config.write' | 'assets.write' | 'moderation' | 'audit.read' | 'roles';
+export type Permission = 'content.read' | 'content.write' | 'content.publish' | 'config.write' | 'assets.write' | 'moderation' | 'audit.read' | 'roles' | 'recovery';
 const ROLE_PERMS: Record<string, Permission[]> = {
   editor: ['content.read', 'content.write', 'assets.write'],
   reviewer: ['content.read', 'content.publish', 'moderation', 'audit.read'],
-  admin: ['content.read', 'content.write', 'content.publish', 'config.write', 'assets.write', 'moderation', 'audit.read'],
-  owner: ['content.read', 'content.write', 'content.publish', 'config.write', 'assets.write', 'moderation', 'audit.read', 'roles'],
+  admin: ['content.read', 'content.write', 'content.publish', 'config.write', 'assets.write', 'moderation', 'audit.read', 'recovery'],
+  owner: ['content.read', 'content.write', 'content.publish', 'config.write', 'assets.write', 'moderation', 'audit.read', 'roles', 'recovery'],
 };
 
 export async function adminRole(c: Ctx): Promise<{ id: string; role: string } | null> {
@@ -352,5 +352,45 @@ export function registerAdminRoutes(r: Router) {
     const counts: Record<string, number> = {};
     for (const k of CONTENT_KINDS) counts[k] = (game.content[k] as Map<string, unknown>).size;
     return { live, content_revision: game.revision, config_version: game.configVersion, published_counts: counts };
+  });
+
+  // ---- save snapshots (recovery / investigation; never used to undo a confirmed death) ----
+  r.add('GET', '/api/v1/admin/characters', async (c) => {
+    await requireRole(c, 'recovery');
+    const term = String(c.url.searchParams.get('q') ?? '').trim().slice(0, 40);
+    if (!term) throw new GameError('VALIDATION_ERROR', '検索語を入力してください');
+    const isId = /^[0-9a-f-]{36}$/i.test(term);
+    const filter = isId ? `character_id=eq.${q(term)}` : `name=ilike.${q(`*${term.replace(/[*%,()\\]/g, '')}*`)}`;
+    const rows = await c.db.select<{ character_id: string; owner_user_id: string; name: string; species_id: string; level: number; life_state: string; updated_at: string }>(
+      'characters', `${filter}&deleted_at=is.null&select=character_id,owner_user_id,name,species_id,level,life_state,updated_at&order=updated_at.desc&limit=20`);
+    const game = await loadGame(c.db);
+    return { items: rows.map((r) => ({ ...r, species_name: game.content.species.get(r.species_id)?.display_name ?? r.species_id })) };
+  });
+
+  r.add('GET', '/api/v1/admin/characters/:id/snapshots', async (c) => {
+    await requireRole(c, 'recovery');
+    const id = uuid(c.params.id, 'キャラクター');
+    const rows = await c.db.select<{ id: number; reason: string; character_version: number | null; schema_version: number; deaths: number; snapshot_hash: string | null; created_at: string; state: { level?: number; species_id?: string } }>(
+      'save_snapshots', `character_id=eq.${q(id)}&select=id,reason,character_version,schema_version,deaths,snapshot_hash,created_at,state->level,state->species_id&order=created_at.desc&limit=30`);
+    const game = await loadGame(c.db);
+    return {
+      items: rows.map((r: any) => ({
+        snapshot_id: r.id, reason: r.reason, character_version: r.character_version, schema_version: r.schema_version, deaths: r.deaths,
+        snapshot_hash: r.snapshot_hash, created_at: r.created_at, level: r.level ?? null, species_name: game.content.species.get(r.species_id)?.display_name ?? r.species_id ?? null,
+      })),
+    };
+  });
+
+  r.add('POST', '/api/v1/admin/snapshots/:sid/restore', async (c) => {
+    const actor = await requireRole(c, 'recovery');
+    const sid = Number(c.params.sid);
+    if (!Number.isSafeInteger(sid) || sid < 1) throw new GameError('NOT_FOUND');
+    const b = await c.body();
+    const reason = typeof b.reason === 'string' ? b.reason.trim() : '';
+    if (reason.length < 2 || reason.length > 200) throw new GameError('VALIDATION_ERROR', '理由を2〜200文字で入力してください');
+    const snap = await c.db.one<{ character_id: string }>('save_snapshots', `id=eq.${sid}&select=character_id`);
+    if (!snap) throw new GameError('NOT_FOUND');
+    if (await liveRoomOf(c.db, snap.character_id)) throw new GameError('CONFLICT', 'プレイ中のキャラクターは復元できません。切断後に再実行してください');
+    return c.db.rpc('restore_snapshot', { p_snapshot_id: sid, p_actor: actor, p_reason: reason });
   });
 }

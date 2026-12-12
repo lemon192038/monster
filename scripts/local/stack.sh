@@ -64,6 +64,13 @@ start() {
     wait_port 54321
   fi
   node "$ROOT/scripts/local/keys.mjs" > "$L/keys.env"
+  if [ ! -f "$ROOT/apps/worker/.dev.vars" ]; then
+    { grep -E '^SUPABASE_(URL|ANON_KEY|SERVICE_ROLE_KEY|JWT_SECRET)=' "$L/keys.env"
+      echo "TICKET_SECRET=$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
+      echo "ALLOWED_ORIGINS=*"
+      echo "ENVIRONMENT=local"; } > "$ROOT/apps/worker/.dev.vars"
+    echo "wrote apps/worker/.dev.vars (local only, gitignored)"
+  fi
   echo "local stack ready: gateway http://127.0.0.1:54321  db postgres://postgres@127.0.0.1:$PGPORT/postgres  keys in .local/keys.env"
 }
 

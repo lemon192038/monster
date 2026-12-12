@@ -1,4 +1,5 @@
 // Game screen: world canvas + HUD + input + room/hub connections + background/rotation/reconnect handling.
+import { maybeShowFirstHelp } from '../ui/help.ts';
 import type { Dir4, HubServerMsg, PoiSnap, ServerMsg } from '@monster/shared';
 import { api } from '../api.ts';
 import { app } from '../main.ts';
@@ -126,6 +127,7 @@ export async function startGame(characterId: string) {
         areaName.textContent = m.dungeon ? `${m.dungeon.name} ${m.dungeon.floor}階 / 最高${m.dungeon.highest_floor}階` : m.region_name;
         audio.playBgm(m.bgm ?? m.region_id);
         audio.ambient(m.kind === 'dungeon' ? 'cave' : 'field');
+        void maybeShowFirstHelp();
         break;
       case 's':
         renderer.pushSnap(m);

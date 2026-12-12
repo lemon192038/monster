@@ -49,6 +49,17 @@ try {
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${OUT}/e2e-world.png` });
   });
+  await step('first-time help is optional, shows controls and glossary, then closes', async () => {
+    const hint = page.getByRole('dialog').filter({ hasText: 'はじめに' });
+    await hint.waitFor({ timeout: 8000 });
+    await hint.getByRole('button', { name: '詳しく見る' }).tap();
+    const help = page.getByRole('dialog').filter({ hasText: '操作説明・用語集' });
+    await help.getByText('パリィ').first().waitFor();
+    const txt = await help.textContent();
+    if (txt.includes('粘液生命')) throw new Error('help leaked an undiscovered species');
+    await help.getByRole('button', { name: '閉じる' }).tap();
+    if (await page.getByRole('dialog').count()) throw new Error('help dialog did not close');
+  });
   await step('virtual stick moves the character (server confirmed)', async () => {
     await page.waitForFunction(() => !!window.__G?.snap, null, { timeout: 15000 });
     await page.waitForTimeout(500);
@@ -82,6 +93,8 @@ try {
     if (body.includes('粘液生命') || body.includes('???')) throw new Error('undiscovered species leaked in bestiary');
     await page.locator('#menu-tabs button', { hasText: '設定' }).tap();
     await page.screenshot({ path: `${OUT}/e2e-settings.png` });
+    await page.getByRole('button', { name: '操作説明・用語集' }).tap();
+    await page.locator('.modal').getByRole('button', { name: '閉じる' }).tap();
     await page.getByRole('button', { name: '閉じる' }).tap();
   });
   await step('rotation to portrait keeps controls usable', async () => {

@@ -1,5 +1,6 @@
 // Settings: 4 volume channels, HUD (size/visibility), controls size, display; account linking, character switch,
 // data export, account deletion.
+import { openHelp } from '../ui/help.ts';
 import { api } from '../api.ts';
 import { signOut } from '../auth.ts';
 import { app } from '../main.ts';
@@ -55,7 +56,7 @@ export function renderSettings(el: HTMLElement) {
       toggle('ミニマップ', settings.showMinimap, (v) => { settings.showMinimap = v; saveSettings(); }),
       toggle('チャット欄', settings.showChat, (v) => { settings.showChat = v; saveSettings(); }),
       toggle('近くのプレイヤー名', settings.showNames, (v) => { settings.showNames = v; saveSettings(); }),
-      h('p', { class: 'muted' }, '操作: 移動 WASD/矢印、攻撃 J/Space（押し続けで連続）、回避 K/Shift、スキル 1〜4、調べる E、メニュー M、チャット Enter。パリィは攻撃入力のタイミングで発生します。')),
+      h('button', { on: { click: () => void openHelp() } }, '操作説明・用語集')),
     h('div', null,
       h('h3', null, 'アカウント'),
       h('p', { class: 'muted' }, app.me?.is_guest ? 'ゲストで遊んでいます。' : 'アカウント連携済みです。'),

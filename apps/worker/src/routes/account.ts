@@ -1,6 +1,6 @@
 // Account, guest start/linking, terms, profile, bestiary, export/delete (§3, §25, §45, §120).
 import { applyAccountCommand } from '../commands.ts';
-import { bestiaryEntry, isActive, GameError, FIXED_RULES, type CharacterState } from '@monster/shared';
+import { bestiaryEntry, isActive, GameError, FIXED_RULES, APP_VERSION, API_VERSION, SCHEMA_VERSION, type CharacterState } from '@monster/shared';
 import { q } from '../db.ts';
 import { loadGame } from '../game.ts';
 import { loadAccount, mutateAccount, normalizeAccount, requireAccount, audit } from '../repo.ts';
@@ -49,6 +49,11 @@ export function registerAccountRoutes(r: Router) {
       // public Supabase values (anon key is designed to be public; RLS + server checks protect data)
       auth: { supabase_url: c.env.SUPABASE_PUBLIC_URL || c.env.SUPABASE_URL, anon_key: c.env.SUPABASE_ANON_KEY },
       tick_hz: game.cfg.combat.tick_hz,
+      release: {
+        app_version: APP_VERSION, api_version: API_VERSION, schema_version: SCHEMA_VERSION, content_version: game.revision,
+        minimum_client_version: game.cfg.client.minimum_client_version,
+        update_available: CLIENT_VERSION_RE.test(v) && cmpVersion(v, APP_VERSION) < 0,
+      },
     };
   });
 

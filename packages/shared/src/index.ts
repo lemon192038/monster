@@ -12,3 +12,4 @@ export * from './rules/combat.ts';
 export * from './rules/views.ts';
 export * from './content/validate.ts';
 export * from './sim/world.ts';
+export * from './release.ts';

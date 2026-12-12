@@ -23,6 +23,10 @@ export class Db {
       if (/VERSION_CONFLICT/.test(msg)) throw new GameError('VERSION_CONFLICT');
       if (/CHARACTER_LIMIT/.test(msg)) throw new GameError('CONFLICT', '作成できるキャラクター数の上限です');
       if (/FRIEND_LIMIT/.test(msg)) throw new GameError('CONFLICT', 'フレンド数が上限(100人)です');
+      if (/SNAPSHOT_CORRUPT/.test(msg)) throw new GameError('CONFLICT', 'スナップショットの整合性検査に失敗しました');
+      if (/SNAPSHOT_SCHEMA/.test(msg)) throw new GameError('CONFLICT', 'スナップショットのスキーマ版が現在と異なります');
+      if (/SNAPSHOT_BEFORE_DEATH/.test(msg)) throw new GameError('CONFLICT', '死亡確定より前のスナップショットには戻せません');
+      if (/\bVALIDATION_ERROR\b/.test(msg)) throw new GameError('VALIDATION_ERROR');
       if (/\bNOT_FOUND\b/.test(msg)) throw new GameError('NOT_FOUND');
       if (/\bFORBIDDEN\b/.test(msg)) throw new GameError('FORBIDDEN');
       if (/\bCONFLICT\b/.test(msg) || res.status === 409) throw new GameError('CONFLICT');
