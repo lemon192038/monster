@@ -69,9 +69,9 @@ export function registerAccountRoutes(r: Router) {
   // This endpoint registers the account row idempotently (same user => same account), with IP rate limiting.
   r.add('POST', '/api/v1/guest/start', async (c) => {
     const user = await c.user();
-    await rateLimit(c, 'guest_start', clientIp(c.req), 20, 3600);
-    const b = await c.body();
     const game = await loadGame(c.db);
+    await rateLimit(c, 'guest_start', clientIp(c.req), game.cfg.security.guest_start_per_ip_per_hour, 3600);
+    const b = await c.body();
     if (b.accept_terms_version !== undefined && b.accept_terms_version !== game.cfg.client.terms_version) throw new GameError('VALIDATION_ERROR', '利用規約が更新されています。再度確認してください');
     await c.db.insert('accounts', [{ auth_user_id: user.id, is_guest: user.isAnonymous, records: normalizeAccount(null), ...(b.accept_terms_version ? { terms_version: b.accept_terms_version } : {}) }], { upsert: true, onConflict: 'auth_user_id', ignoreDuplicates: true });
     await c.db.update('accounts', `auth_user_id=eq.${q(user.id)}`, { last_login_at: new Date().toISOString(), ...(b.accept_terms_version ? { terms_version: b.accept_terms_version } : {}) });

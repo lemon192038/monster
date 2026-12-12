@@ -106,6 +106,7 @@ export interface TunableConfig {
   security: {
     command_rate_per_minute: number;
     max_move_tolerance: number;
+    guest_start_per_ip_per_hour: number;
   };
   client: {
     minimum_client_version: string;
@@ -191,7 +192,7 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     base_only_actions: ['evolve', 'grade_down', 'respec', 'learn', 'synthesize', 'equip', 'manual_save'],
   },
   social: { chat_max_length: 200, chat_rate_per_minute: 20, chat_retention_days: 14, away_after_sec: 180, profile_image_max_bytes: 524288, profile_image_max_dimension: 1024 },
-  security: { command_rate_per_minute: 120, max_move_tolerance: 1.25 },
+  security: { command_rate_per_minute: 120, max_move_tolerance: 1.25, guest_start_per_ip_per_hour: 30 },
   client: { minimum_client_version: '1.0.0', maintenance: false, maintenance_message: '', terms_version: '1' },
   grade_down: { skill_retention: 'sp_synthesis' },
 };

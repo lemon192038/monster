@@ -20,8 +20,8 @@
     "local:reset": "bash scripts/local/stack.sh reset",
     "db:migrate": "node scripts/migrate.mjs",
     "db:dry-run": "node scripts/migrate.mjs --dry-run",
-    "content:validate": "node --experimental-strip-types scripts/content.ts validate",
-    "content:import": "node --experimental-strip-types scripts/content.ts import",
+    "content:validate": "tsx scripts/content.ts validate",
+    "content:import": "tsx scripts/content.ts import",
     "dev:worker": "npm run dev -w apps/worker",
     "dev:client": "npm run dev -w apps/client"
   },
@@ -32,6 +32,7 @@
     "eslint": "^9.39.5",
     "globals": "^17.15.0",
     "pg": "^8.23.1",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^2.1.9"

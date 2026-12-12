@@ -1,0 +1,332 @@
+// End-to-end API + WebSocket tests against `wrangler dev` and the local Supabase-compatible stack.
+// Run: npm run local:start && npm run dev:worker (separate shell) && npm run test:integration
+import { beforeAll, describe, expect, it } from 'vitest';
+import { api, anonUser, cid, connectHub, connectRoom, emailUser, player, service, sleep } from './helpers.ts';
+
+async function patchState(characterId: string, fn: (s: any) => void) {
+  const [row] = await service<any[]>(`characters?character_id=eq.${characterId}&select=state,row_version`);
+  fn(row.state);
+  row.state.version += 1;
+  await service('rpc/commit_character', { method: 'POST', body: JSON.stringify({ p_id: characterId, p_row_version: row.row_version, p_state: row.state, p_audit: null }) });
+  return row.state.version as number;
+}
+
+async function current(token: string, id: string) {
+  const r = await api('GET', `/api/v1/characters/${id}`, token);
+  expect(r.ok).toBe(true);
+  return r.data.character;
+}
+
+beforeAll(async () => {
+  const h = await api('GET', '/api/v1/health');
+  if (!h.ok || h.data.db !== 'ok') throw new Error('Worker/stack not running: start `npm run local:start` and `npm run dev:worker`');
+  // all test players come from one IP: raise the per-IP guest limit through the normal versioned config path
+  const [cur] = await service<any[]>('game_config?select=version,data&order=version.desc&limit=1');
+  if (cur.data?.security?.guest_start_per_ip_per_hour !== 100000) {
+    await service('rpc/config_update', { method: 'POST', body: JSON.stringify({ p_expected_version: cur.version, p_data: { ...cur.data, security: { ...(cur.data?.security ?? {}), guest_start_per_ip_per_hour: 100000 } }, p_actor: null, p_reason: 'integration test' }) });
+    await sleep(5500); // Worker config cache
+  }
+});
+
+describe('auth & accounts', () => {
+  it('rejects missing and invalid tokens', async () => {
+    expect((await api('GET', '/api/v1/characters')).error?.code).toBe('AUTH_REQUIRED');
+    expect((await api('GET', '/api/v1/characters', 'garbage.token.value')).error?.code).toBe('AUTH_INVALID');
+  });
+
+  it('guest start is idempotent and account/me hides secrets', async () => {
+    const u = await anonUser();
+    const a = await api('POST', '/api/v1/guest/start', u.token, {});
+    const b = await api('POST', '/api/v1/guest/start', u.token, {});
+    expect(a.ok && b.ok).toBe(true);
+    expect(a.data.user_id).toBe(b.data.user_id);
+    const me = await api('GET', '/api/v1/account/me', u.token);
+    expect(me.data.is_guest).toBe(true);
+    expect(me.raw).not.toMatch(/service|secret|password/i);
+  });
+
+  it('boot exposes no species or undiscovered data', async () => {
+    const b = await api('GET', '/api/v1/boot');
+    expect(b.data.body_colors.length).toBeGreaterThan(0);
+    expect(b.raw).not.toContain('粘液生命');
+    expect(b.raw).not.toContain('slime_04');
+  });
+});
+
+describe('characters', () => {
+  it('creates from the fixed start species only, idempotently', async () => {
+    const u = await anonUser();
+    await api('POST', '/api/v1/guest/start', u.token, {});
+    const color = (await api('GET', '/api/v1/boot')).data.body_colors[0].color_id;
+    const bad = await api('POST', '/api/v1/characters', u.token, { name: 'A', color_id: color, species_id: 'slime_04', command_id: cid() });
+    expect(bad.error?.code).toBe('VALIDATION_ERROR');
+    expect((await api('POST', '/api/v1/characters', u.token, { name: 'A', color_id: 'nope', command_id: cid() })).error?.code).toBe('VALIDATION_ERROR');
+    expect((await api('POST', '/api/v1/characters', u.token, { name: '', color_id: color, command_id: cid() })).error?.code).toBe('VALIDATION_ERROR');
+    const command = cid();
+    const [x, y] = await Promise.all([
+      api('POST', '/api/v1/characters', u.token, { name: '同時', color_id: color, command_id: command }),
+      api('POST', '/api/v1/characters', u.token, { name: '同時', color_id: color, command_id: command }),
+    ]);
+    const ok = [x, y].filter((r) => r.ok);
+    expect(ok.length).toBeGreaterThanOrEqual(1);
+    const again = await api('POST', '/api/v1/characters', u.token, { name: '同時', color_id: color, command_id: command });
+    expect(again.data.character.id).toBe(ok[0]!.data.character.id);
+    expect(again.data.character.species_id).toBe('primordial_life');
+    expect(again.data.character.level).toBe(1);
+    const list = await api('GET', '/api/v1/characters', u.token);
+    expect(list.data.items.filter((i: any) => i.name === '同時').length).toBe(1);
+  });
+
+  it('hides other players characters as not found and rejects invalid ids', async () => {
+    const a = await player('甲');
+    const b = await anonUser();
+    await api('POST', '/api/v1/guest/start', b.token, {});
+    expect((await api('GET', `/api/v1/characters/${a.character.id}`, b.token)).error?.code).toBe('NOT_FOUND');
+    expect((await api('GET', '/api/v1/characters/not-a-uuid', a.token)).error?.code).toBe('NOT_FOUND');
+    const steal = await api('POST', `/api/v1/characters/${a.character.id}/allocate-stats`, b.token, { allocations: { hp: 1 }, expected_version: 1, command_id: cid() });
+    expect(steal.error?.code).toBe('NOT_FOUND');
+  });
+
+  it('validates allocation input, versions and idempotent replays', async () => {
+    const p = await player('配分');
+    const id = p.character.id;
+    const v = await patchState(id, (s) => { s.unspent_stat_points = 20; s.unspent_skill_points = 30; s.level = 3; });
+    const url = `/api/v1/characters/${id}/allocate-stats`;
+    expect((await api('POST', url, p.token, { allocations: { hp: -1 }, expected_version: v, command_id: cid() })).error?.code).toBe('VALIDATION_ERROR');
+    expect((await api('POST', url, p.token, { allocations: { hp: 1e12 }, expected_version: v, command_id: cid() })).ok).toBe(false);
+    expect((await api('POST', url, p.token, { allocations: { hp: 1.5 }, expected_version: v, command_id: cid() })).error?.code).toBe('VALIDATION_ERROR');
+    expect((await api('POST', url, p.token, { allocations: { charm: 1 }, expected_version: v, command_id: cid() })).error?.code).toBe('VALIDATION_ERROR');
+    expect((await api('POST', url, p.token, { allocations: { hp: 1 }, expected_version: v - 1, command_id: cid() })).error?.code).toBe('VERSION_CONFLICT');
+    const command = cid();
+    const ok1 = await api('POST', url, p.token, { allocations: { hp: 5, attack: 5 }, expected_version: v, command_id: command });
+    expect(ok1.ok).toBe(true);
+    const replay = await api('POST', url, p.token, { allocations: { hp: 5, attack: 5 }, expected_version: v, command_id: command });
+    expect(replay.data.replayed).toBe(true);
+    const ch = await current(p.token, id);
+    expect(ch.unspent_stat_points).toBe(10);
+    expect(ch.alloc.hp).toBe(5);
+  });
+
+  it('learns, equips, synthesizes (no consumption on failure) and respecs', async () => {
+    const p = await player('合成');
+    const id = p.character.id;
+    let v = await patchState(id, (s) => { s.level = 10; s.unspent_skill_points = 30; s.unspent_stat_points = 10; s.inventory = { item_recipe_steam: 1, item_respec: 1 }; });
+    for (const sk of ['skill_water_shot', 'skill_ember']) {
+      const r = await api('POST', `/api/v1/characters/${id}/skills/learn`, p.token, { skill_id: sk, expected_version: v, command_id: cid() });
+      expect(r.ok, r.raw).toBe(true);
+      v = r.data.character.version;
+    }
+    const recipes = await api('GET', `/api/v1/characters/${id}/recipes`, p.token);
+    expect(recipes.raw).not.toContain('skill_water_shot'); // ingredients are never revealed
+    const wrong = await api('POST', `/api/v1/characters/${id}/skills/synthesize`, p.token, { skill_ids: ['skill_water_shot', 'skill_pulse'], recipe_item_id: 'item_recipe_steam', expected_version: v, command_id: cid() });
+    expect(wrong.ok, wrong.raw).toBe(true);
+    expect(wrong.data.result).toEqual({ success: false }); // wrong answer: nothing consumed, nothing revealed
+    let ch = await current(p.token, id);
+    expect(ch.inventory.item_recipe_steam).toBe(1);
+    expect(ch.skills.skill_steam_burst).toBeUndefined();
+    v = ch.version;
+    const good = await api('POST', `/api/v1/characters/${id}/skills/synthesize`, p.token, { skill_ids: ['skill_ember', 'skill_water_shot'], recipe_item_id: 'item_recipe_steam', expected_version: v, command_id: cid() });
+    expect(good.ok, good.raw).toBe(true);
+    ch = good.data.character;
+    expect(ch.skills.skill_steam_burst.method).toBe('synthesis');
+    expect(ch.skills.skill_water_shot).toBeTruthy(); // ingredients are kept
+    v = ch.version;
+    const eq = await api('PUT', `/api/v1/characters/${id}/skills/equipment`, p.token, { slots: ['skill_steam_burst', 'skill_pulse', null, null], expected_version: v, command_id: cid() });
+    expect(eq.ok, eq.raw).toBe(true);
+    v = eq.data.character.version;
+    const dup = await api('PUT', `/api/v1/characters/${id}/skills/equipment`, p.token, { slots: ['skill_pulse', 'skill_pulse', null, null], expected_version: v, command_id: cid() });
+    expect(dup.error?.code).toBe('VALIDATION_ERROR');
+    const al = await api('POST', `/api/v1/characters/${id}/allocate-stats`, p.token, { allocations: { speed: 10 }, expected_version: v, command_id: cid() });
+    v = al.data.character.version;
+    const rs = await api('POST', `/api/v1/characters/${id}/respec`, p.token, { item_id: 'item_respec', expected_version: v, command_id: cid() });
+    expect(rs.ok, rs.raw).toBe(true);
+    expect(rs.data.character.unspent_stat_points).toBe(10);
+    expect(rs.data.character.inventory.item_respec ?? 0).toBe(0);
+    const rs2 = await api('POST', `/api/v1/characters/${id}/respec`, p.token, { item_id: 'item_respec', expected_version: rs.data.character.version, command_id: cid() });
+    expect(rs2.error?.code).toBe('INSUFFICIENT_ITEM');
+  });
+
+  it('evolves at Lv.50 with the required item: Lv.1, allocation reset, keeps SP/synthesis skills and other items', async () => {
+    const p = await player('進化');
+    const id = p.character.id;
+    const before = await api('GET', `/api/v1/characters/${id}/evolutions`, p.token);
+    expect(before.data.candidates).toEqual([]);
+    const v = await patchState(id, (s) => {
+      s.level = 50; s.alloc.attack = 100; s.unspent_skill_points = 3;
+      s.skills.skill_tackle = { method: 'sp', source_id: null, at: new Date().toISOString() };
+      s.skills.skill_mucus_guard = { method: 'event', source_id: 'test', at: new Date().toISOString() };
+      s.inventory = { item_cell_core: 1, item_herb_small: 4 };
+    });
+    const cands = await api('GET', `/api/v1/characters/${id}/evolutions`, p.token);
+    expect(cands.data.candidates.map((c: any) => c.species.species_id)).toEqual(['slime_03']);
+    expect(cands.raw).not.toContain('slime_04'); // unmet candidate never returned
+    const ev = await api('POST', `/api/v1/characters/${id}/evolve`, p.token, { to_species_id: 'slime_03', expected_version: v, command_id: cid() });
+    expect(ev.ok, ev.raw).toBe(true);
+    const ch = ev.data.character;
+    expect(ch.species_id).toBe('slime_03');
+    expect(ch.level).toBe(1);
+    expect(ch.alloc.attack).toBe(0);
+    expect(ch.skills.skill_tackle).toBeTruthy();
+    expect(ch.skills.skill_mucus_guard).toBeUndefined(); // non-SP/non-synthesis skills are not carried over
+    expect(ch.skills.skill_divide_strike.method).toBe('species'); // new species' own skill
+    expect(ch.skills.skill_pulse).toBeUndefined();
+    expect(ch.inventory.item_cell_core ?? 0).toBe(0);
+    expect(ch.inventory.item_herb_small).toBe(4);
+    const best = await api('GET', '/api/v1/bestiary/slime_03', p.token);
+    expect(best.ok).toBe(true);
+    const hist = await api('GET', `/api/v1/characters/${id}/evolution-history`, p.token);
+    expect(hist.data.history.length).toBe(2);
+  });
+
+  it('never leaks undiscovered species through the bestiary', async () => {
+    const p = await player('図鑑');
+    const list = await api('GET', '/api/v1/bestiary', p.token);
+    expect(list.data.items.map((i: any) => i.species_id)).toEqual(['primordial_life']);
+    const hidden = await api('GET', '/api/v1/bestiary/slime_04', p.token);
+    expect(hidden.status).toBe(404);
+    expect(hidden.raw).not.toContain('粘液生命');
+    const unknown = await api('GET', '/api/v1/bestiary/does_not_exist', p.token);
+    expect(unknown.error?.code).toBe(hidden.error?.code); // same answer for missing and undiscovered
+  });
+
+  it('combat/resolve is internal only', async () => {
+    const p = await player('内部');
+    expect((await api('POST', '/api/v1/combat/resolve', p.token, {})).error?.code).toBe('FORBIDDEN');
+  });
+});
+
+describe('realtime room', () => {
+  it('connects, moves on server authority, forwards HTTP commands to the room and reconnects', async () => {
+    const p = await player('接続');
+    const ws = await connectRoom(p.token, p.character.id);
+    const welcome = await ws.wait((m) => m.t === 'welcome');
+    expect(welcome.kind).toBe('field');
+    expect(welcome.region_id).toBe('grassland');
+    const s0 = await ws.wait((m) => m.t === 's');
+    ws.send({ t: 'move', dir: 'right', seq: 1 });
+    await sleep(700);
+    ws.send({ t: 'move', dir: null, seq: 2 });
+    await sleep(300);
+    const last = [...ws.msgs].reverse().find((m) => m.t === 's');
+    expect(last.you.x).toBeGreaterThan(s0.you.x);
+    // HTTP command while connected is applied by the room (single authority)
+    const ch = await current(p.token, p.character.id);
+    const r = await api('PATCH', `/api/v1/characters/${p.character.id}/pvp`, p.token, { enabled: true, expected_version: ch.version, command_id: cid() });
+    expect(r.ok, r.raw).toBe(true);
+    await ws.wait((m) => m.t === 'self' && m.character.pvp_enabled === true);
+    const mv = await api('POST', '/api/v1/world/move', p.token, { character_id: p.character.id, dir: 'teleport' });
+    expect(mv.error?.code).toBe('VALIDATION_ERROR');
+    // a second connection replaces the first
+    const ws2 = await connectRoom(p.token, p.character.id);
+    await ws.wait((m) => m.t === 'kicked');
+    await ws2.wait((m) => m.t === 's');
+    ws2.close();
+    await sleep(500);
+    const ws3 = await connectRoom(p.token, p.character.id);
+    const w3 = await ws3.wait((m) => m.t === 's');
+    expect(w3.you.x).toBeGreaterThan(s0.you.x); // position survived reconnect
+    ws3.close();
+  });
+
+  it('rejects forged or wrong-purpose tickets', async () => {
+    const p = await player('偽造');
+    const hubTicket = await api('POST', '/api/v1/ws-ticket', p.token, { purpose: 'hub' });
+    const base = (process.env.WORKER_URL ?? 'http://127.0.0.1:8787').replace(/^http/, 'ws');
+    for (const t of [hubTicket.data.ticket, 'forged.ticket', hubTicket.data.ticket.slice(0, -2) + 'xx']) {
+      const ws = new WebSocket(`${base}/api/v1/ws/room?ticket=${encodeURIComponent(t)}`);
+      const outcome = await new Promise<string>((res) => { ws.addEventListener('open', () => res('open')); ws.addEventListener('error', () => res('error')); });
+      expect(outcome).toBe('error');
+    }
+  });
+});
+
+describe('social', () => {
+  it('friend requests, acceptance, presence, private chat and blocking', async () => {
+    const a = await player('友A');
+    const b = await player('友B');
+    expect((await api('POST', '/api/v1/friends/requests', a.token, { target_user_id: a.id })).error?.code).toBe('VALIDATION_ERROR');
+    const req = await api('POST', '/api/v1/friends/requests', a.token, { target_user_id: b.id });
+    expect(req.ok, req.raw).toBe(true);
+    expect((await api('POST', '/api/v1/friends/requests', a.token, { target_user_id: b.id })).error?.code).toBe('CONFLICT');
+    expect((await api('POST', `/api/v1/friends/requests/${req.data.request_id}/accept`, a.token, {})).error?.code).toBe('NOT_FOUND'); // only the recipient
+    const acc = await api('POST', `/api/v1/friends/requests/${req.data.request_id}/accept`, b.token, {});
+    expect(acc.ok, acc.raw).toBe(true);
+    expect((await api('POST', `/api/v1/friends/requests/${req.data.request_id}/accept`, b.token, {})).error?.code).toBe('CONFLICT');
+    const fl = await api('GET', '/api/v1/friends', a.token);
+    expect(fl.data.friends.map((f: any) => f.user_id)).toEqual([b.id]);
+    expect(fl.raw).not.toMatch(/"x"|"y"|pos/);
+
+    const hubB = await connectHub(b.token);
+    const sent = await api('POST', '/api/v1/chat/messages', a.token, { channel: 'private', to_user_id: b.id, text: 'こんにちは' });
+    expect(sent.ok, sent.raw).toBe(true);
+    await hubB.wait((m) => m.t === 'chat' && m.text === 'こんにちは');
+    expect((await api('POST', '/api/v1/chat/messages', a.token, { channel: 'private', to_user_id: b.id, text: 'x'.repeat(201) })).error?.code).toBe('VALIDATION_ERROR');
+
+    const blk = await api('POST', '/api/v1/blocks', b.token, { target_user_id: a.id });
+    expect(blk.ok).toBe(true);
+    expect((await api('GET', '/api/v1/friends', a.token)).data.friends).toEqual([]);
+    expect((await api('POST', '/api/v1/chat/messages', a.token, { channel: 'private', to_user_id: b.id, text: 'まだ？' })).error?.code).toBe('FORBIDDEN');
+    expect((await api('POST', '/api/v1/friends/requests', a.token, { target_user_id: b.id })).error?.code).toBe('FORBIDDEN');
+    const search = await api('GET', `/api/v1/players/search?name=${encodeURIComponent('友')}`, b.token);
+    expect(search.data.items.map((i: any) => i.user_id)).not.toContain(a.id);
+    hubB.close();
+  });
+
+  it('parties hold at most 4 members and transfer leadership on leave', async () => {
+    const ps = await Promise.all([player('隊1'), player('隊2'), player('隊3'), player('隊4'), player('隊5')]);
+    const [l, ...rest] = ps;
+    const created = await api('POST', '/api/v1/parties', l!.token, {});
+    expect(created.ok, created.raw).toBe(true);
+    const pid = created.data.party.party_id;
+    for (const m of rest) {
+      const inv = await api('POST', `/api/v1/parties/${pid}/invite`, l!.token, { target_user_id: m.id });
+      if (m === rest[3]) { expect(inv.error?.code).toBe('CONFLICT'); continue; }
+      expect(inv.ok, inv.raw).toBe(true);
+      expect((await api('POST', `/api/v1/parties/${pid}/accept`, m.token, {})).ok).toBe(true);
+    }
+    const cur = await api('GET', '/api/v1/parties/current', rest[0]!.token);
+    expect(cur.data.party.members.length).toBe(4);
+    expect((await api('POST', `/api/v1/parties/${pid}/kick`, rest[0]!.token, { target_user_id: rest[1]!.id })).error?.code).toBe('FORBIDDEN');
+    expect((await api('POST', `/api/v1/parties/${pid}/leave`, l!.token, {})).ok).toBe(true);
+    const after = await api('GET', '/api/v1/parties/current', rest[0]!.token);
+    expect(after.data.party.leader).toBe(rest[0]!.id);
+    for (const m of rest.slice(0, 3)) await api('POST', `/api/v1/parties/${pid}/leave`, m.token, {});
+  });
+});
+
+describe('link guest', () => {
+  it('moves guest characters to an empty permanent account and refuses to overwrite', async () => {
+    const g = await player('連携');
+    const e = await emailUser();
+    const r = await api('POST', '/api/v1/auth/link-guest', e.token, { guest_access_token: g.token });
+    expect(r.ok, r.raw).toBe(true);
+    expect(r.data.moved_characters).toBe(1);
+    const list = await api('GET', '/api/v1/characters', e.token);
+    expect(list.data.items[0].character_id).toBe(g.character.id);
+    const g2 = await player('連携2');
+    const again = await api('POST', '/api/v1/auth/link-guest', e.token, { guest_access_token: g2.token });
+    expect(again.error?.code).toBe('CONFLICT');
+  });
+});
+
+describe('admin', () => {
+  it('denies general users and enforces review before publish', async () => {
+    const u = await player('一般');
+    expect((await api('GET', '/api/v1/admin/content', u.token)).error?.code).toBe('FORBIDDEN');
+    const adm = await emailUser();
+    await api('POST', '/api/v1/guest/start', adm.token, {});
+    await service('admins', { method: 'POST', body: JSON.stringify([{ user_id: adm.id, role: 'admin' }]) });
+    const list = await api('GET', '/api/v1/admin/content?kind=species', adm.token);
+    expect(list.ok).toBe(true);
+    const cfg = await api('GET', '/api/v1/admin/config', adm.token);
+    const badCfg = await api('PUT', '/api/v1/admin/config', adm.token, { expected_version: cfg.data.version, data: { max_level: 200 }, reason: 'test' });
+    expect(badCfg.error?.code).toBe('VALIDATION_ERROR');
+    const id = `title_t${Date.now()}`;
+    const put = await api('PUT', `/api/v1/admin/content/title/${id}`, adm.token, { expected_version: 0, data: { title_id: id, display_name: 'テスト称号', source: 'achievement', display_position: 'profile' }, reason: 'test' });
+    expect(put.ok, put.raw).toBe(true);
+    const pub = await api('POST', `/api/v1/admin/content/title/${id}/publish`, adm.token, { expected_version: put.data.version, reason: 'test' });
+    expect(pub.error?.code).toBe('CONFLICT'); // draft cannot be published directly
+    const logs = await api('GET', '/api/v1/admin/audit-logs?action=content_write', adm.token);
+    expect(logs.data.items.length).toBeGreaterThan(0);
+  });
+});

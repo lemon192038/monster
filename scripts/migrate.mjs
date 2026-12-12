@@ -26,6 +26,7 @@ try {
     if (!quiet) console.log(`  ${dry ? 'ok (rolled back)' : 'applied'}: ${f}`);
   }
   await client.query(dry ? 'rollback' : 'commit');
+  if (!dry) await client.query("notify pgrst, 'reload schema'"); // PostgREST picks up new functions/tables
 } catch (e) {
   await client.query('rollback');
   console.error('migration failed:', e.message);
