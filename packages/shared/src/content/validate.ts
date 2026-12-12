@@ -1,0 +1,407 @@
+// Content schema + reference validation (§47, §86, §173.8). Publishing requires zero errors.
+import {
+  CONTENT_KINDS, ELEMENTS, EXISTENCE_RANKS, ID_FIELD, MOVEMENT_TRAITS, RARITIES, STAT_KEYS, STATUS_EFFECTS, TILE_NAMES,
+  WEATHERS, DAY_PERIODS, type ContentBundle, type ContentKind, type ContentRecord, type ShapeDef,
+} from '../types.ts';
+
+export interface Issue { kind: ContentKind; id: string; path: string; message: string }
+export interface ValidationReport { ok: boolean; errors: Issue[]; warnings: Issue[] }
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const ID_RE = /^[a-z0-9][a-z0-9_]{1,63}$/;
+
+class Checker {
+  errors: Issue[] = [];
+  warnings: Issue[] = [];
+  constructor(public kind: ContentKind, public id: string) {}
+  err(path: string, message: string) { this.errors.push({ kind: this.kind, id: this.id, path, message }); }
+  warn(path: string, message: string) { this.warnings.push({ kind: this.kind, id: this.id, path, message }); }
+  str(o: Obj, k: string, opt = false) {
+    const v = o[k];
+    if (v === undefined || v === null) { if (!opt) this.err(k, '必須項目です'); return; }
+    if (typeof v !== 'string' || (!opt && v.trim() === '')) this.err(k, '文字列が必要です');
+  }
+  num(o: Obj, k: string, min: number, max: number, integer = false) {
+    const v = o[k];
+    if (typeof v !== 'number' || !Number.isFinite(v)) return this.err(k, '数値が必要です');
+    if (v < min || v > max) this.err(k, `範囲外です (${min}〜${max})`);
+    if (integer && !Number.isInteger(v)) this.err(k, '整数が必要です');
+  }
+  bool(o: Obj, k: string) { if (typeof o[k] !== 'boolean') this.err(k, '真偽値が必要です'); }
+  enumv(o: Obj, k: string, allowed: readonly string[]) {
+    if (typeof o[k] !== 'string' || !allowed.includes(o[k] as string)) this.err(k, `許可されていない値です: ${String(o[k])}`);
+  }
+  arr(o: Obj, k: string): unknown[] {
+    const v = o[k];
+    if (!Array.isArray(v)) { this.err(k, '配列が必要です'); return []; }
+    return v;
+  }
+  stats(o: Obj, k: string, max: number) {
+    const v = o[k];
+    if (!isObj(v)) return this.err(k, '8能力の定義が必要です');
+    for (const s of STAT_KEYS) {
+      const n = v[s];
+      if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > max) this.err(`${k}.${s}`, `0〜${max}の数値が必要です`);
+    }
+    for (const extra of Object.keys(v)) if (!(STAT_KEYS as readonly string[]).includes(extra)) this.err(`${k}.${extra}`, '未知の能力名です');
+  }
+  shape(v: unknown, path: string) {
+    if (!isObj(v)) return this.err(path, '範囲形状が必要です');
+    const s = v as ShapeDef;
+    if (s.kind === 'circle') { if (!(s.radius > 0 && s.radius <= 30)) this.err(`${path}.radius`, '範囲外です'); }
+    else if (s.kind === 'cone') { if (!(s.radius > 0 && s.radius <= 30 && s.angle_deg > 0 && s.angle_deg <= 360)) this.err(path, '範囲外です'); }
+    else if (s.kind === 'line') { if (!(s.length > 0 && s.length <= 40 && s.width > 0 && s.width <= 10)) this.err(path, '範囲外です'); }
+    else this.err(`${path}.kind`, '不正な形状です');
+  }
+  points(o: Obj, k: string, w: number, h: number) {
+    for (const [i, p] of this.arr(o, k).entries()) {
+      if (!isObj(p) || typeof p.id !== 'string' || typeof p.x !== 'number' || typeof p.y !== 'number') { this.err(`${k}[${i}]`, '地点定義が不正です'); continue; }
+      if (p.x < 1 || p.y < 1 || p.x >= w - 1 || p.y >= h - 1) this.err(`${k}[${i}]`, '地点がマップ外です');
+    }
+  }
+}
+
+const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
+  category: (c, d) => { c.str(d, 'display_name'); c.num(d, 'sort', 0, 9999, true); },
+  body_color: (c, d) => {
+    c.str(d, 'display_name'); c.num(d, 'sort', 0, 9999, true);
+    if (typeof d.hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.hex)) c.err('hex', '#RRGGBB形式が必要です');
+  },
+  species: (c, d) => {
+    c.str(d, 'display_name'); c.str(d, 'category_id'); c.str(d, 'description');
+    c.enumv(d, 'candidate_type', ['normal', 'special']); c.enumv(d, 'rarity_tier', RARITIES); c.enumv(d, 'existence_rank', EXISTENCE_RANKS);
+    c.stats(d, 'base_stats', 100000); c.stats(d, 'growth_profile', 10000);
+    c.num(d, 'body_size', 0.2, 6); c.enumv(d, 'primary_attribute', ELEMENTS);
+    for (const e of c.arr(d, 'secondary_attributes')) if (!(ELEMENTS as readonly unknown[]).includes(e)) c.err('secondary_attributes', '不正な属性です');
+    for (const e of c.arr(d, 'weaknesses')) if (!(ELEMENTS as readonly unknown[]).includes(e)) c.err('weaknesses', '不正な属性です');
+    for (const e of c.arr(d, 'movement_traits')) if (!(MOVEMENT_TRAITS as readonly unknown[]).includes(e)) c.err('movement_traits', '不正な移動適性です');
+    if (!isObj(d.resistances)) c.err('resistances', '必須項目です');
+    else for (const [k, v] of Object.entries(d.resistances)) if (!(ELEMENTS as readonly string[]).includes(k) || typeof v !== 'number' || v < -1 || v > 0.9) c.err(`resistances.${k}`, '不正です');
+    if (!isObj(d.status_resistances)) c.err('status_resistances', '必須項目です');
+    c.str(d, 'combo_definition_id'); c.arr(d, 'exclusive_skill_ids'); c.arr(d, 'habitat_ids'); c.arr(d, 'spawn_rule_ids');
+    c.str(d, 'asset_set_id'); c.enumv(d, 'discovery_policy', ['on_encounter', 'on_defeat', 'on_evolve']);
+    c.str(d, 'grade_down_species_id', true); c.str(d, 'drop_table_id', true); c.num(d, 'data_version', 1, 1e6, true);
+  },
+  evolution: (c, d) => {
+    c.str(d, 'from_species_id'); c.str(d, 'to_species_id');
+    if (d.from_species_id === d.to_species_id) c.err('to_species_id', '自己進化は不可です');
+    const walk = (g: unknown, path: string, depth: number) => {
+      if (!isObj(g)) return c.err(path, '条件グループが必要です');
+      if (depth > 6) return c.err(path, '条件のネストが深すぎます');
+      c.str(g, 'condition_group_id'); c.enumv(g, 'condition_mode', ['AND', 'OR']);
+      const conds = Array.isArray(g.conditions) ? g.conditions : (c.err(`${path}.conditions`, '配列が必要です'), []);
+      conds.forEach((x, i) => walk(x, `${path}.conditions[${i}]`, depth + 1));
+      if (g.minimum_level !== undefined && (typeof g.minimum_level !== 'number' || g.minimum_level < 1 || g.minimum_level > 100)) c.err(`${path}.minimum_level`, '範囲外です');
+      for (const t of (g.time_windows as unknown[]) ?? []) if (!(DAY_PERIODS as readonly unknown[]).includes(t)) c.err(`${path}.time_windows`, '不正な時間帯です');
+      for (const w of (g.weather_ids as unknown[]) ?? []) if (!(WEATHERS as readonly unknown[]).includes(w)) c.err(`${path}.weather_ids`, '不正な天候です');
+      for (const it of (g.required_items as Obj[]) ?? []) if (!isObj(it) || typeof it.item_id !== 'string' || typeof it.qty !== 'number' || it.qty < 1) c.err(`${path}.required_items`, '不正です');
+      if (g.is_hidden === true && typeof g.discovery_key !== 'string') c.warn(`${path}.discovery_key`, '隠し条件はdiscovery_keyの設定を推奨します');
+    };
+    walk(d.condition_group, 'condition_group', 0);
+  },
+  combo: (c, d) => {
+    c.num(d, 'reset_ms', 100, 5000);
+    const steps = c.arr(d, 'steps');
+    if (steps.length === 0 || steps.length > 8) c.err('steps', '1〜8段が必要です');
+    steps.forEach((s, i) => {
+      if (!isObj(s)) return c.err(`steps[${i}]`, '不正です');
+      c.num(s, 'power', 0.1, 20); c.num(s, 'recovery_ms', 50, 3000); c.enumv(s, 'scaling', ['attack', 'magic_attack']); c.shape(s.shape, `steps[${i}].shape`);
+    });
+  },
+  skill: (c, d) => {
+    c.str(d, 'display_name'); c.str(d, 'description'); c.str(d, 'category'); c.enumv(d, 'attribute', ELEMENTS);
+    c.num(d, 'mp_cost', 0, 100000, true); c.num(d, 'cooldown_ms', 0, 3_600_000, true); c.num(d, 'range', 0, 40);
+    c.num(d, 'cast_time_ms', 0, 10000, true); c.num(d, 'recovery_time_ms', 0, 10000, true); c.num(d, 'min_level', 1, 100, true);
+    c.enumv(d, 'target_type', ['enemy', 'self', 'ally', 'area', 'ally_dead']); c.enumv(d, 'inheritance_class', ['standard', 'species_bound']);
+    if (d.area_shape !== null) c.shape(d.area_shape, 'area_shape');
+    if (d.sp_cost !== null && (typeof d.sp_cost !== 'number' || d.sp_cost < 1 || d.sp_cost > 300)) c.err('sp_cost', '1〜300またはnullです');
+    const methods = c.arr(d, 'acquisition_methods');
+    if (methods.length === 0) c.err('acquisition_methods', '取得方法が必要です');
+    if (methods.includes('sp') && d.sp_cost === null) c.err('sp_cost', 'SP習得にはsp_costが必要です');
+    const effects = c.arr(d, 'effects');
+    if (effects.length === 0) c.err('effects', '効果が必要です');
+    for (const [i, e] of effects.entries()) {
+      if (!isObj(e)) { c.err(`effects[${i}]`, '不正です'); continue; }
+      const t = e.type;
+      if (t === 'damage') { c.num(e, 'power', 0.1, 50); c.enumv(e, 'scaling', ['attack', 'magic_attack']); c.enumv(e, 'element', ELEMENTS); }
+      else if (t === 'heal') c.num(e, 'percent', 1, 100);
+      else if (t === 'status_apply') { c.enumv(e, 'status', STATUS_EFFECTS); c.num(e, 'chance', 0, 1); c.num(e, 'duration_ms', 100, 60000); }
+      else if (t === 'movement') { c.num(e, 'distance', 0.5, 12); c.num(e, 'iframes_ms', 0, 2000); }
+      else if (t === 'defense_effect') { c.enumv(e, 'stat', STAT_KEYS); c.num(e, 'percent', -90, 300); c.num(e, 'duration_ms', 100, 600000); }
+      else if (t === 'passive') { if (!isObj(e.bonus_percent)) c.err(`effects[${i}].bonus_percent`, '必須です'); }
+      else if (!['cleanse', 'reveal', 'revive', 'escape_dungeon'].includes(String(t))) c.err(`effects[${i}].type`, '未知の効果型です');
+    }
+  },
+  recipe: (c, d) => {
+    c.str(d, 'result_skill_id'); c.str(d, 'required_recipe_item_id'); c.bool(d, 'allow_duplicate_ingredient');
+    const ing = c.arr(d, 'ingredient_skill_ids');
+    if (ing.length < 2 || ing.length > 5) c.err('ingredient_skill_ids', '素材は2〜5個です');
+    if (new Set(ing).size !== ing.length && d.allow_duplicate_ingredient !== true) c.err('ingredient_skill_ids', '重複素材は明示許可が必要です');
+  },
+  item: (c, d) => {
+    c.str(d, 'display_name'); c.str(d, 'description');
+    c.enumv(d, 'category', ['hp_recovery', 'mp_recovery', 'revival', 'evolution_material', 'skill_recipe', 'respec', 'escape', 'unlock_key', 'record']);
+    c.enumv(d, 'rarity', RARITIES); c.num(d, 'stack_limit', 0, 1e9, true); c.enumv(d, 'use_target', ['self', 'ally', 'none']);
+    c.enumv(d, 'effect_type', ['heal_hp', 'heal_mp', 'cleanse', 'revival', 'respec', 'escape_dungeon', 'recipe', 'none']);
+    if (!isObj(d.effect_value)) c.err('effect_value', '必須です');
+    if (!isObj(d.use_conditions)) c.err('use_conditions', '必須です');
+    c.bool(d, 'consumed_on_use'); c.bool(d, 'progression_protected'); c.bool(d, 'event_only');
+    const ev = (d.effect_value ?? {}) as Obj;
+    if (d.effect_type === 'revival' && typeof ev.revival_profile_id !== 'string') c.err('effect_value.revival_profile_id', '復活プロファイルが必要です');
+    if (d.effect_type === 'recipe' && typeof ev.recipe_id !== 'string') c.err('effect_value.recipe_id', 'レシピIDが必要です');
+    if ((d.effect_type === 'heal_hp' || d.effect_type === 'heal_mp') && !(Number(ev.amount ?? 0) > 0 || Number(ev.percent ?? 0) > 0)) c.err('effect_value', '回復量が必要です');
+  },
+  revival_profile: (c, d) => {
+    c.str(d, 'display_name'); c.num(d, 'priority', 0, 1000, true); c.enumv(d, 'keep_species', ['current', 'last_evolved']);
+    c.num(d, 'keep_level_percent', 0, 100); c.num(d, 'keep_allocation_percent', 0, 100);
+    c.enumv(d, 'keep_skills', ['none', 'sp_synthesis', 'partial_sp_synthesis', 'all']); c.bool(d, 'full_restore');
+    c.num(d, 'hp_percent', 1, 100); c.num(d, 'mp_percent', 0, 100);
+  },
+  enemy: (c, d) => {
+    c.str(d, 'species_id'); c.str(d, 'display_name'); c.str(d, 'asset_set_id');
+    c.enumv(d, 'enemy_class', ['normal', 'strong', 'rare', 'region_boss', 'wandering_boss', 'hidden_boss', 'dungeon_boss', 'mythic', 'divine', 'creation', 'transcendent', 'world_boss']);
+    const lr = d.level_range;
+    if (!Array.isArray(lr) || lr.length !== 2 || typeof lr[0] !== 'number' || typeof lr[1] !== 'number' || lr[0] < 1 || lr[1] > 100 || lr[0] > lr[1]) c.err('level_range', '[最小,最大]で1〜100です');
+    c.stats(d, 'base_stats', 1e7); c.num(d, 'stat_growth_percent', 0, 100); c.num(d, 'move_speed', 0, 15); c.num(d, 'exp_reward', 0, 1e9, true);
+    c.num(d, 'respawn_sec', 1, 86400 * 7); c.num(d, 'parry_resistance', 0, 1);
+    if (!isObj(d.ai_profile)) c.err('ai_profile', '必須です');
+    else {
+      const a = d.ai_profile;
+      c.enumv(a, 'tendency', ['aggressive', 'timid', 'cautious', 'ambush', 'territorial', 'wander']);
+      c.num(a, 'sight_range', 0, 40); c.num(a, 'pursuit_range', 0, 80); c.num(a, 'flee_hp_percent', 0, 100);
+    }
+    const attacks = c.arr(d, 'attacks');
+    if (attacks.length === 0) c.err('attacks', '攻撃パターンが必要です');
+    attacks.forEach((a, i) => {
+      if (!isObj(a)) return c.err(`attacks[${i}]`, '不正です');
+      c.str(a, 'attack_id'); c.num(a, 'windup_ms', 150, 10000); c.num(a, 'active_ms', 0, 3000); c.num(a, 'cooldown_ms', 0, 60000);
+      c.num(a, 'power', 0, 100); c.num(a, 'range', 0.3, 40); c.enumv(a, 'scaling', ['attack', 'magic_attack']); c.enumv(a, 'element', ELEMENTS);
+      c.shape(a.shape, `attacks[${i}].shape`);
+    });
+    const ids = new Set(attacks.filter(isObj).map((a) => a.attack_id));
+    for (const [i, p] of c.arr(d, 'phases').entries()) {
+      if (!isObj(p)) { c.err(`phases[${i}]`, '不正です'); continue; }
+      c.num(p, 'hp_below_percent', 1, 99);
+      for (const a of (p.attack_ids as unknown[]) ?? []) if (!ids.has(a)) c.err(`phases[${i}].attack_ids`, `未定義の攻撃: ${String(a)}`);
+    }
+    for (const [i, dr] of c.arr(d, 'drops').entries()) {
+      if (!isObj(dr)) { c.err(`drops[${i}]`, '不正です'); continue; }
+      c.str(dr, 'item_id'); c.num(dr, 'chance', 0, 1); c.num(dr, 'min', 1, 999, true); c.num(dr, 'max', 1, 999, true);
+      c.enumv(dr, 'type', ['guaranteed', 'chance', 'rare', 'first_kill', 'conditional', 'hidden']);
+      if (Number(dr.min) > Number(dr.max)) c.err(`drops[${i}]`, 'min>maxです');
+    }
+  },
+  region: (c, d) => {
+    c.str(d, 'name'); c.str(d, 'tile_set_id');
+    c.num(d, 'width', 16, 512, true); c.num(d, 'height', 16, 512, true); c.num(d, 'seed', 0, 2 ** 32 - 1, true);
+    const w = Number(d.width), h = Number(d.height);
+    c.points(d, 'entrances', w, h); c.points(d, 'exits', w, h); c.points(d, 'bases', w, h); c.points(d, 'boss_points', w, h);
+    c.points(d, 'treasure_points', w, h); c.points(d, 'hidden_points', w, h); c.points(d, 'dungeon_entrances', w, h);
+    if ((d.entrances as unknown[] | undefined)?.length === 0) c.err('entrances', '入口が1つ以上必要です');
+    for (const wp of c.arr(d, 'weather_profile')) if (!isObj(wp) || !(WEATHERS as readonly unknown[]).includes(wp.weather_id)) c.err('weather_profile', '不正な天候です');
+    for (const lm of c.arr(d, 'landmarks')) if (!isObj(lm) || !(TILE_NAMES as readonly unknown[]).includes(lm.tile)) c.err('landmarks', '不正なランドマークです');
+    c.bool(d, 'pvp_allowed'); c.bool(d, 'is_start_region');
+    if (!isObj(d.generator)) c.err('generator', '必須です');
+  },
+  dungeon: (c, d) => {
+    c.str(d, 'name'); c.str(d, 'region_id'); c.str(d, 'tile_set_id');
+    c.enumv(d, 'structure', ['fixed', 'random', 'multi', 'special']); c.num(d, 'floor_count', 1, 200, true); c.num(d, 'death_item_loss_percent', 0, 100);
+    const floors = c.arr(d, 'floors');
+    if (floors.length !== d.floor_count) c.err('floors', '階層数とfloor_countが一致しません');
+    floors.forEach((f, i) => {
+      if (!isObj(f)) return c.err(`floors[${i}]`, '不正です');
+      if (f.floor !== i + 1) c.err(`floors[${i}].floor`, '階層番号は1から連番です');
+      c.num(f, 'width', 16, 256, true); c.num(f, 'height', 16, 256, true);
+      c.points(f, 'chests', Number(f.width), Number(f.height));
+    });
+  },
+  achievement: (c, d) => {
+    c.str(d, 'display_name'); c.str(d, 'description'); c.bool(d, 'hidden');
+    if (!isObj(d.condition)) c.err('condition', '必須です');
+    else c.enumv(d.condition, 'type', ['level', 'evolutions', 'discovered', 'defeats', 'synthesis', 'dungeon_floor', 'duel_wins', 'boss_defeats', 'regions_visited']);
+    c.arr(d, 'reward_title_ids'); c.arr(d, 'reward_decoration_ids');
+  },
+  title: (c, d) => { c.str(d, 'display_name'); c.enumv(d, 'source', ['achievement', 'discovery', 'defeat', 'evolution', 'exploration', 'hidden']); },
+  decoration: (c, d) => {
+    c.str(d, 'display_name'); c.enumv(d, 'slot', ['frame', 'background', 'nameplate']);
+    if (typeof d.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color)) c.err('color', '#RRGGBB形式が必要です');
+  },
+  event: (c, d) => {
+    c.str(d, 'name'); c.enumv(d, 'category', ['permanent', 'limited', 'special_spawn', 'world', 'hidden']);
+    const s = Date.parse(String(d.start_at)), e = Date.parse(String(d.end_at));
+    if (!Number.isFinite(s) || !String(d.start_at).endsWith('Z')) c.err('start_at', 'UTCのISO時刻が必要です');
+    if (!Number.isFinite(e) || !String(d.end_at).endsWith('Z')) c.err('end_at', 'UTCのISO時刻が必要です');
+    if (Number.isFinite(s) && Number.isFinite(e) && e <= s) c.err('end_at', '終了は開始より後にしてください');
+    c.arr(d, 'region_ids'); c.arr(d, 'map_changes'); c.arr(d, 'spawn_overrides'); c.arr(d, 'boss_ids'); c.arr(d, 'reward_items');
+    c.enumv(d, 'rerun_policy', ['none', 'manual']); c.num(d, 'version', 1, 1e6, true);
+  },
+};
+
+export interface ValidateOptions {
+  /** asset ids known to the asset registry with license info. Ids starting with "proc:" are built-in procedural art. */
+  assetIds?: Set<string>;
+}
+
+/**
+ * Validate `records` as a whole set. Reference checks consider only records that are published (or the given
+ * record itself, when validating for publish) so published data never points at drafts.
+ */
+export function validateContent(records: ContentRecord[], opts: ValidateOptions = {}, publishingIds: Set<string> = new Set()): ValidationReport {
+  const errors: Issue[] = [];
+  const warnings: Issue[] = [];
+  const key = (k: string, id: string) => `${k}:${id}`;
+  const live = (r: ContentRecord) => r.status === 'published' || publishingIds.has(key(r.kind, r.id));
+  const byKind = new Map<ContentKind, Map<string, Obj>>();
+  for (const k of CONTENT_KINDS) byKind.set(k, new Map());
+  const seen = new Set<string>();
+  for (const r of records) {
+    const c = new Checker(r.kind, r.id);
+    if (!(CONTENT_KINDS as readonly string[]).includes(r.kind)) { c.err('kind', '未知の種別です'); errors.push(...c.errors); continue; }
+    if (!ID_RE.test(r.id)) c.err('id', 'IDは英小文字・数字・_で2〜64文字です');
+    if (seen.has(key(r.kind, r.id))) c.err('id', 'IDが重複しています');
+    seen.add(key(r.kind, r.id));
+    if (!isObj(r.data)) { c.err('data', 'オブジェクトが必要です'); errors.push(...c.errors); continue; }
+    if (r.data[ID_FIELD[r.kind]] !== r.id) c.err(ID_FIELD[r.kind], 'データ内IDがレコードIDと一致しません');
+    SCHEMAS[r.kind](c, r.data);
+    errors.push(...c.errors);
+    warnings.push(...c.warnings);
+    if (live(r)) byKind.get(r.kind)!.set(r.id, r.data);
+  }
+  const has = (k: ContentKind, id: unknown) => typeof id === 'string' && byKind.get(k)!.has(id);
+  const ref = (k: ContentKind, id: string, path: string, target: ContentKind, v: unknown) => {
+    if (v === null || v === undefined) return;
+    if (!has(target, v)) errors.push({ kind: k, id, path, message: `公開済みの${target}が見つかりません: ${String(v)}` });
+  };
+  const asset = (k: ContentKind, id: string, path: string, v: unknown) => {
+    if (typeof v !== 'string' || v === '') return;
+    if (v.startsWith('proc:')) return;
+    if (!opts.assetIds || !opts.assetIds.has(v)) errors.push({ kind: k, id, path, message: `アセットが登録されていないかライセンス未確認です: ${v}` });
+  };
+  for (const [id, d] of byKind.get('species')!) {
+    ref('species', id, 'category_id', 'category', d.category_id);
+    ref('species', id, 'combo_definition_id', 'combo', d.combo_definition_id);
+    ref('species', id, 'grade_down_species_id', 'species', d.grade_down_species_id);
+    for (const s of (d.exclusive_skill_ids as string[]) ?? []) ref('species', id, 'exclusive_skill_ids', 'skill', s);
+    for (const r of (d.habitat_ids as string[]) ?? []) ref('species', id, 'habitat_ids', 'region', r);
+    asset('species', id, 'asset_set_id', d.asset_set_id);
+  }
+  const edges = new Map<string, string[]>();
+  for (const [id, d] of byKind.get('evolution')!) {
+    ref('evolution', id, 'from_species_id', 'species', d.from_species_id);
+    ref('evolution', id, 'to_species_id', 'species', d.to_species_id);
+    const g = d.condition_group as Obj;
+    const walk = (x: Obj, path: string) => {
+      for (const it of (x.required_items as Obj[]) ?? []) ref('evolution', id, `${path}.required_items`, 'item', it.item_id);
+      for (const r of (x.allowed_region_ids as string[]) ?? []) ref('evolution', id, `${path}.allowed_region_ids`, 'region', r);
+      for (const s of (x.skill_usage_records as Obj[]) ?? []) ref('evolution', id, `${path}.skill_usage_records`, 'skill', s.skill_id);
+      for (const dr of (x.defeat_records as Obj[]) ?? []) {
+        if (!has('enemy', dr.target_id) && !has('species', dr.target_id)) errors.push({ kind: 'evolution', id, path: `${path}.defeat_records`, message: `討伐対象が見つかりません: ${String(dr.target_id)}` });
+      }
+      if (x.custom_predicate_id && !['never_died_this_form', 'all_skill_slots_equipped', 'level_max'].includes(String(x.custom_predicate_id))) {
+        errors.push({ kind: 'evolution', id, path: `${path}.custom_predicate_id`, message: '未登録の述語です' });
+      }
+      for (const [i, cg] of ((x.conditions as Obj[]) ?? []).entries()) walk(cg, `${path}.conditions[${i}]`);
+    };
+    if (isObj(g)) walk(g, 'condition_group');
+    const from = String(d.from_species_id);
+    edges.set(from, [...(edges.get(from) ?? []), String(d.to_species_id)]);
+  }
+  // unintended cycles in the evolution graph
+  const state = new Map<string, number>();
+  const cycleAt = (n: string, stack: string[]): string[] | null => {
+    state.set(n, 1);
+    for (const m of edges.get(n) ?? []) {
+      if (state.get(m) === 1) return [...stack, n, m];
+      if (!state.get(m)) { const r = cycleAt(m, [...stack, n]); if (r) return r; }
+    }
+    state.set(n, 2);
+    return null;
+  };
+  for (const n of edges.keys()) {
+    if (state.get(n)) continue;
+    const cyc = cycleAt(n, []);
+    if (cyc) { errors.push({ kind: 'evolution', id: cyc[0]!, path: 'graph', message: `進化経路が循環しています: ${cyc.join(' → ')}` }); break; }
+  }
+  // reachability from start species
+  const reach = new Set<string>(['primordial_life']);
+  const queue = ['primordial_life'];
+  while (queue.length) for (const m of edges.get(queue.shift()!) ?? []) if (!reach.has(m)) { reach.add(m); queue.push(m); }
+  for (const id of byKind.get('species')!.keys()) if (!reach.has(id)) warnings.push({ kind: 'species', id, path: 'evolution', message: '開始種族から進化経路で到達できません' });
+
+  for (const [id, d] of byKind.get('skill')!) {
+    for (const s of (d.species_restrictions as string[]) ?? []) ref('skill', id, 'species_restrictions', 'species', s);
+    for (const s of (d.category_restrictions as string[]) ?? []) ref('skill', id, 'category_restrictions', 'category', s);
+  }
+  for (const [id, d] of byKind.get('recipe')!) {
+    ref('recipe', id, 'result_skill_id', 'skill', d.result_skill_id);
+    ref('recipe', id, 'required_recipe_item_id', 'item', d.required_recipe_item_id);
+    for (const s of (d.ingredient_skill_ids as string[]) ?? []) ref('recipe', id, 'ingredient_skill_ids', 'skill', s);
+    if ((d.ingredient_skill_ids as string[] | undefined)?.includes(String(d.result_skill_id))) errors.push({ kind: 'recipe', id, path: 'result_skill_id', message: '完成スキルを素材にできません' });
+  }
+  // two recipes with the same ingredient set are ambiguous
+  const recipeSets = new Map<string, string>();
+  for (const [id, d] of byKind.get('recipe')!) {
+    const k = [...((d.ingredient_skill_ids as string[]) ?? [])].sort().join('|');
+    if (recipeSets.has(k)) errors.push({ kind: 'recipe', id, path: 'ingredient_skill_ids', message: `素材セットが${recipeSets.get(k)}と重複しています` });
+    recipeSets.set(k, id);
+  }
+  for (const [id, d] of byKind.get('item')!) {
+    const ev = (d.effect_value ?? {}) as Obj;
+    if (d.effect_type === 'revival') ref('item', id, 'effect_value.revival_profile_id', 'revival_profile', ev.revival_profile_id);
+    if (d.effect_type === 'recipe') ref('item', id, 'effect_value.recipe_id', 'recipe', ev.recipe_id);
+    asset('item', id, 'asset_id', d.asset_id);
+  }
+  for (const [id, d] of byKind.get('enemy')!) {
+    ref('enemy', id, 'species_id', 'species', d.species_id);
+    for (const dr of (d.drops as Obj[]) ?? []) ref('enemy', id, 'drops', 'item', dr.item_id);
+    for (const p of (d.phases as Obj[]) ?? []) if (isObj(p.summon)) ref('enemy', id, 'phases.summon', 'enemy', p.summon.enemy_id);
+    asset('enemy', id, 'asset_set_id', d.asset_set_id);
+  }
+  for (const [id, d] of byKind.get('region')!) {
+    for (const s of (d.spawn_rules as Obj[]) ?? []) ref('region', id, 'spawn_rules', 'enemy', s.enemy_id);
+    for (const b of (d.boss_points as Obj[]) ?? []) ref('region', id, 'boss_points', 'enemy', b.enemy_id);
+    for (const e of (d.exits as Obj[]) ?? []) {
+      ref('region', id, 'exits', 'region', e.to_region_id);
+      const target = byKind.get('region')!.get(String(e.to_region_id));
+      if (target && !((target.entrances as Obj[]) ?? []).some((en) => en.id === e.to_entrance_id)) errors.push({ kind: 'region', id, path: 'exits', message: `遷移先入口がありません: ${String(e.to_entrance_id)}` });
+    }
+    for (const de of (d.dungeon_entrances as Obj[]) ?? []) ref('region', id, 'dungeon_entrances', 'dungeon', de.dungeon_id);
+    for (const t of [...((d.treasure_points as Obj[]) ?? []), ...((d.hidden_points as Obj[]) ?? [])]) for (const it of (t.items as Obj[]) ?? []) ref('region', id, 'items', 'item', it.item_id);
+    asset('region', id, 'map_asset_id', d.map_asset_id);
+  }
+  if (byKind.get('region')!.size > 0 && ![...byKind.get('region')!.values()].some((r) => r.is_start_region === true)) {
+    warnings.push({ kind: 'region', id: '-', path: 'is_start_region', message: '公開済みの開始地域がありません' });
+  }
+  for (const [id, d] of byKind.get('dungeon')!) {
+    ref('dungeon', id, 'region_id', 'region', d.region_id);
+    for (const f of (d.floors as Obj[]) ?? []) {
+      for (const s of (f.spawn_rules as Obj[]) ?? []) ref('dungeon', id, 'floors.spawn_rules', 'enemy', s.enemy_id);
+      ref('dungeon', id, 'floors.boss_enemy_id', 'enemy', f.boss_enemy_id);
+      for (const ch of (f.chests as Obj[]) ?? []) for (const it of (ch.items as Obj[]) ?? []) ref('dungeon', id, 'floors.chests', 'item', it.item_id);
+      for (const it of (f.first_clear_reward as Obj[]) ?? []) ref('dungeon', id, 'floors.first_clear_reward', 'item', it.item_id);
+    }
+  }
+  for (const [id, d] of byKind.get('achievement')!) {
+    for (const t of (d.reward_title_ids as string[]) ?? []) ref('achievement', id, 'reward_title_ids', 'title', t);
+    for (const t of (d.reward_decoration_ids as string[]) ?? []) ref('achievement', id, 'reward_decoration_ids', 'decoration', t);
+  }
+  for (const [id, d] of byKind.get('event')!) {
+    for (const r of (d.region_ids as string[]) ?? []) ref('event', id, 'region_ids', 'region', r);
+    for (const s of (d.spawn_overrides as Obj[]) ?? []) { ref('event', id, 'spawn_overrides', 'enemy', s.enemy_id); ref('event', id, 'spawn_overrides', 'region', s.region_id); }
+    for (const b of (d.boss_ids as string[]) ?? []) ref('event', id, 'boss_ids', 'enemy', b);
+    for (const it of (d.reward_items as Obj[]) ?? []) ref('event', id, 'reward_items', 'item', it.item_id);
+  }
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+/** Build a typed bundle from published records. */
+export function buildBundle(records: ContentRecord[], revision: number): ContentBundle {
+  const b = { revision } as ContentBundle;
+  for (const k of CONTENT_KINDS) (b as unknown as Record<string, Map<string, unknown>>)[k] = new Map();
+  for (const r of records) {
+    if (r.status !== 'published') continue;
+    (b as unknown as Record<string, Map<string, unknown>>)[r.kind]!.set(r.id, r.data);
+  }
+  return b;
+}

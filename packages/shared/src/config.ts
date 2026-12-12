@@ -1,0 +1,247 @@
+// §173-174: tunable settings are separated from fixed rules. Fixed rules are NOT part of the editable schema.
+import type { DayPeriod, Element, WeatherId } from './types.ts';
+
+export const FIXED_RULES = {
+  max_level: 100,
+  evolution_unlock_level: 50,
+  stat_points_per_level: 10,
+  skill_points_per_level: 3,
+  skill_slots: 4,
+  party_max_members: 4,
+  party_experience_distribution: 'equal',
+  world_drop_claim_policy: 'first_touch',
+  friend_limit: 100,
+  player_collision: 'disabled',
+  nameplate_visibility: 'nearby_only',
+  synthesis_min: 2,
+  synthesis_max: 5,
+  start_species_id: 'primordial_life',
+  pvp_toggle_scope: 'global',
+  pvp_off_is_untargetable: true,
+  duel_requires_acceptance: true,
+  duel_penalty: 'none',
+  pvp_ranking: false,
+  escape_policy: 'always_success',
+  parry_button: false,
+  grade_down_carry_percent: 10,
+} as const;
+
+export interface TunableConfig {
+  progression: {
+    experience_curve_id: string;
+    exp_base: number;
+    exp_exponent: number;
+    overflow_exp_policy: 'discard' | 'keep';
+    heal_on_level_up: boolean;
+    stat_point_value: { hp: number; mp: number; attack: number; defense: number; magic_attack: number; magic_defense: number; speed: number; luck: number };
+  };
+  combat: {
+    tick_hz: number;
+    combo_input_window_ms: number;
+    attack_interval_min_ms: number;
+    attack_interval_max_ms: number;
+    speed_interval_factor: number; // fraction of recovery removed per speed point
+    dodge_distance: number;
+    dodge_invulnerability_ms: number;
+    dodge_cooldown_ms: number;
+    parry_input: 'attack' | 'dodge';
+    parry_window_ms: number;
+    parry_latency_tolerance_ms: number;
+    parry_counter_power: number;
+    parry_chain_limit: number; // max consecutive parries within chain window
+    parry_chain_window_ms: number;
+    crit_base: number;
+    crit_per_luck: number;
+    crit_multiplier: number;
+    defense_constant: number;
+    base_move_speed: number;
+    move_speed_per_speed: number;
+    max_move_speed: number;
+    weak_multiplier: number;
+    strong_affinity: [Element, Element][]; // attacker > defender
+    special_affinity: [Element, Element][]; // mutual
+    escape_aggro_drop_ms: number;
+    party_enemy_hp_scale: number; // extra enemy HP per additional party member
+    party_enemy_attack_scale: number;
+  };
+  recovery: {
+    hp_regeneration_percent_per_sec: number;
+    mp_regeneration_percent_per_sec: number;
+    combat_regen_suppression_ms: number;
+    offline_regeneration_policy: 'full' | 'none';
+    revival_item_priority: 'highest_priority' | 'player_choice';
+    respawn_choice_timeout_sec: number;
+    status_tick_ms: number;
+    poison_percent_per_tick: number;
+    burn_percent_per_tick: number;
+  };
+  death: {
+    default_dungeon_item_loss_percent: number;
+  };
+  world: {
+    day_cycle_minutes: number;
+    day_periods: { period: DayPeriod; start_fraction: number }[];
+    weather_period_minutes: number;
+    region_instance_limit: number;
+    max_enemies_per_instance: number;
+    interest_radius: number;
+    chunk_size: number;
+    spawn_update_interval_ms: number;
+    far_ai_interval_ms: number;
+    world_drop_lifetime_sec: number;
+    party_disconnect_timeout_sec: number;
+    nameplate_radius: number;
+    base_only_actions: string[];
+  };
+  social: {
+    chat_max_length: number;
+    chat_rate_per_minute: number;
+    chat_retention_days: number;
+    away_after_sec: number;
+  };
+  security: {
+    command_rate_per_minute: number;
+    max_move_tolerance: number;
+  };
+  client: {
+    minimum_client_version: string;
+    maintenance: boolean;
+    maintenance_message: string;
+    terms_version: string;
+  };
+  grade_down: {
+    skill_retention: 'all_learned' | 'sp_synthesis' | 'none';
+  };
+}
+
+export const DEFAULT_TUNABLES: TunableConfig = {
+  progression: {
+    experience_curve_id: 'power_v1',
+    exp_base: 20,
+    exp_exponent: 1.6,
+    overflow_exp_policy: 'discard',
+    heal_on_level_up: true,
+    stat_point_value: { hp: 10, mp: 5, attack: 1, defense: 1, magic_attack: 1, magic_defense: 1, speed: 1, luck: 1 },
+  },
+  combat: {
+    tick_hz: 20,
+    combo_input_window_ms: 600,
+    attack_interval_min_ms: 180,
+    attack_interval_max_ms: 900,
+    speed_interval_factor: 0.004,
+    dodge_distance: 3,
+    dodge_invulnerability_ms: 300,
+    dodge_cooldown_ms: 800,
+    parry_input: 'attack',
+    parry_window_ms: 150,
+    parry_latency_tolerance_ms: 100,
+    parry_counter_power: 1.5,
+    parry_chain_limit: 3,
+    parry_chain_window_ms: 3000,
+    crit_base: 0.05,
+    crit_per_luck: 0.002,
+    crit_multiplier: 1.5,
+    defense_constant: 100,
+    base_move_speed: 4,
+    move_speed_per_speed: 0.01,
+    max_move_speed: 9,
+    weak_multiplier: 1.5,
+    strong_affinity: [['fire', 'plant'], ['water', 'fire'], ['thunder', 'water'], ['wind', 'earth'], ['earth', 'thunder']],
+    special_affinity: [['light', 'dark']],
+    escape_aggro_drop_ms: 4000,
+    party_enemy_hp_scale: 0.5,
+    party_enemy_attack_scale: 0.1,
+  },
+  recovery: {
+    hp_regeneration_percent_per_sec: 1,
+    mp_regeneration_percent_per_sec: 1.5,
+    combat_regen_suppression_ms: 5000,
+    offline_regeneration_policy: 'full',
+    revival_item_priority: 'player_choice',
+    respawn_choice_timeout_sec: 60,
+    status_tick_ms: 1000,
+    poison_percent_per_tick: 2,
+    burn_percent_per_tick: 3,
+  },
+  death: { default_dungeon_item_loss_percent: 0 },
+  world: {
+    day_cycle_minutes: 96,
+    day_periods: [
+      { period: 'morning', start_fraction: 0 },
+      { period: 'day', start_fraction: 0.2 },
+      { period: 'evening', start_fraction: 0.6 },
+      { period: 'night', start_fraction: 0.75 },
+    ],
+    weather_period_minutes: 30,
+    region_instance_limit: 40,
+    max_enemies_per_instance: 60,
+    interest_radius: 14,
+    chunk_size: 16,
+    spawn_update_interval_ms: 2000,
+    far_ai_interval_ms: 500,
+    world_drop_lifetime_sec: 60,
+    party_disconnect_timeout_sec: 120,
+    nameplate_radius: 6,
+    base_only_actions: ['evolve', 'grade_down', 'respec', 'learn', 'synthesize', 'equip', 'manual_save'],
+  },
+  social: { chat_max_length: 200, chat_rate_per_minute: 20, chat_retention_days: 14, away_after_sec: 180 },
+  security: { command_rate_per_minute: 120, max_move_tolerance: 1.25 },
+  client: { minimum_client_version: '1.0.0', maintenance: false, maintenance_message: '', terms_version: '1' },
+  grade_down: { skill_retention: 'sp_synthesis' },
+};
+
+export interface GameConfig extends TunableConfig {
+  fixed: typeof FIXED_RULES;
+}
+
+function isObj(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** Merge an override onto defaults. Unknown keys and type-mismatched values are dropped; fixed rules cannot be overridden. */
+export function mergeTunables(override: unknown, base: TunableConfig = DEFAULT_TUNABLES): { config: TunableConfig; rejected: string[] } {
+  const rejected: string[] = [];
+  const walk = (b: unknown, o: unknown, path: string): unknown => {
+    if (o === undefined) return structuredClone(b);
+    if (isObj(b)) {
+      if (!isObj(o)) {
+        rejected.push(path);
+        return structuredClone(b);
+      }
+      for (const k of Object.keys(o)) if (!(k in b)) rejected.push(`${path}.${k}`);
+      const out: Record<string, unknown> = {};
+      for (const k of Object.keys(b)) out[k] = walk(b[k], o[k], `${path}.${k}`);
+      return out;
+    }
+    if (Array.isArray(b)) {
+      if (!Array.isArray(o)) {
+        rejected.push(path);
+        return structuredClone(b);
+      }
+      return structuredClone(o);
+    }
+    if (typeof o !== typeof b || (typeof o === 'number' && (!Number.isFinite(o) || o < 0))) {
+      rejected.push(path);
+      return b;
+    }
+    return o;
+  };
+  const config = walk(base, override, '$') as TunableConfig;
+  return { config, rejected };
+}
+
+export function buildConfig(override?: unknown): GameConfig {
+  return { ...mergeTunables(override).config, fixed: FIXED_RULES };
+}
+
+export const DEFAULT_CONFIG: GameConfig = buildConfig();
+
+export function dayPeriodAt(nowMs: number, cfg: GameConfig): DayPeriod {
+  const cycle = cfg.world.day_cycle_minutes * 60_000;
+  const f = (nowMs % cycle) / cycle;
+  let cur: DayPeriod = cfg.world.day_periods[0]?.period ?? 'day';
+  for (const p of cfg.world.day_periods) if (f >= p.start_fraction) cur = p.period;
+  return cur;
+}
+
+export type { WeatherId };

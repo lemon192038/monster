@@ -1,0 +1,500 @@
+// Core content and state types (spec 01 §30-31, 02, 03, 04, 05, 06, 07).
+
+export const STAT_KEYS = ['hp', 'mp', 'attack', 'defense', 'magic_attack', 'magic_defense', 'speed', 'luck'] as const;
+export type StatKey = (typeof STAT_KEYS)[number];
+export type Stats = Record<StatKey, number>;
+export const STAT_LABELS: Record<StatKey, string> = {
+  hp: 'HP', mp: 'MP', attack: '攻撃', defense: '防御', magic_attack: '魔法攻撃', magic_defense: '魔法防御', speed: '速度', luck: '運',
+};
+
+// §30: draft, review, published, disabled, archived. Events additionally use ended (§50).
+export const CONTENT_STATUSES = ['draft', 'review', 'published', 'disabled', 'ended', 'archived'] as const;
+export type ContentStatus = (typeof CONTENT_STATUSES)[number];
+
+export const RARITIES = ['N', 'R', 'SR', 'SSR', 'UR', 'LR', 'EX'] as const;
+export type Rarity = (typeof RARITIES)[number];
+export const EXISTENCE_RANKS = ['none', 'Ancient', 'Mythical', 'Divine', 'Creation', 'Transcendent'] as const;
+export type ExistenceRank = (typeof EXISTENCE_RANKS)[number];
+
+// §9 attributes
+export const ELEMENTS = [
+  'none',
+  'fire', 'water', 'wind', 'earth', 'thunder', 'ice',
+  'poison', 'paralysis', 'corrosion', 'bleed',
+  'light', 'holy', 'divine', 'blessing',
+  'dark', 'demon', 'curse', 'death',
+  'plant', 'life', 'beast', 'insect',
+  'metal', 'rock', 'crystal', 'sand',
+  'time', 'space', 'gravity', 'fate',
+  'chaos', 'creation', 'void', 'eternity',
+] as const;
+export type Element = (typeof ELEMENTS)[number];
+export const ELEMENT_LABELS: Record<Element, string> = {
+  none: '無', fire: '火', water: '水', wind: '風', earth: '土', thunder: '雷', ice: '氷',
+  poison: '毒', paralysis: '麻痺', corrosion: '腐食', bleed: '出血',
+  light: '光', holy: '聖', divine: '神', blessing: '祝福',
+  dark: '闇', demon: '悪魔', curse: '呪い', death: '死',
+  plant: '植物', life: '生命', beast: '獣', insect: '虫',
+  metal: '金属', rock: '岩', crystal: '結晶', sand: '砂',
+  time: '時間', space: '空間', gravity: '重力', fate: '運命',
+  chaos: '混沌', creation: '創造', void: '虚無', eternity: '永遠',
+};
+
+// §12 status effects
+export const STATUS_EFFECTS = ['poison', 'paralysis', 'freeze', 'burn', 'petrify', 'curse', 'silence', 'fear'] as const;
+export type StatusEffectId = (typeof STATUS_EFFECTS)[number];
+export const STATUS_LABELS: Record<StatusEffectId, string> = {
+  poison: '毒', paralysis: '麻痺', freeze: '凍結', burn: '火傷', petrify: '石化', curse: '呪い', silence: '沈黙', fear: '恐怖',
+};
+
+// §13
+export const MOVEMENT_TRAITS = ['ground', 'water_walk', 'swim', 'wall_pass', 'obstacle_pass', 'fly', 'burrow'] as const;
+export type MovementTrait = (typeof MOVEMENT_TRAITS)[number];
+export const DAY_PERIODS = ['morning', 'day', 'evening', 'night'] as const;
+export type DayPeriod = (typeof DAY_PERIODS)[number];
+export const DAY_PERIOD_LABELS: Record<DayPeriod, string> = { morning: '朝', day: '昼', evening: '夕', night: '夜' };
+export const WEATHERS = ['clear', 'cloudy', 'rain', 'heavy_rain', 'thunderstorm', 'snow', 'blizzard', 'fog', 'sandstorm'] as const;
+export type WeatherId = (typeof WEATHERS)[number];
+export const WEATHER_LABELS: Record<WeatherId, string> = {
+  clear: '晴れ', cloudy: '曇り', rain: '雨', heavy_rain: '大雨', thunderstorm: '雷雨', snow: '雪', blizzard: '吹雪', fog: '霧', sandstorm: '砂嵐',
+};
+
+export const CONTENT_KINDS = [
+  'category', 'species', 'evolution', 'combo', 'skill', 'recipe', 'item', 'revival_profile', 'enemy', 'region', 'dungeon',
+  'achievement', 'title', 'decoration', 'event', 'body_color',
+] as const;
+export type ContentKind = (typeof CONTENT_KINDS)[number];
+
+export interface ContentRecord<T = unknown> {
+  kind: ContentKind;
+  id: string;
+  status: ContentStatus;
+  version: number;
+  data: T;
+  updated_at?: string;
+}
+
+export interface CategoryDef { category_id: string; display_name: string; sort: number }
+export interface BodyColorDef { color_id: string; display_name: string; hex: string; sort: number }
+
+export interface SpeciesDef {
+  species_id: string;
+  display_name: string;
+  category_id: string;
+  candidate_type: 'normal' | 'special';
+  rarity_tier: Rarity;
+  existence_rank: ExistenceRank;
+  description: string;
+  base_stats: Stats;
+  growth_profile: Stats; // per-level growth
+  body_size: number; // collision radius in tiles
+  primary_attribute: Element;
+  secondary_attributes: Element[];
+  resistances: Partial<Record<Element, number>>; // 0..0.9 reduction
+  status_resistances: Partial<Record<StatusEffectId, number>>; // 0..1 chance to resist
+  weaknesses: Element[];
+  movement_traits: MovementTrait[];
+  combo_definition_id: string;
+  exclusive_skill_ids: string[];
+  habitat_ids: string[];
+  spawn_rule_ids: string[];
+  drop_table_id: string | null;
+  asset_set_id: string;
+  discovery_policy: 'on_encounter' | 'on_defeat' | 'on_evolve';
+  grade_down_species_id: string | null; // one rank lower (§6)
+  data_version: number;
+}
+
+export type CompareOp = '>=' | '<=' | '>' | '<' | '==';
+
+export interface ConditionGroup {
+  condition_group_id: string;
+  condition_mode: 'AND' | 'OR';
+  conditions: ConditionGroup[];
+  is_hidden?: boolean;
+  discovery_key?: string | null;
+  required_items?: { item_id: string; qty: number }[];
+  minimum_level?: number;
+  allowed_region_ids?: string[];
+  time_windows?: DayPeriod[];
+  weather_ids?: WeatherId[];
+  defeat_records?: { target_id: string; count: number }[];
+  skill_usage_records?: { skill_id: string; count: number }[];
+  attribute_constraints?: { stat: StatKey; op: CompareOp; value: number }[];
+  combat_constraints?: { type: 'max_deaths_this_form' | 'min_duel_wins' | 'min_boss_defeats' | 'min_parries'; value: number }[];
+  custom_predicate_id?: string | null;
+}
+
+export interface EvolutionDef {
+  evolution_id: string;
+  from_species_id: string;
+  to_species_id: string;
+  condition_group: ConditionGroup;
+}
+
+export type ShapeDef =
+  | { kind: 'circle'; radius: number; offset?: number }
+  | { kind: 'cone'; radius: number; angle_deg: number }
+  | { kind: 'line'; length: number; width: number };
+
+export interface ComboStep {
+  power: number;
+  shape: ShapeDef;
+  scaling: 'attack' | 'magic_attack';
+  recovery_ms: number; // base time before next input is accepted (scaled by speed, clamped)
+}
+export interface ComboDef {
+  combo_definition_id: string;
+  steps: ComboStep[];
+  reset_ms: number; // input window to continue combo
+}
+
+// §03 typed effect model. No scripts.
+export type EffectNode =
+  | { type: 'damage'; power: number; scaling: 'attack' | 'magic_attack'; element: Element }
+  | { type: 'heal'; percent: number; target: 'self' | 'party' }
+  | { type: 'defense_effect'; stat: StatKey; percent: number; duration_ms: number; target: 'self' | 'party' }
+  | { type: 'status_apply'; status: StatusEffectId; chance: number; duration_ms: number }
+  | { type: 'cleanse'; statuses: StatusEffectId[] | 'all'; target: 'self' | 'party' }
+  | { type: 'movement'; kind: 'dash' | 'blink'; distance: number; iframes_ms: number }
+  | { type: 'reveal'; radius: number }
+  | { type: 'revive'; percent: number }
+  | { type: 'escape_dungeon' }
+  | { type: 'passive'; bonus_percent: Partial<Stats>; traits?: MovementTrait[] };
+
+export type SkillAcquisition = 'sp' | 'drop' | 'condition' | 'item' | 'synthesis' | 'event' | 'hidden' | 'species';
+
+export interface SkillDef {
+  skill_id: string;
+  display_name: string;
+  description: string;
+  category: string;
+  attribute: Element;
+  mp_cost: number;
+  cooldown_ms: number;
+  range: number; // tiles from caster to area center (0 = self-centered)
+  area_shape: ShapeDef | null;
+  cast_time_ms: number;
+  recovery_time_ms: number;
+  target_type: 'enemy' | 'self' | 'ally' | 'area' | 'ally_dead';
+  effects: EffectNode[];
+  acquisition_methods: SkillAcquisition[];
+  sp_cost: number | null;
+  min_level: number;
+  species_restrictions: string[]; // empty = any
+  category_restrictions: string[];
+  inheritance_class: 'standard' | 'species_bound';
+  animation_id: string | null;
+  sfx_id: string | null;
+  vfx_id: string | null;
+}
+
+export interface RecipeDef {
+  recipe_id: string;
+  result_skill_id: string;
+  ingredient_skill_ids: string[]; // 2..5, order-independent
+  required_recipe_item_id: string;
+  allow_duplicate_ingredient: boolean;
+}
+
+export type ItemCategory = 'hp_recovery' | 'mp_recovery' | 'revival' | 'evolution_material' | 'skill_recipe' | 'respec' | 'escape' | 'unlock_key' | 'record';
+
+export interface ItemDef {
+  item_id: string;
+  display_name: string;
+  description: string;
+  category: ItemCategory;
+  rarity: Rarity;
+  stack_limit: number; // 0 = unlimited
+  use_target: 'self' | 'ally' | 'none';
+  use_conditions: { in_combat: boolean; in_dungeon_only?: boolean; at_base_only?: boolean };
+  effect_type: 'heal_hp' | 'heal_mp' | 'cleanse' | 'revival' | 'respec' | 'escape_dungeon' | 'recipe' | 'none';
+  effect_value: { amount?: number; percent?: number; revival_profile_id?: string; recipe_id?: string; statuses?: StatusEffectId[] | 'all' };
+  consumed_on_use: boolean;
+  progression_protected: boolean; // protected from dungeon death loss
+  event_only: boolean;
+  asset_id: string | null;
+}
+
+// recovery.json revival_restore_profiles (§173.3). Each item names a profile.
+export interface RevivalProfileDef {
+  revival_profile_id: string;
+  display_name: string;
+  priority: number; // higher is used first when multiple are owned
+  keep_species: 'current' | 'last_evolved';
+  keep_level_percent: number; // 0..100 of current level kept (min Lv.1)
+  keep_allocation_percent: number;
+  keep_skills: 'none' | 'sp_synthesis' | 'partial_sp_synthesis' | 'all';
+  full_restore: boolean; // exact pre-death state
+  hp_percent: number;
+  mp_percent: number;
+}
+
+export interface EnemyAttackDef {
+  attack_id: string;
+  windup_ms: number; // visible telegraph
+  active_ms: number;
+  cooldown_ms: number;
+  shape: ShapeDef;
+  power: number;
+  scaling: 'attack' | 'magic_attack';
+  element: Element;
+  range: number;
+  dodgeable: boolean;
+  parryable: boolean;
+  status?: { status: StatusEffectId; chance: number; duration_ms: number };
+}
+
+export interface DropEntry {
+  item_id: string;
+  type: 'guaranteed' | 'chance' | 'rare' | 'first_kill' | 'conditional' | 'hidden';
+  chance: number;
+  min: number;
+  max: number;
+  condition?: { weather?: WeatherId[]; periods?: DayPeriod[] };
+}
+
+export type EnemyClass =
+  | 'normal' | 'strong' | 'rare' | 'region_boss' | 'wandering_boss' | 'hidden_boss' | 'dungeon_boss'
+  | 'mythic' | 'divine' | 'creation' | 'transcendent' | 'world_boss';
+
+export interface BossPhaseDef {
+  hp_below_percent: number;
+  attack_ids: string[];
+  speed_multiplier: number;
+  summon: { enemy_id: string; count: number } | null;
+  announce: string | null;
+}
+
+export interface EnemyDef {
+  enemy_id: string;
+  species_id: string;
+  display_name: string;
+  enemy_class: EnemyClass;
+  level_range: [number, number];
+  base_stats: Stats; // at level_range[0]
+  stat_growth_percent: number; // per level above min
+  attributes: Element[];
+  resistances: Partial<Record<Element, number>>;
+  weaknesses: Element[];
+  ai_profile: {
+    tendency: 'aggressive' | 'timid' | 'cautious' | 'ambush' | 'territorial' | 'wander';
+    sight_range: number;
+    pursuit_range: number;
+    flee_hp_percent: number;
+    group: boolean;
+  };
+  move_speed: number;
+  attacks: EnemyAttackDef[];
+  phases: BossPhaseDef[];
+  parry_resistance: number; // 0..1 chance a parry is ignored
+  exp_reward: number;
+  drops: DropEntry[];
+  respawn_sec: number;
+  asset_set_id: string;
+}
+
+export interface PointDef { id: string; x: number; y: number }
+
+export interface SpawnRule {
+  enemy_id: string;
+  max: number;
+  periods?: DayPeriod[];
+  weather?: WeatherId[];
+}
+
+export interface RegionDef {
+  region_id: string;
+  name: string;
+  map_asset_id: string | null;
+  tile_set_id: string;
+  ambient_sfx: string | null;
+  bgm_id: string | null;
+  weather_profile: { weather_id: WeatherId; weight: number }[];
+  width: number;
+  height: number;
+  seed: number;
+  generator: { kind: 'field' | 'cave' | 'open'; wall: number; water: number; tree: number; lava: number };
+  landmarks: { x: number; y: number; w: number; h: number; tile: TileName }[];
+  spawn_rules: SpawnRule[];
+  entrances: PointDef[];
+  exits: (PointDef & { to_region_id: string; to_entrance_id: string })[];
+  bases: (PointDef & { radius: number })[];
+  boss_points: (PointDef & { enemy_id: string })[];
+  treasure_points: (PointDef & { items: { item_id: string; qty: number }[] })[];
+  hidden_points: (PointDef & { reveal_radius: number; label: string; items: { item_id: string; qty: number }[] })[];
+  dungeon_entrances: (PointDef & { dungeon_id: string })[];
+  terrain_damage: Partial<Record<TileName, number>>; // percent max HP per second
+  pvp_allowed: boolean;
+  is_start_region: boolean;
+}
+
+export const TILE_NAMES = ['floor', 'wall', 'water', 'deep_water', 'tree', 'lava', 'rock', 'stairs', 'exit'] as const;
+export type TileName = (typeof TILE_NAMES)[number];
+
+export interface DungeonFloorDef {
+  floor: number;
+  width: number;
+  height: number;
+  seed: number;
+  generator: { kind: 'field' | 'cave' | 'open'; wall: number; water: number; tree: number; lava: number };
+  randomize_each_entry: boolean;
+  spawn_rules: SpawnRule[];
+  boss_enemy_id: string | null;
+  chests: (PointDef & { items: { item_id: string; qty: number }[] })[];
+  first_clear_reward: { item_id: string; qty: number }[];
+  special_exit: boolean;
+}
+
+export interface DungeonDef {
+  dungeon_id: string;
+  name: string;
+  region_id: string;
+  structure: 'fixed' | 'random' | 'multi' | 'special';
+  floor_count: number;
+  tile_set_id: string;
+  bgm_id: string | null;
+  death_item_loss_percent: number; // §12 per-dungeon setting
+  floors: DungeonFloorDef[];
+}
+
+export type AchievementCondition =
+  | { type: 'level'; value: number }
+  | { type: 'evolutions'; value: number }
+  | { type: 'discovered'; value: number }
+  | { type: 'defeats'; value: number; target_id?: string }
+  | { type: 'synthesis'; value: number }
+  | { type: 'dungeon_floor'; dungeon_id: string; value: number }
+  | { type: 'duel_wins'; value: number }
+  | { type: 'boss_defeats'; value: number }
+  | { type: 'regions_visited'; value: number };
+
+export interface AchievementDef {
+  achievement_id: string;
+  display_name: string;
+  description: string;
+  hidden: boolean;
+  condition: AchievementCondition;
+  reward_title_ids: string[];
+  reward_decoration_ids: string[];
+}
+
+export interface TitleDef { title_id: string; display_name: string; source: 'achievement' | 'discovery' | 'defeat' | 'evolution' | 'exploration' | 'hidden' }
+export interface DecorationDef { decoration_id: string; display_name: string; slot: 'frame' | 'background' | 'nameplate'; color: string }
+
+export interface EventDef {
+  event_id: string;
+  name: string;
+  category: 'permanent' | 'limited' | 'special_spawn' | 'world' | 'hidden';
+  start_at: string;
+  end_at: string;
+  timezone_policy: 'utc';
+  trigger_conditions: { type: 'schedule' }[];
+  region_ids: string[];
+  map_changes: { region_id: string; x: number; y: number; tile: TileName }[];
+  spawn_overrides: { region_id: string; enemy_id: string; max: number }[];
+  boss_ids: string[];
+  reward_items: { item_id: string; qty: number }[];
+  announcement_policy: { message: string } | null;
+  rerun_policy: 'none' | 'manual';
+  end_cleanup_policy: 'remove_spawns';
+  version: number;
+}
+
+export interface ContentBundle {
+  category: Map<string, CategoryDef>;
+  body_color: Map<string, BodyColorDef>;
+  species: Map<string, SpeciesDef>;
+  evolution: Map<string, EvolutionDef>;
+  combo: Map<string, ComboDef>;
+  skill: Map<string, SkillDef>;
+  recipe: Map<string, RecipeDef>;
+  item: Map<string, ItemDef>;
+  revival_profile: Map<string, RevivalProfileDef>;
+  enemy: Map<string, EnemyDef>;
+  region: Map<string, RegionDef>;
+  dungeon: Map<string, DungeonDef>;
+  achievement: Map<string, AchievementDef>;
+  title: Map<string, TitleDef>;
+  decoration: Map<string, DecorationDef>;
+  event: Map<string, EventDef>;
+  revision: number;
+}
+
+export const ID_FIELD: Record<ContentKind, string> = {
+  category: 'category_id', body_color: 'color_id', species: 'species_id', evolution: 'evolution_id', combo: 'combo_definition_id',
+  skill: 'skill_id', recipe: 'recipe_id', item: 'item_id', revival_profile: 'revival_profile_id', enemy: 'enemy_id',
+  region: 'region_id', dungeon: 'dungeon_id', achievement: 'achievement_id', title: 'title_id', decoration: 'decoration_id', event: 'event_id',
+};
+
+export type LifeState = 'alive' | 'dead';
+
+export interface LearnedSkill { method: SkillAcquisition; source_id: string | null; at: string }
+
+/** Per-character mutable state (individual growth data). */
+export interface CharacterState {
+  id: string;
+  owner_user_id: string;
+  name: string;
+  color_id: string;
+  species_id: string;
+  last_evolved_species_id: string;
+  level: number;
+  experience: number;
+  base_bonus: Stats; // from grade-down (§6)
+  alloc: Stats;
+  unspent_stat_points: number;
+  unspent_skill_points: number;
+  skills: Record<string, LearnedSkill>;
+  equipped: (string | null)[];
+  inventory: Record<string, number>;
+  known_recipes: string[]; // recipes successfully synthesized
+  records: CharacterRecords;
+  evolution_history: { species_id: string; at: string; kind: 'start' | 'evolve' | 'grade_down' | 'death' | 'revive' }[];
+  region_id: string;
+  pos: { x: number; y: number };
+  dungeon: { dungeon_id: string; floor: number } | null;
+  hp: number;
+  mp: number;
+  life_state: LifeState;
+  death_snapshot: DeathSnapshot | null;
+  cooldowns: Record<string, number>; // skill_id -> epoch ms ready (§cooldown persistence)
+  dungeon_progress: Record<string, { highest_floor: number }>;
+  claimed: string[]; // treasure / first-clear reward keys (one time)
+  visited_regions: string[];
+  pvp_enabled: boolean;
+  version: number; // expected_version target (bumped on every committed change)
+  recent_commands: { id: string; result: unknown }[];
+}
+
+export interface CharacterRecords {
+  defeats: Record<string, number>; // enemy_id and species_id keys
+  total_defeats: number;
+  boss_defeats: number;
+  skill_uses: Record<string, number>;
+  deaths: number;
+  deaths_this_form: number;
+  evolutions: number;
+  synthesis: number;
+  duel_wins: number;
+  duel_losses: number;
+  parries: number;
+}
+
+export interface DeathSnapshot {
+  at: string;
+  in_dungeon: string | null;
+  prior: Omit<CharacterState, 'death_snapshot' | 'recent_commands'>;
+}
+
+/** Account-level records kept across individuals (§12, §25). */
+export interface AccountRecords {
+  discovered_species: string[];
+  discovered_evolutions: string[];
+  achievements: Record<string, string>;
+  titles: string[];
+  decorations: string[];
+  main_title_id: string | null;
+  sub_title_ids: string[];
+  equipped_decorations: Partial<Record<'frame' | 'background' | 'nameplate', string>>;
+}
