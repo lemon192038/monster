@@ -1,0 +1,2749 @@
+[
+ {
+  "kind": "category",
+  "id": "humanoid",
+  "status": "review",
+  "data": {
+   "category_id": "humanoid",
+   "display_name": "人族・亜人系",
+   "sort": 1
+  }
+ },
+ {
+  "kind": "category",
+  "id": "beastfolk",
+  "status": "review",
+  "data": {
+   "category_id": "beastfolk",
+   "display_name": "獣人系",
+   "sort": 2
+  }
+ },
+ {
+  "kind": "category",
+  "id": "aquatic",
+  "status": "review",
+  "data": {
+   "category_id": "aquatic",
+   "display_name": "水棲・爬虫・虫系",
+   "sort": 3
+  }
+ },
+ {
+  "kind": "category",
+  "id": "plant_spirit",
+  "status": "review",
+  "data": {
+   "category_id": "plant_spirit",
+   "display_name": "植物・精霊系",
+   "sort": 4
+  }
+ },
+ {
+  "kind": "category",
+  "id": "demon",
+  "status": "review",
+  "data": {
+   "category_id": "demon",
+   "display_name": "悪魔系",
+   "sort": 5
+  }
+ },
+ {
+  "kind": "category",
+  "id": "angel",
+  "status": "review",
+  "data": {
+   "category_id": "angel",
+   "display_name": "天使・神性系",
+   "sort": 6
+  }
+ },
+ {
+  "kind": "category",
+  "id": "dragon",
+  "status": "review",
+  "data": {
+   "category_id": "dragon",
+   "display_name": "竜・幻獣系",
+   "sort": 7
+  }
+ },
+ {
+  "kind": "category",
+  "id": "giant_oni",
+  "status": "review",
+  "data": {
+   "category_id": "giant_oni",
+   "display_name": "巨人・鬼系",
+   "sort": 8
+  }
+ },
+ {
+  "kind": "category",
+  "id": "undead",
+  "status": "review",
+  "data": {
+   "category_id": "undead",
+   "display_name": "アンデッド系",
+   "sort": 9
+  }
+ },
+ {
+  "kind": "category",
+  "id": "slime",
+  "status": "review",
+  "data": {
+   "category_id": "slime",
+   "display_name": "スライム・異形系",
+   "sort": 10
+  }
+ },
+ {
+  "kind": "category",
+  "id": "yokai",
+  "status": "review",
+  "data": {
+   "category_id": "yokai",
+   "display_name": "妖怪系",
+   "sort": 11
+  }
+ },
+ {
+  "kind": "category",
+  "id": "artificial",
+  "status": "review",
+  "data": {
+   "category_id": "artificial",
+   "display_name": "人工・宇宙・概念系",
+   "sort": 12
+  }
+ },
+ {
+  "kind": "species",
+  "id": "primordial_life",
+  "status": "review",
+  "data": {
+   "species_id": "primordial_life",
+   "display_name": "原始生命体",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "全ての個体が最初に宿る、形の定まらない原始の生命。",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [],
+   "movement_traits": [
+    "ground"
+   ],
+   "exclusive_skill_ids": [
+    "skill_pulse"
+   ],
+   "habitat_ids": [
+    "grassland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": "slime_01",
+   "data_version": 1,
+   "base_stats": {
+    "hp": 60,
+    "mp": 20,
+    "attack": 8,
+    "defense": 6,
+    "magic_attack": 6,
+    "magic_defense": 6,
+    "speed": 10,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 6,
+    "mp": 2,
+    "attack": 1.2,
+    "defense": 1,
+    "magic_attack": 1,
+    "magic_defense": 1,
+    "speed": 0.5,
+    "luck": 0.3
+   },
+   "body_size": 0.35,
+   "primary_attribute": "life",
+   "combo_definition_id": "combo_basic_2",
+   "asset_set_id": "proc:blob:#9ad06b"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_01",
+  "status": "review",
+  "data": {
+   "species_id": "slime_01",
+   "display_name": "微生物",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "原始生命体よりさらに小さな、肉眼では捉えにくい生命。",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [],
+   "movement_traits": [
+    "ground"
+   ],
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "grassland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "base_stats": {
+    "hp": 40,
+    "mp": 15,
+    "attack": 6,
+    "defense": 4,
+    "magic_attack": 5,
+    "magic_defense": 5,
+    "speed": 12,
+    "luck": 6
+   },
+   "growth_profile": {
+    "hp": 5,
+    "mp": 2,
+    "attack": 1,
+    "defense": 0.8,
+    "magic_attack": 1,
+    "magic_defense": 0.8,
+    "speed": 0.6,
+    "luck": 0.4
+   },
+   "body_size": 0.25,
+   "primary_attribute": "life",
+   "combo_definition_id": "combo_basic_2",
+   "asset_set_id": "proc:dot:#c8e0a0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_03",
+  "status": "review",
+  "data": {
+   "species_id": "slime_03",
+   "display_name": "単細胞生命",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "一つの細胞で完結した、分裂と吸着に長けた生命。",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [],
+   "movement_traits": [
+    "ground"
+   ],
+   "exclusive_skill_ids": [
+    "skill_divide_strike"
+   ],
+   "habitat_ids": [
+    "grassland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": "primordial_life",
+   "data_version": 1,
+   "base_stats": {
+    "hp": 110,
+    "mp": 40,
+    "attack": 16,
+    "defense": 12,
+    "magic_attack": 14,
+    "magic_defense": 12,
+    "speed": 14,
+    "luck": 8
+   },
+   "growth_profile": {
+    "hp": 9,
+    "mp": 3,
+    "attack": 1.8,
+    "defense": 1.5,
+    "magic_attack": 1.6,
+    "magic_defense": 1.4,
+    "speed": 0.7,
+    "luck": 0.4
+   },
+   "body_size": 0.4,
+   "primary_attribute": "life",
+   "combo_definition_id": "combo_basic_3",
+   "asset_set_id": "proc:cell:#7fc8e8"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_04",
+  "status": "review",
+  "data": {
+   "species_id": "slime_04",
+   "display_name": "粘液生命",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "粘る体で衝撃を受け流す、水辺に適応した生命。",
+   "secondary_attributes": [
+    "life"
+   ],
+   "resistances": {
+    "water": 0.3
+   },
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground",
+    "water_walk"
+   ],
+   "exclusive_skill_ids": [
+    "skill_mucus_guard"
+   ],
+   "habitat_ids": [
+    "grassland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": "primordial_life",
+   "data_version": 1,
+   "base_stats": {
+    "hp": 140,
+    "mp": 30,
+    "attack": 14,
+    "defense": 18,
+    "magic_attack": 10,
+    "magic_defense": 16,
+    "speed": 10,
+    "luck": 6
+   },
+   "growth_profile": {
+    "hp": 11,
+    "mp": 2.5,
+    "attack": 1.6,
+    "defense": 2,
+    "magic_attack": 1.2,
+    "magic_defense": 1.8,
+    "speed": 0.5,
+    "luck": 0.3
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "combo_definition_id": "combo_basic_3",
+   "asset_set_id": "proc:slime:#5aa0d8"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_05",
+  "status": "review",
+  "data": {
+   "species_id": "slime_05",
+   "display_name": "小型スライム",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "草原に広く棲む小さなスライム。",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [],
+   "movement_traits": [
+    "ground"
+   ],
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "grassland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "base_stats": {
+    "hp": 30,
+    "mp": 5,
+    "attack": 6,
+    "defense": 4,
+    "magic_attack": 2,
+    "magic_defense": 3,
+    "speed": 6,
+    "luck": 2
+   },
+   "growth_profile": {
+    "hp": 3,
+    "mp": 0,
+    "attack": 0.5,
+    "defense": 0.4,
+    "magic_attack": 0,
+    "magic_defense": 0.2,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.35,
+   "primary_attribute": "water",
+   "combo_definition_id": "combo_basic_2",
+   "asset_set_id": "proc:slime:#6cc36c"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_07",
+  "status": "review",
+  "data": {
+   "species_id": "slime_07",
+   "display_name": "火スライム",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "体内に熱を蓄えたスライム。触れると火傷を負う。",
+   "secondary_attributes": [],
+   "resistances": {
+    "fire": 0.5
+   },
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "forest"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "base_stats": {
+    "hp": 55,
+    "mp": 10,
+    "attack": 11,
+    "defense": 6,
+    "magic_attack": 8,
+    "magic_defense": 5,
+    "speed": 7,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 0,
+    "attack": 0.6,
+    "defense": 0.4,
+    "magic_attack": 0.4,
+    "magic_defense": 0.3,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.4,
+   "primary_attribute": "fire",
+   "combo_definition_id": "combo_basic_2",
+   "asset_set_id": "proc:slime:#e0703c"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_21",
+  "status": "review",
+  "data": {
+   "species_id": "slime_21",
+   "display_name": "王冠スライム",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "SR",
+   "existence_rank": "none",
+   "description": "草原の奥で群れを従える大型のスライム。",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [],
+   "movement_traits": [
+    "ground"
+   ],
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "grassland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "base_stats": {
+    "hp": 900,
+    "mp": 60,
+    "attack": 30,
+    "defense": 20,
+    "magic_attack": 20,
+    "magic_defense": 18,
+    "speed": 8,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 30,
+    "mp": 2,
+    "attack": 1,
+    "defense": 1,
+    "magic_attack": 1,
+    "magic_defense": 1,
+    "speed": 0.1,
+    "luck": 0.1
+   },
+   "body_size": 1.2,
+   "primary_attribute": "water",
+   "combo_definition_id": "combo_basic_3",
+   "asset_set_id": "proc:crown:#4ab0a0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_15",
+  "status": "review",
+  "data": {
+   "species_id": "plant_spirit_15",
+   "display_name": "土精",
+   "category_id": "plant_spirit",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "洞窟の土に宿る精霊。",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [],
+   "movement_traits": [
+    "ground"
+   ],
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "cave_1"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "base_stats": {
+    "hp": 70,
+    "mp": 20,
+    "attack": 12,
+    "defense": 14,
+    "magic_attack": 8,
+    "magic_defense": 8,
+    "speed": 6,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.6,
+    "magic_attack": 0.4,
+    "magic_defense": 0.4,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "earth",
+   "combo_definition_id": "combo_basic_2",
+   "asset_set_id": "proc:spirit:#b08850"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_07",
+  "status": "review",
+  "data": {
+   "species_id": "giant_oni_07",
+   "display_name": "岩鬼",
+   "category_id": "giant_oni",
+   "candidate_type": "normal",
+   "rarity_tier": "SR",
+   "existence_rank": "none",
+   "description": "洞窟の最奥を守る岩の鬼。",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [],
+   "movement_traits": [
+    "ground"
+   ],
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "cave_1"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "base_stats": {
+    "hp": 1600,
+    "mp": 50,
+    "attack": 42,
+    "defense": 34,
+    "magic_attack": 16,
+    "magic_defense": 20,
+    "speed": 7,
+    "luck": 8
+   },
+   "growth_profile": {
+    "hp": 40,
+    "mp": 1,
+    "attack": 1.5,
+    "defense": 1.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0.1
+   },
+   "body_size": 1.1,
+   "primary_attribute": "rock",
+   "combo_definition_id": "combo_basic_3",
+   "asset_set_id": "proc:golem:#8a8070"
+  }
+ },
+ {
+  "kind": "combo",
+  "id": "combo_basic_2",
+  "status": "review",
+  "data": {
+   "combo_definition_id": "combo_basic_2",
+   "reset_ms": 700,
+   "steps": [
+    {
+     "power": 1,
+     "scaling": "attack",
+     "recovery_ms": 420,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.7,
+      "offset": 0.7
+     }
+    },
+    {
+     "power": 1.3,
+     "scaling": "attack",
+     "recovery_ms": 560,
+     "shape": {
+      "kind": "cone",
+      "radius": 1.4,
+      "angle_deg": 100
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "combo",
+  "id": "combo_basic_3",
+  "status": "review",
+  "data": {
+   "combo_definition_id": "combo_basic_3",
+   "reset_ms": 700,
+   "steps": [
+    {
+     "power": 1,
+     "scaling": "attack",
+     "recovery_ms": 380,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.8,
+      "offset": 0.7
+     }
+    },
+    {
+     "power": 1.1,
+     "scaling": "attack",
+     "recovery_ms": 380,
+     "shape": {
+      "kind": "cone",
+      "radius": 1.5,
+      "angle_deg": 110
+     }
+    },
+    {
+     "power": 1.6,
+     "scaling": "attack",
+     "recovery_ms": 650,
+     "shape": {
+      "kind": "line",
+      "length": 2.2,
+      "width": 0.9
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_pulse",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_pulse",
+   "description": "周囲に小さな衝撃を放つ。",
+   "category": "種族専用",
+   "attribute": "life",
+   "mp_cost": 6,
+   "cooldown_ms": 4000,
+   "range": 0,
+   "area_shape": {
+    "kind": "circle",
+    "radius": 1.8
+   },
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "enemy",
+   "acquisition_methods": [
+    "species"
+   ],
+   "sp_cost": null,
+   "min_level": 1,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "species_bound",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "生命の脈動",
+   "effects": [
+    {
+     "type": "damage",
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "life"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_divide_strike",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_divide_strike",
+   "description": "分裂した体で前方を連続で打つ。",
+   "category": "種族専用",
+   "attribute": "none",
+   "mp_cost": 10,
+   "cooldown_ms": 5000,
+   "range": 1,
+   "area_shape": {
+    "kind": "line",
+    "length": 2.5,
+    "width": 1
+   },
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "enemy",
+   "acquisition_methods": [
+    "species"
+   ],
+   "sp_cost": null,
+   "min_level": 1,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "species_bound",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "分裂打",
+   "effects": [
+    {
+     "type": "damage",
+     "power": 2.2,
+     "scaling": "attack",
+     "element": "none"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_mucus_guard",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_mucus_guard",
+   "description": "一定時間、防御が上昇する。",
+   "category": "防御",
+   "attribute": "water",
+   "mp_cost": 12,
+   "cooldown_ms": 20000,
+   "range": 0,
+   "area_shape": null,
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "self",
+   "acquisition_methods": [
+    "species"
+   ],
+   "sp_cost": null,
+   "min_level": 1,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "species_bound",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "粘膜防御",
+   "effects": [
+    {
+     "type": "defense_effect",
+     "stat": "defense",
+     "percent": 40,
+     "duration_ms": 10000,
+     "target": "self"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_tackle",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_tackle",
+   "description": "前方へ素早く移動し、短時間攻撃を受けない。",
+   "category": "移動・探索",
+   "attribute": "none",
+   "mp_cost": 5,
+   "cooldown_ms": 3000,
+   "range": 0,
+   "area_shape": null,
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "self",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 3,
+   "min_level": 1,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "突進",
+   "effects": [
+    {
+     "type": "movement",
+     "kind": "dash",
+     "distance": 3,
+     "iframes_ms": 200
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_heavy_blow",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_heavy_blow",
+   "description": "前方の敵に強い一撃を与える。",
+   "category": "物理",
+   "attribute": "none",
+   "mp_cost": 8,
+   "cooldown_ms": 3500,
+   "range": 0.8,
+   "area_shape": {
+    "kind": "circle",
+    "radius": 1
+   },
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "enemy",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 3,
+   "min_level": 1,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "強打",
+   "effects": [
+    {
+     "type": "damage",
+     "power": 2.4,
+     "scaling": "attack",
+     "element": "none"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_regen",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_regen",
+   "description": "最大HPの25%を回復する。",
+   "category": "回復",
+   "attribute": "life",
+   "mp_cost": 14,
+   "cooldown_ms": 15000,
+   "range": 0,
+   "area_shape": null,
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "self",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 6,
+   "min_level": 5,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "自己再生",
+   "effects": [
+    {
+     "type": "heal",
+     "percent": 25,
+     "target": "self"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_water_shot",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_water_shot",
+   "description": "前方へ水の弾を放つ。",
+   "category": "属性攻撃",
+   "attribute": "water",
+   "mp_cost": 8,
+   "cooldown_ms": 2500,
+   "range": 3,
+   "area_shape": {
+    "kind": "circle",
+    "radius": 0.9
+   },
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "enemy",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 4,
+   "min_level": 3,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "水弾",
+   "effects": [
+    {
+     "type": "damage",
+     "power": 1.8,
+     "scaling": "magic_attack",
+     "element": "water"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_ember",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_ember",
+   "description": "前方を焼き、火傷を与えることがある。",
+   "category": "属性攻撃",
+   "attribute": "fire",
+   "mp_cost": 9,
+   "cooldown_ms": 3000,
+   "range": 0,
+   "area_shape": {
+    "kind": "cone",
+    "radius": 2.5,
+    "angle_deg": 70
+   },
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "enemy",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 4,
+   "min_level": 5,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "火の粉",
+   "effects": [
+    {
+     "type": "damage",
+     "power": 1.6,
+     "scaling": "magic_attack",
+     "element": "fire"
+    },
+    {
+     "type": "status_apply",
+     "status": "burn",
+     "chance": 0.3,
+     "duration_ms": 4000
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_sense",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_sense",
+   "description": "周囲の地形を探り、隠された場所を見つける。",
+   "category": "移動・探索",
+   "attribute": "none",
+   "mp_cost": 10,
+   "cooldown_ms": 20000,
+   "range": 0,
+   "area_shape": null,
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "self",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 3,
+   "min_level": 2,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "感知",
+   "effects": [
+    {
+     "type": "reveal",
+     "radius": 10
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_hardening",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_hardening",
+   "description": "防御が常に10%上昇する（装備中）。",
+   "category": "防御",
+   "attribute": "none",
+   "mp_cost": 0,
+   "cooldown_ms": 0,
+   "range": 0,
+   "area_shape": null,
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "self",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 5,
+   "min_level": 4,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "硬質化",
+   "effects": [
+    {
+     "type": "passive",
+     "bonus_percent": {
+      "defense": 10
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_steam_burst",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_steam_burst",
+   "description": "水と火を合わせた爆発で周囲を攻撃する。",
+   "category": "属性攻撃",
+   "attribute": "water",
+   "mp_cost": 20,
+   "cooldown_ms": 8000,
+   "range": 0,
+   "area_shape": {
+    "kind": "circle",
+    "radius": 2.6
+   },
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "enemy",
+   "acquisition_methods": [
+    "synthesis"
+   ],
+   "sp_cost": null,
+   "min_level": 1,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "蒸気爆発",
+   "effects": [
+    {
+     "type": "damage",
+     "power": 3.2,
+     "scaling": "magic_attack",
+     "element": "water"
+    },
+    {
+     "type": "status_apply",
+     "status": "burn",
+     "chance": 0.4,
+     "duration_ms": 4000
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_lift",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_lift",
+   "description": "近くの倒れた仲間を蘇生する。",
+   "category": "回復",
+   "attribute": "life",
+   "mp_cost": 30,
+   "cooldown_ms": 60000,
+   "range": 0,
+   "area_shape": null,
+   "cast_time_ms": 0,
+   "recovery_time_ms": 200,
+   "target_type": "ally_dead",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 8,
+   "min_level": 10,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "仲間起こし",
+   "effects": [
+    {
+     "type": "revive",
+     "percent": 30
+    }
+   ]
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "skill_return_path",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_return_path",
+   "description": "ダンジョンから入口の外へ転移する。",
+   "category": "移動・探索",
+   "attribute": "none",
+   "mp_cost": 25,
+   "cooldown_ms": 120000,
+   "range": 0,
+   "area_shape": null,
+   "cast_time_ms": 1500,
+   "recovery_time_ms": 200,
+   "target_type": "self",
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 6,
+   "min_level": 8,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null,
+   "display_name": "帰路の記憶",
+   "effects": [
+    {
+     "type": "escape_dungeon"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "recipe",
+  "id": "recipe_steam_burst",
+  "status": "review",
+  "data": {
+   "recipe_id": "recipe_steam_burst",
+   "result_skill_id": "skill_steam_burst",
+   "ingredient_skill_ids": [
+    "skill_water_shot",
+    "skill_ember"
+   ],
+   "required_recipe_item_id": "item_recipe_steam",
+   "allow_duplicate_ingredient": false
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_herb_small",
+  "status": "review",
+  "data": {
+   "item_id": "item_herb_small",
+   "description": "HPを40回復する。",
+   "rarity": "N",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": true
+   },
+   "effect_value": {
+    "amount": 40
+   },
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "回復草",
+   "category": "hp_recovery",
+   "effect_type": "heal_hp"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_herb_large",
+  "status": "review",
+  "data": {
+   "item_id": "item_herb_large",
+   "description": "最大HPの50%を回復する。",
+   "rarity": "R",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": true
+   },
+   "effect_value": {
+    "percent": 50
+   },
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "大回復草",
+   "category": "hp_recovery",
+   "effect_type": "heal_hp"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_dew",
+  "status": "review",
+  "data": {
+   "item_id": "item_dew",
+   "description": "MPを30回復する。",
+   "rarity": "N",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": true
+   },
+   "effect_value": {
+    "amount": 30
+   },
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "魔力の雫",
+   "category": "mp_recovery",
+   "effect_type": "heal_mp"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_antidote",
+  "status": "review",
+  "data": {
+   "item_id": "item_antidote",
+   "description": "状態異常をすべて解除する。",
+   "rarity": "N",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": true
+   },
+   "effect_value": {
+    "statuses": "all"
+   },
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "浄化の実",
+   "category": "hp_recovery",
+   "effect_type": "cleanse"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_revive_low",
+  "status": "review",
+  "data": {
+   "item_id": "item_revive_low",
+   "description": "死亡時に使用。最後に進化した種族のLv.1として復活する（スキルは種族専用のみ）。",
+   "rarity": "R",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": false
+   },
+   "effect_value": {
+    "revival_profile_id": "revival_low"
+   },
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "再生の欠片",
+   "category": "revival",
+   "effect_type": "revival"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_revive_mid",
+  "status": "review",
+  "data": {
+   "item_id": "item_revive_mid",
+   "description": "死亡時に使用。種族とSP習得・合成スキルの一部を保持して復活する。",
+   "rarity": "SR",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": false
+   },
+   "effect_value": {
+    "revival_profile_id": "revival_mid"
+   },
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "再生の結晶",
+   "category": "revival",
+   "effect_type": "revival"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_revive_high",
+  "status": "review",
+  "data": {
+   "item_id": "item_revive_high",
+   "description": "死亡時に使用。レベルと能力配分の半分、SP習得・合成スキルを保持して復活する。仲間にも使用できる。",
+   "rarity": "SSR",
+   "stack_limit": 0,
+   "use_target": "ally",
+   "use_conditions": {
+    "in_combat": true
+   },
+   "effect_value": {
+    "revival_profile_id": "revival_high"
+   },
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "再生の核",
+   "category": "revival",
+   "effect_type": "revival"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_revive_full",
+  "status": "review",
+  "data": {
+   "item_id": "item_revive_full",
+   "description": "死亡時に使用。死亡直前の状態へ完全に復元する。",
+   "rarity": "UR",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": false
+   },
+   "effect_value": {
+    "revival_profile_id": "revival_full"
+   },
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "完全再生の核",
+   "category": "revival",
+   "effect_type": "revival"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_respec",
+  "status": "review",
+  "data": {
+   "item_id": "item_respec",
+   "description": "割り振った能力ポイントをすべて未使用に戻す。拠点で使用する。",
+   "rarity": "SR",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": false,
+    "at_base_only": true
+   },
+   "effect_value": {},
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "忘却の水",
+   "category": "respec",
+   "effect_type": "respec"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_escape",
+  "status": "review",
+  "data": {
+   "item_id": "item_escape",
+   "description": "ダンジョンから入口の外へ脱出する。",
+   "rarity": "R",
+   "stack_limit": 0,
+   "use_target": "self",
+   "use_conditions": {
+    "in_combat": true,
+    "in_dungeon_only": true
+   },
+   "effect_value": {},
+   "consumed_on_use": true,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "脱出の羽",
+   "category": "escape",
+   "effect_type": "escape_dungeon"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_recipe_steam",
+  "status": "review",
+  "data": {
+   "item_id": "item_recipe_steam",
+   "description": "合成で「蒸気爆発」を習得するためのレシピ。素材の組み合わせは自分で見つける。",
+   "rarity": "SR",
+   "stack_limit": 0,
+   "use_target": "none",
+   "use_conditions": {
+    "in_combat": false
+   },
+   "effect_value": {
+    "recipe_id": "recipe_steam_burst"
+   },
+   "consumed_on_use": false,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "レシピ: 蒸気爆発",
+   "category": "skill_recipe",
+   "effect_type": "recipe"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_cell_core",
+  "status": "review",
+  "data": {
+   "item_id": "item_cell_core",
+   "description": "進化素材。単細胞生命への進化に必要。",
+   "rarity": "R",
+   "stack_limit": 0,
+   "use_target": "none",
+   "use_conditions": {
+    "in_combat": false
+   },
+   "effect_value": {},
+   "consumed_on_use": false,
+   "progression_protected": false,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "細胞核",
+   "category": "evolution_material",
+   "effect_type": "none"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_cave_key",
+  "status": "review",
+  "data": {
+   "item_id": "item_cave_key",
+   "description": "洞窟の最奥で得られる記録の鍵。",
+   "rarity": "SR",
+   "stack_limit": 0,
+   "use_target": "none",
+   "use_conditions": {
+    "in_combat": false
+   },
+   "effect_value": {},
+   "consumed_on_use": false,
+   "progression_protected": true,
+   "event_only": false,
+   "asset_id": null,
+   "display_name": "洞窟の古鍵",
+   "category": "unlock_key",
+   "effect_type": "none"
+  }
+ },
+ {
+  "kind": "revival_profile",
+  "id": "revival_low",
+  "status": "review",
+  "data": {
+   "revival_profile_id": "revival_low",
+   "keep_species": "last_evolved",
+   "keep_level_percent": 0,
+   "keep_allocation_percent": 0,
+   "keep_skills": "none",
+   "full_restore": false,
+   "hp_percent": 50,
+   "mp_percent": 50,
+   "display_name": "下位復活",
+   "priority": 10
+  }
+ },
+ {
+  "kind": "revival_profile",
+  "id": "revival_mid",
+  "status": "review",
+  "data": {
+   "revival_profile_id": "revival_mid",
+   "keep_species": "current",
+   "keep_level_percent": 0,
+   "keep_allocation_percent": 0,
+   "keep_skills": "partial_sp_synthesis",
+   "full_restore": false,
+   "hp_percent": 50,
+   "mp_percent": 50,
+   "display_name": "中位復活",
+   "priority": 20
+  }
+ },
+ {
+  "kind": "revival_profile",
+  "id": "revival_high",
+  "status": "review",
+  "data": {
+   "revival_profile_id": "revival_high",
+   "keep_species": "current",
+   "keep_level_percent": 50,
+   "keep_allocation_percent": 50,
+   "keep_skills": "sp_synthesis",
+   "full_restore": false,
+   "hp_percent": 60,
+   "mp_percent": 50,
+   "display_name": "上位復活",
+   "priority": 30
+  }
+ },
+ {
+  "kind": "revival_profile",
+  "id": "revival_full",
+  "status": "review",
+  "data": {
+   "revival_profile_id": "revival_full",
+   "keep_species": "current",
+   "keep_level_percent": 100,
+   "keep_allocation_percent": 100,
+   "keep_skills": "all",
+   "full_restore": true,
+   "hp_percent": 100,
+   "mp_percent": 100,
+   "display_name": "完全復活",
+   "priority": 40
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_small_slime",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_small_slime",
+   "enemy_class": "normal",
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [],
+   "phases": [],
+   "parry_resistance": 0,
+   "respawn_sec": 30,
+   "ai_profile": {
+    "tendency": "wander",
+    "sight_range": 5,
+    "pursuit_range": 12,
+    "flee_hp_percent": 0,
+    "group": true
+   },
+   "move_speed": 2.2,
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_cell_core",
+     "type": "rare",
+     "chance": 0.03,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "species_id": "slime_05",
+   "display_name": "小型スライム",
+   "level_range": [
+    1,
+    4
+   ],
+   "base_stats": {
+    "hp": 30,
+    "mp": 5,
+    "attack": 6,
+    "defense": 4,
+    "magic_attack": 2,
+    "magic_defense": 3,
+    "speed": 6,
+    "luck": 2
+   },
+   "exp_reward": 12,
+   "asset_set_id": "proc:slime:#6cc36c",
+   "attacks": [
+    {
+     "attack_id": "bump",
+     "windup_ms": 700,
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "power": 1,
+     "scaling": "attack",
+     "element": "none",
+     "range": 1.2,
+     "dodgeable": true,
+     "parryable": true,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 0.6
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_fire_slime",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_fire_slime",
+   "enemy_class": "normal",
+   "stat_growth_percent": 8,
+   "attributes": [
+    "fire"
+   ],
+   "resistances": {
+    "fire": 0.5
+   },
+   "weaknesses": [
+    "water"
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "respawn_sec": 30,
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 10,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "item_id": "item_recipe_steam",
+     "type": "rare",
+     "chance": 0.02,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_revive_low",
+     "type": "rare",
+     "chance": 0.01,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "species_id": "slime_07",
+   "display_name": "火スライム",
+   "level_range": [
+    6,
+    12
+   ],
+   "base_stats": {
+    "hp": 55,
+    "mp": 10,
+    "attack": 11,
+    "defense": 6,
+    "magic_attack": 8,
+    "magic_defense": 5,
+    "speed": 7,
+    "luck": 3
+   },
+   "exp_reward": 40,
+   "asset_set_id": "proc:slime:#e0703c",
+   "attacks": [
+    {
+     "attack_id": "flame",
+     "windup_ms": 800,
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "power": 1.2,
+     "scaling": "magic_attack",
+     "element": "fire",
+     "range": 2.4,
+     "dodgeable": true,
+     "parryable": true,
+     "shape": {
+      "kind": "cone",
+      "radius": 2.4,
+      "angle_deg": 60
+     },
+     "status": {
+      "status": "burn",
+      "chance": 0.25,
+      "duration_ms": 3000
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_crown_slime",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_crown_slime",
+   "enemy_class": "region_boss",
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [],
+   "phases": [
+    {
+     "hp_below_percent": 50,
+     "attack_ids": [
+      "press",
+      "wave"
+     ],
+     "speed_multiplier": 1.3,
+     "summon": {
+      "enemy_id": "enemy_small_slime",
+      "count": 3
+     },
+     "announce": "王冠スライムが仲間を呼んだ"
+    }
+   ],
+   "parry_resistance": 0.3,
+   "respawn_sec": 600,
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 8,
+    "pursuit_range": 14,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.8,
+   "drops": [
+    {
+     "item_id": "item_cell_core",
+     "type": "guaranteed",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_revive_mid",
+     "type": "first_kill",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.5,
+     "min": 1,
+     "max": 2
+    }
+   ],
+   "species_id": "slime_21",
+   "display_name": "王冠スライム",
+   "level_range": [
+    15,
+    15
+   ],
+   "base_stats": {
+    "hp": 900,
+    "mp": 60,
+    "attack": 30,
+    "defense": 20,
+    "magic_attack": 20,
+    "magic_defense": 18,
+    "speed": 8,
+    "luck": 10
+   },
+   "exp_reward": 600,
+   "asset_set_id": "proc:crown:#4ab0a0",
+   "attacks": [
+    {
+     "attack_id": "press",
+     "windup_ms": 1000,
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "power": 1.6,
+     "scaling": "attack",
+     "element": "none",
+     "range": 2.5,
+     "dodgeable": true,
+     "parryable": true,
+     "shape": {
+      "kind": "circle",
+      "radius": 2.2
+     }
+    },
+    {
+     "attack_id": "wave",
+     "windup_ms": 1300,
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 5,
+     "dodgeable": true,
+     "parryable": true,
+     "shape": {
+      "kind": "line",
+      "length": 6,
+      "width": 1.6
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_earth_spirit",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_earth_spirit",
+   "enemy_class": "normal",
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "wind"
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "respawn_sec": 30,
+   "ai_profile": {
+    "tendency": "ambush",
+    "sight_range": 6,
+    "pursuit_range": 12,
+    "flee_hp_percent": 20,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_escape",
+     "type": "chance",
+     "chance": 0.05,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "species_id": "plant_spirit_15",
+   "display_name": "土精",
+   "level_range": [
+    8,
+    14
+   ],
+   "base_stats": {
+    "hp": 70,
+    "mp": 20,
+    "attack": 12,
+    "defense": 14,
+    "magic_attack": 8,
+    "magic_defense": 8,
+    "speed": 6,
+    "luck": 3
+   },
+   "exp_reward": 55,
+   "asset_set_id": "proc:spirit:#b08850",
+   "attacks": [
+    {
+     "attack_id": "rockfall",
+     "windup_ms": 900,
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 3.5,
+     "dodgeable": true,
+     "parryable": true,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.3,
+      "offset": 2
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_rock_oni",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_rock_oni",
+   "enemy_class": "dungeon_boss",
+   "stat_growth_percent": 8,
+   "attributes": [
+    "rock"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "phases": [
+    {
+     "hp_below_percent": 40,
+     "attack_ids": [
+      "smash",
+      "quake"
+     ],
+     "speed_multiplier": 1.4,
+     "summon": {
+      "enemy_id": "enemy_earth_spirit",
+      "count": 2
+     },
+     "announce": "岩鬼の体が赤熱し始めた"
+    }
+   ],
+   "parry_resistance": 0.5,
+   "respawn_sec": 3600,
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 10,
+    "pursuit_range": 30,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2,
+   "drops": [
+    {
+     "item_id": "item_revive_high",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "first_kill",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "species_id": "giant_oni_07",
+   "display_name": "岩鬼",
+   "level_range": [
+    20,
+    20
+   ],
+   "base_stats": {
+    "hp": 1600,
+    "mp": 50,
+    "attack": 42,
+    "defense": 34,
+    "magic_attack": 16,
+    "magic_defense": 20,
+    "speed": 7,
+    "luck": 8
+   },
+   "exp_reward": 1500,
+   "asset_set_id": "proc:golem:#8a8070",
+   "attacks": [
+    {
+     "attack_id": "smash",
+     "windup_ms": 900,
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "power": 1.8,
+     "scaling": "attack",
+     "element": "none",
+     "range": 1.8,
+     "dodgeable": true,
+     "parryable": true,
+     "shape": {
+      "kind": "cone",
+      "radius": 2.2,
+      "angle_deg": 90
+     }
+    },
+    {
+     "attack_id": "quake",
+     "windup_ms": 1500,
+     "active_ms": 150,
+     "cooldown_ms": 6000,
+     "power": 1.4,
+     "scaling": "attack",
+     "element": "none",
+     "range": 4,
+     "dodgeable": true,
+     "parryable": false,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.5
+     },
+     "status": {
+      "status": "paralysis",
+      "chance": 0.3,
+      "duration_ms": 2000
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "region",
+  "id": "grassland",
+  "status": "review",
+  "data": {
+   "region_id": "grassland",
+   "map_asset_id": null,
+   "ambient_sfx": null,
+   "landmarks": [
+    {
+     "x": 6,
+     "y": 30,
+     "w": 10,
+     "h": 8,
+     "tile": "floor"
+    }
+   ],
+   "spawn_rules": [
+    {
+     "enemy_id": "enemy_small_slime",
+     "max": 14
+    }
+   ],
+   "entrances": [
+    {
+     "id": "start",
+     "x": 10,
+     "y": 34
+    },
+    {
+     "id": "from_forest",
+     "x": 92,
+     "y": 36
+    }
+   ],
+   "exits": [
+    {
+     "id": "to_forest",
+     "x": 94,
+     "y": 36,
+     "to_region_id": "forest",
+     "to_entrance_id": "from_grassland"
+    }
+   ],
+   "bases": [
+    {
+     "id": "base_grass",
+     "x": 11,
+     "y": 34,
+     "radius": 4
+    }
+   ],
+   "boss_points": [
+    {
+     "id": "crown",
+     "x": 70,
+     "y": 58,
+     "enemy_id": "enemy_crown_slime"
+    }
+   ],
+   "treasure_points": [
+    {
+     "id": "t1",
+     "x": 40,
+     "y": 12,
+     "items": [
+      {
+       "item_id": "item_herb_large",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "x": 80,
+     "y": 18,
+     "items": [
+      {
+       "item_id": "item_revive_low",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "hidden_points": [
+    {
+     "id": "h1",
+     "x": 26,
+     "y": 62,
+     "reveal_radius": 2.5,
+     "label": "草むらの窪み",
+     "items": [
+      {
+       "item_id": "item_dew",
+       "qty": 3
+      }
+     ]
+    }
+   ],
+   "dungeon_entrances": [
+    {
+     "id": "cave_gate",
+     "x": 52,
+     "y": 40,
+     "dungeon_id": "cave_1"
+    }
+   ],
+   "movement_requirements": {},
+   "terrain_damage": {},
+   "pvp_allowed": true,
+   "is_start_region": true,
+   "name": "草原",
+   "tile_set_id": "grass",
+   "bgm_id": "bgm_field_calm",
+   "weather_profile": [
+    {
+     "weather_id": "clear",
+     "weight": 5
+    },
+    {
+     "weather_id": "cloudy",
+     "weight": 3
+    },
+    {
+     "weather_id": "rain",
+     "weight": 2
+    },
+    {
+     "weather_id": "fog",
+     "weight": 1
+    }
+   ],
+   "width": 96,
+   "height": 72,
+   "seed": 1001,
+   "generator": {
+    "kind": "field",
+    "wall": 0.16,
+    "water": 0.18,
+    "tree": 0.2,
+    "lava": 0
+   }
+  }
+ },
+ {
+  "kind": "region",
+  "id": "forest",
+  "status": "review",
+  "data": {
+   "region_id": "forest",
+   "map_asset_id": null,
+   "ambient_sfx": null,
+   "landmarks": [],
+   "spawn_rules": [
+    {
+     "enemy_id": "enemy_fire_slime",
+     "max": 10
+    },
+    {
+     "enemy_id": "enemy_small_slime",
+     "max": 6,
+     "periods": [
+      "night"
+     ]
+    }
+   ],
+   "entrances": [
+    {
+     "id": "from_grassland",
+     "x": 3,
+     "y": 40
+    }
+   ],
+   "exits": [
+    {
+     "id": "to_grassland",
+     "x": 1,
+     "y": 40,
+     "to_region_id": "grassland",
+     "to_entrance_id": "from_forest"
+    }
+   ],
+   "bases": [
+    {
+     "id": "base_forest",
+     "x": 8,
+     "y": 40,
+     "radius": 3
+    }
+   ],
+   "boss_points": [],
+   "treasure_points": [
+    {
+     "id": "ft1",
+     "x": 60,
+     "y": 60,
+     "items": [
+      {
+       "item_id": "item_escape",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "hidden_points": [],
+   "dungeon_entrances": [],
+   "movement_requirements": {},
+   "terrain_damage": {},
+   "pvp_allowed": true,
+   "is_start_region": false,
+   "name": "森林",
+   "tile_set_id": "forest",
+   "bgm_id": "bgm_forest",
+   "weather_profile": [
+    {
+     "weather_id": "clear",
+     "weight": 3
+    },
+    {
+     "weather_id": "rain",
+     "weight": 3
+    },
+    {
+     "weather_id": "heavy_rain",
+     "weight": 1
+    },
+    {
+     "weather_id": "fog",
+     "weight": 2
+    }
+   ],
+   "width": 80,
+   "height": 80,
+   "seed": 2002,
+   "generator": {
+    "kind": "field",
+    "wall": 0.18,
+    "water": 0.12,
+    "tree": 0.32,
+    "lava": 0
+   }
+  }
+ },
+ {
+  "kind": "dungeon",
+  "id": "cave_1",
+  "status": "review",
+  "data": {
+   "dungeon_id": "cave_1",
+   "name": "浅い洞窟",
+   "region_id": "grassland",
+   "structure": "random",
+   "floor_count": 3,
+   "tile_set_id": "cave",
+   "bgm_id": "bgm_cave",
+   "death_item_loss_percent": 20,
+   "floors": [
+    {
+     "floor": 1,
+     "width": 40,
+     "height": 32,
+     "seed": 3001,
+     "generator": {
+      "kind": "cave",
+      "wall": 0.3,
+      "water": 0.05,
+      "tree": 0.05,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_earth_spirit",
+       "max": 6
+      }
+     ],
+     "boss_enemy_id": null,
+     "chests": [
+      {
+       "id": "c1",
+       "x": 20,
+       "y": 6,
+       "items": [
+        {
+         "item_id": "item_herb_small",
+         "qty": 3
+        }
+       ]
+      }
+     ],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 2,
+     "width": 40,
+     "height": 32,
+     "seed": 3002,
+     "generator": {
+      "kind": "cave",
+      "wall": 0.3,
+      "water": 0.05,
+      "tree": 0.05,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_earth_spirit",
+       "max": 8
+      }
+     ],
+     "boss_enemy_id": null,
+     "chests": [
+      {
+       "id": "c2",
+       "x": 8,
+       "y": 24,
+       "items": [
+        {
+         "item_id": "item_escape",
+         "qty": 1
+        }
+       ]
+      }
+     ],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 3,
+     "width": 40,
+     "height": 32,
+     "seed": 3003,
+     "generator": {
+      "kind": "open",
+      "wall": 0,
+      "water": 0,
+      "tree": 0,
+      "lava": 0
+     },
+     "randomize_each_entry": false,
+     "spawn_rules": [],
+     "boss_enemy_id": "enemy_rock_oni",
+     "chests": [],
+     "first_clear_reward": [
+      {
+       "item_id": "item_cave_key",
+       "qty": 1
+      }
+     ],
+     "special_exit": true
+    }
+   ]
+  }
+ },
+ {
+  "kind": "evolution",
+  "id": "evo_primordial_to_mucus",
+  "status": "review",
+  "data": {
+   "evolution_id": "evo_primordial_to_mucus",
+   "from_species_id": "primordial_life",
+   "to_species_id": "slime_04",
+   "condition_group": {
+    "condition_group_id": "evo_primordial_to_mucus_g",
+    "condition_mode": "AND",
+    "conditions": [],
+    "minimum_level": 50,
+    "defeat_records": [
+     {
+      "target_id": "enemy_small_slime",
+      "count": 30
+     }
+    ]
+   }
+  }
+ },
+ {
+  "kind": "evolution",
+  "id": "evo_primordial_to_cell",
+  "status": "review",
+  "data": {
+   "evolution_id": "evo_primordial_to_cell",
+   "from_species_id": "primordial_life",
+   "to_species_id": "slime_03",
+   "condition_group": {
+    "condition_group_id": "evo_primordial_to_cell_g",
+    "condition_mode": "AND",
+    "conditions": [],
+    "minimum_level": 50,
+    "required_items": [
+     {
+      "item_id": "item_cell_core",
+      "qty": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "kind": "title",
+  "id": "title_first_steps",
+  "status": "review",
+  "data": {
+   "title_id": "title_first_steps",
+   "display_name": "目覚めた生命",
+   "source": "achievement"
+  }
+ },
+ {
+  "kind": "title",
+  "id": "title_evolver",
+  "status": "review",
+  "data": {
+   "title_id": "title_evolver",
+   "display_name": "変容者",
+   "source": "evolution"
+  }
+ },
+ {
+  "kind": "title",
+  "id": "title_crown_breaker",
+  "status": "review",
+  "data": {
+   "title_id": "title_crown_breaker",
+   "display_name": "王冠を砕く者",
+   "source": "defeat"
+  }
+ },
+ {
+  "kind": "decoration",
+  "id": "deco_frame_moss",
+  "status": "review",
+  "data": {
+   "decoration_id": "deco_frame_moss",
+   "display_name": "苔の縁取り",
+   "slot": "frame",
+   "color": "#5f7f4a"
+  }
+ },
+ {
+  "kind": "decoration",
+  "id": "deco_plate_stone",
+  "status": "review",
+  "data": {
+   "decoration_id": "deco_plate_stone",
+   "display_name": "石の名札",
+   "slot": "nameplate",
+   "color": "#7a7468"
+  }
+ },
+ {
+  "kind": "achievement",
+  "id": "ach_level_10",
+  "status": "review",
+  "data": {
+   "achievement_id": "ach_level_10",
+   "display_name": "成長の兆し",
+   "description": "レベル10に到達する",
+   "hidden": false,
+   "condition": {
+    "type": "level",
+    "value": 10
+   },
+   "reward_title_ids": [
+    "title_first_steps"
+   ],
+   "reward_decoration_ids": []
+  }
+ },
+ {
+  "kind": "achievement",
+  "id": "ach_first_evolution",
+  "status": "review",
+  "data": {
+   "achievement_id": "ach_first_evolution",
+   "display_name": "最初の進化",
+   "description": "一度進化する",
+   "hidden": false,
+   "condition": {
+    "type": "evolutions",
+    "value": 1
+   },
+   "reward_title_ids": [
+    "title_evolver"
+   ],
+   "reward_decoration_ids": [
+    "deco_frame_moss"
+   ]
+  }
+ },
+ {
+  "kind": "achievement",
+  "id": "ach_defeat_100",
+  "status": "review",
+  "data": {
+   "achievement_id": "ach_defeat_100",
+   "display_name": "百の戦い",
+   "description": "敵を100体倒す",
+   "hidden": false,
+   "condition": {
+    "type": "defeats",
+    "value": 100
+   },
+   "reward_title_ids": [],
+   "reward_decoration_ids": [
+    "deco_plate_stone"
+   ]
+  }
+ },
+ {
+  "kind": "achievement",
+  "id": "ach_crown",
+  "status": "review",
+  "data": {
+   "achievement_id": "ach_crown",
+   "display_name": "王冠の終わり",
+   "description": "王冠スライムを倒す",
+   "hidden": true,
+   "condition": {
+    "type": "defeats",
+    "value": 1,
+    "target_id": "enemy_crown_slime"
+   },
+   "reward_title_ids": [
+    "title_crown_breaker"
+   ],
+   "reward_decoration_ids": []
+  }
+ },
+ {
+  "kind": "achievement",
+  "id": "ach_cave_bottom",
+  "status": "review",
+  "data": {
+   "achievement_id": "ach_cave_bottom",
+   "display_name": "洞窟の底",
+   "description": "浅い洞窟の3階に到達する",
+   "hidden": false,
+   "condition": {
+    "type": "dungeon_floor",
+    "dungeon_id": "cave_1",
+    "value": 3
+   },
+   "reward_title_ids": [],
+   "reward_decoration_ids": []
+  }
+ },
+ {
+  "kind": "body_color",
+  "id": "color_moss",
+  "status": "review",
+  "data": {
+   "color_id": "color_moss",
+   "display_name": "苔",
+   "hex": "#8fbf5a",
+   "sort": 1
+  }
+ },
+ {
+  "kind": "body_color",
+  "id": "color_sea",
+  "status": "review",
+  "data": {
+   "color_id": "color_sea",
+   "display_name": "海",
+   "hex": "#4f8fc0",
+   "sort": 2
+  }
+ },
+ {
+  "kind": "body_color",
+  "id": "color_ember",
+  "status": "review",
+  "data": {
+   "color_id": "color_ember",
+   "display_name": "熾火",
+   "hex": "#d0703a",
+   "sort": 3
+  }
+ },
+ {
+  "kind": "body_color",
+  "id": "color_sand",
+  "status": "review",
+  "data": {
+   "color_id": "color_sand",
+   "display_name": "砂",
+   "hex": "#c8b070",
+   "sort": 4
+  }
+ },
+ {
+  "kind": "body_color",
+  "id": "color_violet",
+  "status": "review",
+  "data": {
+   "color_id": "color_violet",
+   "display_name": "菫",
+   "hex": "#9a70c0",
+   "sort": 5
+  }
+ },
+ {
+  "kind": "body_color",
+  "id": "color_ash",
+  "status": "review",
+  "data": {
+   "color_id": "color_ash",
+   "display_name": "灰",
+   "hex": "#a0a0a0",
+   "sort": 6
+  }
+ },
+ {
+  "kind": "body_color",
+  "id": "color_rose",
+  "status": "review",
+  "data": {
+   "color_id": "color_rose",
+   "display_name": "薔薇",
+   "hex": "#c86080",
+   "sort": 7
+  }
+ },
+ {
+  "kind": "body_color",
+  "id": "color_snow",
+  "status": "review",
+  "data": {
+   "color_id": "color_snow",
+   "display_name": "雪",
+   "hex": "#e8eef0",
+   "sort": 8
+  }
+ }
+]

@@ -70,7 +70,7 @@ export function validateName(raw: unknown): string {
   if (name.length === 0) fail('VALIDATION_ERROR', '名前を入力してください');
   if ([...name].length > NAME_MAX) fail('VALIDATION_ERROR', `名前は${NAME_MAX}文字以内です`);
   // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f-\u009f​-‏ -‮﻿]/.test(name)) fail('VALIDATION_ERROR', '使用できない文字が含まれています');
+  if (/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\ufeff]/.test(name)) fail('VALIDATION_ERROR', '使用できない文字が含まれています');
   if (!/^[\p{L}\p{N}\p{M}ー・_\- ]+$/u.test(name)) fail('VALIDATION_ERROR', '使用できない文字が含まれています');
   const lower = name.toLowerCase();
   if (BANNED_WORDS.some((w) => lower.includes(w))) fail('VALIDATION_ERROR', '使用できない語句が含まれています');
@@ -525,9 +525,11 @@ export function reviveWithItem(state: CharacterState, itemId: unknown, ctx: Rule
     const earned = (keepLevel - 1) * ctx.cfg.fixed.stat_points_per_level;
     const skills = speciesSkills(sp, ctx.nowMs);
     const priorSkills = Object.entries(prior.skills);
-    if (p.keep_skills === 'all') for (const [sid, ls] of priorSkills) skills[sid] = ls;
-    else if (p.keep_skills === 'sp_synthesis') for (const [sid, ls] of priorSkills) if (KEEP_ON_EVOLVE.includes(ls.method)) skills[sid] = ls;
-    else if (p.keep_skills === 'partial_sp_synthesis') {
+    if (p.keep_skills === 'all') {
+      for (const [sid, ls] of priorSkills) skills[sid] = ls;
+    } else if (p.keep_skills === 'sp_synthesis') {
+      for (const [sid, ls] of priorSkills) if (KEEP_ON_EVOLVE.includes(ls.method)) skills[sid] = ls;
+    } else if (p.keep_skills === 'partial_sp_synthesis') {
       const eligible = priorSkills.filter(([, ls]) => KEEP_ON_EVOLVE.includes(ls.method)).sort((a, b) => a[1].at.localeCompare(b[1].at));
       for (const [sid, ls] of eligible.slice(0, Math.ceil(eligible.length / 2))) skills[sid] = ls;
     }

@@ -1,0 +1,3737 @@
+[
+ {
+  "kind": "species",
+  "id": "humanoid_01",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_01",
+   "display_name": "原始人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_02",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_02",
+   "display_name": "小人族",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_03",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_03",
+   "display_name": "森人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_04",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_04",
+   "display_name": "夜森人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_05",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_05",
+   "display_name": "獣耳人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_06",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_06",
+   "display_name": "翼人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_07",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_07",
+   "display_name": "角人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_08",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_08",
+   "display_name": "竜人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_09",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_09",
+   "display_name": "魚人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_10",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_10",
+   "display_name": "蛇人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_11",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_11",
+   "display_name": "巨人混血",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_12",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_12",
+   "display_name": "精霊混血",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_13",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_13",
+   "display_name": "魔人混血",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_14",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_14",
+   "display_name": "天人混血",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_15",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_15",
+   "display_name": "結晶人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_16",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_16",
+   "display_name": "砂漠人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_17",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_17",
+   "display_name": "雪原人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_18",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_18",
+   "display_name": "深森人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_19",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_19",
+   "display_name": "星見人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_20",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_20",
+   "display_name": "影人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_21",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_21",
+   "display_name": "半獣人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_22",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_22",
+   "display_name": "半竜人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_23",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_23",
+   "display_name": "半妖人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_24",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_24",
+   "display_name": "半神人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_25",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_25",
+   "display_name": "古代人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_26",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_26",
+   "display_name": "遺跡人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_27",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_27",
+   "display_name": "機械人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_28",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_28",
+   "display_name": "夢人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_29",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_29",
+   "display_name": "虚人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "humanoid_30",
+  "status": "draft",
+  "data": {
+   "species_id": "humanoid_30",
+   "display_name": "超越人",
+   "category_id": "humanoid"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_01",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_01",
+   "display_name": "狼獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_02",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_02",
+   "display_name": "猫獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_03",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_03",
+   "display_name": "狐獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_04",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_04",
+   "display_name": "犬獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_05",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_05",
+   "display_name": "熊獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_06",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_06",
+   "display_name": "虎獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_07",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_07",
+   "display_name": "獅子獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_08",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_08",
+   "display_name": "兎獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_09",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_09",
+   "display_name": "鹿獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_10",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_10",
+   "display_name": "馬獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_11",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_11",
+   "display_name": "鼠獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_12",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_12",
+   "display_name": "鳥獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_13",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_13",
+   "display_name": "鷲獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_14",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_14",
+   "display_name": "梟獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_15",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_15",
+   "display_name": "蛇獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_16",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_16",
+   "display_name": "蜥蜴獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_17",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_17",
+   "display_name": "亀獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_18",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_18",
+   "display_name": "蛙獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_19",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_19",
+   "display_name": "猿獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_20",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_20",
+   "display_name": "象獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_21",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_21",
+   "display_name": "猪獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_22",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_22",
+   "display_name": "山羊獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_23",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_23",
+   "display_name": "羊獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_24",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_24",
+   "display_name": "牛獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_25",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_25",
+   "display_name": "鮫獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_26",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_26",
+   "display_name": "鯨獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_27",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_27",
+   "display_name": "蝙蝠獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_28",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_28",
+   "display_name": "蜘蛛獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_29",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_29",
+   "display_name": "蟻獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "beastfolk_30",
+  "status": "draft",
+  "data": {
+   "species_id": "beastfolk_30",
+   "display_name": "幻獣人",
+   "category_id": "beastfolk"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_01",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_01",
+   "display_name": "水滴生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_02",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_02",
+   "display_name": "泡沫生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_03",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_03",
+   "display_name": "小魚生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_04",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_04",
+   "display_name": "淡水魚人",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_05",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_05",
+   "display_name": "海魚人",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_06",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_06",
+   "display_name": "深海魚人",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_07",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_07",
+   "display_name": "鮫生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_08",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_08",
+   "display_name": "鯨生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_09",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_09",
+   "display_name": "海蛇生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_10",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_10",
+   "display_name": "大海蛇",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_11",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_11",
+   "display_name": "亀生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_12",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_12",
+   "display_name": "古代亀",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_13",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_13",
+   "display_name": "蜥蜴生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_14",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_14",
+   "display_name": "大蜥蜴",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_15",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_15",
+   "display_name": "蛇生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_16",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_16",
+   "display_name": "毒蛇生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_17",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_17",
+   "display_name": "蛙生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_18",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_18",
+   "display_name": "沼蛙",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_19",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_19",
+   "display_name": "蟹生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_20",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_20",
+   "display_name": "甲殻生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_21",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_21",
+   "display_name": "蜘蛛生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_22",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_22",
+   "display_name": "毒蜘蛛",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_23",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_23",
+   "display_name": "蟻生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_24",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_24",
+   "display_name": "軍蟻",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_25",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_25",
+   "display_name": "蜂生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_26",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_26",
+   "display_name": "女王蜂",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_27",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_27",
+   "display_name": "蝶生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_28",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_28",
+   "display_name": "蛾生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_29",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_29",
+   "display_name": "甲虫生命",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "aquatic_30",
+  "status": "draft",
+  "data": {
+   "species_id": "aquatic_30",
+   "display_name": "古代昆虫",
+   "category_id": "aquatic"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_01",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_01",
+   "display_name": "芽生え",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_02",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_02",
+   "display_name": "草生命",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_03",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_03",
+   "display_name": "蔓生命",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_04",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_04",
+   "display_name": "花生命",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_05",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_05",
+   "display_name": "毒花生命",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_06",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_06",
+   "display_name": "樹液生命",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_07",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_07",
+   "display_name": "若木生命",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_08",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_08",
+   "display_name": "樹人",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_09",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_09",
+   "display_name": "古樹人",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_10",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_10",
+   "display_name": "森精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_11",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_11",
+   "display_name": "花精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_12",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_12",
+   "display_name": "水精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_13",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_13",
+   "display_name": "風精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_14",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_14",
+   "display_name": "火精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_15",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_15",
+   "display_name": "土精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_16",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_16",
+   "display_name": "雷精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_17",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_17",
+   "display_name": "氷精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_18",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_18",
+   "display_name": "光精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_19",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_19",
+   "display_name": "闇精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_20",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_20",
+   "display_name": "苔精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_21",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_21",
+   "display_name": "菌糸生命",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_22",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_22",
+   "display_name": "茸精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_23",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_23",
+   "display_name": "胞子生命",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_24",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_24",
+   "display_name": "根源樹",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_25",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_25",
+   "display_name": "世界樹の子",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_26",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_26",
+   "display_name": "季節精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_27",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_27",
+   "display_name": "夢精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_28",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_28",
+   "display_name": "星精",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_29",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_29",
+   "display_name": "原初精霊",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "plant_spirit_30",
+  "status": "draft",
+  "data": {
+   "species_id": "plant_spirit_30",
+   "display_name": "精霊王候補",
+   "category_id": "plant_spirit"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_01",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_01",
+   "display_name": "小悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_02",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_02",
+   "display_name": "下級悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_03",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_03",
+   "display_name": "角魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_04",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_04",
+   "display_name": "影魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_05",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_05",
+   "display_name": "炎魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_06",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_06",
+   "display_name": "氷魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_07",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_07",
+   "display_name": "毒魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_08",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_08",
+   "display_name": "夢魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_09",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_09",
+   "display_name": "幻魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_10",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_10",
+   "display_name": "契約魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_11",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_11",
+   "display_name": "獄卒",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_12",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_12",
+   "display_name": "魔獣",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_13",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_13",
+   "display_name": "魔狼",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_14",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_14",
+   "display_name": "魔蛇",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_15",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_15",
+   "display_name": "魔蜘蛛",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_16",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_16",
+   "display_name": "魔騎士",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_17",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_17",
+   "display_name": "堕魔人",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_18",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_18",
+   "display_name": "上級悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_19",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_19",
+   "display_name": "侯爵悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_20",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_20",
+   "display_name": "公爵悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_21",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_21",
+   "display_name": "大公悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_22",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_22",
+   "display_name": "魔王候補",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_23",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_23",
+   "display_name": "古代悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_24",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_24",
+   "display_name": "虚悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_25",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_25",
+   "display_name": "深淵魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_26",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_26",
+   "display_name": "混沌魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_27",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_27",
+   "display_name": "災厄魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_28",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_28",
+   "display_name": "終末魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_29",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_29",
+   "display_name": "原初悪魔",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "demon_30",
+  "status": "draft",
+  "data": {
+   "species_id": "demon_30",
+   "display_name": "悪魔王候補",
+   "category_id": "demon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_01",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_01",
+   "display_name": "小天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_02",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_02",
+   "display_name": "下級天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_03",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_03",
+   "display_name": "翼天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_04",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_04",
+   "display_name": "守護天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_05",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_05",
+   "display_name": "光輪天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_06",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_06",
+   "display_name": "熾天使候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_07",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_07",
+   "display_name": "智天使候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_08",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_08",
+   "display_name": "座天使候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_09",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_09",
+   "display_name": "裁定天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_10",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_10",
+   "display_name": "癒天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_11",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_11",
+   "display_name": "戦天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_12",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_12",
+   "display_name": "星天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_13",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_13",
+   "display_name": "月天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_14",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_14",
+   "display_name": "太陽天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_15",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_15",
+   "display_name": "神獣候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_16",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_16",
+   "display_name": "神使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_17",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_17",
+   "display_name": "神殿守護者",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_18",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_18",
+   "display_name": "神域生命",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_19",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_19",
+   "display_name": "神性生命",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_20",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_20",
+   "display_name": "古代神性",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_21",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_21",
+   "display_name": "神格候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_22",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_22",
+   "display_name": "主天使候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_23",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_23",
+   "display_name": "権天使候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_24",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_24",
+   "display_name": "力天使候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_25",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_25",
+   "display_name": "能天使候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_26",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_26",
+   "display_name": "大天使候補",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_27",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_27",
+   "display_name": "原初天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_28",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_28",
+   "display_name": "創世天使",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_29",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_29",
+   "display_name": "神の眷属",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "angel_30",
+  "status": "draft",
+  "data": {
+   "species_id": "angel_30",
+   "display_name": "神性超越体",
+   "category_id": "angel"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_01",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_01",
+   "display_name": "小竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_02",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_02",
+   "display_name": "地竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_03",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_03",
+   "display_name": "水竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_04",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_04",
+   "display_name": "火竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_05",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_05",
+   "display_name": "風竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_06",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_06",
+   "display_name": "雷竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_07",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_07",
+   "display_name": "氷竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_08",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_08",
+   "display_name": "毒竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_09",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_09",
+   "display_name": "岩竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_10",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_10",
+   "display_name": "森竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_11",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_11",
+   "display_name": "砂竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_12",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_12",
+   "display_name": "海竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_13",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_13",
+   "display_name": "天空竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_14",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_14",
+   "display_name": "古竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_15",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_15",
+   "display_name": "双頭竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_16",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_16",
+   "display_name": "多頭竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_17",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_17",
+   "display_name": "飛竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_18",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_18",
+   "display_name": "蛇竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_19",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_19",
+   "display_name": "龍人",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_20",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_20",
+   "display_name": "竜王候補",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_21",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_21",
+   "display_name": "フェニックス",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_22",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_22",
+   "display_name": "グリフォン",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_23",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_23",
+   "display_name": "ユニコーン",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_24",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_24",
+   "display_name": "ペガサス",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_25",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_25",
+   "display_name": "キマイラ",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_26",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_26",
+   "display_name": "ケルベロス",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_27",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_27",
+   "display_name": "ヒュドラ",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_28",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_28",
+   "display_name": "バハムート候補",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_29",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_29",
+   "display_name": "神竜候補",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "dragon_30",
+  "status": "draft",
+  "data": {
+   "species_id": "dragon_30",
+   "display_name": "原初竜",
+   "category_id": "dragon"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_01",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_01",
+   "display_name": "小鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_02",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_02",
+   "display_name": "鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_03",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_03",
+   "display_name": "赤鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_04",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_04",
+   "display_name": "青鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_05",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_05",
+   "display_name": "山鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_06",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_06",
+   "display_name": "森鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_07",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_07",
+   "display_name": "岩鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_08",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_08",
+   "display_name": "炎鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_09",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_09",
+   "display_name": "氷鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_10",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_10",
+   "display_name": "雷鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_11",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_11",
+   "display_name": "夜叉",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_12",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_12",
+   "display_name": "羅刹",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_13",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_13",
+   "display_name": "大鬼",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_14",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_14",
+   "display_name": "鬼武者",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_15",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_15",
+   "display_name": "鬼王候補",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_16",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_16",
+   "display_name": "小巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_17",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_17",
+   "display_name": "丘巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_18",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_18",
+   "display_name": "山巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_19",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_19",
+   "display_name": "森巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_20",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_20",
+   "display_name": "氷巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_21",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_21",
+   "display_name": "炎巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_22",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_22",
+   "display_name": "岩巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_23",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_23",
+   "display_name": "海巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_24",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_24",
+   "display_name": "天空巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_25",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_25",
+   "display_name": "古代巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_26",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_26",
+   "display_name": "巨人王候補",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_27",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_27",
+   "display_name": "一つ目巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_28",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_28",
+   "display_name": "多腕巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_29",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_29",
+   "display_name": "星巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "giant_oni_30",
+  "status": "draft",
+  "data": {
+   "species_id": "giant_oni_30",
+   "display_name": "原初巨人",
+   "category_id": "giant_oni"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_01",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_01",
+   "display_name": "骨片生命",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_02",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_02",
+   "display_name": "骸骨生命",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_03",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_03",
+   "display_name": "骸骨兵",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_04",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_04",
+   "display_name": "骸骨騎士",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_05",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_05",
+   "display_name": "亡霊",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_06",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_06",
+   "display_name": "怨霊",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_07",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_07",
+   "display_name": "影霊",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_08",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_08",
+   "display_name": "墓守霊",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_09",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_09",
+   "display_name": "屍人",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_10",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_10",
+   "display_name": "腐屍人",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_11",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_11",
+   "display_name": "屍獣",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_12",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_12",
+   "display_name": "屍狼",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_13",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_13",
+   "display_name": "屍竜",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_14",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_14",
+   "display_name": "吸血生命",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_15",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_15",
+   "display_name": "吸血鬼",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_16",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_16",
+   "display_name": "上位吸血鬼",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_17",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_17",
+   "display_name": "死霊術生命",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_18",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_18",
+   "display_name": "死霊王候補",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_19",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_19",
+   "display_name": "呪骨",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_20",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_20",
+   "display_name": "呪霊",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_21",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_21",
+   "display_name": "古代亡霊",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_22",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_22",
+   "display_name": "封印霊",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_23",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_23",
+   "display_name": "冥界渡り",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_24",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_24",
+   "display_name": "冥府獣",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_25",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_25",
+   "display_name": "死神候補",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_26",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_26",
+   "display_name": "冥王候補",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_27",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_27",
+   "display_name": "不死鳥屍",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_28",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_28",
+   "display_name": "永劫屍",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_29",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_29",
+   "display_name": "終焉霊",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "undead_30",
+  "status": "draft",
+  "data": {
+   "species_id": "undead_30",
+   "display_name": "原初不死",
+   "category_id": "undead"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_01",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_01",
+   "display_name": "微生物",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "primordial_life",
+  "status": "draft",
+  "data": {
+   "species_id": "primordial_life",
+   "display_name": "原始生命体",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_03",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_03",
+   "display_name": "単細胞生命",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_04",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_04",
+   "display_name": "粘液生命",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_05",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_05",
+   "display_name": "小型スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_06",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_06",
+   "display_name": "水スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_07",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_07",
+   "display_name": "火スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_08",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_08",
+   "display_name": "風スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_09",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_09",
+   "display_name": "土スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_10",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_10",
+   "display_name": "雷スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_11",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_11",
+   "display_name": "氷スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_12",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_12",
+   "display_name": "毒スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_13",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_13",
+   "display_name": "金属スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_14",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_14",
+   "display_name": "結晶スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_15",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_15",
+   "display_name": "影スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_16",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_16",
+   "display_name": "光スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_17",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_17",
+   "display_name": "魔力スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_18",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_18",
+   "display_name": "擬態スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_19",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_19",
+   "display_name": "分裂スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_20",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_20",
+   "display_name": "合成スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_21",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_21",
+   "display_name": "王冠スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_22",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_22",
+   "display_name": "古代スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_23",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_23",
+   "display_name": "深淵スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_24",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_24",
+   "display_name": "虚無スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_25",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_25",
+   "display_name": "星界スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_26",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_26",
+   "display_name": "概念スライム",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_27",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_27",
+   "display_name": "無貌の神",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_28",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_28",
+   "display_name": "呑み込むもの（イーター）",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_29",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_29",
+   "display_name": "原初異形",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "slime_30",
+  "status": "draft",
+  "data": {
+   "species_id": "slime_30",
+   "display_name": "超越異形",
+   "category_id": "slime"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_01",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_01",
+   "display_name": "小妖",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_02",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_02",
+   "display_name": "狐火",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_03",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_03",
+   "display_name": "座敷童",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_04",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_04",
+   "display_name": "河童",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_05",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_05",
+   "display_name": "天狗",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_06",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_06",
+   "display_name": "雪女",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_07",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_07",
+   "display_name": "猫又",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_08",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_08",
+   "display_name": "化け狸",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_09",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_09",
+   "display_name": "鎌鼬",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_10",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_10",
+   "display_name": "唐傘",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_11",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_11",
+   "display_name": "提灯霊",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_12",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_12",
+   "display_name": "ぬらり影",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_13",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_13",
+   "display_name": "鬼火",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_14",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_14",
+   "display_name": "山姥",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_15",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_15",
+   "display_name": "ぬえ",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_16",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_16",
+   "display_name": "大百足",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_17",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_17",
+   "display_name": "絡新婦",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_18",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_18",
+   "display_name": "海坊主",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_19",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_19",
+   "display_name": "牛鬼",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_20",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_20",
+   "display_name": "九尾候補",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_21",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_21",
+   "display_name": "大天狗",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_22",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_22",
+   "display_name": "酒呑鬼",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_23",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_23",
+   "display_name": "玉藻候補",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_24",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_24",
+   "display_name": "八岐蛇",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_25",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_25",
+   "display_name": "百鬼の主",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_26",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_26",
+   "display_name": "古妖",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_27",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_27",
+   "display_name": "境界妖",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_28",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_28",
+   "display_name": "夢喰い",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_29",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_29",
+   "display_name": "神隠し",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "yokai_30",
+  "status": "draft",
+  "data": {
+   "species_id": "yokai_30",
+   "display_name": "妖怪王候補",
+   "category_id": "yokai"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_01",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_01",
+   "display_name": "歯車生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_02",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_02",
+   "display_name": "機械虫",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_03",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_03",
+   "display_name": "自律機械生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_04",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_04",
+   "display_name": "魔導機械",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_05",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_05",
+   "display_name": "機械獣",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_06",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_06",
+   "display_name": "人造精霊",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_07",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_07",
+   "display_name": "人工竜",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_08",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_08",
+   "display_name": "星間生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_09",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_09",
+   "display_name": "隕石生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_10",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_10",
+   "display_name": "宇宙胞子",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_11",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_11",
+   "display_name": "星雲生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_12",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_12",
+   "display_name": "惑星生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_13",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_13",
+   "display_name": "衛星生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_14",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_14",
+   "display_name": "重力生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_15",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_15",
+   "display_name": "時間生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_16",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_16",
+   "display_name": "空間生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_17",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_17",
+   "display_name": "運命生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_18",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_18",
+   "display_name": "記憶生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_19",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_19",
+   "display_name": "夢界生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_20",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_20",
+   "display_name": "情報生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_21",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_21",
+   "display_name": "光子生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_22",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_22",
+   "display_name": "虚数生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_23",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_23",
+   "display_name": "反物質生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_24",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_24",
+   "display_name": "創造片",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_25",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_25",
+   "display_name": "虚無片",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_26",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_26",
+   "display_name": "混沌片",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_27",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_27",
+   "display_name": "永遠片",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_28",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_28",
+   "display_name": "因果生命",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_29",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_29",
+   "display_name": "世界核",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "artificial_30",
+  "status": "draft",
+  "data": {
+   "species_id": "artificial_30",
+   "display_name": "超越概念体",
+   "category_id": "artificial"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_01",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_01",
+   "name": "星骸の落下"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_02",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_02",
+   "name": "異界の裂け目"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_03",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_03",
+   "name": "世界樹の覚醒"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_04",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_04",
+   "name": "深淵の侵食"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_05",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_05",
+   "name": "海底遺跡"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_06",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_06",
+   "name": "紅月の夜"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_07",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_07",
+   "name": "永久凍土"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_08",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_08",
+   "name": "火山大噴火"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_09",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_09",
+   "name": "星降る大地"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_10",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_10",
+   "name": "神域への門"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_11",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_11",
+   "name": "世界の脅威"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_12",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_12",
+   "name": "世界崩壊の前兆"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_13",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_13",
+   "name": "古代存在の目覚め"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_14",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_14",
+   "name": "存在しない階層"
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_candidate_15",
+  "status": "draft",
+  "data": {
+   "event_id": "event_candidate_15",
+   "name": "反転した世界"
+  }
+ }
+]

@@ -1,0 +1,199 @@
+import { describe, expect, it } from 'vitest';
+import { World, newExplored, mulberry32, type ServerMsg, type TransferDest, expToNext, grantExperience, addItem, type CharacterState } from '../src/index.ts';
+import { bundle, cfg, ctx, emptyAccountRecords } from './helpers.ts';
+import { newCharacter } from '../src/index.ts';
+
+function setup(kind: 'field' | 'dungeon' = 'field') {
+  const content = bundle();
+  // no random spawns in tests; we place enemies manually
+  const region = { ...content.region.get('grassland')!, spawn_rules: [], boss_points: [] };
+  content.region.set('grassland', region);
+  const sent = new Map<string, ServerMsg[]>();
+  const transfers: [string, TransferDest][] = [];
+  const audits: string[] = [];
+  let now = Date.UTC(2026, 11, 12, 12);
+  const w = new World({
+    instanceId: 'field:grassland:0', kind, region, content, cfg, rng: mulberry32(7), now,
+    host: {
+      send: (id, m) => { (sent.get(id) ?? sent.set(id, []).get(id)!).push(m); },
+      markDirty: () => {}, markAccountDirty: () => {}, transfer: (id, d) => transfers.push([id, d]), audit: (a) => audits.push(a),
+    },
+  });
+  const add = (id: string, party: string | null = null, members: string[] = []) => {
+    const st = newCharacter({ id, owner_user_id: `u_${id}`, name: id, color_id: 'color_moss' }, ctx(content));
+    st.pos = { x: 11.5, y: 34.5 };
+    return w.addPlayer(st, emptyAccountRecords(), newExplored(region.width, region.height), { id: party, members });
+  };
+  const step = (ms: number) => { for (let t = 0; t < ms; t += 50) { now += 50; w.tick(now); } };
+  const spawn = (enemyId: string, x: number, y: number) => (w as unknown as { spawnEnemy: (a: string, b: number, c: number, d: string, e: null) => { id: string; hp: number; maxHp: number; x: number; y: number } }).spawnEnemy(enemyId, x, y, 'test', null);
+  return { w, content, sent, transfers, audits, add, step, spawn, get now() { return now; } };
+}
+const msgs = (sent: Map<string, ServerMsg[]>, id: string, t: string) => (sent.get(id) ?? []).filter((m) => m.t === t);
+
+describe('world: first-touch drops', () => {
+  it('only one of two simultaneous touchers receives the drop', () => {
+    const t = setup();
+    const a = t.add('a'), b = t.add('b');
+    t.w.drops.set('d1', { id: 'd1', item_id: 'item_herb_small', qty: 1, x: 11.5, y: 34.5, expiresAt: t.now + 60000, claimedBy: null });
+    t.step(50);
+    const got = [a, b].filter((p) => (p.st.inventory.item_herb_small ?? 0) > 0);
+    expect(got).toHaveLength(1);
+    expect(t.w.drops.size).toBe(0);
+  });
+});
+
+describe('world: experience sharing', () => {
+  it('splits exp equally across present party members with deterministic remainder', () => {
+    const t = setup();
+    const a = t.add('a', 'p1'), b = t.add('b', 'p1'), c = t.add('c', 'p1');
+    const e = t.spawn('enemy_small_slime', 12.5, 34.5);
+    (e as { hp: number }).hp = 1;
+    const exp = t.content.enemy.get('enemy_small_slime')!.exp_reward; // 12
+    a.dir = 'right';
+    t.w.handle('a', { t: 'attack', down: true, seq: 1 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 2 });
+    const gained = [a, b, c].map((p) => p.st.experience + (p.st.level > 1 ? 999 : 0));
+    expect(gained.reduce((x, y) => x + y, 0)).toBe(exp);
+    expect(new Set(gained).size).toBe(1);
+    expect(a.st.records.defeats.enemy_small_slime).toBe(1);
+    expect(b.account.discovered_species).toContain('slime_05');
+  });
+});
+
+describe('world: PvP and duels', () => {
+  it('PvP OFF players cannot be damaged; ON/ON can', () => {
+    const t = setup();
+    const a = t.add('a'), b = t.add('b');
+    b.st.pos = { x: 12.3, y: 34.5 };
+    a.dir = 'right';
+    const hp0 = b.st.hp;
+    t.w.handle('a', { t: 'attack', down: true, seq: 1 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 2 });
+    expect(b.st.hp).toBe(hp0);
+    a.st.pvp_enabled = true; b.st.pvp_enabled = true;
+    t.step(1000);
+    t.w.handle('a', { t: 'attack', down: true, seq: 3 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 4 });
+    expect(b.st.hp).toBeLessThan(hp0);
+  });
+  it('duel requires acceptance, ends at HP 0 with no penalty and restores HP', () => {
+    const t = setup();
+    const a = t.add('a'), b = t.add('b');
+    b.st.pos = { x: 12.3, y: 34.5 };
+    t.w.handle('a', { t: 'duel_challenge', target: 'b' });
+    const ch = msgs(t.sent, 'b', 'duel')[0] as Extract<ServerMsg, { t: 'duel' }>;
+    expect(ch.state).toBe('challenged');
+    const hpB = b.st.hp, lvB = b.st.level, invB = JSON.stringify(b.st.inventory);
+    t.w.handle('b', { t: 'duel_accept', duel_id: ch.duel_id });
+    b.st.hp = 1;
+    a.dir = 'right';
+    t.w.handle('a', { t: 'attack', down: true, seq: 1 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 2 });
+    const end = msgs(t.sent, 'b', 'duel').at(-1) as Extract<ServerMsg, { t: 'duel' }>;
+    expect(end.state).toBe('ended');
+    expect(end.winner).toBe('a');
+    expect(b.st.life_state).toBe('alive');
+    expect(b.st.hp).toBe(hpB);
+    expect(b.st.level).toBe(lvB);
+    expect(JSON.stringify(b.st.inventory)).toBe(invB);
+    expect(b.st.records.deaths).toBe(0);
+    expect(a.st.records.duel_wins).toBe(1);
+  });
+});
+
+describe('world: dodge, parry, death', () => {
+  const withEnemyAttack = (input: 'none' | 'dodge' | 'parry') => {
+    const t = setup();
+    const a = t.add('a');
+    const e = t.spawn('enemy_small_slime', 12.5, 34.5) as unknown as { hp: number; maxHp: number };
+    t.step(100); // enemy notices and starts windup
+    const ent = [...t.w.enemies.values()][0]!;
+    expect(ent.windup).not.toBeNull();
+    const hitAt = ent.windup!.hitAt;
+    const hp0 = a.st.hp;
+    const lead = hitAt - t.now;
+    t.step(Math.max(0, lead - 100));
+    if (input === 'dodge') t.w.handle('a', { t: 'dodge', dir: 'left', seq: 1 });
+    if (input === 'parry') { t.w.handle('a', { t: 'attack', down: true, seq: 1 }); t.w.handle('a', { t: 'attack', down: false, seq: 2 }); }
+    t.step(200);
+    return { a, hp0, e, t };
+  };
+  it('unavoided enemy attack deals damage after a visible windup', () => {
+    const { a, hp0 } = withEnemyAttack('none');
+    expect(a.st.hp).toBeLessThan(hp0);
+  });
+  it('dodge i-frames avoid the hit', () => {
+    const { a, hp0 } = withEnemyAttack('dodge');
+    expect(a.st.hp).toBe(hp0);
+  });
+  it('pressing attack inside the parry window negates and counters', () => {
+    const { a, hp0, e } = withEnemyAttack('parry');
+    expect(a.st.hp).toBe(hp0);
+    expect(a.st.records.parries).toBe(1);
+    expect(e.hp).toBeLessThan(e.maxHp);
+  });
+  it('death is processed once and offers revival; choosing new individual resets growth', () => {
+    const t = setup();
+    const a = t.add('a');
+    let total = 0;
+    for (let l = 1; l < 10; l++) total += expToNext(l, cfg);
+    grantExperience(a.st, total, ctx(t.content));
+    addItem(a.st, 'item_revive_low', 1, ctx(t.content));
+    (t.w as unknown as { damagePlayer: (p: unknown, d: number, c: boolean, s: unknown) => void }).damagePlayer(a, 99999, false, { kind: 'enemy', by: 'x' });
+    (t.w as unknown as { damagePlayer: (p: unknown, d: number, c: boolean, s: unknown) => void }).damagePlayer(a, 99999, false, { kind: 'enemy', by: 'x' });
+    expect(a.st.records.deaths).toBe(1);
+    const death = msgs(t.sent, 'a', 'death');
+    expect(death).toHaveLength(1);
+    expect((death[0] as Extract<ServerMsg, { t: 'death' }>).options.map((o) => o.item_id)).toEqual(['item_revive_low']);
+    t.w.handle('a', { t: 'revive', item_id: null });
+    expect(a.st.life_state).toBe('alive');
+    expect(a.st.level).toBe(1);
+    expect(a.st.inventory.item_revive_low).toBe(1);
+  });
+});
+
+describe('world: fog and discovery', () => {
+  it('welcome only contains explored tiles and visible POIs', () => {
+    const t = setup();
+    t.add('a');
+    const wel = msgs(t.sent, 'a', 'welcome')[0] as Extract<ServerMsg, { t: 'welcome' }>;
+    const raw = Buffer.from(wel.tiles, 'base64');
+    const known = [...raw].filter((x) => x !== 255).length;
+    expect(known).toBeGreaterThan(100);
+    expect(known).toBeLessThan(raw.length / 4);
+    expect(wel.pois.some((p) => p.kind === 'treasure' || p.kind === 'boss')).toBe(false);
+    expect(wel.pois.some((p) => p.kind === 'base')).toBe(true);
+  });
+  it('enemy names are only sent after discovery', () => {
+    const t = setup();
+    const a = t.add('a');
+    const sp = t.content.species.get('slime_05')!;
+    sp.discovery_policy = 'on_defeat';
+    t.spawn('enemy_small_slime', 16.5, 34.5);
+    const snap = t.w.snapshotFor(a) as Extract<ServerMsg, { t: 's' }>;
+    expect(snap.e[0]!.name).toBeUndefined();
+    expect(snap.e[0]!.species_id).toBeUndefined();
+    expect(JSON.stringify(snap)).not.toContain('小型スライム');
+  });
+});
+
+describe('world: transitions', () => {
+  it('walking onto an exit transfers to the connected region', () => {
+    const t = setup();
+    const a = t.add('a');
+    a.st.pos = { x: 93.5, y: 36.5 };
+    t.w.handle('a', { t: 'move', dir: 'right', seq: 1 });
+    t.step(400);
+    expect(t.transfers[0]?.[1]).toEqual({ kind: 'field', region_id: 'forest', entrance_id: 'from_grassland' });
+  });
+  it('dungeon entry is limited to reached floors', () => {
+    const t = setup();
+    const a = t.add('a');
+    a.st.pos = { x: 52.5, y: 41.5 };
+    t.w.handle('a', { t: 'dungeon_enter', dungeon_id: 'cave_1', floor: 2 });
+    expect(t.transfers).toHaveLength(0);
+    t.w.handle('a', { t: 'dungeon_enter', dungeon_id: 'cave_1', floor: 1 });
+    expect(t.transfers[0]?.[1]).toEqual({ kind: 'dungeon', dungeon_id: 'cave_1', floor: 1 });
+    expect((a.st as CharacterState).dungeon_progress.cave_1?.highest_floor).toBe(1);
+  });
+});

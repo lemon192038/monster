@@ -1,0 +1,1587 @@
+// Authoritative real-time simulation of one area instance (field region or dungeon floor).
+// Runs inside the AreaRoom Durable Object; contains no IO so it is unit-testable.
+import type { GameConfig } from '../config.ts';
+import { GameError } from '../errors.ts';
+import { generateMap, passable, TILE, exploreAround, maskTiles, type GeneratedMap } from '../mapgen.ts';
+import type { ClientMsg, Dir4, EnemySnap, Look, PlayerSnap, PoiSnap, SelfSnap, ServerMsg, TelegraphSnap } from '../protocol.ts';
+import { attackInterval, computeDamage, inShape, moveSpeed, type Defender } from '../rules/combat.ts';
+import {
+  addItem, die, grantExperience, maxHpMp, reviveWithItem, revivalOptions, startNewIndividual, useItem, discoverHiddenEvolutions, isoNow,
+  type RuleCtx,
+} from '../rules/character.ts';
+import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
+import { characterStats } from '../rules/stats.ts';
+import { worldClock } from '../rules/conditions.ts';
+import {
+  STAT_KEYS, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
+  type EventDef, type MovementTrait, type PointDef, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
+} from '../types.ts';
+
+export type TransferDest =
+  | { kind: 'field'; region_id: string; entrance_id: string | null; x?: number; y?: number }
+  | { kind: 'dungeon'; dungeon_id: string; floor: number };
+
+export interface WorldHost {
+  send(charId: string, msg: ServerMsg): void;
+  markDirty(charId: string, important: boolean): void;
+  markAccountDirty(userId: string): void;
+  transfer(charId: string, dest: TransferDest): void;
+  audit(action: string, charId: string, detail: Record<string, unknown>): void;
+}
+
+export interface WorldOptions {
+  instanceId: string;
+  kind: 'field' | 'dungeon';
+  region: RegionDef;
+  dungeon?: DungeonDef;
+  floor?: number;
+  entryNonce?: number;
+  content: ContentBundle;
+  cfg: GameConfig;
+  rng: () => number;
+  now: number;
+  host: WorldHost;
+}
+
+const DIRS: Record<Dir4, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+const COMBAT_MS = 5000;
+
+interface StatusInst { until: number; nextTick: number }
+interface Buff { stat: keyof Stats; percent: number; until: number }
+
+export interface PlayerEnt {
+  id: string;
+  userId: string;
+  st: CharacterState;
+  account: AccountRecords;
+  explored: Uint8Array;
+  exploredDirty: boolean;
+  partyId: string | null;
+  partyMembers: string[]; // user ids
+  stats: Stats;
+  traits: MovementTrait[];
+  dir: Dir4;
+  moveDir: Dir4 | null;
+  attackHeld: boolean;
+  lastAttackPressAt: number;
+  lastDodgePressAt: number;
+  comboStep: number;
+  comboResetAt: number;
+  nextAttackAt: number;
+  dodgeReadyAt: number;
+  iframesUntil: number;
+  dashUntil: number;
+  dashVel: { x: number; y: number };
+  castUntil: number;
+  pendingCast: { skillId: string; at: number } | null;
+  buffs: Buff[];
+  statuses: Map<StatusEffectId, StatusInst>;
+  lastCombatAt: number;
+  escapeUntil: number;
+  parryTimes: number[];
+  duelId: string | null;
+  deathAt: number;
+  selfDirty: boolean;
+  lastStatus: string;
+  revealed: Set<string>;
+  lastSelfSentAt: number;
+}
+
+interface EnemyEnt {
+  id: string;
+  def: EnemyDef;
+  level: number;
+  stats: Stats;
+  maxHp: number;
+  hp: number;
+  x: number;
+  y: number;
+  spawnX: number;
+  spawnY: number;
+  dir: Dir4;
+  state: 'idle' | 'wander' | 'chase' | 'windup' | 'recover' | 'flee' | 'return' | 'rest';
+  target: string | null;
+  targetSince: number;
+  wanderUntil: number;
+  wanderDir: { x: number; y: number };
+  attackReady: Record<string, number>;
+  windup: { attack: EnemyAttackDef; hitAt: number; fx: number; fy: number; ox: number; oy: number; tgId: string } | null;
+  recoverUntil: number;
+  phase: number;
+  statuses: Map<StatusEffectId, StatusInst>;
+  stuckSince: number;
+  lastX: number;
+  lastY: number;
+  contributors: Map<string, number>; // charId -> damage
+  scaled: boolean;
+  sourceKey: string; // spawn rule / boss point key
+  nextThinkAt: number;
+  eventId: string | null;
+}
+
+interface DropEnt { id: string; item_id: string; qty: number; x: number; y: number; expiresAt: number; claimedBy: string | null }
+interface DuelSession { id: string; a: string; b: string; state: 'pending' | 'active'; createdAt: number; restore: Record<string, { hp: number; mp: number }> }
+
+let seqCounter = 0;
+const uid = (p: string) => `${p}${(++seqCounter).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+
+function snap4(dx: number, dy: number): Dir4 {
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'right' : 'left';
+  return dy >= 0 ? 'down' : 'up';
+}
+
+export function lookFromAsset(assetSetId: string, size: number): Look {
+  // asset ids like "proc:blob:#88c070" -> procedural pixel sprite; registered assets render via manifest
+  const parts = assetSetId.split(':');
+  if (parts[0] === 'proc') return { shape: parts[1] ?? 'blob', color: parts[2] ?? '#a0a0a0', size };
+  return { shape: `asset:${assetSetId}`, color: '#a0a0a0', size };
+}
+
+export class World {
+  readonly id: string;
+  readonly kind: 'field' | 'dungeon';
+  readonly region: RegionDef;
+  readonly dungeon: DungeonDef | null;
+  readonly floor: number;
+  content: ContentBundle;
+  cfg: GameConfig;
+  map: GeneratedMap;
+  baseTiles: Uint8Array;
+  players = new Map<string, PlayerEnt>();
+  enemies = new Map<string, EnemyEnt>();
+  drops = new Map<string, DropEnt>();
+  duels = new Map<string, DuelSession>();
+  bossRespawnAt = new Map<string, number>();
+  activeEvents = new Set<string>();
+  bossDefeatedThisEntry = false;
+  now: number;
+  private rng: () => number;
+  private host: WorldHost;
+  private lastSpawnAt = 0;
+  private lastStatusTick = 0;
+  private lastClockKey = '';
+  readonly entrances: PointDef[];
+  readonly stairs: PointDef | null;
+  readonly exitPoints: PointDef[];
+
+  constructor(o: WorldOptions) {
+    this.id = o.instanceId;
+    this.kind = o.kind;
+    this.region = o.region;
+    this.dungeon = o.dungeon ?? null;
+    this.floor = o.floor ?? 0;
+    this.content = o.content;
+    this.cfg = o.cfg;
+    this.rng = o.rng;
+    this.host = o.host;
+    this.now = o.now;
+    if (this.kind === 'dungeon' && this.dungeon) {
+      const f = this.dungeon.floors[this.floor - 1];
+      if (!f) throw new Error('floor not defined');
+      const entry: PointDef = { id: 'floor_entry', x: 3, y: 3 };
+      const last = this.floor >= this.dungeon.floor_count;
+      this.stairs = last ? null : { id: 'stairs', x: f.width - 4, y: f.height - 4 };
+      this.entrances = [entry];
+      this.exitPoints = [{ id: 'floor_exit', x: 2, y: 3 }];
+      const seed = f.randomize_each_entry ? (f.seed ^ (o.entryNonce ?? 0)) >>> 0 : f.seed;
+      this.map = generateMap({
+        width: f.width, height: f.height, seed, generator: f.generator, landmarks: [],
+        keyPoints: [entry, ...(this.stairs ? [this.stairs] : []), { id: 'boss', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) }],
+        clearPoints: f.chests, stairs: this.stairs, exitTiles: this.exitPoints,
+      });
+    } else {
+      const r = this.region;
+      this.entrances = r.entrances;
+      this.stairs = null;
+      this.exitPoints = r.exits;
+      this.map = generateMap({
+        width: r.width, height: r.height, seed: r.seed, generator: r.generator, landmarks: r.landmarks,
+        keyPoints: [...r.entrances, ...r.exits, ...r.boss_points, ...r.dungeon_entrances, ...r.bases],
+        clearPoints: [...r.treasure_points, ...r.hidden_points], exitTiles: r.exits,
+      });
+    }
+    this.baseTiles = this.map.tiles.slice();
+    this.applyEvents(true);
+  }
+
+  private ctx(p?: PlayerEnt): RuleCtx {
+    return {
+      content: this.content, cfg: this.cfg, nowMs: this.now, rng: this.rng,
+      atBase: p ? this.atBase(p) : false, inCombat: p ? this.now - p.lastCombatAt < COMBAT_MS : false,
+    };
+  }
+
+  // ------------------------------------------------------------ players
+  addPlayer(st: CharacterState, account: AccountRecords, explored: Uint8Array, party: { id: string | null; members: string[] }): PlayerEnt {
+    const p: PlayerEnt = {
+      id: st.id, userId: st.owner_user_id, st, account, explored, exploredDirty: false, partyId: party.id, partyMembers: party.members,
+      stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, attackHeld: false,
+      lastAttackPressAt: -1e9, lastDodgePressAt: -1e9, comboStep: 0, comboResetAt: 0, nextAttackAt: 0, dodgeReadyAt: 0,
+      iframesUntil: 0, dashUntil: 0, dashVel: { x: 0, y: 0 }, castUntil: 0, pendingCast: null, buffs: [], statuses: new Map(),
+      lastCombatAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', revealed: new Set(),
+      lastSelfSentAt: 0,
+    };
+    this.refreshDerived(p);
+    // ensure valid position
+    if (!this.walkable(p, st.pos.x, st.pos.y)) {
+      const e = this.entrances[0]!;
+      st.pos = { x: e.x + 0.5, y: e.y + 0.5 };
+    }
+    if (st.life_state === 'dead') p.deathAt = this.now;
+    this.players.set(p.id, p);
+    if (!st.visited_regions.includes(this.region.region_id)) st.visited_regions.push(this.region.region_id);
+    exploreAround(p.explored, this.map.width, this.map.height, st.pos.x, st.pos.y, this.cfg.world.interest_radius);
+    p.exploredDirty = true;
+    this.host.send(p.id, this.welcome(p));
+    this.sendSelf(p);
+    this.sendClock(p);
+    if (st.life_state === 'dead') this.sendDeath(p);
+    return p;
+  }
+
+  removePlayer(charId: string): PlayerEnt | undefined {
+    const p = this.players.get(charId);
+    if (!p) return undefined;
+    if (p.duelId) this.endDuel(p.duelId, null, 'disconnect');
+    for (const e of this.enemies.values()) if (e.target === charId) { e.target = null; e.state = 'return'; }
+    this.players.delete(charId);
+    return p;
+  }
+
+  setParty(charId: string, partyId: string | null, members: string[]) {
+    const p = this.players.get(charId);
+    if (!p) return;
+    p.partyId = partyId;
+    p.partyMembers = members;
+  }
+
+  /** Re-read a character after an out-of-band rules mutation (HTTP command forwarded into the room). */
+  refreshDerived(p: PlayerEnt) {
+    p.stats = this.effectiveStats(p);
+    const sp = this.content.species.get(p.st.species_id);
+    const traits = new Set<MovementTrait>(['ground', ...(sp?.movement_traits ?? [])]);
+    for (const sid of p.st.equipped) {
+      const sk = sid ? this.content.skill.get(sid) : undefined;
+      for (const e of sk?.effects ?? []) if (e.type === 'passive') for (const t of e.traits ?? []) traits.add(t);
+    }
+    p.traits = [...traits];
+    const m = maxHpMp(p.st, { content: this.content, cfg: this.cfg });
+    p.st.hp = Math.min(p.st.hp, m.hp);
+    p.st.mp = Math.min(p.st.mp, m.mp);
+    p.selfDirty = true;
+  }
+
+  private effectiveStats(p: PlayerEnt): Stats {
+    const s = characterStats(p.st, this.content, this.cfg);
+    for (const b of p.buffs) if (b.until > this.now) s[b.stat] = Math.max(0, Math.floor(s[b.stat] * (1 + b.percent / 100)));
+    if (p.statuses.has('curse')) for (const k of STAT_KEYS) if (k !== 'hp' && k !== 'mp') s[k] = Math.floor(s[k] * 0.8);
+    return s;
+  }
+
+  atBase(p: PlayerEnt): boolean {
+    if (this.kind !== 'field') return false;
+    return this.region.bases.some((b) => Math.hypot(p.st.pos.x - (b.x + 0.5), p.st.pos.y - (b.y + 0.5)) <= b.radius);
+  }
+
+  inCombat(p: PlayerEnt): boolean {
+    return this.now - p.lastCombatAt < COMBAT_MS;
+  }
+
+  private walkable(p: PlayerEnt | null, x: number, y: number, traits?: MovementTrait[]): boolean {
+    const tr = traits ?? p?.traits ?? ['ground'];
+    const w = this.map.width, h = this.map.height;
+    const r = 0.3;
+    for (const [ox, oy] of [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]] as const) {
+      const tx = Math.floor(x + ox), ty = Math.floor(y + oy);
+      if (tx < 0 || ty < 0 || tx >= w || ty >= h) return false;
+      if (!passable(this.map.tiles[ty * w + tx]!, tr)) return false;
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------------ input
+  handle(charId: string, msg: ClientMsg): void {
+    const p = this.players.get(charId);
+    if (!p) return;
+    try {
+      this.handleInner(p, msg);
+    } catch (e) {
+      if (e instanceof GameError) {
+        if (msg.t === 'item') this.host.send(p.id, { t: 'item_result', command_id: msg.command_id, ok: false, code: e.code, message: e.message });
+        else this.host.send(p.id, { t: 'notice', level: 'warn', text: e.message, code: e.code });
+      } else throw e;
+    }
+  }
+
+  private handleInner(p: PlayerEnt, msg: ClientMsg) {
+    const alive = p.st.life_state === 'alive';
+    switch (msg.t) {
+      case 'move':
+        p.moveDir = msg.dir && msg.dir in DIRS ? msg.dir : null;
+        if (p.moveDir) p.dir = p.moveDir;
+        return;
+      case 'attack':
+        if (msg.down && !p.attackHeld) {
+          p.lastAttackPressAt = this.now;
+        }
+        p.attackHeld = !!msg.down && alive;
+        if (p.attackHeld) this.tryAttack(p);
+        return;
+      case 'dodge':
+        p.lastDodgePressAt = this.now;
+        if (alive) this.tryDodge(p, msg.dir && msg.dir in DIRS ? msg.dir : null);
+        return;
+      case 'skill':
+        if (alive) this.trySkill(p, msg.slot);
+        return;
+      case 'item':
+        return this.itemUse(p, msg.item_id, msg.target ?? null, msg.command_id);
+      case 'interact':
+        if (alive) this.interact(p);
+        return;
+      case 'escape':
+        if (!alive) return;
+        p.escapeUntil = this.now + this.cfg.combat.escape_aggro_drop_ms;
+        for (const e of this.enemies.values()) if (e.target === p.id) { e.target = null; e.state = 'return'; }
+        p.lastCombatAt = -1e9;
+        this.host.send(p.id, { t: 'notice', level: 'info', text: '戦闘から離脱しました' });
+        return;
+      case 'revive':
+        return this.resolveDeath(p, msg.item_id);
+      case 'dungeon_enter':
+        return this.enterDungeon(p, msg.dungeon_id, msg.floor);
+      case 'dungeon_leave':
+        if (this.kind !== 'dungeon') return;
+        if (this.inCombat(p)) throw new GameError('CONFLICT', '戦闘中は離脱できません。入口へ戻るか脱出手段を使ってください');
+        return this.leaveDungeon(p, 'leave');
+      case 'base_rest': {
+        if (!alive || !this.atBase(p)) throw new GameError('CONFLICT', '拠点でのみ休息できます');
+        const m = maxHpMp(p.st, this.ctx(p));
+        p.st.hp = m.hp;
+        p.st.mp = m.mp;
+        p.statuses.clear();
+        p.selfDirty = true;
+        this.host.markDirty(p.id, true);
+        this.host.send(p.id, { t: 'notice', level: 'info', text: '休息して回復しました。セーブしました' });
+        return;
+      }
+      case 'save':
+        if (this.cfg.world.base_only_actions.includes('manual_save') && !this.atBase(p)) throw new GameError('CONFLICT', '手動セーブは拠点で行えます');
+        this.host.markDirty(p.id, true);
+        this.host.send(p.id, { t: 'notice', level: 'info', text: 'セーブしました' });
+        return;
+      case 'duel_challenge':
+        return this.duelChallenge(p, msg.target);
+      case 'duel_accept':
+        return this.duelAccept(p, msg.duel_id);
+      case 'duel_decline': {
+        const d = this.duels.get(msg.duel_id);
+        if (d && d.b === p.id && d.state === 'pending') {
+          this.duels.delete(d.id);
+          this.host.send(d.a, { t: 'duel', state: 'declined', duel_id: d.id, opponent: p.id, opponent_name: p.st.name });
+        }
+        return;
+      }
+      case 'duel_surrender':
+        if (p.duelId) {
+          const d = this.duels.get(p.duelId);
+          if (d?.state === 'active') this.endDuel(d.id, d.a === p.id ? d.b : d.a, 'surrender');
+        }
+        return;
+      case 'resync':
+        this.host.send(p.id, this.welcome(p));
+        this.sendSelf(p);
+        if (p.st.life_state === 'dead') this.sendDeath(p);
+        return;
+      case 'ping':
+        this.host.send(p.id, { t: 'pong', at: msg.at, server_now: this.now });
+        return;
+      case 'chat':
+        return; // handled by host (block filtering needs DB data)
+    }
+  }
+
+  // ------------------------------------------------------------ combat: player
+  private facing(p: PlayerEnt) {
+    return DIRS[p.dir];
+  }
+
+  private canAct(p: PlayerEnt): boolean {
+    return p.st.life_state === 'alive' && !p.statuses.has('freeze') && !p.statuses.has('petrify') && this.now >= p.castUntil;
+  }
+
+  private tryAttack(p: PlayerEnt) {
+    if (!this.canAct(p) || p.statuses.has('fear') || this.now < p.nextAttackAt) return;
+    const sp = this.content.species.get(p.st.species_id);
+    const combo = sp ? this.content.combo.get(sp.combo_definition_id) : undefined;
+    if (!sp || !combo || combo.steps.length === 0) return;
+    if (this.now > p.comboResetAt) p.comboStep = 0;
+    const step = combo.steps[p.comboStep % combo.steps.length]!;
+    const f = this.facing(p);
+    this.hitArea(p, step.shape, p.st.pos.x, p.st.pos.y, f.x, f.y, { power: step.power, scaling: step.scaling, element: sp.primary_attribute }, null);
+    let interval = attackInterval(step.recovery_ms, p.stats.speed, this.cfg);
+    if (p.statuses.has('paralysis')) interval = Math.round(interval * 1.5);
+    p.nextAttackAt = this.now + interval;
+    p.comboResetAt = this.now + interval + Math.min(combo.reset_ms, this.cfg.combat.combo_input_window_ms);
+    p.comboStep = (p.comboStep + 1) % combo.steps.length;
+    p.selfDirty = true;
+  }
+
+  private tryDodge(p: PlayerEnt, dir: Dir4 | null) {
+    if (!this.canAct(p) || this.now < p.dodgeReadyAt) return;
+    const d = DIRS[dir ?? p.moveDir ?? p.dir];
+    const dur = 150;
+    p.dashVel = { x: (d.x * this.cfg.combat.dodge_distance) / (dur / 1000), y: (d.y * this.cfg.combat.dodge_distance) / (dur / 1000) };
+    p.dashUntil = this.now + dur;
+    p.iframesUntil = this.now + this.cfg.combat.dodge_invulnerability_ms;
+    p.dodgeReadyAt = this.now + this.cfg.combat.dodge_cooldown_ms;
+    p.selfDirty = true;
+    this.fxAll({ t: 'fx', kind: 'dodge', x: p.st.pos.x, y: p.st.pos.y, target: p.id });
+  }
+
+  private trySkill(p: PlayerEnt, slot: number) {
+    if (!Number.isInteger(slot) || slot < 0 || slot >= this.cfg.fixed.skill_slots) return;
+    const sid = p.st.equipped[slot];
+    if (!sid) throw new GameError('VALIDATION_ERROR', 'スキルが装備されていません');
+    const sk = this.content.skill.get(sid);
+    if (!sk || !p.st.skills[sid]) throw new GameError('NOT_FOUND', 'スキルが見つかりません');
+    if (sk.effects.every((e) => e.type === 'passive')) throw new GameError('CONFLICT', '常時発動スキルです');
+    if (!this.canAct(p)) return;
+    if (p.statuses.has('silence')) throw new GameError('CONFLICT', '沈黙状態ではスキルを使えません');
+    const ready = p.st.cooldowns[sid] ?? 0;
+    if (this.now < ready) throw new GameError('COOLDOWN_ACTIVE');
+    if (p.st.mp < sk.mp_cost) throw new GameError('INSUFFICIENT_MP');
+    if (sk.effects.some((e) => e.type === 'escape_dungeon') && this.kind !== 'dungeon') throw new GameError('CONFLICT', 'ダンジョン内でのみ使用できます');
+    p.st.mp -= sk.mp_cost;
+    p.st.cooldowns[sid] = this.now + sk.cooldown_ms;
+    p.st.records.skill_uses[sid] = (p.st.records.skill_uses[sid] ?? 0) + 1;
+    p.castUntil = this.now + sk.cast_time_ms;
+    if (sk.cast_time_ms > 0) p.pendingCast = { skillId: sid, at: this.now + sk.cast_time_ms };
+    else this.resolveSkill(p, sid);
+    p.nextAttackAt = Math.max(p.nextAttackAt, this.now + sk.cast_time_ms + sk.recovery_time_ms);
+    p.selfDirty = true;
+    this.host.markDirty(p.id, false);
+  }
+
+  private resolveSkill(p: PlayerEnt, sid: string) {
+    const sk = this.content.skill.get(sid);
+    if (!sk || p.st.life_state !== 'alive') return;
+    const f = this.facing(p);
+    const ox = p.st.pos.x + f.x * sk.range, oy = p.st.pos.y + f.y * sk.range;
+    const hitTargets: string[] = [];
+    this.fxAll({ t: 'fx', kind: 'skill', x: ox, y: oy, target: p.id, text: sk.display_name });
+    for (const e of sk.effects) {
+      switch (e.type) {
+        case 'damage':
+          if (sk.area_shape) hitTargets.push(...this.hitArea(p, sk.area_shape, sk.range > 0 ? ox : p.st.pos.x, sk.range > 0 ? oy : p.st.pos.y, f.x, f.y, { power: e.power, scaling: e.scaling, element: e.element }, null));
+          break;
+        case 'status_apply':
+          for (const tid of hitTargets.length ? hitTargets : sk.area_shape ? this.targetsIn(p, sk.area_shape, ox, oy, f.x, f.y) : []) this.applyStatus(tid, e.status, e.chance, e.duration_ms);
+          break;
+        case 'heal': {
+          const targets = e.target === 'self' ? [p] : this.partyNear(p, 8);
+          for (const t of targets) {
+            if (t.st.life_state !== 'alive') continue;
+            const m = maxHpMp(t.st, this.ctx(t));
+            const amt = Math.floor((m.hp * e.percent) / 100);
+            t.st.hp = Math.min(m.hp, t.st.hp + amt);
+            t.selfDirty = true;
+            this.fxAll({ t: 'fx', kind: 'heal', x: t.st.pos.x, y: t.st.pos.y, value: amt, target: t.id });
+          }
+          break;
+        }
+        case 'defense_effect': {
+          const targets = e.target === 'self' ? [p] : this.partyNear(p, 8);
+          for (const t of targets) {
+            t.buffs = t.buffs.filter((b) => b.until > this.now && b.stat !== e.stat);
+            t.buffs.push({ stat: e.stat, percent: e.percent, until: this.now + e.duration_ms });
+            t.stats = this.effectiveStats(t);
+            t.selfDirty = true;
+          }
+          break;
+        }
+        case 'cleanse': {
+          const targets = e.target === 'self' ? [p] : this.partyNear(p, 8);
+          for (const t of targets) {
+            if (e.statuses === 'all') t.statuses.clear();
+            else for (const s of e.statuses) t.statuses.delete(s);
+            t.selfDirty = true;
+          }
+          break;
+        }
+        case 'movement': {
+          const dur = 150;
+          p.dashVel = { x: (f.x * e.distance) / (dur / 1000), y: (f.y * e.distance) / (dur / 1000) };
+          p.dashUntil = this.now + dur;
+          p.iframesUntil = Math.max(p.iframesUntil, this.now + e.iframes_ms);
+          break;
+        }
+        case 'reveal':
+          this.reveal(p, e.radius);
+          break;
+        case 'revive': {
+          const target = [...this.players.values()].find((t) => t.st.life_state === 'dead' && t.partyId && t.partyId === p.partyId && Math.hypot(t.st.pos.x - p.st.pos.x, t.st.pos.y - p.st.pos.y) <= 3);
+          if (target) this.allyRevive(target, e.percent, `skill:${sid}`);
+          break;
+        }
+        case 'escape_dungeon':
+          if (this.kind === 'dungeon') this.leaveDungeon(p, 'ability');
+          break;
+        case 'passive':
+          break;
+      }
+    }
+  }
+
+  private partyNear(p: PlayerEnt, r: number): PlayerEnt[] {
+    const out = [p];
+    if (!p.partyId) return out;
+    for (const o of this.players.values()) if (o !== p && o.partyId === p.partyId && Math.hypot(o.st.pos.x - p.st.pos.x, o.st.pos.y - p.st.pos.y) <= r) out.push(o);
+    return out;
+  }
+
+  /** Can attacker damage the other player? (§17/§44) */
+  canHitPlayer(a: PlayerEnt, b: PlayerEnt): 'duel' | 'pvp' | null {
+    if (a === b || b.st.life_state !== 'alive') return null;
+    if (a.duelId && a.duelId === b.duelId && this.duels.get(a.duelId)?.state === 'active') return 'duel';
+    if (a.duelId || b.duelId) return null;
+    if (this.kind !== 'field') return null;
+    if (!a.st.pvp_enabled || !b.st.pvp_enabled) return null;
+    if (a.partyId && a.partyId === b.partyId) return null;
+    return 'pvp';
+  }
+
+  private targetsIn(p: PlayerEnt, shape: ShapeDef, ox: number, oy: number, fx: number, fy: number): string[] {
+    const out: string[] = [];
+    for (const e of this.enemies.values()) if (inShape(shape, ox, oy, fx, fy, e.x, e.y, e.def ? this.enemyRadius(e) : 0.4)) out.push(e.id);
+    for (const o of this.players.values()) if (this.canHitPlayer(p, o) && inShape(shape, ox, oy, fx, fy, o.st.pos.x, o.st.pos.y, 0.4)) out.push(o.id);
+    return out;
+  }
+
+  private enemyRadius(e: EnemyEnt): number {
+    return this.content.species.get(e.def.species_id)?.body_size ?? 0.45;
+  }
+
+  private hitArea(p: PlayerEnt, shape: ShapeDef, ox: number, oy: number, fx: number, fy: number, atk: { power: number; scaling: 'attack' | 'magic_attack'; element: import('../types.ts').Element }, _x: null): string[] {
+    const hit: string[] = [];
+    for (const e of [...this.enemies.values()]) {
+      if (e.hp <= 0 || !inShape(shape, ox, oy, fx, fy, e.x, e.y, this.enemyRadius(e))) continue;
+      const def: Defender = { stats: e.stats, primary: e.def.attributes[0] ?? 'none', weaknesses: e.def.weaknesses, resistances: e.def.resistances };
+      const mult = e.statuses.has('petrify') ? 0.5 : 1;
+      const { damage, crit } = computeDamage({ ...atk, attacker: p.stats }, def, this.cfg, this.rng, mult);
+      this.damageEnemy(e, damage, p, crit);
+      hit.push(e.id);
+    }
+    for (const o of this.players.values()) {
+      const mode = this.canHitPlayer(p, o);
+      if (!mode || !inShape(shape, ox, oy, fx, fy, o.st.pos.x, o.st.pos.y, 0.4)) continue;
+      if (this.now < o.iframesUntil) { this.fxAll({ t: 'fx', kind: 'miss', x: o.st.pos.x, y: o.st.pos.y, target: o.id }); continue; }
+      const sp = this.content.species.get(o.st.species_id);
+      const def: Defender = { stats: o.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
+      const { damage, crit } = computeDamage({ ...atk, attacker: p.stats }, def, this.cfg, this.rng);
+      p.lastCombatAt = this.now;
+      this.damagePlayer(o, damage, crit, { kind: mode, by: p.id });
+      hit.push(o.id);
+    }
+    if (hit.length) p.lastCombatAt = this.now;
+    return hit;
+  }
+
+  private damageEnemy(e: EnemyEnt, dmg: number, by: PlayerEnt, crit: boolean) {
+    if (!e.scaled) this.scaleEnemy(e, by);
+    e.hp = Math.max(0, e.hp - dmg);
+    e.contributors.set(by.id, (e.contributors.get(by.id) ?? 0) + dmg);
+    this.fxAll({ t: 'fx', kind: crit ? 'crit' : 'hit', x: e.x, y: e.y, value: dmg, target: e.id });
+    if (e.state === 'idle' || e.state === 'wander' || e.state === 'rest' || e.state === 'return') {
+      // counterattack (反撃) unless timid
+      if (e.def.ai_profile.tendency !== 'timid' && by.escapeUntil <= this.now) { e.target = by.id; e.state = 'chase'; e.targetSince = this.now; this.groupAggro(e, by.id); }
+      else e.state = 'flee';
+    }
+    this.checkPhase(e);
+    if (e.hp <= 0) this.killEnemy(e, by);
+  }
+
+  private scaleEnemy(e: EnemyEnt, by: PlayerEnt) {
+    e.scaled = true;
+    const n = by.partyId ? [...this.players.values()].filter((o) => o.partyId === by.partyId).length : 1;
+    if (n <= 1) return;
+    const hpMul = 1 + (n - 1) * this.cfg.combat.party_enemy_hp_scale;
+    const atkMul = 1 + (n - 1) * this.cfg.combat.party_enemy_attack_scale;
+    const ratio = e.hp / e.maxHp;
+    e.maxHp = Math.floor(e.maxHp * hpMul);
+    e.hp = Math.max(1, Math.floor(e.maxHp * ratio));
+    e.stats = { ...e.stats, attack: Math.floor(e.stats.attack * atkMul), magic_attack: Math.floor(e.stats.magic_attack * atkMul) };
+  }
+
+  private checkPhase(e: EnemyEnt) {
+    const pct = (e.hp / e.maxHp) * 100;
+    while (e.phase < e.def.phases.length && pct <= e.def.phases[e.phase]!.hp_below_percent) {
+      const ph = e.def.phases[e.phase]!;
+      e.phase += 1;
+      if (ph.announce) for (const p of this.players.values()) if (this.near(p, e.x, e.y)) this.host.send(p.id, { t: 'notice', level: 'warn', text: ph.announce });
+      if (ph.summon) for (let i = 0; i < ph.summon.count; i++) this.spawnEnemy(ph.summon.enemy_id, e.x + (this.rng() - 0.5) * 4, e.y + (this.rng() - 0.5) * 4, `summon:${e.id}`, null);
+    }
+  }
+
+  private groupAggro(e: EnemyEnt, target: string) {
+    if (!e.def.ai_profile.group) return;
+    for (const o of this.enemies.values()) {
+      if (o === e || o.def.enemy_id !== e.def.enemy_id || o.target) continue;
+      if (Math.hypot(o.x - e.x, o.y - e.y) <= 8) { o.target = target; o.state = 'chase'; o.targetSince = this.now; }
+    }
+  }
+
+  private killEnemy(e: EnemyEnt, killer: PlayerEnt) {
+    this.enemies.delete(e.id);
+    if (e.sourceKey.startsWith('boss:')) this.bossRespawnAt.set(e.sourceKey, this.now + e.def.respawn_sec * 1000);
+    const isBoss = e.def.enemy_class !== 'normal' && e.def.enemy_class !== 'strong' && e.def.enemy_class !== 'rare';
+    // §77: equal split among eligible party members present; remainder in deterministic order
+    const eligible = (killer.partyId
+      ? [...this.players.values()].filter((o) => o.partyId === killer.partyId)
+      : [killer]
+    ).filter((o) => o.st.life_state === 'alive' && Math.hypot(o.st.pos.x - e.x, o.st.pos.y - e.y) <= this.cfg.party.exp_share_radius).sort((a, b) => a.id.localeCompare(b.id));
+    if (!eligible.includes(killer) && killer.st.life_state === 'alive') eligible.push(killer);
+    const total = e.def.exp_reward;
+    const share = eligible.length ? Math.floor(total / eligible.length) : 0;
+    let rem = eligible.length ? total - share * eligible.length : 0;
+    for (const o of eligible) {
+      const amt = share + (rem > 0 ? 1 : 0);
+      if (rem > 0) rem -= 1;
+      this.recordDefeat(o, e, isBoss);
+      const r = grantExperience(o.st, amt, this.ctx(o));
+      if (r.levelsGained > 0) {
+        this.fxAll({ t: 'fx', kind: 'levelup', x: o.st.pos.x, y: o.st.pos.y, target: o.id, value: o.st.level });
+        o.stats = this.effectiveStats(o);
+        discoverHiddenEvolutions(o.st, o.account, this.ctx(o));
+        this.host.markAccountDirty(o.userId);
+      }
+      this.checkAchievements(o);
+      o.selfDirty = true;
+      this.host.markDirty(o.id, r.levelsGained > 0);
+    }
+    // drops are rolled once on the server and appear in the world (§15, §78)
+    const firstKill = (killer.st.records.defeats[e.def.enemy_id] ?? 0) <= 1;
+    const clock = worldClock(this.region.region_id, this.content, this.now, this.cfg);
+    for (const d of e.def.drops) {
+      if (d.type === 'first_kill' && !firstKill) continue;
+      if (d.type === 'conditional' && d.condition) {
+        if (d.condition.weather?.length && (!clock.weather || !d.condition.weather.includes(clock.weather))) continue;
+        if (d.condition.periods?.length && !d.condition.periods.includes(clock.period)) continue;
+      }
+      if (d.type !== 'guaranteed' && this.rng() >= d.chance) continue;
+      const qty = d.min + Math.floor(this.rng() * (d.max - d.min + 1));
+      if (!this.content.item.has(d.item_id) || qty <= 0) continue;
+      const id = uid('d');
+      this.drops.set(id, { id, item_id: d.item_id, qty, x: e.x + (this.rng() - 0.5), y: e.y + (this.rng() - 0.5), expiresAt: this.now + this.cfg.world.world_drop_lifetime_sec * 1000, claimedBy: null });
+    }
+    // dungeon boss floor clear: first-clear reward per character (one time), special exit
+    if (this.kind === 'dungeon' && this.dungeon && e.sourceKey === 'dungeon_boss') {
+      this.bossDefeatedThisEntry = true;
+      const f = this.dungeon.floors[this.floor - 1]!;
+      for (const o of this.players.values()) {
+        const key = `first:${this.dungeon.dungeon_id}:${this.floor}`;
+        if (o.st.claimed.includes(key)) continue;
+        o.st.claimed.push(key);
+        for (const it of f.first_clear_reward) addItem(o.st, it.item_id, it.qty, this.ctx(o));
+        o.selfDirty = true;
+        this.host.markDirty(o.id, true);
+        this.host.send(o.id, { t: 'notice', level: 'info', text: '初回踏破報酬を獲得しました' });
+      }
+      for (const o of this.players.values()) this.host.send(o.id, { t: 'pois', pois: this.poisFor(o) });
+    }
+  }
+
+  private recordDefeat(o: PlayerEnt, e: EnemyEnt, isBoss: boolean) {
+    const r = o.st.records;
+    r.defeats[e.def.enemy_id] = (r.defeats[e.def.enemy_id] ?? 0) + 1;
+    if (e.def.species_id !== e.def.enemy_id) r.defeats[e.def.species_id] = (r.defeats[e.def.species_id] ?? 0) + 1;
+    r.total_defeats += 1;
+    if (isBoss) r.boss_defeats += 1;
+    if (discoverSpecies(o.account, e.def.species_id, this.content)) this.host.markAccountDirty(o.userId);
+  }
+
+  private checkAchievements(o: PlayerEnt) {
+    const got = evaluateAchievements(o.st, o.account, this.content, isoNow(this.now));
+    if (got.length) {
+      this.host.markAccountDirty(o.userId);
+      for (const id of got) this.host.send(o.id, { t: 'notice', level: 'info', text: `実績「${this.content.achievement.get(id)?.display_name ?? id}」を達成しました` });
+    }
+  }
+
+  // ------------------------------------------------------------ player damage, death, duels
+  private damagePlayer(o: PlayerEnt, dmg: number, crit: boolean, src: { kind: 'enemy' | 'pvp' | 'duel' | 'terrain' | 'status'; by: string }) {
+    if (o.st.life_state !== 'alive') return;
+    if (o.statuses.has('petrify')) dmg = Math.max(1, Math.floor(dmg * 0.5));
+    if (src.kind !== 'terrain' && src.kind !== 'status') o.lastCombatAt = this.now;
+    if (src.kind === 'duel' && o.st.hp - dmg <= 0) {
+      o.st.hp = 1;
+      this.fxAll({ t: 'fx', kind: crit ? 'crit' : 'hit', x: o.st.pos.x, y: o.st.pos.y, value: dmg, target: o.id });
+      if (o.duelId) this.endDuel(o.duelId, src.by, 'hp_zero');
+      return;
+    }
+    o.st.hp = Math.max(0, o.st.hp - dmg);
+    o.selfDirty = true;
+    this.fxAll({ t: 'fx', kind: crit ? 'crit' : 'hit', x: o.st.pos.x, y: o.st.pos.y, value: dmg, target: o.id });
+    if (o.st.hp <= 0) this.playerDies(o, src);
+  }
+
+  private playerDies(o: PlayerEnt, src: { kind: string; by: string }) {
+    if (o.duelId) this.endDuel(o.duelId, null, 'cancelled');
+    if (!die(o.st, { nowMs: this.now })) return; // only once
+    o.deathAt = this.now;
+    o.statuses.clear();
+    o.buffs = [];
+    o.attackHeld = false;
+    o.moveDir = null;
+    for (const e of this.enemies.values()) if (e.target === o.id) { e.target = null; e.state = 'return'; }
+    this.fxAll({ t: 'fx', kind: 'death', x: o.st.pos.x, y: o.st.pos.y, target: o.id });
+    this.host.audit('death', o.id, { cause: src.kind, by: src.by, region: this.region.region_id, dungeon: this.dungeon?.dungeon_id ?? null });
+    this.host.markDirty(o.id, true);
+    o.selfDirty = true;
+    this.sendDeath(o);
+  }
+
+  private sendDeath(o: PlayerEnt) {
+    this.host.send(o.id, {
+      t: 'death',
+      options: revivalOptions(o.st, this.ctx(o)).map((x) => ({ item_id: x.item_id, name: x.name, priority: x.priority })),
+      in_dungeon: !!o.st.death_snapshot?.in_dungeon,
+      timeout_at: o.deathAt + this.cfg.recovery.respawn_choice_timeout_sec * 1000,
+    });
+  }
+
+  private resolveDeath(o: PlayerEnt, itemId: string | null) {
+    if (o.st.life_state !== 'dead') return;
+    const ctx = this.ctx(o);
+    if (itemId) {
+      reviveWithItem(o.st, itemId, ctx); // §103: item revival returns at the death position
+      this.host.audit('revive_item', o.id, { item_id: itemId });
+    } else {
+      const loss = this.dungeon ? this.dungeon.death_item_loss_percent : 0;
+      const r = startNewIndividual(o.st, ctx, o.st.death_snapshot?.in_dungeon ? loss || this.cfg.death.default_dungeon_item_loss_percent : 0);
+      this.host.audit('new_individual', o.id, { species_id: r.species_id, lost: r.lost_items });
+      if (Object.keys(r.lost_items).length) this.host.send(o.id, { t: 'notice', level: 'warn', text: 'ダンジョンでの死亡により所持品の一部を失いました' });
+      // new individual restarts at a base of the region (or the dungeon's region)
+      this.refreshDerived(o);
+      this.host.markDirty(o.id, true);
+      if (this.kind === 'dungeon' && this.dungeon) {
+        const reg = this.content.region.get(this.dungeon.region_id);
+        const b = reg?.bases[0] ?? reg?.entrances[0];
+        o.st.dungeon = null;
+        this.host.transfer(o.id, { kind: 'field', region_id: this.dungeon.region_id, entrance_id: null, x: (b?.x ?? 2) + 0.5, y: (b?.y ?? 2) + 0.5 });
+        return;
+      }
+      const b = this.region.bases[0] ?? this.region.entrances[0]!;
+      o.st.pos = { x: b.x + 0.5, y: b.y + 0.5 };
+    }
+    this.refreshDerived(o);
+    this.host.markDirty(o.id, true);
+    this.host.send(o.id, { t: 'notice', level: 'info', text: itemId ? '復活しました' : '新しい個体として再開しました' });
+  }
+
+  private allyRevive(target: PlayerEnt, percent: number, source: string) {
+    if (target.st.life_state !== 'dead' || !target.st.death_snapshot) return;
+    const prior = target.st.death_snapshot.prior;
+    const inv = target.st.inventory;
+    const records = target.st.records;
+    const cmds = target.st.recent_commands;
+    Object.assign(target.st, structuredClone(prior));
+    target.st.inventory = inv;
+    target.st.records = records;
+    target.st.recent_commands = cmds;
+    target.st.life_state = 'alive';
+    target.st.death_snapshot = null;
+    const m = maxHpMp(target.st, this.ctx(target));
+    target.st.hp = Math.max(1, Math.floor((m.hp * percent) / 100));
+    target.st.mp = Math.min(target.st.mp, m.mp);
+    target.st.version += 1;
+    this.refreshDerived(target);
+    this.host.audit('ally_revive', target.id, { source });
+    this.host.markDirty(target.id, true);
+    this.host.send(target.id, { t: 'notice', level: 'info', text: '仲間に蘇生されました' });
+  }
+
+  private duelChallenge(p: PlayerEnt, targetId: string) {
+    const t = this.players.get(targetId);
+    if (!t || t === p) throw new GameError('NOT_FOUND', '相手が見つかりません');
+    if (p.st.life_state !== 'alive' || t.st.life_state !== 'alive') throw new GameError('CONFLICT');
+    if (p.duelId || t.duelId) throw new GameError('CONFLICT', 'どちらかが決闘中です');
+    if (Math.hypot(t.st.pos.x - p.st.pos.x, t.st.pos.y - p.st.pos.y) > 10) throw new GameError('CONFLICT', '相手が遠すぎます');
+    if (this.inCombat(p) || this.inCombat(t)) throw new GameError('CONFLICT', '戦闘中は申請できません');
+    for (const d of this.duels.values()) if (d.state === 'pending' && d.a === p.id) this.duels.delete(d.id);
+    const d: DuelSession = { id: uid('duel'), a: p.id, b: t.id, state: 'pending', createdAt: this.now, restore: {} };
+    this.duels.set(d.id, d);
+    this.host.send(t.id, { t: 'duel', state: 'challenged', duel_id: d.id, opponent: p.id, opponent_name: p.st.name });
+    this.host.send(p.id, { t: 'notice', level: 'info', text: `${t.st.name}に決闘を申し込みました` });
+  }
+
+  private duelAccept(p: PlayerEnt, duelId: string) {
+    const d = this.duels.get(duelId);
+    if (!d || d.b !== p.id || d.state !== 'pending') throw new GameError('NOT_FOUND', '決闘申請が見つかりません');
+    const a = this.players.get(d.a);
+    if (!a || a.duelId || p.duelId || a.st.life_state !== 'alive' || p.st.life_state !== 'alive') { this.duels.delete(d.id); throw new GameError('CONFLICT'); }
+    d.state = 'active';
+    d.restore = { [a.id]: { hp: a.st.hp, mp: a.st.mp }, [p.id]: { hp: p.st.hp, mp: p.st.mp } };
+    a.duelId = d.id;
+    p.duelId = d.id;
+    this.host.send(a.id, { t: 'duel', state: 'started', duel_id: d.id, opponent: p.id, opponent_name: p.st.name });
+    this.host.send(p.id, { t: 'duel', state: 'started', duel_id: d.id, opponent: a.id, opponent_name: a.st.name });
+  }
+
+  /** §79: no penalty of any kind. HP/MP restored to pre-duel values. */
+  endDuel(duelId: string, winner: string | null, reason: string) {
+    const d = this.duels.get(duelId);
+    if (!d) return;
+    this.duels.delete(duelId);
+    for (const id of [d.a, d.b]) {
+      const pl = this.players.get(id);
+      if (!pl) continue;
+      pl.duelId = null;
+      const r = d.restore[id];
+      if (r && pl.st.life_state === 'alive') { pl.st.hp = r.hp; pl.st.mp = r.mp; }
+      pl.statuses.clear();
+      if (winner && d.state === 'active') {
+        if (id === winner) pl.st.records.duel_wins += 1;
+        else pl.st.records.duel_losses += 1;
+      }
+      pl.selfDirty = true;
+      this.checkAchievements(pl);
+      this.host.markDirty(id, true);
+      const opp = id === d.a ? d.b : d.a;
+      this.host.send(id, { t: 'duel', state: winner ? 'ended' : 'cancelled', duel_id: d.id, opponent: opp, opponent_name: this.players.get(opp)?.st.name ?? '', winner: winner ?? undefined, reason });
+    }
+  }
+
+  // ------------------------------------------------------------ status effects
+  applyStatus(targetId: string, status: StatusEffectId, chance: number, durationMs: number) {
+    const e = this.enemies.get(targetId);
+    const p = this.players.get(targetId);
+    if (this.rng() >= chance) return;
+    if (e) {
+      const res = this.content.species.get(e.def.species_id)?.status_resistances[status] ?? 0;
+      if (this.rng() < res) return;
+      e.statuses.set(status, { until: this.now + durationMs, nextTick: this.now + this.cfg.recovery.status_tick_ms });
+    } else if (p && p.st.life_state === 'alive') {
+      const res = this.content.species.get(p.st.species_id)?.status_resistances[status] ?? 0;
+      if (this.rng() < res) return;
+      p.statuses.set(status, { until: this.now + durationMs, nextTick: this.now + this.cfg.recovery.status_tick_ms });
+      p.stats = this.effectiveStats(p);
+      p.selfDirty = true;
+    }
+    this.fxAll({ t: 'fx', kind: 'status', x: e?.x ?? p?.st.pos.x ?? 0, y: e?.y ?? p?.st.pos.y ?? 0, target: targetId, text: status });
+  }
+
+  private tickStatuses() {
+    const tickMs = this.cfg.recovery.status_tick_ms;
+    for (const p of this.players.values()) {
+      let changed = false;
+      for (const [s, inst] of p.statuses) {
+        if (inst.until <= this.now) { p.statuses.delete(s); changed = true; continue; }
+        if (inst.nextTick <= this.now && (s === 'poison' || s === 'burn')) {
+          inst.nextTick += tickMs;
+          const m = maxHpMp(p.st, this.ctx(p));
+          const pct = s === 'poison' ? this.cfg.recovery.poison_percent_per_tick : this.cfg.recovery.burn_percent_per_tick;
+          this.damagePlayer(p, Math.max(1, Math.floor((m.hp * pct) / 100)), false, { kind: 'status', by: s });
+        }
+      }
+      if (changed) { p.stats = this.effectiveStats(p); p.selfDirty = true; }
+    }
+    for (const e of [...this.enemies.values()]) {
+      for (const [s, inst] of e.statuses) {
+        if (inst.until <= this.now) { e.statuses.delete(s); continue; }
+        if (inst.nextTick <= this.now && (s === 'poison' || s === 'burn')) {
+          inst.nextTick += tickMs;
+          const pct = s === 'poison' ? this.cfg.recovery.poison_percent_per_tick : this.cfg.recovery.burn_percent_per_tick;
+          e.hp = Math.max(0, e.hp - Math.max(1, Math.floor((e.maxHp * pct) / 100)));
+          if (e.hp <= 0) {
+            const killer = [...e.contributors.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+            const kp = killer ? this.players.get(killer) : undefined;
+            if (kp) this.killEnemy(e, kp);
+            else this.enemies.delete(e.id);
+          }
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ items & interactions
+  private itemUse(p: PlayerEnt, itemId: string, target: string | null, commandId: string) {
+    const prev = p.st.recent_commands.find((c) => c.id === commandId);
+    if (prev) { this.host.send(p.id, { t: 'item_result', command_id: commandId, ok: true, result: prev.result }); return; }
+    const def = this.content.item.get(itemId);
+    if (!def) throw new GameError('NOT_FOUND');
+    let result: unknown;
+    if (def.effect_type === 'revival' && target && target !== p.id) {
+      // ally revival item (§16)
+      const t = this.players.get(target);
+      if (!t || t.st.life_state !== 'dead' || !t.partyId || t.partyId !== p.partyId) throw new GameError('CONFLICT', '蘇生対象がいません');
+      if (Math.hypot(t.st.pos.x - p.st.pos.x, t.st.pos.y - p.st.pos.y) > 3) throw new GameError('CONFLICT', '対象が遠すぎます');
+      if ((p.st.inventory[itemId] ?? 0) < 1) throw new GameError('INSUFFICIENT_ITEM');
+      const prof = this.content.revival_profile.get(def.effect_value.revival_profile_id ?? '');
+      p.st.inventory[itemId]! -= 1;
+      if (p.st.inventory[itemId] === 0) delete p.st.inventory[itemId];
+      this.allyRevive(t, prof?.hp_percent ?? 50, `item:${itemId}`);
+      result = { revived: t.id };
+    } else {
+      result = useItem(p.st, itemId, this.ctx(p), { inDungeon: this.kind === 'dungeon' });
+      const r = result as Record<string, unknown>;
+      if (r.cleanse) {
+        if (r.cleanse === 'all') p.statuses.clear();
+        else for (const s of r.cleanse as StatusEffectId[]) p.statuses.delete(s);
+      }
+      if (r.escape) this.leaveDungeon(p, 'item');
+    }
+    p.st.recent_commands = [{ id: commandId, result }, ...p.st.recent_commands].slice(0, 50);
+    p.st.version += 1;
+    this.refreshDerived(p);
+    this.host.markDirty(p.id, true);
+    this.host.send(p.id, { t: 'item_result', command_id: commandId, ok: true, result });
+  }
+
+  private interact(p: PlayerEnt) {
+    const { x, y } = p.st.pos;
+    const close = (pt: PointDef, r = 1.6) => Math.hypot(pt.x + 0.5 - x, pt.y + 0.5 - y) <= r;
+    if (this.kind === 'field') {
+      for (const t of this.region.treasure_points) if (close(t)) return this.openChest(p, `chest:${this.region.region_id}:${t.id}`, t.items);
+      for (const h of this.region.hidden_points) if (close(h) && p.revealed.has(h.id)) return this.openChest(p, `hidden:${this.region.region_id}:${h.id}`, h.items);
+      for (const d of this.region.dungeon_entrances) if (close(d)) {
+        const dd = this.content.dungeon.get(d.dungeon_id);
+        if (!dd) throw new GameError('NOT_FOUND', 'ダンジョンは公開されていません');
+        this.host.send(p.id, { t: 'notice', level: 'info', text: `dungeon:${d.dungeon_id}` });
+        return;
+      }
+      for (const b of this.region.bases) if (Math.hypot(b.x + 0.5 - x, b.y + 0.5 - y) <= b.radius) {
+        this.host.send(p.id, { t: 'notice', level: 'info', text: '拠点です。メニューから進化・スキル習得・合成・装備・セーブができます' });
+        return;
+      }
+    } else if (this.dungeon) {
+      const f = this.dungeon.floors[this.floor - 1]!;
+      for (const c of f.chests) if (close(c)) return this.openChest(p, `dchest:${this.dungeon.dungeon_id}:${this.floor}:${c.id}`, c.items);
+      if (this.stairs && close(this.stairs)) return this.advanceFloor(p);
+      if (f.special_exit && this.bossDefeatedThisEntry && close({ id: 'sx', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) + 2 })) return this.leaveDungeon(p, 'special_exit');
+    }
+    throw new GameError('NOT_FOUND', '近くに調べられるものがありません');
+  }
+
+  /** §72: each chest opens once per character; state saved. */
+  private openChest(p: PlayerEnt, key: string, items: { item_id: string; qty: number }[]) {
+    if (p.st.claimed.includes(key)) throw new GameError('CONFLICT', 'すでに開封済みです');
+    p.st.claimed.push(key);
+    const got: string[] = [];
+    for (const it of items) {
+      const n = addItem(p.st, it.item_id, it.qty, this.ctx(p));
+      if (n > 0) got.push(`${this.content.item.get(it.item_id)?.display_name ?? it.item_id} ×${n}`);
+    }
+    p.selfDirty = true;
+    this.host.markDirty(p.id, true);
+    this.host.send(p.id, { t: 'notice', level: 'info', text: got.length ? `入手: ${got.join('、')}` : '中身は空でした' });
+    this.host.send(p.id, { t: 'pois', pois: this.poisFor(p) });
+  }
+
+  private reveal(p: PlayerEnt, radius: number) {
+    const fresh = exploreAround(p.explored, this.map.width, this.map.height, p.st.pos.x, p.st.pos.y, radius);
+    if (fresh.length) this.sendTiles(p, fresh);
+    for (const h of this.region.hidden_points) if (this.kind === 'field' && Math.hypot(h.x - p.st.pos.x, h.y - p.st.pos.y) <= radius) p.revealed.add(h.id);
+    this.host.send(p.id, { t: 'pois', pois: this.poisFor(p) });
+  }
+
+  enterDungeon(p: PlayerEnt, dungeonId: string, floor: number) {
+    if (this.kind !== 'field') throw new GameError('CONFLICT');
+    const ent = this.region.dungeon_entrances.find((d) => d.dungeon_id === dungeonId);
+    const dd = this.content.dungeon.get(dungeonId);
+    if (!ent || !dd) throw new GameError('NOT_FOUND');
+    if (Math.hypot(ent.x + 0.5 - p.st.pos.x, ent.y + 0.5 - p.st.pos.y) > 2) throw new GameError('CONFLICT', '入口から離れています');
+    const highest = p.st.dungeon_progress[dungeonId]?.highest_floor ?? 0;
+    const maxStart = this.cfg.dungeon.allow_start_from_highest ? Math.max(1, highest) : 1;
+    if (!Number.isInteger(floor) || floor < 1 || floor > Math.min(maxStart, dd.floor_count)) throw new GameError('VALIDATION_ERROR', 'その階層からは開始できません');
+    p.st.dungeon = { dungeon_id: dungeonId, floor };
+    this.markFloor(p, dungeonId, floor);
+    this.host.markDirty(p.id, true);
+    this.host.transfer(p.id, { kind: 'dungeon', dungeon_id: dungeonId, floor });
+  }
+
+  private markFloor(p: PlayerEnt, dungeonId: string, floor: number) {
+    const cur = p.st.dungeon_progress[dungeonId]?.highest_floor ?? 0;
+    if (floor > cur) p.st.dungeon_progress[dungeonId] = { highest_floor: floor };
+    this.checkAchievements(p);
+  }
+
+  private advanceFloor(p: PlayerEnt) {
+    if (!this.dungeon) return;
+    const next = this.floor + 1;
+    if (next > this.dungeon.floor_count) throw new GameError('CONFLICT', '最下層です');
+    p.st.dungeon = { dungeon_id: this.dungeon.dungeon_id, floor: next };
+    this.markFloor(p, this.dungeon.dungeon_id, next);
+    this.host.markDirty(p.id, true);
+    this.host.transfer(p.id, { kind: 'dungeon', dungeon_id: this.dungeon.dungeon_id, floor: next });
+  }
+
+  leaveDungeon(p: PlayerEnt, reason: string) {
+    if (!this.dungeon) return;
+    const reg = this.content.region.get(this.dungeon.region_id);
+    const ent = reg?.dungeon_entrances.find((d) => d.dungeon_id === this.dungeon!.dungeon_id);
+    p.st.dungeon = null;
+    this.host.markDirty(p.id, true);
+    this.host.audit('dungeon_leave', p.id, { reason, dungeon: this.dungeon.dungeon_id, floor: this.floor });
+    this.host.transfer(p.id, { kind: 'field', region_id: this.dungeon.region_id, entrance_id: null, x: (ent?.x ?? 2) + 0.5, y: (ent?.y ?? 3) + 1.5 });
+  }
+
+  // ------------------------------------------------------------ enemies
+  private spawnEnemy(enemyId: string, x: number, y: number, sourceKey: string, eventId: string | null): EnemyEnt | null {
+    const def = this.content.enemy.get(enemyId);
+    if (!def) return null;
+    if (this.enemies.size >= this.cfg.world.max_enemies_per_instance && !sourceKey.startsWith('boss')) return null;
+    const lvl = def.level_range[0] + Math.floor(this.rng() * (def.level_range[1] - def.level_range[0] + 1));
+    const mul = 1 + ((lvl - def.level_range[0]) * def.stat_growth_percent) / 100;
+    const stats = { ...def.base_stats };
+    for (const k of STAT_KEYS) stats[k] = Math.floor(stats[k] * mul);
+    const id = uid('e');
+    const e: EnemyEnt = {
+      id, def, level: lvl, stats, maxHp: Math.max(1, stats.hp), hp: Math.max(1, stats.hp), x, y, spawnX: x, spawnY: y, dir: 'down',
+      state: def.ai_profile.tendency === 'ambush' ? 'idle' : 'wander', target: null, targetSince: 0, wanderUntil: 0, wanderDir: { x: 0, y: 0 },
+      attackReady: {}, windup: null, recoverUntil: 0, phase: 0, statuses: new Map(), stuckSince: 0, lastX: x, lastY: y,
+      contributors: new Map(), scaled: false, sourceKey, nextThinkAt: 0, eventId,
+    };
+    this.enemies.set(id, e);
+    return e;
+  }
+
+  private randomFloor(traits: MovementTrait[] = ['ground']): { x: number; y: number } | null {
+    for (let i = 0; i < 40; i++) {
+      const x = 2 + Math.floor(this.rng() * (this.map.width - 4));
+      const y = 2 + Math.floor(this.rng() * (this.map.height - 4));
+      if (!passable(this.map.tiles[y * this.map.width + x]!, traits)) continue;
+      // keep spawns away from entrances/bases
+      const pts = [...this.entrances, ...(this.kind === 'field' ? this.region.bases : [])];
+      if (pts.some((pt) => Math.hypot(pt.x - x, pt.y - y) < 6)) continue;
+      return { x: x + 0.5, y: y + 0.5 };
+    }
+    return null;
+  }
+
+  private spawnRules(): (SpawnRule & { key: string; eventId: string | null })[] {
+    const base = this.kind === 'dungeon' && this.dungeon ? this.dungeon.floors[this.floor - 1]!.spawn_rules : this.region.spawn_rules;
+    const out = base.map((r, i) => ({ ...r, key: `rule:${i}`, eventId: null as string | null }));
+    if (this.kind === 'field') {
+      for (const evId of this.activeEvents) {
+        const ev = this.content.event.get(evId);
+        for (const [i, so] of (ev?.spawn_overrides ?? []).entries()) if (so.region_id === this.region.region_id) out.push({ enemy_id: so.enemy_id, max: so.max, key: `event:${evId}:${i}`, eventId: evId });
+      }
+    }
+    return out;
+  }
+
+  private updateSpawns() {
+    const clock = worldClock(this.region.region_id, this.content, this.now, this.cfg);
+    for (const rule of this.spawnRules()) {
+      if (rule.periods?.length && !rule.periods.includes(clock.period)) continue;
+      if (rule.weather?.length && (!clock.weather || !rule.weather.includes(clock.weather))) continue;
+      const count = [...this.enemies.values()].filter((e) => e.sourceKey === rule.key).length;
+      if (count >= rule.max) continue;
+      const def = this.content.enemy.get(rule.enemy_id);
+      const traits = def ? (this.content.species.get(def.species_id)?.movement_traits ?? ['ground']) : ['ground'];
+      const pos = this.randomFloor(['ground', ...traits] as MovementTrait[]);
+      if (pos) this.spawnEnemy(rule.enemy_id, pos.x, pos.y, rule.key, rule.eventId);
+    }
+    if (this.kind === 'field') {
+      for (const b of this.region.boss_points) {
+        const key = `boss:${b.id}`;
+        if ([...this.enemies.values()].some((e) => e.sourceKey === key)) continue;
+        if ((this.bossRespawnAt.get(key) ?? 0) > this.now) continue;
+        this.spawnEnemy(b.enemy_id, b.x + 0.5, b.y + 0.5, key, null);
+      }
+    } else if (this.dungeon) {
+      const f = this.dungeon.floors[this.floor - 1]!;
+      if (f.boss_enemy_id && !this.bossDefeatedThisEntry && ![...this.enemies.values()].some((e) => e.sourceKey === 'dungeon_boss')) {
+        this.spawnEnemy(f.boss_enemy_id, Math.floor(f.width / 2) + 0.5, Math.floor(f.height / 2) + 0.5, 'dungeon_boss', null);
+      }
+    }
+  }
+
+  private near(p: PlayerEnt, x: number, y: number): boolean {
+    return Math.hypot(p.st.pos.x - x, p.st.pos.y - y) <= this.cfg.world.interest_radius;
+  }
+
+  private moveEnemy(e: EnemyEnt, tx: number, ty: number, speed: number, dt: number) {
+    const dx = tx - e.x, dy = ty - e.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 0.05) return;
+    const traits = ['ground', ...(this.content.species.get(e.def.species_id)?.movement_traits ?? [])] as MovementTrait[];
+    const step = Math.min(d, speed * dt);
+    const nx = e.x + (dx / d) * step, ny = e.y + (dy / d) * step;
+    if (this.walkable(null, nx, ny, traits)) { e.x = nx; e.y = ny; }
+    else if (this.walkable(null, nx, e.y, traits)) e.x = nx;
+    else if (this.walkable(null, e.x, ny, traits)) e.y = ny;
+    e.dir = snap4(dx, dy);
+  }
+
+  private thinkEnemy(e: EnemyEnt, dt: number) {
+    const ai = e.def.ai_profile;
+    const phaseSpeed = e.phase > 0 ? e.def.phases[e.phase - 1]!.speed_multiplier : 1;
+    const frozen = e.statuses.has('freeze') || e.statuses.has('petrify');
+    let speed = e.def.move_speed * phaseSpeed * (e.statuses.has('paralysis') ? 0.5 : 1);
+    if (frozen) speed = 0;
+    // resolve wind-up
+    if (e.windup) {
+      if (this.now >= e.windup.hitAt) this.resolveEnemyAttack(e);
+      return;
+    }
+    if (frozen) return;
+    const target = e.target ? this.players.get(e.target) : undefined;
+    if (e.target && (!target || target.st.life_state !== 'alive' || target.escapeUntil > this.now || Math.hypot(target.st.pos.x - e.x, target.st.pos.y - e.y) > ai.pursuit_range || target.duelId)) {
+      e.target = null;
+      e.state = 'return';
+    }
+    if (!e.target && e.state !== 'flee') {
+      // detection by sight range (with simple line of sight)
+      const sight = ai.tendency === 'ambush' ? ai.sight_range * 0.5 : ai.tendency === 'timid' ? ai.sight_range * 0.6 : ai.sight_range;
+      let best: PlayerEnt | null = null;
+      let bd = Infinity;
+      for (const p of this.players.values()) {
+        if (p.st.life_state !== 'alive' || p.escapeUntil > this.now || p.duelId) continue;
+        const d = Math.hypot(p.st.pos.x - e.x, p.st.pos.y - e.y);
+        if (d < sight && d < bd && this.lineOfSight(e.x, e.y, p.st.pos.x, p.st.pos.y)) { best = p; bd = d; }
+      }
+      if (best && (ai.tendency === 'aggressive' || ai.tendency === 'ambush' || ai.tendency === 'territorial' || ai.tendency === 'cautious' || ai.tendency === 'wander')) {
+        e.target = best.id;
+        e.state = 'chase';
+        e.targetSince = this.now;
+        this.groupAggro(e, best.id);
+      } else if (best && ai.tendency === 'timid') e.state = 'flee';
+    }
+    // flee when HP low
+    if (ai.flee_hp_percent > 0 && (e.hp / e.maxHp) * 100 <= ai.flee_hp_percent && e.state !== 'flee') e.state = 'flee';
+    const t = e.target ? this.players.get(e.target) : undefined;
+    switch (e.state) {
+      case 'flee': {
+        const from = t ?? [...this.players.values()].sort((a, b) => Math.hypot(a.st.pos.x - e.x, a.st.pos.y - e.y) - Math.hypot(b.st.pos.x - e.x, b.st.pos.y - e.y))[0];
+        if (!from || Math.hypot(from.st.pos.x - e.x, from.st.pos.y - e.y) > ai.sight_range * 1.5) { e.state = 'rest'; e.recoverUntil = this.now + 3000; e.target = null; break; }
+        this.moveEnemy(e, e.x + (e.x - from.st.pos.x), e.y + (e.y - from.st.pos.y), speed, dt);
+        break;
+      }
+      case 'chase': {
+        if (!t) { e.state = 'return'; break; }
+        const d = Math.hypot(t.st.pos.x - e.x, t.st.pos.y - e.y);
+        if (ai.tendency === 'territorial' && Math.hypot(e.x - e.spawnX, e.y - e.spawnY) > ai.pursuit_range * 0.6) { e.target = null; e.state = 'return'; break; }
+        const attacks = this.enemyAttacks(e);
+        const usable = attacks.filter((a) => (e.attackReady[a.attack_id] ?? 0) <= this.now && d <= a.range + 0.3);
+        if (usable.length && this.now >= e.recoverUntil) {
+          const a = usable[Math.floor(this.rng() * usable.length)]!;
+          const fx = t.st.pos.x - e.x, fy = t.st.pos.y - e.y;
+          e.dir = snap4(fx, fy);
+          e.windup = { attack: a, hitAt: this.now + a.windup_ms, fx, fy, ox: e.x, oy: e.y, tgId: uid('tg') };
+          e.state = 'windup';
+          break;
+        }
+        const minRange = Math.min(...attacks.map((a) => a.range));
+        if (ai.tendency === 'cautious' && attacks.every((a) => (e.attackReady[a.attack_id] ?? 0) > this.now) && d < minRange + 2) {
+          this.moveEnemy(e, e.x + (e.x - t.st.pos.x), e.y + (e.y - t.st.pos.y), speed * 0.6, dt); // keep distance (回避)
+        } else if (d > minRange * 0.8) this.moveEnemy(e, t.st.pos.x, t.st.pos.y, speed, dt);
+        break;
+      }
+      case 'recover':
+        if (this.now >= e.recoverUntil) e.state = e.target ? 'chase' : 'return';
+        break;
+      case 'return':
+        if (Math.hypot(e.x - e.spawnX, e.y - e.spawnY) < 0.5) { e.state = 'rest'; e.recoverUntil = this.now + 2000; e.hp = e.maxHp; e.contributors.clear(); break; }
+        this.moveEnemy(e, e.spawnX, e.spawnY, speed, dt);
+        break;
+      case 'rest':
+        if (this.now >= e.recoverUntil) e.state = e.def.ai_profile.tendency === 'ambush' ? 'idle' : 'wander';
+        break;
+      case 'idle':
+        break;
+      case 'wander': {
+        if (this.now >= e.wanderUntil) {
+          const ang = this.rng() * Math.PI * 2;
+          const roam = e.def.ai_profile.tendency === 'wander' ? 1 : this.rng() < 0.5 ? 0 : 1;
+          e.wanderDir = { x: Math.cos(ang) * roam, y: Math.sin(ang) * roam };
+          e.wanderUntil = this.now + 1000 + this.rng() * 2000;
+        }
+        const leash = e.def.ai_profile.tendency === 'wander' ? 20 : 6;
+        if (Math.hypot(e.x - e.spawnX, e.y - e.spawnY) > leash) e.wanderDir = { x: e.spawnX - e.x, y: e.spawnY - e.y };
+        if (e.wanderDir.x || e.wanderDir.y) this.moveEnemy(e, e.x + e.wanderDir.x, e.y + e.wanderDir.y, speed * 0.4, dt);
+        break;
+      }
+      default:
+        break;
+    }
+    // stuck recovery (経路詰まり回復)
+    if (e.state === 'chase' || e.state === 'return') {
+      if (Math.hypot(e.x - e.lastX, e.y - e.lastY) < 0.01) {
+        if (!e.stuckSince) e.stuckSince = this.now;
+        else if (this.now - e.stuckSince > 4000) { e.x = e.spawnX; e.y = e.spawnY; e.state = 'rest'; e.target = null; e.recoverUntil = this.now + 1500; e.stuckSince = 0; }
+      } else e.stuckSince = 0;
+    }
+    e.lastX = e.x;
+    e.lastY = e.y;
+  }
+
+  private enemyAttacks(e: EnemyEnt): EnemyAttackDef[] {
+    if (e.phase > 0) {
+      const ids = e.def.phases[e.phase - 1]!.attack_ids;
+      const list = e.def.attacks.filter((a) => ids.includes(a.attack_id));
+      if (list.length) return list;
+    }
+    return e.def.attacks;
+  }
+
+  private lineOfSight(x0: number, y0: number, x1: number, y1: number): boolean {
+    const d = Math.hypot(x1 - x0, y1 - y0);
+    const steps = Math.ceil(d * 2);
+    for (let i = 1; i < steps; i++) {
+      const x = Math.floor(x0 + ((x1 - x0) * i) / steps), y = Math.floor(y0 + ((y1 - y0) * i) / steps);
+      const t = this.map.tiles[y * this.map.width + x];
+      if (t === TILE.wall || t === TILE.rock) return false;
+    }
+    return true;
+  }
+
+  /** Hit moment of an enemy attack: dodge i-frames, parry (§65), then damage. */
+  private resolveEnemyAttack(e: EnemyEnt) {
+    const w = e.windup!;
+    e.windup = null;
+    e.attackReady[w.attack.attack_id] = this.now + w.attack.cooldown_ms;
+    e.recoverUntil = this.now + w.attack.active_ms + 200;
+    e.state = 'recover';
+    const a = w.attack;
+    const hitAt = this.now;
+    for (const p of this.players.values()) {
+      if (p.st.life_state !== 'alive') continue;
+      if (!inShape(a.shape, w.ox, w.oy, w.fx, w.fy, p.st.pos.x, p.st.pos.y, 0.35)) continue;
+      if (a.dodgeable && hitAt < p.iframesUntil) { this.fxAll({ t: 'fx', kind: 'miss', x: p.st.pos.x, y: p.st.pos.y, target: p.id }); continue; }
+      if (a.parryable && this.tryParry(p, e, hitAt)) continue;
+      const sp = this.content.species.get(p.st.species_id);
+      const def: Defender = { stats: p.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
+      const { damage, crit } = computeDamage({ power: a.power, scaling: a.scaling, element: a.element, attacker: e.stats }, def, this.cfg, this.rng);
+      this.damagePlayer(p, damage, crit, { kind: 'enemy', by: e.def.enemy_id });
+      if (a.status && p.st.life_state === 'alive') this.applyStatus(p.id, a.status.status, a.status.chance, a.status.duration_ms);
+    }
+  }
+
+  /** Parry succeeds when the configured existing input was pressed inside the window before the hit moment. */
+  tryParry(p: PlayerEnt, e: EnemyEnt, hitAt: number): boolean {
+    const c = this.cfg.combat;
+    const pressed = c.parry_input === 'attack' ? p.lastAttackPressAt : p.lastDodgePressAt;
+    const earliest = hitAt - c.parry_window_ms - c.parry_latency_tolerance_ms;
+    if (pressed < earliest || pressed > hitAt) return false;
+    p.parryTimes = p.parryTimes.filter((t) => t > this.now - c.parry_chain_window_ms);
+    if (p.parryTimes.length >= c.parry_chain_limit) return false;
+    if (this.rng() < e.def.parry_resistance) return false;
+    p.parryTimes.push(this.now);
+    p.st.records.parries += 1;
+    const sp = this.content.species.get(p.st.species_id);
+    const def: Defender = { stats: e.stats, primary: e.def.attributes[0] ?? 'none', weaknesses: e.def.weaknesses, resistances: e.def.resistances };
+    const { damage } = computeDamage({ power: c.parry_counter_power, scaling: 'attack', element: sp?.primary_attribute ?? 'none', attacker: p.stats }, def, this.cfg, () => 1);
+    this.fxAll({ t: 'fx', kind: 'parry', x: p.st.pos.x, y: p.st.pos.y, target: p.id });
+    p.lastCombatAt = this.now;
+    this.damageEnemy(e, damage, p, false);
+    if (this.enemies.has(e.id)) { e.recoverUntil = this.now + 600; e.state = 'recover'; }
+    return true;
+  }
+
+  // ------------------------------------------------------------ events (§50, §85)
+  applyEvents(force = false) {
+    const active = new Set<string>();
+    for (const ev of this.content.event.values()) if (this.eventActive(ev)) active.add(ev.event_id);
+    const changed = force || active.size !== this.activeEvents.size || [...active].some((x) => !this.activeEvents.has(x));
+    if (!changed) return;
+    const ended = [...this.activeEvents].filter((x) => !active.has(x));
+    this.activeEvents = active;
+    // end cleanup: remove event spawns
+    for (const e of [...this.enemies.values()]) if (e.eventId && ended.includes(e.eventId)) this.enemies.delete(e.id);
+    const tiles = this.baseTiles.slice();
+    if (this.kind === 'field') {
+      for (const id of active) for (const mc of this.content.event.get(id)?.map_changes ?? []) {
+        if (mc.region_id !== this.region.region_id || mc.x <= 0 || mc.y <= 0 || mc.x >= this.map.width - 1 || mc.y >= this.map.height - 1) continue;
+        tiles[mc.y * this.map.width + mc.x] = TILE[mc.tile];
+      }
+    }
+    const diff: number[] = [];
+    for (let i = 0; i < tiles.length; i++) if (tiles[i] !== this.map.tiles[i]) diff.push(i);
+    this.map.tiles = tiles;
+    if (!force) {
+      for (const p of this.players.values()) {
+        const visible = diff.filter((i) => ((p.explored[i >> 3] ?? 0) & (1 << (i & 7))) !== 0);
+        if (visible.length) this.sendTiles(p, visible);
+        for (const id of active) {
+          const ann = this.content.event.get(id)?.announcement_policy;
+          if (ann && !ended.includes(id)) this.host.send(p.id, { t: 'notice', level: 'info', text: ann.message });
+        }
+      }
+    }
+  }
+
+  eventActive(ev: EventDef): boolean {
+    const s = Date.parse(ev.start_at), e = Date.parse(ev.end_at);
+    return this.now >= s && this.now < e && (ev.region_ids.length === 0 || ev.region_ids.includes(this.region.region_id));
+  }
+
+  // ------------------------------------------------------------ tick
+  tick(now: number) {
+    const dt = Math.min(0.25, Math.max(0, (now - this.now) / 1000));
+    this.now = now;
+    for (const p of this.players.values()) this.tickPlayer(p, dt);
+    if (now - this.lastStatusTick >= 200) { this.tickStatuses(); this.lastStatusTick = now; }
+    for (const e of [...this.enemies.values()]) {
+      const nearAny = [...this.players.values()].some((p) => this.near(p, e.x, e.y));
+      if (!nearAny && e.state !== 'windup') {
+        if (now < e.nextThinkAt) continue;
+        e.nextThinkAt = now + this.cfg.world.far_ai_interval_ms;
+      }
+      this.thinkEnemy(e, nearAny ? dt : Math.min(1, this.cfg.world.far_ai_interval_ms / 1000));
+    }
+    for (const d of [...this.drops.values()]) if (d.expiresAt <= now) this.drops.delete(d.id);
+    if (now - this.lastSpawnAt >= this.cfg.world.spawn_update_interval_ms) {
+      this.lastSpawnAt = now;
+      this.applyEvents();
+      this.updateSpawns();
+      for (const d of [...this.duels.values()]) if (d.state === 'pending' && now - d.createdAt > 30000) this.duels.delete(d.id);
+      const clock = worldClock(this.region.region_id, this.content, now, this.cfg);
+      const key = `${clock.period}|${clock.weather}`;
+      if (key !== this.lastClockKey) { this.lastClockKey = key; for (const p of this.players.values()) this.sendClock(p); }
+    }
+  }
+
+  private tickPlayer(p: PlayerEnt, dt: number) {
+    const st = p.st;
+    if (st.life_state === 'dead') {
+      if (this.now - p.deathAt > this.cfg.recovery.respawn_choice_timeout_sec * 1000) {
+        const opts = revivalOptions(st, this.ctx(p));
+        this.resolveDeath(p, this.cfg.recovery.revival_item_priority === 'highest_priority' && opts[0] ? opts[0].item_id : null);
+      }
+      return;
+    }
+    if (p.pendingCast && this.now >= p.pendingCast.at) { const sid = p.pendingCast.skillId; p.pendingCast = null; this.resolveSkill(p, sid); }
+    // movement (4-direction, server authoritative)
+    let vx = 0, vy = 0;
+    const immobile = p.statuses.has('freeze') || p.statuses.has('petrify');
+    if (this.now < p.dashUntil) { vx = p.dashVel.x; vy = p.dashVel.y; }
+    else if (p.moveDir && !immobile && this.now >= p.castUntil) {
+      const d = DIRS[p.moveDir];
+      const sp = moveSpeed(p.stats.speed, this.cfg) * (p.statuses.has('paralysis') ? 0.5 : 1);
+      vx = d.x * sp; vy = d.y * sp;
+    }
+    if (vx || vy) {
+      const nx = st.pos.x + vx * dt, ny = st.pos.y + vy * dt;
+      if (this.walkable(p, nx, ny)) st.pos = { x: nx, y: ny };
+      else if (this.walkable(p, nx, st.pos.y)) st.pos = { x: nx, y: st.pos.y };
+      else if (this.walkable(p, st.pos.x, ny)) st.pos = { x: st.pos.x, y: ny };
+      const fresh = exploreAround(p.explored, this.map.width, this.map.height, st.pos.x, st.pos.y, this.cfg.world.interest_radius);
+      if (fresh.length) { p.exploredDirty = true; this.sendTiles(p, fresh); }
+      this.checkTransitions(p);
+      if (this.kind === 'field') {
+        for (const h of this.region.hidden_points) if (!p.revealed.has(h.id) && Math.hypot(h.x - st.pos.x, h.y - st.pos.y) <= h.reveal_radius) {
+          p.revealed.add(h.id);
+          this.host.send(p.id, { t: 'pois', pois: this.poisFor(p) });
+          this.host.send(p.id, { t: 'notice', level: 'info', text: `${h.label}を発見しました` });
+        }
+      }
+    }
+    if (p.attackHeld) this.tryAttack(p);
+    // world drop first-touch claim (§78): the DO processes ticks serially -> exactly one claimer
+    for (const d of [...this.drops.values()]) {
+      if (d.claimedBy || Math.hypot(d.x - st.pos.x, d.y - st.pos.y) > 0.9) continue;
+      const n = addItem(st, d.item_id, d.qty, this.ctx(p));
+      if (n <= 0) continue;
+      d.claimedBy = p.id;
+      this.drops.delete(d.id);
+      p.selfDirty = true;
+      this.host.markDirty(p.id, true);
+      this.host.send(p.id, { t: 'notice', level: 'info', text: `${this.content.item.get(d.item_id)?.display_name ?? d.item_id} ×${n} を入手` });
+    }
+    // terrain damage
+    const tile = this.map.tiles[Math.floor(st.pos.y) * this.map.width + Math.floor(st.pos.x)]!;
+    const tname = (Object.keys(TILE) as (keyof typeof TILE)[]).find((k) => TILE[k] === tile);
+    const tdmg = tname ? this.region.terrain_damage[tname] ?? 0 : 0;
+    // regeneration
+    const m = maxHpMp(st, this.ctx(p));
+    const regen = (pct: number) => (pct / 100) * dt;
+    if (tdmg > 0 && !p.traits.includes('fly')) {
+      (p as PlayerEnt & { _terr?: number })._terr = ((p as PlayerEnt & { _terr?: number })._terr ?? 0) + m.hp * regen(tdmg);
+      const acc = (p as PlayerEnt & { _terr?: number })._terr!;
+      if (acc >= 1) { (p as PlayerEnt & { _terr?: number })._terr = acc - Math.floor(acc); this.damagePlayer(p, Math.floor(acc), false, { kind: 'terrain', by: tname! }); }
+    }
+    const acc = p as PlayerEnt & { _hpr?: number; _mpr?: number };
+    if (!this.inCombat(p) || this.now - p.lastCombatAt > this.cfg.recovery.combat_regen_suppression_ms) {
+      if (st.hp < m.hp && !p.statuses.has('curse')) {
+        acc._hpr = (acc._hpr ?? 0) + m.hp * regen(this.cfg.recovery.hp_regeneration_percent_per_sec);
+        if (acc._hpr >= 1) { st.hp = Math.min(m.hp, st.hp + Math.floor(acc._hpr)); acc._hpr -= Math.floor(acc._hpr); }
+      }
+    }
+    if (st.mp < m.mp) {
+      acc._mpr = (acc._mpr ?? 0) + m.mp * regen(this.cfg.recovery.mp_regeneration_percent_per_sec);
+      if (acc._mpr >= 1) { st.mp = Math.min(m.mp, st.mp + Math.floor(acc._mpr)); acc._mpr -= Math.floor(acc._mpr); }
+    }
+  }
+
+  private checkTransitions(p: PlayerEnt) {
+    const { x, y } = p.st.pos;
+    const tile = this.map.tiles[Math.floor(y) * this.map.width + Math.floor(x)];
+    if (tile !== TILE.exit) return;
+    if (this.kind === 'field') {
+      const ex = this.region.exits.find((e) => Math.floor(x) === e.x && Math.floor(y) === e.y);
+      if (!ex || !this.content.region.has(ex.to_region_id)) return;
+      if (this.inCombat(p)) { this.host.send(p.id, { t: 'notice', level: 'warn', text: '戦闘中はエリアを移動できません' }); return; }
+      this.host.markDirty(p.id, true);
+      this.host.transfer(p.id, { kind: 'field', region_id: ex.to_region_id, entrance_id: ex.to_entrance_id });
+    } else if (this.floor === 1) this.leaveDungeon(p, 'entrance');
+    else if (this.dungeon) {
+      // going back up a floor
+      p.st.dungeon = { dungeon_id: this.dungeon.dungeon_id, floor: this.floor - 1 };
+      this.host.markDirty(p.id, true);
+      this.host.transfer(p.id, { kind: 'dungeon', dungeon_id: this.dungeon.dungeon_id, floor: this.floor - 1 });
+    }
+  }
+
+  // ------------------------------------------------------------ outgoing
+  private fxAll(msg: ServerMsg & { t: 'fx' }) {
+    for (const p of this.players.values()) if (this.near(p, msg.x, msg.y)) this.host.send(p.id, msg);
+  }
+
+  private sendTiles(p: PlayerEnt, idx: number[]) {
+    this.host.send(p.id, { t: 'tiles', list: idx.map((i) => [i, this.map.tiles[i]!]) });
+  }
+
+  private sendClock(p: PlayerEnt) {
+    const c = worldClock(this.region.region_id, this.content, this.now, this.cfg);
+    this.host.send(p.id, { t: 'clock', period: c.period, weather: this.kind === 'dungeon' ? null : c.weather });
+  }
+
+  sendSelf(p: PlayerEnt) {
+    p.selfDirty = false;
+    p.lastSelfSentAt = this.now;
+    this.host.send(p.id, { t: 'self', character: this.characterView(p) });
+  }
+
+  characterView(p: PlayerEnt) {
+    const { recent_commands: _rc, death_snapshot, ...rest } = p.st;
+    return {
+      ...rest,
+      dead_since: death_snapshot?.at ?? null,
+      stats: characterStats(p.st, this.content, this.cfg),
+      effective_stats: p.stats,
+      at_base: this.atBase(p),
+      in_combat: this.inCombat(p),
+      in_dungeon: this.kind === 'dungeon',
+    };
+  }
+
+  welcome(p: PlayerEnt): ServerMsg {
+    const masked = maskTiles(this.map.tiles, p.explored);
+    let bin = '';
+    for (let i = 0; i < masked.length; i++) bin += String.fromCharCode(masked[i]!);
+    return {
+      t: 'welcome',
+      instance_id: this.id,
+      kind: this.kind,
+      region_id: this.region.region_id,
+      region_name: this.region.name,
+      dungeon: this.dungeon
+        ? { dungeon_id: this.dungeon.dungeon_id, name: this.dungeon.name, floor: this.floor, floor_count: this.dungeon.floor_count, highest_floor: p.st.dungeon_progress[this.dungeon.dungeon_id]?.highest_floor ?? this.floor }
+        : null,
+      width: this.map.width,
+      height: this.map.height,
+      tiles: btoa(bin),
+      tile_set: this.dungeon?.tile_set_id ?? this.region.tile_set_id,
+      bgm: this.dungeon?.bgm_id ?? this.region.bgm_id,
+      server_now: this.now,
+      tick_hz: this.cfg.combat.tick_hz,
+      pois: this.poisFor(p),
+    };
+  }
+
+  /** Points of interest only on explored tiles; hidden points only once revealed (§22 マップ画面). */
+  poisFor(p: PlayerEnt): PoiSnap[] {
+    const out: PoiSnap[] = [];
+    const seen = (pt: { x: number; y: number }) => {
+      const i = pt.y * this.map.width + pt.x;
+      return ((p.explored[i >> 3] ?? 0) & (1 << (i & 7))) !== 0;
+    };
+    if (this.kind === 'field') {
+      const r = this.region;
+      for (const b of r.bases) if (seen(b)) out.push({ id: b.id, kind: 'base', x: b.x, y: b.y, label: '拠点' });
+      for (const e of r.exits) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: this.content.region.get(e.to_region_id)?.name ?? '出口' });
+      for (const d of r.dungeon_entrances) if (seen(d)) out.push({ id: d.id, kind: 'dungeon', x: d.x, y: d.y, label: this.content.dungeon.get(d.dungeon_id)?.name ?? 'ダンジョン' });
+      for (const t of r.treasure_points) if (seen(t)) out.push({ id: t.id, kind: 'treasure', x: t.x, y: t.y, label: '宝箱', opened: p.st.claimed.includes(`chest:${r.region_id}:${t.id}`) });
+      for (const h of r.hidden_points) if (p.revealed.has(h.id) && seen(h)) out.push({ id: h.id, kind: 'hidden', x: h.x, y: h.y, label: h.label, opened: p.st.claimed.includes(`hidden:${r.region_id}:${h.id}`) });
+      for (const b of r.boss_points) if (seen(b)) out.push({ id: b.id, kind: 'boss', x: b.x, y: b.y, label: 'ボス' });
+    } else if (this.dungeon) {
+      const f = this.dungeon.floors[this.floor - 1]!;
+      for (const e of this.exitPoints) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: this.floor === 1 ? '入口へ戻る' : '上の階へ' });
+      if (this.stairs && seen(this.stairs)) out.push({ id: 'stairs', kind: 'stairs', x: this.stairs.x, y: this.stairs.y, label: '次の階層' });
+      for (const c of f.chests) if (seen(c)) out.push({ id: c.id, kind: 'treasure', x: c.x, y: c.y, label: '宝箱', opened: p.st.claimed.includes(`dchest:${this.dungeon.dungeon_id}:${this.floor}:${c.id}`) });
+      if (f.special_exit && this.bossDefeatedThisEntry) out.push({ id: 'special_exit', kind: 'special_exit', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) + 2, label: '特殊出口' });
+    }
+    return out;
+  }
+
+  /** Activity status for friends list (§18 online states). */
+  activityStatus(p: PlayerEnt): string {
+    if (p.duelId || (p.st.pvp_enabled && this.inCombat(p) && [...this.players.values()].some((o) => o !== p && this.canHitPlayer(p, o) === 'pvp' && this.now - o.lastCombatAt < COMBAT_MS))) return 'pvp';
+    if (this.inCombat(p) && [...this.enemies.values()].some((e) => e.target === p.id && e.def.enemy_class !== 'normal' && e.def.enemy_class !== 'strong' && e.def.enemy_class !== 'rare')) return 'boss';
+    if (this.inCombat(p)) return 'combat';
+    if (this.kind === 'dungeon') return 'dungeon';
+    if (this.atBase(p)) return 'base';
+    if (p.partyId) return 'party';
+    return 'exploring';
+  }
+
+  snapshotFor(p: PlayerEnt): ServerMsg {
+    const r = this.cfg.world.interest_radius;
+    const { x, y } = p.st.pos;
+    const m = maxHpMp(p.st, this.ctx(p));
+    const you: SelfSnap = {
+      id: p.id, x, y, dir: p.dir, hp: p.st.hp, mp: p.st.mp, max_hp: m.hp, max_mp: m.mp, dead: p.st.life_state === 'dead',
+      statuses: [...p.statuses.keys()], dodge_ready_at: p.dodgeReadyAt, iframes_until: p.iframesUntil, cast_until: p.castUntil,
+      combo_step: p.comboStep, in_combat: this.inCombat(p), at_base: this.atBase(p), duel: p.duelId,
+    };
+    const players: PlayerSnap[] = [];
+    for (const o of this.players.values()) {
+      if (o === p) continue;
+      const d = Math.hypot(o.st.pos.x - x, o.st.pos.y - y);
+      if (d > r) continue;
+      const sp = this.content.species.get(o.st.species_id);
+      const color = this.content.body_color.get(o.st.color_id)?.hex ?? '#cccccc';
+      const known = p.account.discovered_species.includes(o.st.species_id);
+      const om = maxHpMp(o.st, this.ctx(o));
+      players.push({
+        id: o.id, x: o.st.pos.x, y: o.st.pos.y, dir: o.dir,
+        look: { ...lookFromAsset(sp?.asset_set_id ?? 'proc:blob', sp?.body_size ?? 0.4), color },
+        name: d <= this.cfg.world.nameplate_radius ? o.st.name : undefined, // §17 nameplates nearby only
+        species: known ? sp?.display_name : undefined,
+        hp_pct: om.hp ? o.st.hp / om.hp : 0, dead: o.st.life_state === 'dead', pvp: o.st.pvp_enabled,
+        party: !!p.partyId && o.partyId === p.partyId, duel: !!o.duelId && o.duelId === p.duelId, statuses: [...o.statuses.keys()],
+      });
+    }
+    const enemies: EnemySnap[] = [];
+    const tgs: TelegraphSnap[] = [];
+    for (const e of this.enemies.values()) {
+      if (Math.hypot(e.x - x, e.y - y) > r) continue;
+      const sp = this.content.species.get(e.def.species_id);
+      // §69: on-encounter discovery happens when the enemy becomes visible
+      if (sp && sp.discovery_policy === 'on_encounter' && !p.account.discovered_species.includes(sp.species_id) && this.lineOfSight(x, y, e.x, e.y)) {
+        if (discoverSpecies(p.account, sp.species_id, this.content)) {
+          this.host.markAccountDirty(p.userId);
+          this.host.send(p.id, { t: 'notice', level: 'info', text: `図鑑に「${sp.display_name}」を登録しました` });
+          this.checkAchievements(p);
+        }
+      }
+      const known = p.account.discovered_species.includes(e.def.species_id);
+      enemies.push({
+        id: e.id, x: e.x, y: e.y, dir: e.dir, look: lookFromAsset(e.def.asset_set_id, sp?.body_size ?? 0.45),
+        name: known ? e.def.display_name : undefined, species_id: known ? e.def.species_id : undefined,
+        hp_pct: e.hp / e.maxHp, boss: !['normal', 'strong', 'rare'].includes(e.def.enemy_class), level: e.level, statuses: [...e.statuses.keys()], state: e.state,
+      });
+      if (e.windup) tgs.push({ id: e.windup.tgId, src: e.id, shape: e.windup.attack.shape, x: e.windup.ox, y: e.windup.oy, fx: e.windup.fx, fy: e.windup.fy, start: e.windup.hitAt - e.windup.attack.windup_ms, hit_at: e.windup.hitAt, dodgeable: e.windup.attack.dodgeable });
+    }
+    const drops = [...this.drops.values()].filter((d) => Math.hypot(d.x - x, d.y - y) <= r).map((d) => ({ id: d.id, x: d.x, y: d.y, item_id: d.item_id, name: this.content.item.get(d.item_id)?.display_name ?? '', qty: d.qty }));
+    return { t: 's', now: this.now, you, p: players, e: enemies, dr: drops, tg: tgs };
+  }
+
+  /** Called by host after tick: flush per-player self updates. */
+  flushSelf() {
+    for (const p of this.players.values()) if (p.selfDirty && this.now - p.lastSelfSentAt >= 250) this.sendSelf(p);
+  }
+}
+

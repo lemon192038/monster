@@ -67,7 +67,7 @@ export function bestiaryEntry(speciesId: string, a: AccountRecords, content: Con
   if (!sp) return null;
   return {
     ...speciesPublicDetail(sp, content),
-    habitats: sp.habitat_ids.map((r) => content.region.get(r)).filter((r) => !!r).map((r) => ({ region_id: r!.region_id, name: r!.name })),
+    habitats: sp.habitat_ids.map((id) => ({ id, name: content.region.get(id)?.name ?? content.dungeon.get(id)?.name ?? '' })).filter((h) => h.name !== ''),
     drops: dropsForSpecies(sp, content),
     evolutions_known: [...content.evolution.values()]
       .filter((e) => e.from_species_id === speciesId && a.discovered_species.includes(e.to_species_id) && a.discovered_evolutions.includes(e.condition_group.discovery_key ?? e.evolution_id))

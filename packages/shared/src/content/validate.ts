@@ -283,7 +283,9 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
     ref('species', id, 'combo_definition_id', 'combo', d.combo_definition_id);
     ref('species', id, 'grade_down_species_id', 'species', d.grade_down_species_id);
     for (const s of (d.exclusive_skill_ids as string[]) ?? []) ref('species', id, 'exclusive_skill_ids', 'skill', s);
-    for (const r of (d.habitat_ids as string[]) ?? []) ref('species', id, 'habitat_ids', 'region', r);
+    for (const r of (d.habitat_ids as string[]) ?? []) {
+      if (!has('region', r) && !has('dungeon', r)) errors.push({ kind: 'species', id, path: 'habitat_ids', message: `公開済みの地域・ダンジョンが見つかりません: ${r}` });
+    }
     asset('species', id, 'asset_set_id', d.asset_set_id);
   }
   const edges = new Map<string, string[]>();

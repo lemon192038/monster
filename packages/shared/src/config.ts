@@ -78,6 +78,8 @@ export interface TunableConfig {
   death: {
     default_dungeon_item_loss_percent: number;
   };
+  party: { exp_share_radius: number };
+  dungeon: { allow_start_from_highest: boolean };
   world: {
     day_cycle_minutes: number;
     day_periods: { period: DayPeriod; start_fraction: number }[];
@@ -164,6 +166,8 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     burn_percent_per_tick: 3,
   },
   death: { default_dungeon_item_loss_percent: 0 },
+  party: { exp_share_radius: 30 },
+  dungeon: { allow_start_from_highest: true },
   world: {
     day_cycle_minutes: 96,
     day_periods: [
