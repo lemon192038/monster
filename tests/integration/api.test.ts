@@ -330,3 +330,65 @@ describe('admin', () => {
     expect(logs.data.items.length).toBeGreaterThan(0);
   });
 });
+
+describe('duels and concurrency over the live room', () => {
+  it('duel needs acceptance, surrender ends it and both keep HP, level and items', async () => {
+    const a = await player('決闘A');
+    const b = await player('決闘B');
+    const wa = await connectRoom(a.token, a.character.id);
+    const wb = await connectRoom(b.token, b.character.id);
+    const sa = await wa.wait((m) => m.t === 's');
+    await wb.wait((m) => m.t === 's');
+    // both start in the same field room near the base
+    const welcomeA = await wa.wait((m) => m.t === 'welcome');
+    const welcomeB = await wb.wait((m) => m.t === 'welcome');
+    expect(welcomeA.room_id ?? welcomeA.region_id).toBe(welcomeB.room_id ?? welcomeB.region_id);
+    // invalid ids and self-challenge are rejected
+    expect((await api('POST', '/api/v1/duels/challenge', a.token, { character_id: a.character.id, target_character_id: 'nope' })).error?.code).toMatch(/^(VALIDATION_ERROR|NOT_FOUND)$/);
+    expect((await api('POST', '/api/v1/duels/challenge', a.token, { character_id: a.character.id, target_character_id: a.character.id })).ok).toBe(false);
+    const before = await current(b.token, b.character.id);
+    const ch = await api('POST', '/api/v1/duels/challenge', a.token, { character_id: a.character.id, target_character_id: b.character.id });
+    expect(ch.ok, ch.raw).toBe(true);
+    const inv = await wb.wait((m) => m.t === 'duel' && m.state === 'challenged');
+    // the challenger cannot accept their own challenge
+    expect((await api('POST', `/api/v1/duels/${inv.duel_id}/accept`, a.token, { character_id: a.character.id })).ok).toBe(false);
+    const acc = await api('POST', `/api/v1/duels/${inv.duel_id}/accept`, b.token, { character_id: b.character.id });
+    expect(acc.ok, acc.raw).toBe(true);
+    await wa.wait((m) => m.t === 'duel' && m.state === 'started');
+    // accepting again (double submit) fails without side effects
+    expect((await api('POST', `/api/v1/duels/${inv.duel_id}/accept`, b.token, { character_id: b.character.id })).ok).toBe(false);
+    const sur = await api('POST', `/api/v1/duels/${inv.duel_id}/surrender`, b.token, { character_id: b.character.id });
+    expect(sur.ok, sur.raw).toBe(true);
+    const end = await wa.wait((m) => m.t === 'duel' && m.state === 'ended');
+    expect(end.winner).toBe(a.character.id);
+    await sleep(400);
+    const after = await current(b.token, b.character.id);
+    expect(after.level).toBe(before.level);
+    expect(after.experience).toBe(before.experience);
+    expect(after.life_state ?? 'alive').toBe('alive');
+    const lastA = [...wa.msgs].reverse().find((m) => m.t === 's');
+    expect(lastA.you.hp).toBe(sa.you.hp);
+    expect(lastA.you.duel ?? null).toBeNull();
+    wa.close(); wb.close();
+  });
+
+  it('simultaneous identical commands apply once; a stale version is refused', async () => {
+    const p = await player('同時');
+    const id = p.character.id;
+    const v = await patchState(id, (s) => { s.unspent_stat_points = 10; s.level = 2; });
+    const url = `/api/v1/characters/${id}/allocate-stats`;
+    const body = { allocations: { attack: 3 }, expected_version: v, command_id: cid() };
+    const results = await Promise.all([1, 2, 3, 4].map(() => api('POST', url, p.token, body)));
+    expect(results.every((r) => r.ok), results.map((r) => r.raw).join('\n')).toBe(true);
+    const after = await current(p.token, id);
+    expect(after.alloc.attack).toBe(3);
+    expect(after.unspent_stat_points).toBe(7);
+    // two different commands on the same version: exactly one wins
+    const race = await Promise.all([1, 2].map(() => api('POST', url, p.token, { allocations: { hp: 7 }, expected_version: after.version, command_id: cid() })));
+    expect(race.filter((r) => r.ok).length).toBe(1);
+    expect(race.find((r) => !r.ok)?.error?.code).toBe('VERSION_CONFLICT');
+    const final = await current(p.token, id);
+    expect(final.unspent_stat_points).toBe(0);
+    expect(final.alloc.hp).toBe(7);
+  });
+});

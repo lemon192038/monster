@@ -340,7 +340,7 @@ export class AreaRoom implements DurableObject {
     const c = this.conns.get(b.character_id);
     if (!c || c.userId !== b.user_id || !this.world) return Response.json({ ok: false, not_present: true });
     if (b.msg.t === 'chat') this.areaChat(b.character_id, b.msg.text);
-    else this.world.handle(b.character_id, b.msg);
+    else this.world.handleStrict(b.character_id, b.msg);
     const p = this.world.players.get(b.character_id)!;
     return Response.json({ ok: true, data: { self: this.world.snapshotFor(p) } });
   }

@@ -314,6 +314,13 @@ export class World {
     }
   }
 
+  /** Same as handle(), but errors propagate to the caller (HTTP command path reports them as failures). */
+  handleStrict(charId: string, msg: ClientMsg): void {
+    const p = this.players.get(charId);
+    if (!p) throw new GameError('NOT_FOUND');
+    this.handleInner(p, msg);
+  }
+
   private handleInner(p: PlayerEnt, msg: ClientMsg) {
     const alive = p.st.life_state === 'alive';
     switch (msg.t) {
