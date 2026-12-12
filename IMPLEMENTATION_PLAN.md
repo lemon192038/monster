@@ -10,7 +10,8 @@
 
 ## 状態の正本
 - キャラ: `characters.state`(jsonb) + `row_version`(CAS)。接続中は AreaRoom がメモリ上の正本で、HTTP書込みは Room へ転送。
-- アカウント記録（図鑑/実績/称号/装飾/発見進化）: `account_records`。
+- アカウント記録（図鑑/実績/称号/装飾/発見進化）: `accounts.records`（commit_account）。
+- 復旧点: `save_snapshots`（DBトリガーで自動記録、管理者が整合性検査付きで復元）。
 - 探索記録: `exploration`（地域ごとビットセット）
 
 ## 順序
@@ -21,3 +22,5 @@
 5. 管理者コンソール（CRUD/検証/公開/停止/履歴/監査/インポート/アセット/設定/イベント）
 6. 統合テスト（PostgREST経由）・E2E（Playwright, iPad相当）
 7. README/.env.example/デプロイ・バックアップ・復旧/仕様対応表
+
+1〜7 は完了（2026-12-12）。残りは PROGRESS.md の「未完了」を参照。

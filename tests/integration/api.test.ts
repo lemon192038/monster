@@ -424,6 +424,7 @@ describe('save snapshots', () => {
     // tampering is detected
     await service(`save_snapshots?id=eq.${evo.snapshot_id}`, { method: 'PATCH', body: JSON.stringify({ deaths: 99, snapshot_hash: 'x' }) });
     expect((await api('POST', `/api/v1/admin/snapshots/${evo.snapshot_id}/restore`, adm.token, { reason: '改ざん' })).error?.code).toBe('CONFLICT');
+    await service(`save_snapshots?id=eq.${evo.snapshot_id}`, { method: 'DELETE' }); // leave the database clean for db:check
   });
 });
 

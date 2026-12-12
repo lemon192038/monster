@@ -1,0 +1,54 @@
+# 仕様対応表
+
+仕様正本 `docs/spec/01_完全実装仕様書.md` の章と、実装箇所・テストの対応です。
+
+- テスト略号: U = 単体（`packages/shared/test/rules|world|content|release.test.ts`）、I = 統合（`tests/integration/api.test.ts`、Worker + DB 実接続）、E = iPad E2E（`tests/e2e/play.mjs`）
+- 状態: 済 = 実装しテストで確認 / 済(画面) = 実装し E2E またはスクリーンショットで確認 / 基盤 = 仕組みは実装、資料に数値がないためデータは draft / 未 = 未実装 / 未検証 = 実装はあるが規模の検証ができていない
+
+| 章 | 内容 | 主な実装箇所 | テスト | 状態 |
+|---|---|---|---|---|
+| §2, §60, §90 | iPad 横画面・タッチ、仮想スティック、キーボード、HUD/操作/文字サイズ | `apps/client/src/game/input.ts`, `game.ts`, `menu/settings.ts`, `settings.ts` | E（タッチ移動、回転、各タブ） | 済(画面) |
+| §3, §19, §104–106 | 基本ループ、拠点（休息・手動セーブ・PvP切替）、オートセーブ | `sim/world.ts`（base_only_actions, save）, `do/AreaRoom.ts`（flush） | U（拠点限定操作）, I | 済 |
+| §4, §34, §58 | 全員同じ原始生命体から開始、名前と体色のみ選択 | `rules/character.ts` newCharacter, `routes/characters.ts` create | U, I（余分な項目を拒否、冪等作成）, E | 済 |
+| §5, §35, §36, §90 | Lv.100 上限、1 レベルごとにステータスポイント10・スキルポイント3、8 ステータス配分、再配分 | `rules/stats.ts`, `rules/character.ts`, `config.ts` FIXED_RULES | U, I（負数・巨大数・小数・未知キー・旧version・再送） | 済 |
+| §6, §37, §88–89, §99–100 | Lv.50 進化、条件を満たした候補のみ表示、Lv.1・配分リセット・SP習得/合成スキルのみ保持・素材以外の所持品保持、グレードダウン、進化履歴 | `rules/character.ts` evolve / gradeDown, `rules/conditions.ts` | U, I（進化の全条件） | 済 |
+| §7, §38, §66, §101 | スキル無制限所持、装備 4 枠、MP＋クールダウン、射程・範囲、取得履歴 | `rules/combat.ts`, `sim/world.ts` useSkill, `routes/characters.ts` | U, I, E（4 枠表示） | 済 |
+| §8, §38 | 合成 2〜5 個、レシピ必須、素材非消費、失敗時も消費なし | `rules/character.ts` synthesize | U, I | 済 |
+| §9, §94–95 | 属性・相性・耐性 | `rules/combat.ts` | U | 済 |
+| §10, §39, §62–65 | リアルタイム手動戦闘、自動攻撃なし、攻撃・回避・スキル4枠、コンボ、回避無敵、パリィ（専用ボタンなし・攻撃入力のタイミング） | `sim/world.ts`, `rules/combat.ts`, `game/game.ts` | U（予兆後の被弾、回避無敵、パリィ）, E（パリィボタンが存在しない） | 済 |
+| §11, §40, 敵AI各節 | 敵 AI（索敵・追跡・逃走・休止・集団）、予兆、ボスフェーズ・召喚、再出現 | `sim/world.ts` think / phases / spawnRules | U | 済 |
+| §12, §41, §67–68, §102–103 | HP・状態異常・回復、死亡は一度だけ処理、復活アイテム選択、未所持時は直前の進化種族の新個体、図鑑保持、ダンジョン死亡時の所持品損失 | `rules/character.ts` death / revive, `sim/world.ts` | U（死亡一回、復活、新個体、ダンジョン損失） | 済 |
+| §13, §71, ゲーム内時計・天候 | 時間帯・天候、出現条件への反映 | `sim/world.ts` clock | U | 済 |
+| §13, 移動能力・地形ダメージ | 移動特性による地形制限、地形ダメージ | `mapgen.ts`, `sim/world.ts` | U（移動特性） | 済 |
+| §14, §72–75, §43 | マップ生成（到達可能性検証）、宝箱（キャラクターごと一回）、探索記録、エリア遷移、ダンジョン階層・到達階からの開始 | `mapgen.ts`, `sim/world.ts`, `routes/world.ts` dungeons | U（到達可能性、遷移、到達階制限、未探索マスク） | 済 |
+| §15, §42, §78, §96–97 | ドロップ抽選、ワールドドロップ先着取得、消滅、スタック | `sim/world.ts` drops | U（同時接触で一人だけ取得） | 済 |
+| §16, §42, §76–77 | パーティ最大 4 人、招待・承諾・離脱・リーダー移譲、経験値均等分配（端数は決定的） | `do/SocialHub.ts`, `routes/social.ts`, `sim/world.ts` | U（均等分配）, I（4 人上限、移譲） | 済 |
+| §17, §44, §79–80 | PvP ON/OFF（双方 ON のみ）、決闘は承認制・無罰則・HP復元 | `sim/world.ts` duel*, `routes/world.ts` duels | U（PvP、決闘）, I（承認・二重承諾拒否・降参・無罰則） | 済 |
+| §18, §45, §81–84 | フレンド 100 人、申請・承諾・削除、ブロック（全遮断）、エリア/個人/パーティチャット、在席、プロフィール（称号・装飾・画像審査） | `routes/social.ts`, `do/SocialHub.ts`, `routes/account.ts`, `routes/media.ts` | I（申請・在席・個人チャット・ブロック） | 済 |
+| §20, §49, §87, §108 | UI（リスト・タブ・表・パネル）、音声 4 系統（BGM・効果音・環境音・UI音）、ドット絵（整数倍・最近傍） | `apps/client/src/style.css`, `game/audio.ts`, `game/sprites.ts`, `game/render.ts` | E（音声アンロック、スクリーンショット） | 済(画面) |
+| §21, §50, §85 | イベント基盤（期間・地域変化・出現上書き・報酬）、2 段階承認、未承認は非公開 | content kind `event`, `routes/admin.ts`, `sim/world.ts` spawnRules | U（公開時の検証）, I（レビュー前の公開を拒否） | 基盤（個別イベントは後日共同作成。公開中イベントなし） |
+| §22, §29 | TypeScript、iPad Safari、Cloudflare Workers + Durable Objects、Supabase Auth / Postgres / RLS | リポジトリ全体 | typecheck, build | 済 |
+| §23, §32, 通信レート制限 | サーバー権威、command_id 冪等、expected_version、レート制限、WebSocket 接続券（60 秒・用途別・HMAC） | `ctx.ts`, `repo.ts`, `commands.ts`, `rate_hit()`, `auth.ts` | I（偽造・用途違いの接続券、同時送信、旧version） | 済 |
+| §24, §31, §47, §86, §110–112 | DB テーブル・RLS、管理コンソール（コンテンツ CRUD、検証、レビュー・公開・停止・終了・アーカイブ、履歴・復元、一括インポート、設定値の版管理、監査ログ、ロール） | `supabase/migrations`, `routes/admin.ts`, `apps/client/src/admin/main.ts` | I（一般ユーザー拒否、固定値変更拒否、draft 直接公開拒否） | 済 |
+| §25, §46, §69, §98, 秘匿各節 | 図鑑（アカウント共有）、発見条件、未発見種族・隠し進化・未探索マップを API/WS に含めない、実績・称号 | `rules/views.ts`, `routes/account.ts` bestiary, `sim/world.ts` welcome | U（未探索マスク、敵名は発見後のみ）, I（図鑑非漏洩）, E（画面に未発見種族なし） | 済 |
+| §26, §52 | 品質・受け入れ条件（型検査、lint、全テスト、build、migration dry-run） | `package.json` scripts | 全コマンド | 済 |
+| §27 | 禁止機能（クエスト、ストーリー、通貨、ショップ、装備品、捕食、空腹、採集、ギルド、トレード、掲示板、PvP ランキング、通報、個体ランダム変異）を実装しない | — | コードレビュー | 済（いずれも未実装） |
+| §28, §173 | 未確定の調整値を TunableConfig として設定可能に | `config.ts` DEFAULT_TUNABLES, `game_config` | U（固定ルール上書き拒否） | 済 |
+| §33, API 詳細 | API 一覧 | `apps/worker/src/routes/*` | I | 済（`combat/resolve` は内部専用として外部から FORBIDDEN） |
+| §53, §56 | デプロイ・認証、ゲスト開始・アカウント連携（新規登録・既存アカウントへの移行、上書き拒否） | `routes/account.ts`, `link_guest()`, `apps/client/src/auth.ts` | I（連携・上書き拒否） | 済（本番デプロイは未実施） |
+| §55, §116, 更新通知 | 起動・初期ロード、メンテナンス、リリースマニフェスト、最低クライアント版 | `routes/account.ts` boot, `shared/src/release.ts` | U（スキーマ版一致）, E | 済 |
+| §57, §59, 再接続 | キャラクター選択、ワールド接続、切断・再接続・バックグラウンド復帰・多重接続 | `game/net.ts`, `do/AreaRoom.ts` | I（再接続で位置保持、多重接続 kick）, E（ソケット切断から再接続、バックグラウンド復帰） | 済 |
+| §61 | カメラ | `game/render.ts` | E（スクリーンショット） | 済(画面) |
+| §70 | 敵撃破・報酬・経験値 | `sim/world.ts` | U | 済 |
+| §91 | 利用規約・プライバシー、データエクスポート、退会（削除） | `routes/account.ts`, `screens/title.ts`, `menu/settings.ts` | E（規約同意） | 済（規約本文は運営者が設定値で定める） |
+| §92–93 | 成長率、種族サイズ・当たり判定 | `rules/stats.ts`, `sim/world.ts` | U | 済 |
+| §107 | HUD 表示切替・サイズ | `menu/settings.ts` | E | 済(画面) |
+| §109 | 画像アップロード（形式・サイズ・寸法検査、審査） | `routes/media.ts` | — | 済（自動テストなし） |
+| §113, ワールドインスタンス分割 | 部屋の人数上限とシャード分割 | `routes/world.ts` chooseRoom, `region_instance_limit` | — | 未検証（100 人同時接続の負荷試験は未実施） |
+| §114, セーブスナップショット | バックアップ・復旧、復旧後の整合性検査、キャラクタースナップショット（死亡取り消しに使わない） | `scripts/backup.ts`, migration 0004, `routes/admin.ts` snapshots | I（自動記録・復元・死亡前拒否・改ざん検出）, 復旧演習（pg_restore → 件数一致・db:check ok） | 済 |
+| §115, 障害時の読み取り専用 | 利用量監視、縮退運転（読み取り専用・メンテナンス） | `index.ts` gate, `do/AreaRoom.ts` closeAllForOperations, `docs/OPERATIONS.md` | I（読み取り専用で進行停止・部屋切断・閲覧可・復帰） | 済（利用量は各サービスの請求画面で監視） |
+| §117 | プライバシー・ログ（秘密値を含めない、管理者閲覧の監査） | `routes/admin.ts` audit, `account/me` | I（account/me に秘密なし） | 済 |
+| 操作チュートリアル・ヘルプ | 任意ヘルプ（初回は短く、設定から再表示）、用語集（未発見情報を含めない） | `apps/client/src/ui/help.ts` | E | 済 |
+| 召喚スキル | 召喚物の定義・上限・扱い | — | — | 未（資料にこの効果を持つスキルがないため効果ノードを未実装。ボスフェーズの召喚は実装済み） |
+| 地形変更スキル | タイル変更・持続・到達性維持 | — | — | 未（資料にこの効果を持つスキルがないため未実装） |
+| コンテンツ量 | 種族・スキル・アイテム・敵・地域 | `content/seed/starter.json`（82 件、review）、`candidates.json`（種族候補、draft） | content:validate | 基盤（資料に数値があるものだけ。残りは draft） |
