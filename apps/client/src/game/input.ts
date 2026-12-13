@@ -1,11 +1,11 @@
-// Touch virtual stick (4 directions), attack (hold = repeated input, server enforces interval), dodge (once per press),
+// Touch virtual stick (8 directions, floating inside a large touch zone), attack (hold = repeated input, server enforces interval), dodge (once per press),
 // 4 skill slots. Keyboard for desktop. No parry button (§: パリィ専用ボタンなし).
-import type { Dir4 } from '@monster/shared';
+import type { MoveDir } from '@monster/shared';
 
 export interface InputHandlers {
-  move(dir: Dir4 | null): void;
+  move(dir: MoveDir | null): void;
   attack(down: boolean): void;
-  dodge(dir: Dir4 | null): void;
+  dodge(dir: MoveDir | null): void;
   skill(slot: number): void;
   interact(): void;
   menu(): void;
@@ -13,16 +13,28 @@ export interface InputHandlers {
 }
 
 export class Input {
-  dir: Dir4 | null = null;
+  dir: MoveDir | null = null;
   private stickId: number | null = null;
+  private origin = { x: 0, y: 0 };
   private keys = new Set<string>();
   private cleanup: (() => void)[] = [];
 
-  constructor(private stick: HTMLElement, private knob: HTMLElement, private h: InputHandlers) {
+  /** zone: the large area that accepts stick touches; the stick base moves to where the finger lands. */
+  constructor(private stick: HTMLElement, private knob: HTMLElement, private h: InputHandlers, private zone: HTMLElement = stick) {
     const onDown = (e: PointerEvent) => {
       e.preventDefault();
+      if (this.stickId !== null) return;
       this.stickId = e.pointerId;
-      stick.setPointerCapture(e.pointerId);
+      zone.setPointerCapture(e.pointerId);
+      stick.style.transform = '';
+      const r = stick.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      // touching outside the drawn stick re-centres it under the finger, so the stick is never missed
+      if (Math.hypot(e.clientX - cx, e.clientY - cy) > r.width / 2) {
+        stick.style.transform = `translate(${e.clientX - cx}px, ${e.clientY - cy}px)`;
+        this.origin = { x: e.clientX, y: e.clientY };
+      } else this.origin = { x: cx, y: cy };
+      stick.classList.add('active');
       this.updateStick(e);
     };
     const onMove = (e: PointerEvent) => { if (e.pointerId === this.stickId) this.updateStick(e); };
@@ -30,12 +42,14 @@ export class Input {
       if (e.pointerId !== this.stickId) return;
       this.stickId = null;
       knob.style.transform = '';
+      stick.style.transform = '';
+      stick.classList.remove('active');
       this.setDir(null);
     };
-    stick.addEventListener('pointerdown', onDown);
-    stick.addEventListener('pointermove', onMove);
-    stick.addEventListener('pointerup', onUp);
-    stick.addEventListener('pointercancel', onUp);
+    zone.addEventListener('pointerdown', onDown);
+    zone.addEventListener('pointermove', onMove);
+    zone.addEventListener('pointerup', onUp);
+    zone.addEventListener('pointercancel', onUp);
     const kd = (e: KeyboardEvent) => this.key(e, true);
     const ku = (e: KeyboardEvent) => this.key(e, false);
     window.addEventListener('keydown', kd);
@@ -65,18 +79,20 @@ export class Input {
   }
 
   private updateStick(e: PointerEvent) {
-    const r = this.stick.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2);
-    const dy = e.clientY - (r.top + r.height / 2);
-    const max = r.width / 2;
+    const max = this.stick.offsetWidth / 2;
+    const dx = e.clientX - this.origin.x;
+    const dy = e.clientY - this.origin.y;
     const len = Math.hypot(dx, dy);
     const k = len > max ? max / len : 1;
     this.knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
-    if (len < max * 0.25) return this.setDir(null);
-    this.setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+    if (len < max * 0.2) return this.setDir(null);
+    // 8 sectors of 45 degrees
+    const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+    const DIRS8: Record<string, MoveDir> = { '0': 'right', '1': 'down_right', '2': 'down', '3': 'down_left', '4': 'left', '-4': 'left', '-3': 'up_left', '-2': 'up', '-1': 'up_right' };
+    this.setDir(DIRS8[String(sector)] ?? null);
   }
 
-  private setDir(d: Dir4 | null) {
+  private setDir(d: MoveDir | null) {
     if (d === this.dir) return;
     this.dir = d;
     this.h.move(d);
@@ -86,12 +102,14 @@ export class Input {
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
     const k = e.key.toLowerCase();
-    const map: Record<string, Dir4> = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
+    const map: Record<string, 'up' | 'down' | 'left' | 'right'> = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
     if (map[k]) {
       e.preventDefault();
       if (down) this.keys.add(k); else this.keys.delete(k);
-      const last = [...this.keys].reverse().find((x) => map[x]);
-      this.setDir(last ? map[last]! : null);
+      const held = new Set([...this.keys].map((x) => map[x]));
+      const v = held.has('up') && !held.has('down') ? 'up' : held.has('down') && !held.has('up') ? 'down' : '';
+      const hz = held.has('left') && !held.has('right') ? 'left' : held.has('right') && !held.has('left') ? 'right' : '';
+      this.setDir(((v && hz ? `${v}_${hz}` : v || hz) || null) as MoveDir | null);
       return;
     }
     if (e.repeat) return;
@@ -109,6 +127,8 @@ export class Input {
     this.keys.clear();
     this.stickId = null;
     this.knob.style.transform = '';
+    this.stick.style.transform = '';
+    this.stick.classList.remove('active');
     this.setDir(null);
     this.h.attack(false);
   }

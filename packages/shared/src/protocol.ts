@@ -2,11 +2,25 @@
 import type { ShapeDef, StatusEffectId } from './types.ts';
 
 export type Dir4 = 'up' | 'down' | 'left' | 'right';
+/** Stick direction: 4 directions plus diagonals. Diagonal speed is normalized (§394: diagonals never move faster). */
+export type MoveDir = Dir4 | 'up_left' | 'up_right' | 'down_left' | 'down_right';
+const D = Math.SQRT1_2;
+export const MOVE_VEC: Record<MoveDir, { x: number; y: number }> = {
+  up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
+  up_left: { x: -D, y: -D }, up_right: { x: D, y: -D }, down_left: { x: -D, y: D }, down_right: { x: D, y: D },
+};
+export function isMoveDir(v: unknown): v is MoveDir { return typeof v === 'string' && Object.prototype.hasOwnProperty.call(MOVE_VEC, v); }
+/** Sprite facing (4 directions) for a movement direction; a diagonal keeps the current facing when it is one of its parts. */
+export function facingFor(m: MoveDir, prev: Dir4): Dir4 {
+  if (!m.includes('_')) return m as Dir4;
+  const [v, h] = m.split('_') as [Dir4, Dir4];
+  return prev === v || prev === h ? prev : h;
+}
 
 export type ClientMsg =
-  | { t: 'move'; dir: Dir4 | null; seq: number }
+  | { t: 'move'; dir: MoveDir | null; seq: number }
   | { t: 'attack'; down: boolean; seq: number; at?: number }
-  | { t: 'dodge'; dir: Dir4 | null; seq: number; at?: number }
+  | { t: 'dodge'; dir: MoveDir | null; seq: number; at?: number }
   | { t: 'skill'; slot: number; seq: number }
   | { t: 'item'; item_id: string; target?: string; command_id: string }
   | { t: 'interact' } // chest / hidden point / dungeon entrance / exit / stairs / base rest

@@ -1,6 +1,6 @@
 // Canvas world renderer: tiles (explored only), POIs, drops, enemies, players, telegraphs, floating effects.
 // World layer is separate from the DOM UI layer; integer scaling with nearest-neighbor.
-import { passable, type Dir4, type MovementTrait, type DropSnap, type EnemySnap, type PlayerSnap, type PoiSnap, type SelfSnap, type TelegraphSnap } from '@monster/shared';
+import { MOVE_VEC, facingFor, passable, type MoveDir, type MovementTrait, type DropSnap, type EnemySnap, type PlayerSnap, type PoiSnap, type SelfSnap, type TelegraphSnap } from '@monster/shared';
 import { S, assetImage, hasShape, shade, sprite, tileImage } from './sprites.ts';
 import { settings } from '../settings.ts';
 
@@ -8,7 +8,6 @@ export interface Snap { now: number; you: SelfSnap; p: PlayerSnap[]; e: EnemySna
 interface Fx { kind: string; x: number; y: number; text: string; color: string; born: number }
 
 const UNKNOWN = 255;
-const DIRV: Record<Dir4, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
 
 export class Renderer {
   ctx: CanvasRenderingContext2D;
@@ -24,7 +23,7 @@ export class Renderer {
   period = 'day';
   weather: string | null = null;
   /** Own character is predicted locally from the stick (§394: the server still decides the position; this is display only). */
-  moveDir: Dir4 | null = null;
+  moveDir: MoveDir | null = null;
   rtt = 0;
   traits: MovementTrait[] = ['ground'];
   private pred: { x: number; y: number } | null = null;
@@ -78,7 +77,7 @@ export class Renderer {
         const v = Math.hypot(vx, vy);
         this.srvVel = v < 15 ? { x: vx, y: vy } : { x: 0, y: 0 };
         // walking speed only (not dashes, not blocked steps): straight movement along one axis
-        if (v > 0.5 && v < 12 && (Math.abs(vx) < 0.05 || Math.abs(vy) < 0.05)) this.speedEst = this.speedEst * 0.8 + v * 0.2;
+        if (v > 0.5 && v < 12) this.speedEst = this.speedEst * 0.8 + v * 0.2;
       }
     }
     if (!this.pred || Math.hypot(this.pred.x - s.you.x, this.pred.y - s.you.y) > 4) this.pred = { x: s.you.x, y: s.you.y };
@@ -119,7 +118,7 @@ export class Renderer {
     const serverNow = now + this.offset;
     const stuck = srv.dead || srv.statuses.includes('freeze') || srv.statuses.includes('petrify') || serverNow < srv.cast_until;
     if (this.moveDir && !stuck && dt > 0) {
-      const d = DIRV[this.moveDir];
+      const d = MOVE_VEC[this.moveDir];
       const nx = P.x + d.x * this.speedEst * dt, ny = P.y + d.y * this.speedEst * dt;
       if (this.open(nx, ny)) { P.x = nx; P.y = ny; } else if (this.open(nx, P.y)) P.x = nx; else if (this.open(P.x, ny)) P.y = ny;
     }
@@ -131,7 +130,7 @@ export class Renderer {
       const k = Math.min(1, dt * (this.moveDir ? 4 : 10) * (err > 1 ? 2 : 1));
       P.x += ex * k; P.y += ey * k;
     }
-    st.you = { ...st.you, x: P.x, y: P.y, dir: this.moveDir && !stuck ? this.moveDir : srv.dir };
+    st.you = { ...st.you, x: P.x, y: P.y, dir: this.moveDir && !stuck ? facingFor(this.moveDir, srv.dir) : srv.dir };
   }
 
   /** Client-side collision for prediction only (unknown tiles are treated as open; the server corrects). */

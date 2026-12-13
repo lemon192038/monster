@@ -177,6 +177,30 @@ describe('world: fog and discovery', () => {
   });
 });
 
+describe('world: movement', () => {
+  it('diagonal movement is normalized (never faster than straight) and invalid directions are ignored', () => {
+    const t = setup();
+    const a = t.add('a');
+    const start = { x: 8.5, y: 37.5 }; // inside the open landmark floor around the start base
+    a.st.pos = { ...start };
+    t.w.handle('a', { t: 'move', dir: 'right', seq: 1 });
+    t.step(300);
+    const straight = Math.hypot(a.st.pos.x - start.x, a.st.pos.y - start.y);
+    a.st.pos = { ...start };
+    t.w.handle('a', { t: 'move', dir: 'up_right', seq: 2 });
+    t.step(300);
+    const dx = a.st.pos.x - start.x, dy = a.st.pos.y - start.y;
+    expect(straight).toBeGreaterThan(0.3);
+    expect(dx).toBeGreaterThan(0.1);
+    expect(dy).toBeLessThan(-0.1);
+    expect(Math.hypot(dx, dy)).toBeCloseTo(straight, 1);
+    a.st.pos = { ...start };
+    t.w.handle('a', { t: 'move', dir: 'sideways' as never, seq: 3 });
+    t.step(300);
+    expect(a.st.pos).toEqual(start);
+  });
+});
+
 describe('world: transitions', () => {
   it('walking onto an exit transfers to the connected region', () => {
     const t = setup();

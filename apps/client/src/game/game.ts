@@ -1,6 +1,6 @@
 // Game screen: world canvas + HUD + input + room/hub connections + background/rotation/reconnect handling.
 import { maybeShowFirstHelp } from '../ui/help.ts';
-import type { Dir4, HubServerMsg, PoiSnap, ServerMsg } from '@monster/shared';
+import type { MoveDir, HubServerMsg, PoiSnap, ServerMsg } from '@monster/shared';
 import { api } from '../api.ts';
 import { app } from '../main.ts';
 import { settings, onSettings } from '../settings.ts';
@@ -61,6 +61,8 @@ export async function startGame(characterId: string) {
   const chatBtn = h('button', { class: 'small', on: { click: () => chat.toggle() } }, 'チャット');
   const knob = h('i');
   const stick = h('div', { class: 'stick', 'aria-label': '移動スティック' }, knob);
+  // the whole lower-left area accepts the stick; the drawn stick moves under the finger
+  const stickZone = h('div', { class: 'stick-zone' }, stick);
   const attackBtn = h('button', { class: 'act attack', 'aria-label': '通常攻撃' }, h('span', { class: 'nm' }, '攻撃'));
   const dodgeBtn = h('button', { class: 'act dodge', 'aria-label': '回避' }, h('span', { class: 'nm' }, '回避'));
   const skillBtns = [0, 1, 2, 3].map((i) => h('button', { class: `act skill s${i}`, 'aria-label': `スキル${i + 1}` }, h('div', { class: 'cd', style: 'height:0' }), h('span', { class: 'nm' }, ''), h('span', { class: 'sub' }, '')));
@@ -72,7 +74,7 @@ export async function startGame(characterId: string) {
   const surrenderBtn = h('button', { class: 'danger', style: 'display:none' }, '降参');
   const ctxBtns = h('div', { class: 'ctx-btns' }, interactBtn, restBtn, escapeBtn, leaveBtn, surrenderBtn);
   const chat = new ChatBox();
-  const hud = h('div', { class: 'hud' }, hudStatus, areaName, h('div', { class: 'hud-menu' }, connBadge, chatBtn, menuBtn), minimap, stick, actions, ctxBtns, chat.el);
+  const hud = h('div', { class: 'hud' }, hudStatus, areaName, h('div', { class: 'hud-menu' }, connBadge, chatBtn, menuBtn), minimap, stickZone, actions, ctxBtns, chat.el);
   // shown until the first world snapshot arrives (connection, room transfer, reconnect)
   const loadingMsg = h('p', null, 'ワールドに接続しています');
   const loadingSub = h('p', { class: 'muted' }, '');
@@ -241,14 +243,14 @@ export async function startGame(characterId: string) {
   // ---------- input ----------
   let seq = 0;
   const input = new Input(stick, knob, {
-    move: (d: Dir4 | null) => { renderer.moveDir = d; room.send({ t: 'move', dir: d, seq: ++seq }); },
+    move: (d: MoveDir | null) => { renderer.moveDir = d; room.send({ t: 'move', dir: d, seq: ++seq }); },
     attack: (down) => { if (down) audio.sfx('attack'); room.send({ t: 'attack', down, seq: ++seq, at: state.serverNow() }); },
     dodge: (d) => room.send({ t: 'dodge', dir: d, seq: ++seq, at: state.serverNow() }),
     skill: (slot) => useSkill(slot),
     interact: () => room.send({ t: 'interact' }),
     menu: () => (menuOpen() ? closeMenu() : openMenu()),
     chat: () => chat.focus(),
-  });
+  }, stickZone);
   input.bindAction(attackBtn, () => { audio.unlock(); audio.sfx('attack'); room.send({ t: 'attack', down: true, seq: ++seq, at: state.serverNow() }); }, () => room.send({ t: 'attack', down: false, seq: ++seq }));
   input.bindAction(dodgeBtn, () => { audio.sfx('dodge'); room.send({ t: 'dodge', dir: input.dir, seq: ++seq, at: state.serverNow() }); });
   skillBtns.forEach((b, i) => input.bindAction(b, () => useSkill(i)));

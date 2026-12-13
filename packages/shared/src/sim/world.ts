@@ -3,6 +3,7 @@
 import type { GameConfig } from '../config.ts';
 import { GameError } from '../errors.ts';
 import { generateMap, passable, TILE, exploreAround, maskTiles, type GeneratedMap } from '../mapgen.ts';
+import { MOVE_VEC, facingFor, isMoveDir, type MoveDir } from '../protocol.ts';
 import type { ClientMsg, Dir4, EnemySnap, Look, PlayerSnap, PoiSnap, SelfSnap, ServerMsg, TelegraphSnap } from '../protocol.ts';
 import { attackInterval, computeDamage, inShape, moveSpeed, type Defender } from '../rules/combat.ts';
 import {
@@ -62,7 +63,9 @@ export interface PlayerEnt {
   stats: Stats;
   traits: MovementTrait[];
   dir: Dir4;
-  moveDir: Dir4 | null;
+  moveDir: MoveDir | null;
+  /** last movement direction as a unit vector (attacks and dodges follow diagonals too) */
+  faceVec: { x: number; y: number } | null;
   attackHeld: boolean;
   lastAttackPressAt: number;
   lastDodgePressAt: number;
@@ -219,7 +222,7 @@ export class World {
   addPlayer(st: CharacterState, account: AccountRecords, explored: Uint8Array, party: { id: string | null; members: string[] }): PlayerEnt {
     const p: PlayerEnt = {
       id: st.id, userId: st.owner_user_id, st, account, explored, exploredDirty: false, partyId: party.id, partyMembers: party.members,
-      stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, attackHeld: false,
+      stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, faceVec: null, attackHeld: false,
       lastAttackPressAt: -1e9, lastDodgePressAt: -1e9, comboStep: 0, comboResetAt: 0, nextAttackAt: 0, dodgeReadyAt: 0,
       iframesUntil: 0, dashUntil: 0, dashVel: { x: 0, y: 0 }, castUntil: 0, pendingCast: null, buffs: [], statuses: new Map(),
       lastCombatAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', revealed: new Set(),
@@ -322,8 +325,8 @@ export class World {
     const alive = p.st.life_state === 'alive';
     switch (msg.t) {
       case 'move':
-        p.moveDir = msg.dir && msg.dir in DIRS ? msg.dir : null;
-        if (p.moveDir) p.dir = p.moveDir;
+        p.moveDir = isMoveDir(msg.dir) ? msg.dir : null;
+        if (p.moveDir) { p.dir = facingFor(p.moveDir, p.dir); p.faceVec = MOVE_VEC[p.moveDir]; }
         return;
       case 'attack':
         if (msg.down && !p.attackHeld) {
@@ -334,7 +337,7 @@ export class World {
         return;
       case 'dodge':
         p.lastDodgePressAt = this.now;
-        if (alive) this.tryDodge(p, msg.dir && msg.dir in DIRS ? msg.dir : null);
+        if (alive) this.tryDodge(p, isMoveDir(msg.dir) ? msg.dir : null);
         return;
       case 'skill':
         if (alive) this.trySkill(p, msg.slot);
@@ -409,7 +412,7 @@ export class World {
 
   // ------------------------------------------------------------ combat: player
   private facing(p: PlayerEnt) {
-    return DIRS[p.dir];
+    return p.faceVec ?? DIRS[p.dir];
   }
 
   private canAct(p: PlayerEnt): boolean {
@@ -433,9 +436,10 @@ export class World {
     p.selfDirty = true;
   }
 
-  private tryDodge(p: PlayerEnt, dir: Dir4 | null) {
+  private tryDodge(p: PlayerEnt, dir: MoveDir | null) {
     if (!this.canAct(p) || this.now < p.dodgeReadyAt) return;
-    const d = DIRS[dir ?? p.moveDir ?? p.dir];
+    const m = isMoveDir(dir) ? dir : p.moveDir;
+    const d = m ? MOVE_VEC[m] : this.facing(p);
     const dur = 150;
     p.dashVel = { x: (d.x * this.cfg.combat.dodge_distance) / (dur / 1000), y: (d.y * this.cfg.combat.dodge_distance) / (dur / 1000) };
     p.dashUntil = this.now + dur;
@@ -1361,12 +1365,12 @@ export class World {
       return;
     }
     if (p.pendingCast && this.now >= p.pendingCast.at) { const sid = p.pendingCast.skillId; p.pendingCast = null; this.resolveSkill(p, sid); }
-    // movement (4-direction, server authoritative)
+    // movement (4 directions + normalized diagonals, server authoritative)
     let vx = 0, vy = 0;
     const immobile = p.statuses.has('freeze') || p.statuses.has('petrify');
     if (this.now < p.dashUntil) { vx = p.dashVel.x; vy = p.dashVel.y; }
     else if (p.moveDir && !immobile && this.now >= p.castUntil) {
-      const d = DIRS[p.moveDir];
+      const d = MOVE_VEC[p.moveDir];
       const sp = moveSpeed(p.stats.speed, this.cfg) * (p.statuses.has('paralysis') ? 0.5 : 1);
       vx = d.x * sp; vy = d.y * sp;
     }

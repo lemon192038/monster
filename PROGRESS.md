@@ -28,8 +28,10 @@
 - Supabase: monster-game（ref zfbrnjxrlhiucxbekfvt, ap-northeast-1, Free）。migration 4件適用。Auth: Anonymous ON、Email ON（確認メールON）。
 - コンテンツ: 資料由来82件を published（owner承認のうえ一括公開、監査ログあり）。種族候補360件は未投入（draft）。イベント公開なし。
 - 管理者: owner 1名（ユーザー本人のアカウント）。
-- 本番E2E 14/14 成功（テスト用ゲストは削除済み）。
-- 2026-12-14 実機フィードバック対応: 部屋・ハブのDOを apac に作成（DO_LOCATION_HINT/DO_GENERATION、do-stubs.ts）、接続時の読込を並列化、接続待ち画面（12秒で再接続ボタン）、WS未オープン10秒でリトライ、自キャラの移動をクライアント予測＋サーバー位置へ補正（4方向は仕様どおり）。
+- 本番E2E 15/15 成功（テスト用ゲストは削除済み）。
+- 2026-12-14 実機フィードバック対応: 部屋・ハブのDOを apac に作成（DO_LOCATION_HINT/DO_GENERATION、do-stubs.ts）、接続時の読込を並列化、接続待ち画面（12秒で再接続ボタン）、WS未オープン10秒でリトライ、自キャラの移動をクライアント予測＋サーバー位置へ補正。
+- 2026-12-14 ユーザー指示: 斜め移動（8方向、§394に従い速度正規化、MoveDir/MOVE_VEC）、スティックの当たり判定拡大（左下46vw×58vhのタッチ領域、触れた位置にスティックが移動）。
+- デプロイ切替中に旧HTMLが新版へ旧アセットを要求し404になる問題 → embed-client.mjs が直前ビルドの /assets を保持（CLIENT_GENERATION）。
 - 未対応: R2（ユーザー判断で当面なし。画像アップロードは「保存先未設定」と表示）、本番負荷試験、実機iPad確認、CAPTCHA。
 - 再デプロイ: npm run build → cd apps/worker → CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=7f03cb8014c2132d657927a81de9586a npx wrangler deploy
 

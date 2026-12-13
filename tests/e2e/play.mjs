@@ -80,7 +80,7 @@ try {
     const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
     const cdp = await ctx.newCDPSession(page);
     // start sampling the drawn position on every animation frame, then push the stick left
-    await page.evaluate(() => { window.__xs = []; const f = () => { if (window.__xs.length < 400) { window.__xs.push(window.__G.snap?.you.x ?? NaN); requestAnimationFrame(f); } }; requestAnimationFrame(f); });
+    await page.evaluate(() => { window.__xs = []; const f = () => { if (window.__xs.length < 400) { window.__xs.push(window.__G.snap?.you.x ?? NaN); window.requestAnimationFrame(f); } }; window.requestAnimationFrame(f); });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 2 }] });
     const t0 = Date.now();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx - box.width * 0.45, y: cy, id: 2 }] });
@@ -94,6 +94,22 @@ try {
     const jumps = moving.slice(1).filter((x, i) => Math.abs(x - moving[i]) > 0.5).length;
     if (first > 300) throw new Error(`stick response too slow: ${first} ms`);
     if (back > 0 || jumps > 0) throw new Error(`not smooth: back=${back} jumps=${jumps} ${moving.map((v) => v.toFixed(2)).join(' ')}`);
+  });
+  await step('stick zone: a touch outside the drawn stick still steers, and diagonals move diagonally', async () => {
+    const box = await page.locator('.stick').boundingBox();
+    // well outside the drawn stick (to its right), still in the lower-left touch zone and clear of the chat box
+    const x0 = box.x + box.width * 1.6, y0 = box.y + box.height * 0.3;
+    const cdp = await ctx.newCDPSession(page);
+    const before = await page.evaluate(() => ({ ...window.__G.renderer.lastSelf }));
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0, id: 3 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + 50, y: y0 + 50, id: 3 }] });
+    const dir = await page.evaluate(() => window.__G.renderer.moveDir);
+    await page.waitForTimeout(700);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => ({ ...window.__G.renderer.lastSelf }));
+    if (dir !== 'down_right') throw new Error(`stick direction ${dir}`);
+    if (!(after.x > before.x + 0.1 && after.y > before.y + 0.1)) throw new Error(`not diagonal: ${before.x},${before.y} -> ${after.x},${after.y}`);
   });
   await step('attack and dodge buttons accept touch', async () => {
     await page.getByRole('button', { name: '通常攻撃' }).tap();
