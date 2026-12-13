@@ -5,7 +5,7 @@
 // Requires DATABASE_URL. Asset originals live in R2 and are copied separately (docs/OPERATIONS.md).
 import { createHash, randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
 import { validateContent } from '../packages/shared/src/content/validate.ts';
@@ -68,8 +68,13 @@ function verify(dir: string) {
 async function check() {
   const problems: string[] = [];
   await withDb(async (c) => {
-    const schema = (await c.query('select max(version) as v from supabase_migrations.schema_migrations')).rows[0]?.v;
-    if (schema !== SCHEMA_VERSION) problems.push(`schema version ${schema} != expected ${SCHEMA_VERSION}`);
+    const applied = (await c.query('select version, name from supabase_migrations.schema_migrations')).rows as { version: string; name: string | null }[];
+    const names = new Set(applied.map((r) => String(r.name ?? '').replace(/^\d+_/, '').replace(/\.sql$/, '')));
+    const expected = readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql')).sort();
+    for (const f of expected) {
+      if (!applied.some((r) => r.version === f.split('_')[0]) && !names.has(f.replace(/^\d+_/, '').replace(/\.sql$/, ''))) problems.push(`migration not applied: ${f}`);
+    }
+    if (!expected.at(-1)?.startsWith(SCHEMA_VERSION)) problems.push(`newest migration file does not match SCHEMA_VERSION ${SCHEMA_VERSION}`);
     const content = (await c.query('select kind, id, status, version, data from public.content')).rows as ContentRecord[];
     const assets = new Set((await c.query("select asset_id from public.assets where status = 'active'")).rows.map((r) => r.asset_id as string));
     const report = validateContent(content, { assetIds: assets });

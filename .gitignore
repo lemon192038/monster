@@ -12,3 +12,4 @@ coverage/
 *.log
 backups/
 backups/
+apps/worker/src/client-files.gen.ts

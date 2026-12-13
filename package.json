@@ -8,14 +8,14 @@
     "apps/client"
   ],
   "scripts": {
-    "typecheck": "tsc -p packages/shared && tsc -p apps/worker && tsc -p apps/client && tsc -p scripts",
+    "typecheck": "node scripts/embed-client.mjs --if-missing && tsc -p packages/shared && tsc -p apps/worker && tsc -p apps/client && tsc -p scripts",
     "lint": "eslint .",
     "test": "vitest run packages apps",
     "test:unit": "vitest run packages",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "node tests/e2e/play.mjs",
     "test:load": "tsx tests/load/ws-load.ts",
-    "build": "npm run build -w apps/client && npm run build -w apps/worker",
+    "build": "npm run build -w apps/client && node scripts/embed-client.mjs && npm run build -w apps/worker",
     "local:start": "bash scripts/local/stack.sh start",
     "local:stop": "bash scripts/local/stack.sh stop",
     "local:reset": "bash scripts/local/stack.sh reset",
@@ -26,8 +26,9 @@
     "backup:create": "tsx scripts/backup.ts create",
     "backup:verify": "tsx scripts/backup.ts verify",
     "db:check": "tsx scripts/backup.ts check",
-    "dev:worker": "npm run dev -w apps/worker",
-    "dev:client": "npm run dev -w apps/client"
+    "dev:worker": "node scripts/embed-client.mjs && npm run dev -w apps/worker",
+    "dev:client": "npm run dev -w apps/client",
+    "deploy": "npm run build -w apps/client && node scripts/embed-client.mjs && npm run deploy -w apps/worker"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

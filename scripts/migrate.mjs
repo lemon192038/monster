@@ -13,9 +13,13 @@ const client = new pg.Client({ connectionString: url });
 await client.connect();
 await client.query('create schema if not exists supabase_migrations');
 await client.query('create table if not exists supabase_migrations.schema_migrations (version text primary key, name text, statements text[], inserted_at timestamptz default now())');
-const done = new Set((await client.query('select version from supabase_migrations.schema_migrations')).rows.map((r) => r.version));
+const rows = (await client.query('select version, name from supabase_migrations.schema_migrations')).rows;
+const done = new Set(rows.map((r) => r.version));
+// migrations applied through the Supabase dashboard / MCP get a new timestamp version but keep the descriptive name
+const doneNames = new Set(rows.map((r) => String(r.name ?? '').replace(/^\d+_/, '').replace(/\.sql$/, '')));
 const files = readdirSync(join(root, 'supabase/migrations')).filter((f) => /^\d+_.+\.sql$/.test(f)).sort();
-const pending = files.filter((f) => !done.has(f.split('_')[0]));
+const baseName = (f) => f.replace(/^\d+_/, '').replace(/\.sql$/, '');
+const pending = files.filter((f) => !done.has(f.split('_')[0]) && !doneNames.has(baseName(f)));
 if (!quiet) console.log(`${dry ? '[dry-run] ' : ''}applied=${done.size} pending=${pending.length}`);
 try {
   await client.query('begin');

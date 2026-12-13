@@ -5,17 +5,15 @@ main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
-[assets]
-directory = "../client/dist"
-binding = "STATIC"
+# The built client is embedded into the bundle by scripts/embed-client.mjs (no separate static-asset upload).
 
 [vars]
 ENVIRONMENT = "production"
 # Comma separated origins allowed for CORS (same-origin requests need no entry)
 ALLOWED_ORIGINS = ""
 # Public values from your Supabase project (Project Settings > API). Not secrets.
-SUPABASE_URL = ""
-SUPABASE_ANON_KEY = ""
+SUPABASE_URL = "https://zfbrnjxrlhiucxbekfvt.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpmYnJuanhybGhpdWN4YmVrZnZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNzU5NTcsImV4cCI6MjExMjY1MTk1N30.IPlMxrO7c7VeQTGlyFRqIpGb5RJLCB8zLBhkZ7O79qE"
 
 [[durable_objects.bindings]]
 name = "AREA"
@@ -29,10 +27,13 @@ class_name = "SocialHub"
 tag = "v1"
 new_sqlite_classes = ["AreaRoom", "SocialHub"]
 
-[[r2_buckets]]
-binding = "ASSETS_BUCKET"
-bucket_name = "monster-assets"
-preview_bucket_name = "monster-assets-dev"
+# R2 (asset / profile image storage). Enable R2 in the Cloudflare dashboard, run
+# `npx wrangler r2 bucket create monster-assets`, then uncomment and redeploy.
+# Until then uploads answer "ファイル保存先(R2)が設定されていません" and everything else works.
+# [[r2_buckets]]
+# binding = "ASSETS_BUCKET"
+# bucket_name = "monster-assets"
+# preview_bucket_name = "monster-assets-dev"
 
 [observability]
 enabled = true

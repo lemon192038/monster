@@ -1,4 +1,5 @@
 // Cloudflare Worker entry: /api/v1 router. Static client files are served by Workers Static Assets (wrangler.toml).
+import { CLIENT_FILES } from './client-files.gen.ts';
 import { GameError } from '@monster/shared';
 import type { Env } from './env.ts';
 import { corsHeaders, err, errorResponse, ok, requestId } from './http.ts';
@@ -23,6 +24,16 @@ registerSocialRoutes(router);
 registerMediaRoutes(router);
 registerAdminRoutes(router);
 
+/** Built client embedded at build time (scripts/embed-client.mjs). Hashed files are cached long, HTML is revalidated. */
+function serveClient(path: string, method: string, rid: string): Response {
+  if (method !== 'GET' && method !== 'HEAD') return err('NOT_FOUND', rid);
+  const key = path === '/' ? '/index.html' : path === '/admin' ? '/admin.html' : path;
+  const f = CLIENT_FILES[key];
+  if (!f) return err('NOT_FOUND', rid);
+  const immutable = key.startsWith('/assets/');
+  return new Response(method === 'HEAD' ? null : f.body, { headers: { 'content-type': f.type, 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache' } });
+}
+
 const MAINTENANCE_OPEN = new Set(['/api/v1/health', '/api/v1/boot', '/api/v1/account/me']);
 const SECURITY_HEADERS: Record<string, string> = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY' };
 
@@ -37,7 +48,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   };
   if (req.method === 'OPTIONS') return finish(new Response(null, { status: 204 }));
-  if (!url.pathname.startsWith('/api/')) return finish(err('NOT_FOUND', rid));
+  if (!url.pathname.startsWith('/api/')) return finish(serveClient(url.pathname, req.method, rid));
   const m = router.match(req.method, url.pathname);
   if (m === null) return finish(err('NOT_FOUND', rid));
   if (m === 'method') return finish(err('VALIDATION_ERROR', rid, 'メソッドが許可されていません'));
