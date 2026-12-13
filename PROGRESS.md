@@ -23,11 +23,14 @@
 3. 資料追加に合わせたコンテンツのレビュー・公開、イベント個別企画。
 
 ## 本番デプロイ状況（2026-12-13）
-- Worker: https://monster-game.lemon192038.workers.dev （クライアントはWorkerに同梱、scripts/embed-client.mjs）。TICKET_SECRET 設定済み。
-- Supabase: プロジェクト monster-game（ref zfbrnjxrlhiucxbekfvt, ap-northeast-1）。migration 4件適用済み。シードコンテンツ82件を review で投入済み（未公開）。
-- 未完（ユーザー操作待ち）: Worker Secret SUPABASE_SERVICE_ROLE_KEY、Supabase Auth の Anonymous / Email 有効化、R2 有効化。現在 /api/v1/health は db unavailable。
-- その後: 本人アカウントへ owner 権限付与（SQL: grant-admin 相当）→ 管理コンソールでレビュー・公開 → 本番E2E。
-- デプロイ: CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=7f03cb8014c2132d657927a81de9586a npx wrangler deploy（apps/worker、事前に npm run build）。
+- 公開URL: https://monster-game.lemon192038.workers.dev （管理: /admin.html）。クライアントはWorkerに同梱（scripts/embed-client.mjs）。
+- Worker Secret: TICKET_SECRET（Claude設定）、SUPABASE_SERVICE_ROLE_KEY（ユーザー設定）。/api/v1/health = ok / db ok。
+- Supabase: monster-game（ref zfbrnjxrlhiucxbekfvt, ap-northeast-1, Free）。migration 4件適用。Auth: Anonymous ON、Email ON（確認メールON）。
+- コンテンツ: 資料由来82件を published（owner承認のうえ一括公開、監査ログあり）。種族候補360件は未投入（draft）。イベント公開なし。
+- 管理者: owner 1名（ユーザー本人のアカウント）。
+- 本番E2E 13/13 成功（テスト用ゲストは削除済み）。
+- 未対応: R2（ユーザー判断で当面なし。画像アップロードは「保存先未設定」と表示）、本番負荷試験、実機iPad確認、CAPTCHA。
+- 再デプロイ: npm run build → cd apps/worker → CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=7f03cb8014c2132d657927a81de9586a npx wrangler deploy
 
 ## ローカル環境メモ
 - `npm run local:start`（Postgres:54322, GoTrue:9999, PostgREST:3000, gateway:54321）。鍵は `.local/keys.env`、Worker 用は `apps/worker/.dev.vars`（どちらも gitignore、未作成なら自動生成）。
