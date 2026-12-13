@@ -1,4 +1,5 @@
 // Durable Object: one world instance (field shard or dungeon floor). Orders concurrent actions (drops, combat, PvP).
+import { hubStub } from '../do-stubs.ts';
 import {
   World, base64ToBits, bitsToBase64, newExplored, runCommand, mulberry32, GameError, ERROR_MESSAGES, characterView,
   type ClientMsg, type ServerMsg, type TransferDest, type CharacterState, type AccountRecords,
@@ -208,14 +209,13 @@ export class AreaRoom implements DurableObject {
       const p = world.players.get(charId);
       if (p) { world.handle(charId, { t: 'resync' }); }
     } else {
-      const row = await loadCharacter(this.db, charId);
-      const acc = await loadAccount(this.db, userId);
+      // independent loads run together: connection time is bounded by the slowest one, not their sum
+      const mapKey = this.mapKey(world);
+      const [row, acc, explored, party, blocks] = await Promise.all([
+        loadCharacter(this.db, charId), loadAccount(this.db, userId), this.loadExplored(charId, mapKey, world), this.partyOf(userId), this.loadBlocks(userId),
+      ]);
       if (!row || !acc || row.owner_user_id !== userId) { server.close(4004, 'not found'); return new Response(null, { status: 101, webSocket: client }); }
       const st = row.state as CharacterState;
-      const mapKey = this.mapKey(world);
-      const explored = await this.loadExplored(charId, mapKey, world);
-      const party = await this.partyOf(userId);
-      const blocks = await this.loadBlocks(userId);
       const c: Conn = {
         charId, userId, ws: server, rowVersion: row.row_version, accountVersion: acc.records_version, dirty: true, important: true, accountDirty: false,
         lastFlush: 0, audits: [], blocks, chatTimes: [], inputTimes: [], disconnectedAt: 0, lastStatus: '', lastHeartbeat: 0, mapKey, flushing: null,
@@ -223,7 +223,7 @@ export class AreaRoom implements DurableObject {
       this.conns.set(charId, c);
       // position for a fresh dungeon floor / unknown position is fixed by World
       world.addPlayer(st, normalizeAccount(acc.records), explored, { id: party.party_id, members: party.members });
-      await this.heartbeat(c);
+      void this.heartbeat(c);
     }
     this.startLoop(game);
     server.addEventListener('message', (ev) => this.onMessage(charId, server, ev.data));
@@ -251,7 +251,7 @@ export class AreaRoom implements DurableObject {
 
   private async partyOf(userId: string): Promise<{ party_id: string | null; members: string[] }> {
     try {
-      const stub = this.env.SOCIAL.get(this.env.SOCIAL.idFromName('global'));
+      const stub = hubStub(this.env);
       const r = await stub.fetch(`https://hub/party-of?user_id=${encodeURIComponent(userId)}`);
       return (await r.json()) as { party_id: string | null; members: string[] };
     } catch {
@@ -263,7 +263,7 @@ export class AreaRoom implements DurableObject {
     const w = this.world;
     const p = w?.players.get(c.charId);
     try {
-      const stub = this.env.SOCIAL.get(this.env.SOCIAL.idFromName('global'));
+      const stub = hubStub(this.env);
       await stub.fetch('https://hub/presence', {
         method: 'POST',
         body: JSON.stringify({ user_id: c.userId, name: p?.st.name ?? '', status, room_id: this.roomId, area: w?.dungeon ? w.dungeon.name : w?.region.name ?? null, floor: w?.dungeon ? w.floor : null, region_id: w?.region.region_id ?? null }),

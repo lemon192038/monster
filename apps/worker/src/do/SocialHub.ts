@@ -1,4 +1,5 @@
 // Durable Object (single "global" instance): online presence, parties (max 4), private/party chat, notifications.
+import { areaStub } from '../do-stubs.ts';
 import { ERROR_MESSAGES, GameError, FIXED_RULES, type HubServerMsg } from '@monster/shared';
 import type { Env } from '../env.ts';
 import { Db, q } from '../db.ts';
@@ -206,7 +207,7 @@ export class SocialHub implements DurableObject {
       const room = this.online.get(u)?.room_id;
       if (room) {
         try {
-          await this.env.AREA.get(this.env.AREA.idFromName(room)).fetch('https://room/party-update', {
+          await areaStub(this.env, room).fetch('https://room/party-update', {
             method: 'POST', headers: { 'x-room-id': room }, body: JSON.stringify({ user_id: u, party_id: mine?.party_id ?? null, members: mine?.members ?? [] }),
           });
         } catch { /* room gone */ }

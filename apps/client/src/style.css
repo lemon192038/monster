@@ -118,3 +118,5 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .cols { grid-template-columns: 1fr; }
   .chat-box { bottom: calc(170px + var(--safe-b)); width: 60vw; }
 }
+.loading-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); z-index: 40; }
+.loading-overlay .panel { text-align: center; min-width: 18em; }

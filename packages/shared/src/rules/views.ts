@@ -1,6 +1,6 @@
 // Response views. Own character data is returned in full (minus internal bookkeeping).
 import type { GameConfig } from '../config.ts';
-import type { CharacterState, ContentBundle, RegionDef } from '../types.ts';
+import type { CharacterState, ContentBundle, MovementTrait, RegionDef } from '../types.ts';
 import { baseValues, characterStats, expToNext } from './stats.ts';
 
 export function isAtBase(state: Pick<CharacterState, 'region_id' | 'pos' | 'dungeon'>, content: ContentBundle): boolean {
@@ -18,6 +18,7 @@ export function characterView(state: CharacterState, content: ContentBundle, cfg
     species_name: sp?.display_name ?? null,
     species_asset_set_id: sp?.asset_set_id ?? null,
     species_body_size: sp?.body_size ?? null,
+    movement_traits: movementTraits(state, content),
     region_name: content.region.get(state.region_id)?.name ?? null,
     dead_since: death_snapshot?.at ?? null,
     exp_to_next: expToNext(state.level, cfg),
@@ -29,4 +30,15 @@ export function characterView(state: CharacterState, content: ContentBundle, cfg
     in_dungeon: live.inDungeon ?? !!state.dungeon,
     can_evolve_level: state.level >= cfg.fixed.evolution_unlock_level,
   };
+}
+
+/** Terrain the character can cross: species traits plus passive traits of equipped skills (server movement and client prediction). */
+export function movementTraits(state: CharacterState, content: ContentBundle): MovementTrait[] {
+  const sp = content.species.get(state.species_id);
+  const traits = new Set<MovementTrait>(['ground', ...(sp?.movement_traits ?? [])]);
+  for (const sid of state.equipped) {
+    const sk = sid ? content.skill.get(sid) : undefined;
+    for (const e of sk?.effects ?? []) if (e.type === 'passive') for (const t of e.traits ?? []) traits.add(t);
+  }
+  return [...traits];
 }

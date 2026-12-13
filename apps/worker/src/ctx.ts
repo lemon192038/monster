@@ -1,4 +1,5 @@
 // Request context, routing helper, rate limiting and Durable Object helpers shared by route modules.
+import { areaStub, hubStub } from './do-stubs.ts';
 import { GameError } from '@monster/shared';
 import type { Env } from './env.ts';
 import { Db, q } from './db.ts';
@@ -78,13 +79,13 @@ async function readBody(req: Request) {
 
 // ---------- Durable Object helpers ----------
 export async function hubCall<T = unknown>(env: Env, path: string, body?: unknown): Promise<T> {
-  const stub = env.SOCIAL.get(env.SOCIAL.idFromName('global'));
+  const stub = hubStub(env);
   const res = await stub.fetch(`https://hub${path}`, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) });
   return unwrap<T>(res);
 }
 
 export async function roomCall<T = unknown>(env: Env, roomId: string, path: string, body: unknown): Promise<T> {
-  const stub = env.AREA.get(env.AREA.idFromName(roomId));
+  const stub = areaStub(env, roomId);
   const res = await stub.fetch(`https://room${path}`, { method: 'POST', headers: { 'x-room-id': roomId }, body: JSON.stringify(body) });
   return (await res.json()) as T;
 }

@@ -33,7 +33,10 @@ abstract class Conn<In> {
     if (this.stopped) return;
     const ws = new WebSocket(`${wsUrl(this.path())}?ticket=${encodeURIComponent(t)}`);
     this.ws = ws;
+    // a socket that never opens (mobile networks, Safari after sleep) is abandoned and retried instead of waiting forever
+    const openTimer = setTimeout(() => { if (this.ws === ws && ws.readyState === WebSocket.CONNECTING) { try { ws.close(); } catch { /* closed */ } this.ws = null; void this.retry('応答がありません'); } }, 10000);
     ws.onopen = () => {
+      clearTimeout(openTimer);
       this.attempts = 0;
       this.setState('open');
       this.pingTimer = setInterval(() => this.sendRaw({ t: 'ping', at: performance.now() }), 5000);
@@ -45,6 +48,7 @@ abstract class Conn<In> {
       this.onMessage(m as In);
     };
     ws.onclose = (ev) => {
+      clearTimeout(openTimer);
       if (this.pingTimer) clearInterval(this.pingTimer);
       this.pingTimer = null;
       if (this.ws !== ws) return;

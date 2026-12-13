@@ -12,7 +12,7 @@ import {
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
 import { worldClock } from '../rules/conditions.ts';
-import { characterView } from '../rules/views.ts';
+import { characterView, movementTraits } from '../rules/views.ts';
 import {
   STAT_KEYS, isActive, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
   type EventDef, type MovementTrait, type PointDef, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
@@ -262,13 +262,7 @@ export class World {
   /** Re-read a character after an out-of-band rules mutation (HTTP command forwarded into the room). */
   refreshDerived(p: PlayerEnt) {
     p.stats = this.effectiveStats(p);
-    const sp = this.content.species.get(p.st.species_id);
-    const traits = new Set<MovementTrait>(['ground', ...(sp?.movement_traits ?? [])]);
-    for (const sid of p.st.equipped) {
-      const sk = sid ? this.content.skill.get(sid) : undefined;
-      for (const e of sk?.effects ?? []) if (e.type === 'passive') for (const t of e.traits ?? []) traits.add(t);
-    }
-    p.traits = [...traits];
+    p.traits = movementTraits(p.st, this.content);
     const m = maxHpMp(p.st, { content: this.content, cfg: this.cfg });
     p.st.hp = Math.min(p.st.hp, m.hp);
     p.st.mp = Math.min(p.st.mp, m.mp);

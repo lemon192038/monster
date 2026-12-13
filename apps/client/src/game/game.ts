@@ -73,7 +73,15 @@ export async function startGame(characterId: string) {
   const ctxBtns = h('div', { class: 'ctx-btns' }, interactBtn, restBtn, escapeBtn, leaveBtn, surrenderBtn);
   const chat = new ChatBox();
   const hud = h('div', { class: 'hud' }, hudStatus, areaName, h('div', { class: 'hud-menu' }, connBadge, chatBtn, menuBtn), minimap, stick, actions, ctxBtns, chat.el);
-  const root = h('div', { style: 'position:absolute;inset:0' }, canvas, hud);
+  // shown until the first world snapshot arrives (connection, room transfer, reconnect)
+  const loadingMsg = h('p', null, 'ワールドに接続しています');
+  const loadingSub = h('p', { class: 'muted' }, '');
+  const retryBtn = h('button', { class: 'primary', on: { click: () => { loadingStarted = performance.now(); room.reconnectNow(); } } }, '再接続');
+  const backBtn = h('button', { on: { click: () => void backToSelect('') } }, 'キャラクター選択へ戻る');
+  const loadingActions = h('div', { class: 'row', style: 'display:none;gap:8px;justify-content:center' }, retryBtn, backBtn);
+  const loading = h('div', { class: 'loading-overlay', role: 'status' }, h('div', { class: 'panel' }, loadingMsg, loadingSub, loadingActions));
+  let loadingStarted = performance.now();
+  const root = h('div', { style: 'position:absolute;inset:0' }, canvas, hud, loading);
   mount(app.root, root);
 
   const renderer = new Renderer(canvas, minimap);
@@ -109,6 +117,7 @@ export async function startGame(characterId: string) {
     state.character = c;
     const color = app.boot!.body_colors.find((b) => b.color_id === c.color_id)?.hex ?? '#888';
     const asset = String(c.species_asset_set_id ?? 'proc:blob');
+    renderer.traits = Array.isArray(c.movement_traits) ? c.movement_traits : ['ground'];
     renderer.selfLook = { shape: asset.startsWith('proc:') ? asset.split(':')[1] ?? 'blob' : `asset:${asset}`, color };
     const key = JSON.stringify([Object.keys(c.skills).sort(), c.equipped]);
     if (key !== skillsKey) { skillsKey = key; void loadSkills(); }
@@ -145,6 +154,7 @@ export async function startGame(characterId: string) {
         toast('移動しています');
         input.releaseAll();
         renderer.snaps = [];
+        loadingStarted = performance.now();
         room.reconnectNow();
         break;
       case 'death': void deathDialog(m); break;
@@ -160,6 +170,7 @@ export async function startGame(characterId: string) {
   };
   room.onState = (s, detail) => {
     connBadge.textContent = s === 'open' ? '' : s === 'reconnecting' ? '再接続中' : s === 'connecting' ? '接続中' : '切断';
+    loadingSub.textContent = s === 'open' ? 'ワールドを読み込んでいます' : s === 'reconnecting' ? `再接続しています${detail ? `（${detail}）` : ''}` : s === 'connecting' ? 'サーバーに接続しています' : '';
     if (s === 'closed' && detail) { toast(detail, 'warn', 6000); void backToSelect(detail); }
   };
 
@@ -230,7 +241,7 @@ export async function startGame(characterId: string) {
   // ---------- input ----------
   let seq = 0;
   const input = new Input(stick, knob, {
-    move: (d: Dir4 | null) => room.send({ t: 'move', dir: d, seq: ++seq }),
+    move: (d: Dir4 | null) => { renderer.moveDir = d; room.send({ t: 'move', dir: d, seq: ++seq }); },
     attack: (down) => { if (down) audio.sfx('attack'); room.send({ t: 'attack', down, seq: ++seq, at: state.serverNow() }); },
     dodge: (d) => room.send({ t: 'dodge', dir: d, seq: ++seq, at: state.serverNow() }),
     skill: (slot) => useSkill(slot),
@@ -273,9 +284,17 @@ export async function startGame(characterId: string) {
   let raf = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
+    renderer.rtt = room.rtt;
     const st = renderer.frame();
     state.snap = st;
-    if (!st) return;
+    if (!st) {
+      loading.style.display = '';
+      const waited = performance.now() - loadingStarted;
+      loadingMsg.textContent = waited > 12000 ? '接続に時間がかかっています' : 'ワールドに接続しています';
+      loadingActions.style.display = waited > 12000 ? 'flex' : 'none';
+      return;
+    }
+    if (loading.style.display !== 'none') loading.style.display = 'none';
     const you = st.you;
     const c = state.character;
     hp.style.width = `${(you.hp / Math.max(1, you.max_hp)) * 100}%`;

@@ -63,7 +63,7 @@ try {
   await step('virtual stick moves the character (server confirmed)', async () => {
     await page.waitForFunction(() => !!window.__G?.snap, null, { timeout: 15000 });
     await page.waitForTimeout(500);
-    const before = await page.evaluate(() => window.__G?.snap?.you.x ?? null);
+    const before = await page.evaluate(() => window.__G?.renderer?.lastSelf?.x ?? null);
     const box = await page.locator('.stick').boundingBox();
     const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
     const cdp = await ctx.newCDPSession(page);
@@ -72,8 +72,28 @@ try {
     await page.waitForTimeout(900);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForTimeout(400);
-    const after = await page.evaluate(() => window.__G?.snap?.you.x ?? null);
+    const after = await page.evaluate(() => window.__G?.renderer?.lastSelf?.x ?? null);
     if (before === null || after === null || !(after > before)) throw new Error(`did not move: ${before} -> ${after}`);
+  });
+  await step('own character moves smoothly every frame while the stick is held (local prediction)', async () => {
+    const box = await page.locator('.stick').boundingBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const cdp = await ctx.newCDPSession(page);
+    // start sampling the drawn position on every animation frame, then push the stick left
+    await page.evaluate(() => { window.__xs = []; const f = () => { if (window.__xs.length < 400) { window.__xs.push(window.__G.snap?.you.x ?? NaN); requestAnimationFrame(f); } }; requestAnimationFrame(f); });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 2 }] });
+    const t0 = Date.now();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx - box.width * 0.45, y: cy, id: 2 }] });
+    const first = await page.waitForFunction(() => { const a = window.__xs; return a.length > 2 && a[a.length - 1] < a[0] - 0.01; }, null, { timeout: 3000 }).then(() => Date.now() - t0);
+    await page.waitForTimeout(900);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const xs = await page.evaluate(() => { const a = window.__xs; window.__xs = [9e9]; return a; });
+    let start = xs.findIndex((x, i) => i > 0 && x < xs[0] - 0.01);
+    const moving = xs.slice(start, start + 40);
+    const back = moving.slice(1).filter((x, i) => x > moving[i] + 0.02).length;
+    const jumps = moving.slice(1).filter((x, i) => Math.abs(x - moving[i]) > 0.5).length;
+    if (first > 300) throw new Error(`stick response too slow: ${first} ms`);
+    if (back > 0 || jumps > 0) throw new Error(`not smooth: back=${back} jumps=${jumps} ${moving.map((v) => v.toFixed(2)).join(' ')}`);
   });
   await step('attack and dodge buttons accept touch', async () => {
     await page.getByRole('button', { name: '通常攻撃' }).tap();

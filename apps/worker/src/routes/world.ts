@@ -1,4 +1,5 @@
 // World, combat, dungeon, duel and area-chat endpoints, plus WebSocket routing to AreaRoom / SocialHub.
+import { areaStub, hubStub } from '../do-stubs.ts';
 import { isActive, isExplored, base64ToBits, worldClock, GameError, type CharacterState, type ClientMsg, type Dir4 } from '@monster/shared';
 import { q } from '../db.ts';
 import { loadGame } from '../game.ts';
@@ -60,7 +61,7 @@ export async function chooseRoom(env: Env, st: CharacterState, userId: string): 
   }
   for (let i = 0; i < MAX_FIELD_SHARDS; i++) candidates.push(`${prefix}${i}`);
   for (const room of candidates) {
-    const stub = env.AREA.get(env.AREA.idFromName(room));
+    const stub = areaStub(env, room);
     const occ = (await (await stub.fetch('https://room/occupancy', { headers: { 'x-room-id': room } })).json()) as { players: number; capacity: number; chars: string[] };
     if (occ.chars.includes(st.id) || occ.players < occ.capacity) return room;
   }
@@ -91,7 +92,7 @@ export function registerWorldRoutes(r: Router) {
     headers.set('x-room-id', room);
     headers.set('x-character-id', t.cid!);
     headers.set('x-user-id', t.uid);
-    const stub = c.env.AREA.get(c.env.AREA.idFromName(room));
+    const stub = areaStub(c.env, room);
     return stub.fetch(new Request('https://room/connect', { headers }));
   }, true);
 
@@ -102,7 +103,7 @@ export function registerWorldRoutes(r: Router) {
     const headers = new Headers(c.req.headers);
     headers.set('x-user-id', t.uid);
     headers.set('x-user-name', encodeURIComponent(names.get(t.uid) ?? ''));
-    const stub = c.env.SOCIAL.get(c.env.SOCIAL.idFromName('global'));
+    const stub = hubStub(c.env);
     return stub.fetch(new Request('https://hub/connect', { headers }));
   }, true);
 

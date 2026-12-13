@@ -1,5 +1,6 @@
 // Admin console API: content lifecycle (draft -> review -> published / disabled / ended / archived), validation,
 // bulk import (dry-run + hash-checked apply), tunable config with history, audit logs, roles, stats (§47, §86, §112, §173).
+import { areaStub } from '../do-stubs.ts';
 import {
   CONTENT_KINDS, ID_FIELD, DEFAULT_TUNABLES, FIXED_RULES, mergeTunables, buildConfig, validateContent, GameError,
   type ContentKind, type ContentRecord, type ContentStatus,
@@ -403,7 +404,7 @@ export function registerAdminRoutes(r: Router) {
     const rooms: unknown[] = [];
     for (let i = 0; i < 50; i++) {
       const room = `field:${region}:${i}`;
-      const stub = c.env.AREA.get(c.env.AREA.idFromName(room));
+      const stub = areaStub(c.env, room);
       const occ = (await (await stub.fetch(`https://room/occupancy${reset}`, { headers: { 'x-room-id': room } })).json()) as { players: number; capacity: number; tick: unknown };
       rooms.push({ room_id: room, players: occ.players, capacity: occ.capacity, tick: occ.tick });
       if (occ.players === 0) break; // shards fill in order; the first empty one ends the list

@@ -1,6 +1,6 @@
 // Canvas world renderer: tiles (explored only), POIs, drops, enemies, players, telegraphs, floating effects.
 // World layer is separate from the DOM UI layer; integer scaling with nearest-neighbor.
-import type { DropSnap, EnemySnap, PlayerSnap, PoiSnap, SelfSnap, TelegraphSnap } from '@monster/shared';
+import { passable, type Dir4, type MovementTrait, type DropSnap, type EnemySnap, type PlayerSnap, type PoiSnap, type SelfSnap, type TelegraphSnap } from '@monster/shared';
 import { S, assetImage, hasShape, shade, sprite, tileImage } from './sprites.ts';
 import { settings } from '../settings.ts';
 
@@ -8,6 +8,7 @@ export interface Snap { now: number; you: SelfSnap; p: PlayerSnap[]; e: EnemySna
 interface Fx { kind: string; x: number; y: number; text: string; color: string; born: number }
 
 const UNKNOWN = 255;
+const DIRV: Record<Dir4, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
 
 export class Renderer {
   ctx: CanvasRenderingContext2D;
@@ -22,6 +23,14 @@ export class Renderer {
   lastSelf: SelfSnap | null = null;
   period = 'day';
   weather: string | null = null;
+  /** Own character is predicted locally from the stick (§394: the server still decides the position; this is display only). */
+  moveDir: Dir4 | null = null;
+  rtt = 0;
+  traits: MovementTrait[] = ['ground'];
+  private pred: { x: number; y: number } | null = null;
+  private speedEst = 4; // tiles per second, learned from the server's movement of this character
+  private srvVel = { x: 0, y: 0 };
+  private lastFrameAt = 0;
 
   constructor(public canvas: HTMLCanvasElement, public minimap: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -46,6 +55,7 @@ export class Renderer {
     this.tiles = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) this.tiles[i] = bin.charCodeAt(i);
     this.snaps = [];
+    this.pred = null;
     this.drawMinimapFull();
   }
 
@@ -57,9 +67,21 @@ export class Renderer {
   pushSnap(s: Snap) {
     const est = s.now - performance.now();
     this.offset = this.snaps.length === 0 ? est : this.offset * 0.9 + est * 0.1;
+    const prev = this.snaps[this.snaps.length - 1];
     this.snaps.push(s);
     if (this.snaps.length > 30) this.snaps.shift();
     this.lastSelf = s.you;
+    if (prev) {
+      const dt = (s.now - prev.now) / 1000;
+      if (dt > 0.02 && dt < 0.5) {
+        const vx = (s.you.x - prev.you.x) / dt, vy = (s.you.y - prev.you.y) / dt;
+        const v = Math.hypot(vx, vy);
+        this.srvVel = v < 15 ? { x: vx, y: vy } : { x: 0, y: 0 };
+        // walking speed only (not dashes, not blocked steps): straight movement along one axis
+        if (v > 0.5 && v < 12 && (Math.abs(vx) < 0.05 || Math.abs(vy) < 0.05)) this.speedEst = this.speedEst * 0.8 + v * 0.2;
+      }
+    }
+    if (!this.pred || Math.hypot(this.pred.x - s.you.x, this.pred.y - s.you.y) > 4) this.pred = { x: s.you.x, y: s.you.y };
   }
 
   addFx(kind: string, x: number, y: number, value?: number, text?: string) {
@@ -86,9 +108,48 @@ export class Renderer {
     return { now: t, you, p: lerp(a.p, b.p), e: lerp(a.e, b.e), dr: b.dr, tg: b.tg };
   }
 
+  /** Advance the locally predicted position and pull it toward where the server will have this character. */
+  private predictSelf(st: Snap): void {
+    const now = performance.now();
+    const dt = Math.min(0.1, this.lastFrameAt ? (now - this.lastFrameAt) / 1000 : 0);
+    this.lastFrameAt = now;
+    const srv = this.lastSelf;
+    if (!srv || !this.pred) return;
+    const P = this.pred;
+    const serverNow = now + this.offset;
+    const stuck = srv.dead || srv.statuses.includes('freeze') || srv.statuses.includes('petrify') || serverNow < srv.cast_until;
+    if (this.moveDir && !stuck && dt > 0) {
+      const d = DIRV[this.moveDir];
+      const nx = P.x + d.x * this.speedEst * dt, ny = P.y + d.y * this.speedEst * dt;
+      if (this.open(nx, ny)) { P.x = nx; P.y = ny; } else if (this.open(nx, P.y)) P.x = nx; else if (this.open(P.x, ny)) P.y = ny;
+    }
+    // the server position is about half a round trip plus a tick old: aim at where it will be now
+    const lead = Math.min(0.35, this.rtt / 2000 + 0.05);
+    const tx = srv.x + this.srvVel.x * lead, ty = srv.y + this.srvVel.y * lead;
+    const ex = tx - P.x, ey = ty - P.y, err = Math.hypot(ex, ey);
+    if (err > 3) { P.x = tx; P.y = ty; } else if (dt > 0) {
+      const k = Math.min(1, dt * (this.moveDir ? 4 : 10) * (err > 1 ? 2 : 1));
+      P.x += ex * k; P.y += ey * k;
+    }
+    st.you = { ...st.you, x: P.x, y: P.y, dir: this.moveDir && !stuck ? this.moveDir : srv.dir };
+  }
+
+  /** Client-side collision for prediction only (unknown tiles are treated as open; the server corrects). */
+  private open(x: number, y: number): boolean {
+    const r = 0.3;
+    for (const [ox, oy] of [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]] as const) {
+      const tx = Math.floor(x + ox), ty = Math.floor(y + oy);
+      if (tx < 0 || ty < 0 || tx >= this.mapW || ty >= this.mapH) return false;
+      const t = this.tiles[ty * this.mapW + tx]!;
+      if (t !== UNKNOWN && !passable(t, this.traits)) return false;
+    }
+    return true;
+  }
+
   frame(): Snap | null {
     const g = this.ctx;
     const st = this.interp();
+    if (st) this.predictSelf(st);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#000';
     g.fillRect(0, 0, this.canvas.width, this.canvas.height);

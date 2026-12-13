@@ -7,6 +7,8 @@ export interface Env {
   TICKET_SECRET: string; // secret used to sign short-lived WebSocket tickets
   ALLOWED_ORIGINS?: string; // comma separated
   ENVIRONMENT?: string;
+  DO_LOCATION_HINT?: string; // e.g. "apac": where new rooms and the hub are created
+  DO_GENERATION?: string; // name prefix of rooms and the hub; change to recreate them elsewhere
   AREA: DurableObjectNamespace;
   SOCIAL: DurableObjectNamespace;
   ASSETS_BUCKET?: R2Bucket;

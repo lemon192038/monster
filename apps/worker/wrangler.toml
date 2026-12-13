@@ -11,6 +11,10 @@ compatibility_flags = ["nodejs_compat"]
 ENVIRONMENT = "production"
 # Comma separated origins allowed for CORS (same-origin requests need no entry)
 ALLOWED_ORIGINS = ""
+# Rooms and the social hub are created in this region (players are in Japan). A Durable Object never moves after creation,
+# so changing DO_GENERATION recreates rooms and the hub under new names (they hold no state that is not saved to the DB).
+DO_LOCATION_HINT = "apac"
+DO_GENERATION = "apac1"
 # Public values from your Supabase project (Project Settings > API). Not secrets.
 SUPABASE_URL = "https://zfbrnjxrlhiucxbekfvt.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpmYnJuanhybGhpdWN4YmVrZnZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNzU5NTcsImV4cCI6MjExMjY1MTk1N30.IPlMxrO7c7VeQTGlyFRqIpGb5RJLCB8zLBhkZ7O79qE"
