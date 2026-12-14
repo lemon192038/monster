@@ -2,6 +2,7 @@
 // candidates.json: the 360 species candidate names from docs/spec/02 as draft (name + category only; never auto-published).
 // starter.json: a minimal provisional set needed to run the game, status "review" (requires admin approval to publish).
 import { readFileSync, writeFileSync } from 'node:fs';
+import { PHASE1_RECORDS, PHASE1_REGIONS, PHASE1_EXISTING_LINKS } from './areas-phase1.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -263,6 +264,14 @@ colors.forEach(([id, n, hex], i) => out.starter.push(rec('body_color', `color_${
 // event candidates from 07 are ideas only: draft, never published automatically
 const evNames = ['星骸の落下', '異界の裂け目', '世界樹の覚醒', '深淵の侵食', '海底遺跡', '紅月の夜', '永久凍土', '火山大噴火', '星降る大地', '神域への門', '世界の脅威', '世界崩壊の前兆', '古代存在の目覚め', '存在しない階層', '反転した世界'];
 evNames.forEach((n, i) => out.candidates.push(rec('event', `event_candidate_${String(i + 1).padStart(2, '0')}`, 'draft', { event_id: `event_candidate_${String(i + 1).padStart(2, '0')}`, name: n })));
+
+// --- additional areas, phase 1 (docs/spec/15): provisional numbers, review only ---
+out.starter.push(...PHASE1_RECORDS, ...PHASE1_REGIONS);
+for (const [rid, l] of Object.entries(PHASE1_EXISTING_LINKS)) {
+  const reg = out.starter.find((x) => x.kind === 'region' && x.id === rid);
+  reg.data.entrances.push(l.entrance);
+  reg.data.exits.push(l.exit);
+}
 
 writeFileSync(join(here, 'seed/candidates.json'), JSON.stringify(out.candidates, null, 1) + '\n');
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');

@@ -55,10 +55,15 @@ async function main() {
     const file = args.find((a) => !a.startsWith('--'));
     if (!file) throw new Error('usage: import <file> [--dev-publish]');
     const recs = load(file);
-    for (const r of recs) if (r.status !== 'draft' && r.status !== 'review') throw new Error(`${r.kind}:${r.id}: import status must be draft or review`);
-    const existing = await rest<{ kind: string; id: string; status: string }[]>('content?select=kind,id,status');
+    // disabled = imported switched off (never visible to players); publishing still goes through the admin console
+    for (const r of recs) if (r.status !== 'draft' && r.status !== 'review' && r.status !== 'disabled') throw new Error(`${r.kind}:${r.id}: import status must be draft, review or disabled`);
+    const existing = await rest<{ kind: string; id: string; status: string; data: unknown }[]>('content?select=kind,id,status,data');
     const live = new Set(existing.filter((e) => e.status === 'published' || e.status === 'disabled').map((e) => `${e.kind}:${e.id}`));
     const todo = recs.filter((r) => !live.has(`${r.kind}:${r.id}`));
+    // live records are never overwritten by an import; list the ones whose file data differs so they can be reviewed in the admin console
+    const canon = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
+    const differ = recs.filter((r) => live.has(`${r.kind}:${r.id}`) && canon(existing.find((e) => e.kind === r.kind && e.id === r.id)?.data) !== canon(r.data));
+    if (differ.length) console.log(`live records whose data differs from the file (not changed; update them in the admin console): ${differ.map((r) => `${r.kind}:${r.id}`).join(', ')}`);
     if (todo.length) {
       const n = await rest<number>('rpc/content_import', { method: 'POST', body: JSON.stringify({ p_records: todo.map((r) => ({ kind: r.kind, id: r.id, status: r.status, data: r.data })), p_actor: null, p_reason: `cli import ${file}` }) });
       console.log(`imported ${n} records (${recs.length - todo.length} already live, skipped)`);

@@ -482,3 +482,24 @@ describe('dungeon floors', () => {
     ws2.close();
   });
 });
+
+describe('additional areas', () => {
+  it('walking onto the grassland south exit leads to the wetland, and back', async () => {
+    const p = await player('しっち');
+    await patchState(p.character.id, (s) => { s.region_id = 'grassland'; s.pos = { x: 48.5, y: 68.5 }; });
+    const ws = await connectRoom(p.token, p.character.id);
+    await ws.wait((m) => m.t === 's');
+    ws.send({ t: 'move', dir: 'down' });
+    const tr = await ws.wait((m) => m.t === 'transfer', 8000);
+    expect(tr.ticket_hint).toBe('region_wetland');
+    await sleep(500);
+    const ws2 = await connectRoom(p.token, p.character.id);
+    const welcome = await ws2.wait((m) => m.t === 'welcome');
+    expect(welcome.region_id).toBe('region_wetland');
+    expect(welcome.region_name).toBe('沈み苔の湿原');
+    ws2.send({ t: 'move', dir: 'up' });
+    const back = await ws2.wait((m) => m.t === 'transfer', 8000);
+    expect(back.ticket_hint).toBe('grassland');
+    ws2.close();
+  });
+});

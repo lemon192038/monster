@@ -2115,6 +2115,11 @@
      "id": "from_forest",
      "x": 92,
      "y": 36
+    },
+    {
+     "id": "from_wetland",
+     "x": 48,
+     "y": 68
     }
    ],
    "exits": [
@@ -2123,6 +2128,13 @@
      "x": 94,
      "y": 36,
      "to_region_id": "forest",
+     "to_entrance_id": "from_grassland"
+    },
+    {
+     "id": "to_wetland",
+     "x": 48,
+     "y": 70,
+     "to_region_id": "region_wetland",
      "to_entrance_id": "from_grassland"
     }
    ],
@@ -2242,6 +2254,11 @@
      "id": "from_grassland",
      "x": 3,
      "y": 40
+    },
+    {
+     "id": "from_desert",
+     "x": 76,
+     "y": 40
     }
    ],
    "exits": [
@@ -2250,6 +2267,13 @@
      "x": 1,
      "y": 40,
      "to_region_id": "grassland",
+     "to_entrance_id": "from_forest"
+    },
+    {
+     "id": "to_desert",
+     "x": 78,
+     "y": 40,
+     "to_region_id": "region_desert",
      "to_entrance_id": "from_forest"
     }
    ],
@@ -2706,6 +2730,6769 @@
    "display_name": "雪",
    "hex": "#e8eef0",
    "sort": 8
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_mud_slime",
+  "status": "review",
+  "data": {
+   "species_id": "sp_mud_slime",
+   "display_name": "泥玉スライム",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "泥をまとった重いスライム。動きは遅いが体当たりが重い。",
+   "base_stats": {
+    "hp": 138,
+    "mp": 13,
+    "attack": 16,
+    "defense": 19,
+    "magic_attack": 13,
+    "magic_defense": 14,
+    "speed": 5,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "earth"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_wetland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:slime:#7a6a48"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_marsh_lizard",
+  "status": "review",
+  "data": {
+   "species_id": "sp_marsh_lizard",
+   "display_name": "沼トカゲ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "水際に潜み、獲物を見つけると一直線に突進する。",
+   "base_stats": {
+    "hp": 101,
+    "mp": 14,
+    "attack": 22,
+    "defense": 12,
+    "magic_attack": 15,
+    "magic_defense": 12,
+    "speed": 6,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_wetland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:serpent:#5a7a50"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_venom_nymph",
+  "status": "review",
+  "data": {
+   "species_id": "sp_venom_nymph",
+   "display_name": "毒針ヤゴ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "水面から毒の針を撃ち出す水棲の虫。",
+   "base_stats": {
+    "hp": 86,
+    "mp": 14,
+    "attack": 18,
+    "defense": 13,
+    "magic_attack": 19,
+    "magic_defense": 12,
+    "speed": 6,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "poison",
+   "secondary_attributes": [
+    "insect"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_wetland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:insect:#6a8a3a"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_mist_firefly",
+  "status": "review",
+  "data": {
+   "species_id": "sp_mist_firefly",
+   "display_name": "霧蛍",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "淡い光の霧を撒き、周りの仲間の姿を隠す。",
+   "base_stats": {
+    "hp": 83,
+    "mp": 13,
+    "attack": 16,
+    "defense": 12,
+    "magic_attack": 15,
+    "magic_defense": 13,
+    "speed": 6,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "light"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "wind"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_wetland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:insect:#c8d890"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_marsh_beetle",
+  "status": "review",
+  "data": {
+   "species_id": "sp_marsh_beetle",
+   "display_name": "沼甲虫",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "硬い前殻で正面の攻撃を受け止める甲虫。背後が弱い。",
+   "base_stats": {
+    "hp": 165,
+    "mp": 15,
+    "attack": 19,
+    "defense": 22,
+    "magic_attack": 16,
+    "magic_defense": 17,
+    "speed": 5,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "earth",
+   "secondary_attributes": [
+    "insect"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_wetland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:insect:#3a4a5a"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_black_mud_lord",
+  "status": "review",
+  "data": {
+   "species_id": "sp_black_mud_lord",
+   "display_name": "黒泥のヌシ",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "湿原の深部に棲む巨大な泥塊。毒泥を吐く。",
+   "base_stats": {
+    "hp": 443,
+    "mp": 21,
+    "attack": 36,
+    "defense": 43,
+    "magic_attack": 31,
+    "magic_defense": 33,
+    "speed": 7,
+    "luck": 8
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "poison",
+   "secondary_attributes": [
+    "earth"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_wetland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:slime:#2e2a26"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_moonspot_firefly",
+  "status": "review",
+  "data": {
+   "species_id": "sp_moonspot_firefly",
+   "display_name": "月斑の霧蛍",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "夜霧の中にだけ現れる、月の斑紋を持つ蛍。",
+   "base_stats": {
+    "hp": 238,
+    "mp": 20,
+    "attack": 35,
+    "defense": 26,
+    "magic_attack": 38,
+    "magic_defense": 23,
+    "speed": 8,
+    "luck": 8
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "light",
+   "secondary_attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "dark"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_wetland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:insect:#d8e0f0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_venom_mother",
+  "status": "review",
+  "data": {
+   "species_id": "sp_venom_mother",
+   "display_name": "ヴェノム・マザー",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "SR",
+   "existence_rank": "none",
+   "description": "腐沼の主。泡で狙いを示してから毒沼を広げる。",
+   "base_stats": {
+    "hp": 1540,
+    "mp": 84,
+    "attack": 44,
+    "defense": 35,
+    "magic_attack": 31,
+    "magic_defense": 29,
+    "speed": 8,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 1.15,
+   "primary_attribute": "poison",
+   "secondary_attributes": [
+    "water",
+    "life"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_wetland"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:crown:#6a3a7a"
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_mud_slime",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_mud_slime",
+   "species_id": "sp_mud_slime",
+   "display_name": "泥玉スライム",
+   "enemy_class": "normal",
+   "level_range": [
+    8,
+    12
+   ],
+   "base_stats": {
+    "hp": 138,
+    "mp": 13,
+    "attack": 16,
+    "defense": 19,
+    "magic_attack": 13,
+    "magic_defense": 14,
+    "speed": 5,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water",
+    "earth"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "ai_profile": {
+    "tendency": "wander",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": true
+   },
+   "move_speed": 1.4,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "bump",
+     "windup_ms": 900,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 1.2,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 0.6
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 73,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:slime:#7a6a48",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_marsh_lizard",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_marsh_lizard",
+   "species_id": "sp_marsh_lizard",
+   "display_name": "沼トカゲ",
+   "enemy_class": "normal",
+   "level_range": [
+    9,
+    13
+   ],
+   "base_stats": {
+    "hp": 101,
+    "mp": 14,
+    "attack": 22,
+    "defense": 12,
+    "magic_attack": 15,
+    "magic_defense": 12,
+    "speed": 6,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "ambush",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "charge",
+     "windup_ms": 800,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "water",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 63,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:serpent:#5a7a50",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_venom_nymph",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_venom_nymph",
+   "species_id": "sp_venom_nymph",
+   "display_name": "毒針ヤゴ",
+   "enemy_class": "normal",
+   "level_range": [
+    9,
+    14
+   ],
+   "base_stats": {
+    "hp": 86,
+    "mp": 14,
+    "attack": 18,
+    "defense": 13,
+    "magic_attack": 19,
+    "magic_defense": 12,
+    "speed": 6,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "poison",
+    "insect"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "ai_profile": {
+    "tendency": "cautious",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "shot",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "poison",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     },
+     "status": {
+      "status": "poison",
+      "chance": 0.35,
+      "duration_ms": 4000
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 63,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:insect:#6a8a3a",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_mist_firefly",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_mist_firefly",
+   "species_id": "sp_mist_firefly",
+   "display_name": "霧蛍",
+   "enemy_class": "normal",
+   "level_range": [
+    8,
+    12
+   ],
+   "base_stats": {
+    "hp": 83,
+    "mp": 13,
+    "attack": 16,
+    "defense": 12,
+    "magic_attack": 15,
+    "magic_defense": 13,
+    "speed": 6,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water",
+    "light"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "wind"
+   ],
+   "ai_profile": {
+    "tendency": "timid",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 40,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "burst",
+     "windup_ms": 1300,
+     "power": 0.8,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     },
+     "status": {
+      "status": "silence",
+      "chance": 0.25,
+      "duration_ms": 3000
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 56,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:insect:#c8d890",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_marsh_beetle",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_marsh_beetle",
+   "species_id": "sp_marsh_beetle",
+   "display_name": "沼甲虫",
+   "enemy_class": "normal",
+   "level_range": [
+    10,
+    14
+   ],
+   "base_stats": {
+    "hp": 165,
+    "mp": 15,
+    "attack": 19,
+    "defense": 22,
+    "magic_attack": 16,
+    "magic_defense": 17,
+    "speed": 5,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth",
+    "insect"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "slam",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 91,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:insect:#3a4a5a",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_black_mud_lord",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_black_mud_lord",
+   "species_id": "sp_black_mud_lord",
+   "display_name": "黒泥のヌシ",
+   "enemy_class": "rare",
+   "level_range": [
+    16,
+    16
+   ],
+   "base_stats": {
+    "hp": 443,
+    "mp": 21,
+    "attack": 36,
+    "defense": 43,
+    "magic_attack": 31,
+    "magic_defense": 33,
+    "speed": 7,
+    "luck": 8
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "poison",
+    "earth"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "breath",
+     "windup_ms": 900,
+     "power": 1.2,
+     "scaling": "magic_attack",
+     "element": "poison",
+     "range": 2.6,
+     "shape": {
+      "kind": "cone",
+      "radius": 2.6,
+      "angle_deg": 70
+     },
+     "status": {
+      "status": "poison",
+      "chance": 0.5,
+      "duration_ms": 5000
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "slam",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 392,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:slime:#2e2a26",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.6,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_escape",
+     "type": "chance",
+     "chance": 0.2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_moonspot_firefly",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_moonspot_firefly",
+   "species_id": "sp_moonspot_firefly",
+   "display_name": "月斑の霧蛍",
+   "enemy_class": "rare",
+   "level_range": [
+    15,
+    15
+   ],
+   "base_stats": {
+    "hp": 238,
+    "mp": 20,
+    "attack": 35,
+    "defense": 26,
+    "magic_attack": 38,
+    "magic_defense": 23,
+    "speed": 8,
+    "luck": 8
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "light",
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "dark"
+   ],
+   "ai_profile": {
+    "tendency": "cautious",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 30,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "beam",
+     "windup_ms": 1200,
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "light",
+     "range": 7,
+     "shape": {
+      "kind": "line",
+      "length": 8,
+      "width": 1.4
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "shot",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "light",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     },
+     "status": {
+      "status": "fear",
+      "chance": 0.2,
+      "duration_ms": 3000
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 368,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:insect:#d8e0f0",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.4,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_venom_mother",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_venom_mother",
+   "species_id": "sp_venom_mother",
+   "display_name": "ヴェノム・マザー",
+   "enemy_class": "region_boss",
+   "level_range": [
+    22,
+    22
+   ],
+   "base_stats": {
+    "hp": 1540,
+    "mp": 84,
+    "attack": 44,
+    "defense": 35,
+    "magic_attack": 31,
+    "magic_defense": 29,
+    "speed": 8,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "poison",
+    "water",
+    "life"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.8,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "bubbles",
+     "windup_ms": 1300,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "poison",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     },
+     "status": {
+      "status": "poison",
+      "chance": 0.5,
+      "duration_ms": 5000
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "spray",
+     "windup_ms": 900,
+     "power": 1.2,
+     "scaling": "magic_attack",
+     "element": "poison",
+     "range": 2.6,
+     "shape": {
+      "kind": "cone",
+      "radius": 2.6,
+      "angle_deg": 70
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "press",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "water",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [
+    {
+     "hp_below_percent": 50,
+     "attack_ids": [
+      "bubbles",
+      "spray",
+      "press"
+     ],
+     "speed_multiplier": 1.25,
+     "summon": {
+      "enemy_id": "enemy_venom_nymph",
+      "count": 2
+     },
+     "announce": "毒沼が広がっていく"
+    }
+   ],
+   "parry_resistance": 0.4,
+   "exp_reward": 1100,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:crown:#6a3a7a",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_revive_full",
+     "type": "rare",
+     "chance": 0.03,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_sand_worm",
+  "status": "review",
+  "data": {
+   "species_id": "sp_sand_worm",
+   "display_name": "砂潜り虫",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "砂の中を進み、足元から突然飛び出す。",
+   "base_stats": {
+    "hp": 164,
+    "mp": 21,
+    "attack": 35,
+    "defense": 19,
+    "magic_attack": 24,
+    "magic_defense": 19,
+    "speed": 7,
+    "luck": 4
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "sand",
+   "secondary_attributes": [
+    "earth"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground",
+    "burrow"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_desert"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:serpent:#c8a060"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_sandrock_gecko",
+  "status": "review",
+  "data": {
+   "species_id": "sp_sandrock_gecko",
+   "display_name": "砂岩ヤモリ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "岩に擬態して待ち、近づいた相手に噛みつく。",
+   "base_stats": {
+    "hp": 173,
+    "mp": 22,
+    "attack": 37,
+    "defense": 20,
+    "magic_attack": 25,
+    "magic_defense": 20,
+    "speed": 8,
+    "luck": 4
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "rock",
+   "secondary_attributes": [
+    "sand"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_desert"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:serpent:#a08868"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_gale_vulture",
+  "status": "review",
+  "data": {
+   "species_id": "sp_gale_vulture",
+   "display_name": "風切りハゲワシ",
+   "category_id": "dragon",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "上空から急降下して切り裂く。",
+   "base_stats": {
+    "hp": 146,
+    "mp": 23,
+    "attack": 31,
+    "defense": 23,
+    "magic_attack": 26,
+    "magic_defense": 21,
+    "speed": 10,
+    "luck": 4
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "wind",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground",
+    "fly"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_desert"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:bird:#8a6a50"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_sandshell_scorpion",
+  "status": "review",
+  "data": {
+   "species_id": "sp_sandshell_scorpion",
+   "display_name": "砂殻サソリ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "毒の尾を振り下ろす砂漠のサソリ。",
+   "base_stats": {
+    "hp": 182,
+    "mp": 23,
+    "attack": 39,
+    "defense": 21,
+    "magic_attack": 26,
+    "magic_defense": 21,
+    "speed": 8,
+    "luck": 4
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "sand",
+   "secondary_attributes": [
+    "poison"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_desert"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:crab:#b08040"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_dust_golem",
+  "status": "review",
+  "data": {
+   "species_id": "sp_dust_golem",
+   "display_name": "砂塵ゴーレム",
+   "category_id": "artificial",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "砂を固めた体を持つ。動きは遅いが非常に硬い。",
+   "base_stats": {
+    "hp": 300,
+    "mp": 25,
+    "attack": 34,
+    "defense": 40,
+    "magic_attack": 29,
+    "magic_defense": 30,
+    "speed": 6,
+    "luck": 4
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "sand",
+   "secondary_attributes": [
+    "earth"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_desert"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:golem:#b09870"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_golden_sand_worm",
+  "status": "review",
+  "data": {
+   "species_id": "sp_golden_sand_worm",
+   "display_name": "黄金砂潜り虫",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "晴れた昼にだけ砂上に姿を見せる黄金の砂潜り虫。",
+   "base_stats": {
+    "hp": 365,
+    "mp": 31,
+    "attack": 56,
+    "defense": 42,
+    "magic_attack": 48,
+    "magic_defense": 38,
+    "speed": 13,
+    "luck": 9
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "sand",
+   "secondary_attributes": [
+    "light"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground",
+    "burrow"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_desert"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:serpent:#e0c040"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_storm_wanderer",
+  "status": "review",
+  "data": {
+   "species_id": "sp_storm_wanderer",
+   "display_name": "砂嵐の放浪者",
+   "category_id": "humanoid",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "砂嵐の中を歩き続ける影。砂の渦を巻き起こす。",
+   "base_stats": {
+    "hp": 403,
+    "mp": 32,
+    "attack": 59,
+    "defense": 43,
+    "magic_attack": 65,
+    "magic_defense": 39,
+    "speed": 10,
+    "luck": 9
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "wind",
+   "secondary_attributes": [
+    "sand"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_desert"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:humanoid:#9a8a70"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_dune_tyrant",
+  "status": "review",
+  "data": {
+   "species_id": "sp_dune_tyrant",
+   "display_name": "デューン・タイラント",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "SR",
+   "existence_rank": "none",
+   "description": "砂海の王。地面の隆起で出現位置を示し、砂柱を噴き上げる。",
+   "base_stats": {
+    "hp": 2240,
+    "mp": 104,
+    "attack": 64,
+    "defense": 51,
+    "magic_attack": 45,
+    "magic_defense": 42,
+    "speed": 8,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 1.15,
+   "primary_attribute": "sand",
+   "secondary_attributes": [
+    "earth",
+    "fire"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_desert"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:serpent:#c09050"
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_sand_worm",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_sand_worm",
+   "species_id": "sp_sand_worm",
+   "display_name": "砂潜り虫",
+   "enemy_class": "normal",
+   "level_range": [
+    16,
+    22
+   ],
+   "base_stats": {
+    "hp": 164,
+    "mp": 21,
+    "attack": 35,
+    "defense": 19,
+    "magic_attack": 24,
+    "magic_defense": 19,
+    "speed": 7,
+    "luck": 4
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "sand",
+    "earth"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "ambush",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "erupt",
+     "windup_ms": 900,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "sand",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 112,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:serpent:#c8a060",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_sandrock_gecko",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_sandrock_gecko",
+   "species_id": "sp_sandrock_gecko",
+   "display_name": "砂岩ヤモリ",
+   "enemy_class": "normal",
+   "level_range": [
+    17,
+    22
+   ],
+   "base_stats": {
+    "hp": 173,
+    "mp": 22,
+    "attack": 37,
+    "defense": 20,
+    "magic_attack": 25,
+    "magic_defense": 20,
+    "speed": 8,
+    "luck": 4
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "rock",
+    "sand"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "ambush",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "bump",
+     "windup_ms": 700,
+     "power": 1.4,
+     "scaling": "attack",
+     "element": "rock",
+     "range": 1.2,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 0.6
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 119,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:serpent:#a08868",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_gale_vulture",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_gale_vulture",
+   "species_id": "sp_gale_vulture",
+   "display_name": "風切りハゲワシ",
+   "enemy_class": "normal",
+   "level_range": [
+    18,
+    23
+   ],
+   "base_stats": {
+    "hp": 146,
+    "mp": 23,
+    "attack": 31,
+    "defense": 23,
+    "magic_attack": 26,
+    "magic_defense": 21,
+    "speed": 10,
+    "luck": 4
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "wind"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "dive",
+     "windup_ms": 800,
+     "power": 1.4,
+     "scaling": "attack",
+     "element": "wind",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 126,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:bird:#8a6a50",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_sandshell_scorpion",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_sandshell_scorpion",
+   "species_id": "sp_sandshell_scorpion",
+   "display_name": "砂殻サソリ",
+   "enemy_class": "normal",
+   "level_range": [
+    18,
+    24
+   ],
+   "base_stats": {
+    "hp": 182,
+    "mp": 23,
+    "attack": 39,
+    "defense": 21,
+    "magic_attack": 26,
+    "magic_defense": 21,
+    "speed": 8,
+    "luck": 4
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "sand",
+    "poison"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "sting",
+     "windup_ms": 700,
+     "power": 1,
+     "scaling": "attack",
+     "element": "poison",
+     "range": 1.2,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 0.6
+     },
+     "status": {
+      "status": "poison",
+      "chance": 0.4,
+      "duration_ms": 4000
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "charge",
+     "windup_ms": 800,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "sand",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 126,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:crab:#b08040",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_dust_golem",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_dust_golem",
+   "species_id": "sp_dust_golem",
+   "display_name": "砂塵ゴーレム",
+   "enemy_class": "normal",
+   "level_range": [
+    20,
+    26
+   ],
+   "base_stats": {
+    "hp": 300,
+    "mp": 25,
+    "attack": 34,
+    "defense": 40,
+    "magic_attack": 29,
+    "magic_defense": 30,
+    "speed": 6,
+    "luck": 4
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "sand",
+    "earth"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "slam",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 182,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:golem:#b09870",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_golden_sand_worm",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_golden_sand_worm",
+   "species_id": "sp_golden_sand_worm",
+   "display_name": "黄金砂潜り虫",
+   "enemy_class": "rare",
+   "level_range": [
+    26,
+    26
+   ],
+   "base_stats": {
+    "hp": 365,
+    "mp": 31,
+    "attack": 56,
+    "defense": 42,
+    "magic_attack": 48,
+    "magic_defense": 38,
+    "speed": 13,
+    "luck": 9
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "sand",
+    "light"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "timid",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 50,
+    "group": false
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "erupt",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "sand",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "beam",
+     "windup_ms": 1200,
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "light",
+     "range": 7,
+     "shape": {
+      "kind": "line",
+      "length": 8,
+      "width": 1.4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 637,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:serpent:#e0c040",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_storm_wanderer",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_storm_wanderer",
+   "species_id": "sp_storm_wanderer",
+   "display_name": "砂嵐の放浪者",
+   "enemy_class": "rare",
+   "level_range": [
+    27,
+    27
+   ],
+   "base_stats": {
+    "hp": 403,
+    "mp": 32,
+    "attack": 59,
+    "defense": 43,
+    "magic_attack": 65,
+    "magic_defense": 39,
+    "speed": 10,
+    "luck": 9
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "wind",
+    "sand"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "wander",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "vortex",
+     "windup_ms": 1300,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "wind",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "shot",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "sand",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     },
+     "status": {
+      "status": "fear",
+      "chance": 0.2,
+      "duration_ms": 3000
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 662,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:humanoid:#9a8a70",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.6,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_escape",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_dune_tyrant",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_dune_tyrant",
+   "species_id": "sp_dune_tyrant",
+   "display_name": "デューン・タイラント",
+   "enemy_class": "region_boss",
+   "level_range": [
+    32,
+    32
+   ],
+   "base_stats": {
+    "hp": 2240,
+    "mp": 104,
+    "attack": 64,
+    "defense": 51,
+    "magic_attack": 45,
+    "magic_defense": 42,
+    "speed": 8,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "sand",
+    "earth",
+    "fire"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 20,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "surge",
+     "windup_ms": 1200,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "sand",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "pillars",
+     "windup_ms": 1300,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "sand",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "heat",
+     "windup_ms": 900,
+     "power": 1.2,
+     "scaling": "magic_attack",
+     "element": "fire",
+     "range": 2.6,
+     "shape": {
+      "kind": "cone",
+      "radius": 2.6,
+      "angle_deg": 70
+     }
+    }
+   ],
+   "phases": [
+    {
+     "hp_below_percent": 45,
+     "attack_ids": [
+      "surge",
+      "pillars",
+      "heat"
+     ],
+     "speed_multiplier": 1.3,
+     "summon": {
+      "enemy_id": "enemy_sand_worm",
+      "count": 2
+     },
+     "announce": "砂柱が次々と噴き上がる"
+    }
+   ],
+   "parry_resistance": 0.4,
+   "exp_reward": 1600,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:serpent:#c09050",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_revive_full",
+     "type": "rare",
+     "chance": 0.04,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_foam_slime",
+  "status": "review",
+  "data": {
+   "species_id": "sp_foam_slime",
+   "display_name": "潮泡スライム",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "泡の弾を飛ばす海辺のスライム。",
+   "base_stats": {
+    "hp": 94,
+    "mp": 15,
+    "attack": 19,
+    "defense": 14,
+    "magic_attack": 21,
+    "magic_defense": 13,
+    "speed": 7,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_coast"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:slime:#a0d0e0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_reef_crab",
+  "status": "review",
+  "data": {
+   "species_id": "sp_reef_crab",
+   "display_name": "岩礁ガニ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "大きなはさみで挟み込む。",
+   "base_stats": {
+    "hp": 179,
+    "mp": 16,
+    "attack": 21,
+    "defense": 24,
+    "magic_attack": 17,
+    "magic_defense": 18,
+    "speed": 5,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "rock"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_coast"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:crab:#c85a40"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_wave_fish",
+  "status": "review",
+  "data": {
+   "species_id": "sp_wave_fish",
+   "display_name": "波跳ね魚",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "浅瀬から跳ねて体当たりしてくる。",
+   "base_stats": {
+    "hp": 95,
+    "mp": 16,
+    "attack": 21,
+    "defense": 15,
+    "magic_attack": 17,
+    "magic_defense": 14,
+    "speed": 9,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground",
+    "swim"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_coast"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:fish:#5a8ac8"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_sea_birdbeast",
+  "status": "review",
+  "data": {
+   "species_id": "sp_sea_birdbeast",
+   "display_name": "海鳥獣",
+   "category_id": "beastfolk",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "上空から貝殻を落としてくる。",
+   "base_stats": {
+    "hp": 109,
+    "mp": 17,
+    "attack": 22,
+    "defense": 16,
+    "magic_attack": 24,
+    "magic_defense": 15,
+    "speed": 7,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "wind",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground",
+    "fly"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_coast"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:bird:#e0e0d0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_tentacle_shell",
+  "status": "review",
+  "data": {
+   "species_id": "sp_tentacle_shell",
+   "display_name": "触手貝",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "触手を伸ばして獲物を絡め取る。",
+   "base_stats": {
+    "hp": 115,
+    "mp": 17,
+    "attack": 22,
+    "defense": 16,
+    "magic_attack": 20,
+    "magic_defense": 18,
+    "speed": 7,
+    "luck": 3
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_coast"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:cell:#b080a0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_lapis_crab",
+  "status": "review",
+  "data": {
+   "species_id": "sp_lapis_crab",
+   "display_name": "瑠璃殻ガニ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "瑠璃色の殻を持つ硬いカニ。殻で攻撃を跳ね返す。",
+   "base_stats": {
+    "hp": 491,
+    "mp": 23,
+    "attack": 40,
+    "defense": 47,
+    "magic_attack": 34,
+    "magic_defense": 35,
+    "speed": 7,
+    "luck": 8
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "crystal"
+   ],
+   "resistances": {
+    "water": 0.5
+   },
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_coast"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:crab:#3050c0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_glow_jelly",
+  "status": "review",
+  "data": {
+   "species_id": "sp_glow_jelly",
+   "display_name": "夜光クラゲ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "夜の潮だまりで光るクラゲ。触れるとしびれる。",
+   "base_stats": {
+    "hp": 265,
+    "mp": 22,
+    "attack": 39,
+    "defense": 29,
+    "magic_attack": 43,
+    "magic_defense": 26,
+    "speed": 9,
+    "luck": 8
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "thunder"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "earth"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_coast"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:spirit:#80f0e0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_reef_crown",
+  "status": "review",
+  "data": {
+   "species_id": "sp_reef_crown",
+   "display_name": "リーフ・クラウン",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "SR",
+   "existence_rank": "none",
+   "description": "砕波の大守。潮を操り、波で戦場を押し流す。",
+   "base_stats": {
+    "hp": 1680,
+    "mp": 88,
+    "attack": 48,
+    "defense": 38,
+    "magic_attack": 34,
+    "magic_defense": 31,
+    "speed": 8,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 1.15,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "wind",
+    "thunder"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "earth"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_coast"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:crab:#4a8ab0"
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_foam_slime",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_foam_slime",
+   "species_id": "sp_foam_slime",
+   "display_name": "潮泡スライム",
+   "enemy_class": "normal",
+   "level_range": [
+    10,
+    14
+   ],
+   "base_stats": {
+    "hp": 94,
+    "mp": 15,
+    "attack": 19,
+    "defense": 14,
+    "magic_attack": 21,
+    "magic_defense": 13,
+    "speed": 7,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "wander",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": true
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "shot",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 70,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:slime:#a0d0e0",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_reef_crab",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_reef_crab",
+   "species_id": "sp_reef_crab",
+   "display_name": "岩礁ガニ",
+   "enemy_class": "normal",
+   "level_range": [
+    11,
+    15
+   ],
+   "base_stats": {
+    "hp": 179,
+    "mp": 16,
+    "attack": 21,
+    "defense": 24,
+    "magic_attack": 17,
+    "magic_defense": 18,
+    "speed": 5,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water",
+    "rock"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "pinch",
+     "windup_ms": 700,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "water",
+     "range": 1.2,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 0.6
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 100,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:crab:#c85a40",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_wave_fish",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_wave_fish",
+   "species_id": "sp_wave_fish",
+   "display_name": "波跳ね魚",
+   "enemy_class": "normal",
+   "level_range": [
+    11,
+    16
+   ],
+   "base_stats": {
+    "hp": 95,
+    "mp": 16,
+    "attack": 21,
+    "defense": 15,
+    "magic_attack": 17,
+    "magic_defense": 14,
+    "speed": 9,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "leap",
+     "windup_ms": 800,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "water",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 77,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:fish:#5a8ac8",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_sea_birdbeast",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_sea_birdbeast",
+   "species_id": "sp_sea_birdbeast",
+   "display_name": "海鳥獣",
+   "enemy_class": "normal",
+   "level_range": [
+    12,
+    16
+   ],
+   "base_stats": {
+    "hp": 109,
+    "mp": 17,
+    "attack": 22,
+    "defense": 16,
+    "magic_attack": 24,
+    "magic_defense": 15,
+    "speed": 7,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "wind"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "cautious",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "shell_drop",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "rock",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 84,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:bird:#e0e0d0",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_tentacle_shell",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_tentacle_shell",
+   "species_id": "sp_tentacle_shell",
+   "display_name": "触手貝",
+   "enemy_class": "normal",
+   "level_range": [
+    12,
+    17
+   ],
+   "base_stats": {
+    "hp": 115,
+    "mp": 17,
+    "attack": 22,
+    "defense": 16,
+    "magic_attack": 20,
+    "magic_defense": 18,
+    "speed": 7,
+    "luck": 3
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "ambush",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "tentacle",
+     "windup_ms": 1200,
+     "power": 1,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 7,
+     "shape": {
+      "kind": "line",
+      "length": 8,
+      "width": 1.4
+     },
+     "status": {
+      "status": "paralysis",
+      "chance": 0.25,
+      "duration_ms": 1500
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 84,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:cell:#b080a0",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_lapis_crab",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_lapis_crab",
+   "species_id": "sp_lapis_crab",
+   "display_name": "瑠璃殻ガニ",
+   "enemy_class": "rare",
+   "level_range": [
+    18,
+    18
+   ],
+   "base_stats": {
+    "hp": 491,
+    "mp": 23,
+    "attack": 40,
+    "defense": 47,
+    "magic_attack": 34,
+    "magic_defense": 35,
+    "speed": 7,
+    "luck": 8
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water",
+    "crystal"
+   ],
+   "resistances": {
+    "water": 0.5
+   },
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "pinch",
+     "windup_ms": 700,
+     "power": 1.4,
+     "scaling": "attack",
+     "element": "crystal",
+     "range": 1.2,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 0.6
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "shine",
+     "windup_ms": 1300,
+     "power": 1,
+     "scaling": "magic_attack",
+     "element": "crystal",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 441,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:crab:#3050c0",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.6,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_glow_jelly",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_glow_jelly",
+   "species_id": "sp_glow_jelly",
+   "display_name": "夜光クラゲ",
+   "enemy_class": "rare",
+   "level_range": [
+    17,
+    17
+   ],
+   "base_stats": {
+    "hp": 265,
+    "mp": 22,
+    "attack": 39,
+    "defense": 29,
+    "magic_attack": 43,
+    "magic_defense": 26,
+    "speed": 9,
+    "luck": 8
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water",
+    "thunder"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "earth"
+   ],
+   "ai_profile": {
+    "tendency": "timid",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 40,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "burst",
+     "windup_ms": 1300,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "thunder",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     },
+     "status": {
+      "status": "paralysis",
+      "chance": 0.4,
+      "duration_ms": 1500
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "shot",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "light",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 417,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:spirit:#80f0e0",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.4,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_reef_crown",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_reef_crown",
+   "species_id": "sp_reef_crown",
+   "display_name": "リーフ・クラウン",
+   "enemy_class": "region_boss",
+   "level_range": [
+    24,
+    24
+   ],
+   "base_stats": {
+    "hp": 1680,
+    "mp": 88,
+    "attack": 48,
+    "defense": 38,
+    "magic_attack": 34,
+    "magic_defense": 31,
+    "speed": 8,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water",
+    "wind",
+    "thunder"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "earth"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.9,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "surf",
+     "windup_ms": 1200,
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 7,
+     "shape": {
+      "kind": "line",
+      "length": 8,
+      "width": 1.4
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "crush",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "water",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "tide_shock",
+     "windup_ms": 1300,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "thunder",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     },
+     "status": {
+      "status": "paralysis",
+      "chance": 0.3,
+      "duration_ms": 1500
+     }
+    }
+   ],
+   "phases": [
+    {
+     "hp_below_percent": 50,
+     "attack_ids": [
+      "surf",
+      "crush",
+      "tide_shock"
+     ],
+     "speed_multiplier": 1.25,
+     "summon": {
+      "enemy_id": "enemy_reef_crab",
+      "count": 2
+     },
+     "announce": "潮が満ちてきた"
+    }
+   ],
+   "parry_resistance": 0.4,
+   "exp_reward": 1200,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:crab:#4a8ab0",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_revive_full",
+     "type": "rare",
+     "chance": 0.03,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_horn_goat",
+  "status": "review",
+  "data": {
+   "species_id": "sp_horn_goat",
+   "display_name": "岩角ヤギ",
+   "category_id": "beastfolk",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "硬い角で突進してくる山岳のヤギ。",
+   "base_stats": {
+    "hp": 189,
+    "mp": 29,
+    "attack": 40,
+    "defense": 29,
+    "magic_attack": 34,
+    "magic_defense": 27,
+    "speed": 12,
+    "luck": 4
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "earth",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "wind"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cliff"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:beast:#a09080"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_howl_bat",
+  "status": "review",
+  "data": {
+   "species_id": "sp_howl_bat",
+   "display_name": "風鳴りコウモリ",
+   "category_id": "beastfolk",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "群れで飛び回り、風の刃を放つ。",
+   "base_stats": {
+    "hp": 189,
+    "mp": 29,
+    "attack": 40,
+    "defense": 29,
+    "magic_attack": 34,
+    "magic_defense": 27,
+    "speed": 12,
+    "luck": 4
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "wind",
+   "secondary_attributes": [
+    "dark"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "light"
+   ],
+   "movement_traits": [
+    "ground",
+    "fly"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cliff"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:bird:#504060"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_cliff_spider",
+  "status": "review",
+  "data": {
+   "species_id": "sp_cliff_spider",
+   "display_name": "崖蜘蛛",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "崖を伝って移動し、糸で動きを封じる。",
+   "base_stats": {
+    "hp": 245,
+    "mp": 30,
+    "attack": 52,
+    "defense": 27,
+    "magic_attack": 36,
+    "magic_defense": 28,
+    "speed": 9,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "earth",
+   "secondary_attributes": [
+    "insect"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "movement_traits": [
+    "ground",
+    "wall_pass"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cliff"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:insect:#5a5048"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_rubble_lizard",
+  "status": "review",
+  "data": {
+   "species_id": "sp_rubble_lizard",
+   "display_name": "砕石トカゲ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "口から岩の弾を吐き出す。",
+   "base_stats": {
+    "hp": 216,
+    "mp": 31,
+    "attack": 43,
+    "defense": 32,
+    "magic_attack": 48,
+    "magic_defense": 29,
+    "speed": 9,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "rock",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cliff"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:serpent:#7a7060"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_thunder_eagle",
+  "status": "review",
+  "data": {
+   "species_id": "sp_thunder_eagle",
+   "display_name": "雷羽ワシ",
+   "category_id": "dragon",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "雷をまとった翼で急降下する。",
+   "base_stats": {
+    "hp": 210,
+    "mp": 32,
+    "attack": 45,
+    "defense": 33,
+    "magic_attack": 38,
+    "magic_defense": 30,
+    "speed": 12,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "thunder",
+   "secondary_attributes": [
+    "wind"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "earth"
+   ],
+   "movement_traits": [
+    "ground",
+    "fly"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cliff"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:bird:#d0c060"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_white_peak_beast",
+  "status": "review",
+  "data": {
+   "species_id": "sp_white_peak_beast",
+   "display_name": "白峰の角獣",
+   "category_id": "beastfolk",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "高所にだけ棲む白い角の獣。",
+   "base_stats": {
+    "hp": 929,
+    "mp": 41,
+    "attack": 75,
+    "defense": 88,
+    "magic_attack": 65,
+    "magic_defense": 66,
+    "speed": 9,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "earth",
+   "secondary_attributes": [
+    "ice"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cliff"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:beast:#e8e8e0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_thunder_crown_eagle",
+  "status": "review",
+  "data": {
+   "species_id": "sp_thunder_crown_eagle",
+   "display_name": "雷冠ワシ",
+   "category_id": "dragon",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "雷雨の日にだけ現れる、雷の冠を戴くワシ。",
+   "base_stats": {
+    "hp": 508,
+    "mp": 42,
+    "attack": 78,
+    "defense": 57,
+    "magic_attack": 66,
+    "magic_defense": 52,
+    "speed": 15,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "thunder",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "earth"
+   ],
+   "movement_traits": [
+    "ground",
+    "fly"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cliff"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:bird:#f0e070"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_crag_behemoth",
+  "status": "review",
+  "data": {
+   "species_id": "sp_crag_behemoth",
+   "display_name": "クラッグ・ベヒモス",
+   "category_id": "giant_oni",
+   "candidate_type": "normal",
+   "rarity_tier": "SR",
+   "existence_rank": "none",
+   "description": "断崖の巨獣。地面を隆起させ、岩を降らせる。",
+   "base_stats": {
+    "hp": 2800,
+    "mp": 120,
+    "attack": 80,
+    "defense": 64,
+    "magic_attack": 56,
+    "magic_defense": 52,
+    "speed": 8,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 1.15,
+   "primary_attribute": "earth",
+   "secondary_attributes": [
+    "rock",
+    "wind"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cliff"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:golem:#6a5a4a"
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_horn_goat",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_horn_goat",
+   "species_id": "sp_horn_goat",
+   "display_name": "岩角ヤギ",
+   "enemy_class": "normal",
+   "level_range": [
+    24,
+    30
+   ],
+   "base_stats": {
+    "hp": 189,
+    "mp": 29,
+    "attack": 40,
+    "defense": 29,
+    "magic_attack": 34,
+    "magic_defense": 27,
+    "speed": 12,
+    "luck": 4
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "wind"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "charge",
+     "windup_ms": 800,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 168,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:beast:#a09080",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_howl_bat",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_howl_bat",
+   "species_id": "sp_howl_bat",
+   "display_name": "風鳴りコウモリ",
+   "enemy_class": "normal",
+   "level_range": [
+    24,
+    29
+   ],
+   "base_stats": {
+    "hp": 189,
+    "mp": 29,
+    "attack": 40,
+    "defense": 29,
+    "magic_attack": 34,
+    "magic_defense": 27,
+    "speed": 12,
+    "luck": 4
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "wind",
+    "dark"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "light"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": true
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "wind_blade",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "wind",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 168,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:bird:#504060",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_cliff_spider",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_cliff_spider",
+   "species_id": "sp_cliff_spider",
+   "display_name": "崖蜘蛛",
+   "enemy_class": "normal",
+   "level_range": [
+    25,
+    31
+   ],
+   "base_stats": {
+    "hp": 245,
+    "mp": 30,
+    "attack": 52,
+    "defense": 27,
+    "magic_attack": 36,
+    "magic_defense": 28,
+    "speed": 9,
+    "luck": 5
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth",
+    "insect"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "ai_profile": {
+    "tendency": "ambush",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "web",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "insect",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     },
+     "status": {
+      "status": "paralysis",
+      "chance": 0.35,
+      "duration_ms": 1500
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "bump",
+     "windup_ms": 700,
+     "power": 1,
+     "scaling": "attack",
+     "element": "poison",
+     "range": 1.2,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 0.6
+     },
+     "status": {
+      "status": "poison",
+      "chance": 0.3,
+      "duration_ms": 3000
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 175,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:insect:#5a5048",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_rubble_lizard",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_rubble_lizard",
+   "species_id": "sp_rubble_lizard",
+   "display_name": "砕石トカゲ",
+   "enemy_class": "normal",
+   "level_range": [
+    26,
+    32
+   ],
+   "base_stats": {
+    "hp": 216,
+    "mp": 31,
+    "attack": 43,
+    "defense": 32,
+    "magic_attack": 48,
+    "magic_defense": 29,
+    "speed": 9,
+    "luck": 5
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "rock"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "cautious",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "rock_spit",
+     "windup_ms": 850,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "rock",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 182,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:serpent:#7a7060",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.15,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_thunder_eagle",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_thunder_eagle",
+   "species_id": "sp_thunder_eagle",
+   "display_name": "雷羽ワシ",
+   "enemy_class": "normal",
+   "level_range": [
+    27,
+    33
+   ],
+   "base_stats": {
+    "hp": 210,
+    "mp": 32,
+    "attack": 45,
+    "defense": 33,
+    "magic_attack": 38,
+    "magic_defense": 30,
+    "speed": 12,
+    "luck": 5
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "thunder",
+    "wind"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "earth"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "dive",
+     "windup_ms": 800,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "thunder",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     },
+     "status": {
+      "status": "paralysis",
+      "chance": 0.2,
+      "duration_ms": 1500
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 189,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:bird:#d0c060",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_white_peak_beast",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_white_peak_beast",
+   "species_id": "sp_white_peak_beast",
+   "display_name": "白峰の角獣",
+   "enemy_class": "rare",
+   "level_range": [
+    36,
+    36
+   ],
+   "base_stats": {
+    "hp": 929,
+    "mp": 41,
+    "attack": 75,
+    "defense": 88,
+    "magic_attack": 65,
+    "magic_defense": 66,
+    "speed": 9,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth",
+    "ice"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "horn_rush",
+     "windup_ms": 800,
+     "power": 1.6,
+     "scaling": "attack",
+     "element": "ice",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "slam",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 882,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:beast:#e8e8e0",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_escape",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_thunder_crown_eagle",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_thunder_crown_eagle",
+   "species_id": "sp_thunder_crown_eagle",
+   "display_name": "雷冠ワシ",
+   "enemy_class": "rare",
+   "level_range": [
+    37,
+    37
+   ],
+   "base_stats": {
+    "hp": 508,
+    "mp": 42,
+    "attack": 78,
+    "defense": 57,
+    "magic_attack": 66,
+    "magic_defense": 52,
+    "speed": 15,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "thunder"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "earth"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "lightning",
+     "windup_ms": 1200,
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "thunder",
+     "range": 7,
+     "shape": {
+      "kind": "line",
+      "length": 8,
+      "width": 1.4
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "dive",
+     "windup_ms": 800,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "thunder",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 907,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:bird:#f0e070",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.6,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_crag_behemoth",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_crag_behemoth",
+   "species_id": "sp_crag_behemoth",
+   "display_name": "クラッグ・ベヒモス",
+   "enemy_class": "region_boss",
+   "level_range": [
+    40,
+    40
+   ],
+   "base_stats": {
+    "hp": 2800,
+    "mp": 120,
+    "attack": 80,
+    "defense": 64,
+    "magic_attack": 56,
+    "magic_defense": 52,
+    "speed": 8,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth",
+    "rock",
+    "wind"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 20,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.8,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "quake",
+     "windup_ms": 1200,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "rock",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "rockfall",
+     "windup_ms": 1300,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "rock",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     },
+     "status": {
+      "status": "paralysis",
+      "chance": 0.25,
+      "duration_ms": 1500
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "rush",
+     "windup_ms": 800,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    }
+   ],
+   "phases": [
+    {
+     "hp_below_percent": 45,
+     "attack_ids": [
+      "quake",
+      "rockfall",
+      "rush"
+     ],
+     "speed_multiplier": 1.3,
+     "summon": {
+      "enemy_id": "enemy_rubble_lizard",
+      "count": 2
+     },
+     "announce": "断崖が崩れ始めた"
+    }
+   ],
+   "parry_resistance": 0.4,
+   "exp_reward": 2000,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:golem:#6a5a4a",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_revive_full",
+     "type": "rare",
+     "chance": 0.05,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_cave_millipede",
+  "status": "review",
+  "data": {
+   "species_id": "sp_cave_millipede",
+   "display_name": "洞窟ヤスデ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "長い体で一直線に突っ込んでくる。",
+   "base_stats": {
+    "hp": 203,
+    "mp": 31,
+    "attack": 43,
+    "defense": 32,
+    "magic_attack": 37,
+    "magic_defense": 29,
+    "speed": 12,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "earth",
+   "secondary_attributes": [
+    "insect"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cavern"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:serpent:#6a4a3a"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_crystal_bat",
+  "status": "review",
+  "data": {
+   "species_id": "sp_crystal_bat",
+   "display_name": "結晶コウモリ",
+   "category_id": "beastfolk",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "結晶の翼で音波の弾を放つ。",
+   "base_stats": {
+    "hp": 216,
+    "mp": 31,
+    "attack": 43,
+    "defense": 32,
+    "magic_attack": 48,
+    "magic_defense": 29,
+    "speed": 9,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "crystal",
+   "secondary_attributes": [
+    "wind"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "rock"
+   ],
+   "movement_traits": [
+    "ground",
+    "fly"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cavern"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:bird:#90a0d0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_rockshell_centipede",
+  "status": "review",
+  "data": {
+   "species_id": "sp_rockshell_centipede",
+   "display_name": "岩殻ムカデ",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "体を丸めて回転し、周囲を薙ぎ払う。",
+   "base_stats": {
+    "hp": 395,
+    "mp": 32,
+    "attack": 45,
+    "defense": 52,
+    "magic_attack": 38,
+    "magic_defense": 39,
+    "speed": 7,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "rock",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cavern"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:serpent:#5a5a50"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_deep_mole",
+  "status": "review",
+  "data": {
+   "species_id": "sp_deep_mole",
+   "display_name": "地底モグラ",
+   "category_id": "beastfolk",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "地中を掘り進み、足元から奇襲する。",
+   "base_stats": {
+    "hp": 263,
+    "mp": 32,
+    "attack": 56,
+    "defense": 29,
+    "magic_attack": 38,
+    "magic_defense": 30,
+    "speed": 9,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "earth",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "movement_traits": [
+    "ground",
+    "burrow"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cavern"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:beast:#7a6050"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_leyline_slime",
+  "status": "review",
+  "data": {
+   "species_id": "sp_leyline_slime",
+   "display_name": "地脈スライム",
+   "category_id": "slime",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "周囲の結晶の力を取り込むスライム。",
+   "base_stats": {
+    "hp": 245,
+    "mp": 33,
+    "attack": 46,
+    "defense": 34,
+    "magic_attack": 43,
+    "magic_defense": 37,
+    "speed": 9,
+    "luck": 5
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "crystal",
+   "secondary_attributes": [
+    "earth"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cavern"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:slime:#70c0b0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_rainbow_crystal_bug",
+  "status": "review",
+  "data": {
+   "species_id": "sp_rainbow_crystal_bug",
+   "display_name": "七色結晶虫",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "七色の結晶で属性を次々と変える虫。",
+   "base_stats": {
+    "hp": 554,
+    "mp": 43,
+    "attack": 79,
+    "defense": 59,
+    "magic_attack": 88,
+    "magic_defense": 53,
+    "speed": 12,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "crystal",
+   "secondary_attributes": [
+    "fire",
+    "ice"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "rock"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cavern"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:insect:#e0a0f0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_leyline_warden",
+  "status": "review",
+  "data": {
+   "species_id": "sp_leyline_warden",
+   "display_name": "地脈の守り手",
+   "category_id": "artificial",
+   "candidate_type": "normal",
+   "rarity_tier": "R",
+   "existence_rank": "none",
+   "description": "地下湖のほとりで地脈を守る古い守護者。",
+   "base_stats": {
+    "hp": 1003,
+    "mp": 44,
+    "attack": 82,
+    "defense": 95,
+    "magic_attack": 70,
+    "magic_defense": 72,
+    "speed": 9,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.55,
+   "primary_attribute": "earth",
+   "secondary_attributes": [
+    "crystal",
+    "water"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cavern"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:golem:#4a7a8a"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_terra_core",
+  "status": "review",
+  "data": {
+   "species_id": "sp_terra_core",
+   "display_name": "テラ・コア",
+   "category_id": "artificial",
+   "candidate_type": "normal",
+   "rarity_tier": "SR",
+   "existence_rank": "none",
+   "description": "空洞の主。結晶柱の力で攻撃の属性を変える。",
+   "base_stats": {
+    "hp": 2940,
+    "mp": 124,
+    "attack": 84,
+    "defense": 67,
+    "magic_attack": 59,
+    "magic_defense": 55,
+    "speed": 8,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 1.15,
+   "primary_attribute": "crystal",
+   "secondary_attributes": [
+    "earth",
+    "rock"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "combo_basic_2",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [
+    "region_cavern"
+   ],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:golem:#8070a0"
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_cave_millipede",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_cave_millipede",
+   "species_id": "sp_cave_millipede",
+   "display_name": "洞窟ヤスデ",
+   "enemy_class": "normal",
+   "level_range": [
+    26,
+    31
+   ],
+   "base_stats": {
+    "hp": 203,
+    "mp": 31,
+    "attack": 43,
+    "defense": 32,
+    "magic_attack": 37,
+    "magic_defense": 29,
+    "speed": 12,
+    "luck": 5
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth",
+    "insect"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "fire"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "charge",
+     "windup_ms": 800,
+     "power": 1.3,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 3.5,
+     "shape": {
+      "kind": "line",
+      "length": 4,
+      "width": 1
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 182,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:serpent:#6a4a3a",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_crystal_bat",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_crystal_bat",
+   "species_id": "sp_crystal_bat",
+   "display_name": "結晶コウモリ",
+   "enemy_class": "normal",
+   "level_range": [
+    26,
+    32
+   ],
+   "base_stats": {
+    "hp": 216,
+    "mp": 31,
+    "attack": 43,
+    "defense": 32,
+    "magic_attack": 48,
+    "magic_defense": 29,
+    "speed": 9,
+    "luck": 5
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "crystal",
+    "wind"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "rock"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": true
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "sonic",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "crystal",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     },
+     "status": {
+      "status": "silence",
+      "chance": 0.2,
+      "duration_ms": 3000
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 182,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:bird:#90a0d0",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.25,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_rockshell_centipede",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_rockshell_centipede",
+   "species_id": "sp_rockshell_centipede",
+   "display_name": "岩殻ムカデ",
+   "enemy_class": "normal",
+   "level_range": [
+    27,
+    33
+   ],
+   "base_stats": {
+    "hp": 395,
+    "mp": 32,
+    "attack": 45,
+    "defense": 52,
+    "magic_attack": 38,
+    "magic_defense": 39,
+    "speed": 7,
+    "luck": 5
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "rock"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "spin",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "rock",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 246,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:serpent:#5a5a50",
+   "drops": [
+    {
+     "item_id": "item_herb_small",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_deep_mole",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_deep_mole",
+   "species_id": "sp_deep_mole",
+   "display_name": "地底モグラ",
+   "enemy_class": "normal",
+   "level_range": [
+    27,
+    33
+   ],
+   "base_stats": {
+    "hp": 263,
+    "mp": 32,
+    "attack": 56,
+    "defense": 29,
+    "magic_attack": 38,
+    "magic_defense": 30,
+    "speed": 9,
+    "luck": 5
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "water"
+   ],
+   "ai_profile": {
+    "tendency": "ambush",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "erupt",
+     "windup_ms": 900,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 189,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:beast:#7a6050",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.15,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_leyline_slime",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_leyline_slime",
+   "species_id": "sp_leyline_slime",
+   "display_name": "地脈スライム",
+   "enemy_class": "normal",
+   "level_range": [
+    28,
+    34
+   ],
+   "base_stats": {
+    "hp": 245,
+    "mp": 33,
+    "attack": 46,
+    "defense": 34,
+    "magic_attack": 43,
+    "magic_defense": 37,
+    "speed": 9,
+    "luck": 5
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "crystal",
+    "earth"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "wander",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": true
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "shot",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "crystal",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "bump",
+     "windup_ms": 700,
+     "power": 1,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 1.2,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 0.6
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 196,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:slime:#70c0b0",
+   "drops": [
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 0.3,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_rainbow_crystal_bug",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_rainbow_crystal_bug",
+   "species_id": "sp_rainbow_crystal_bug",
+   "display_name": "七色結晶虫",
+   "enemy_class": "rare",
+   "level_range": [
+    38,
+    38
+   ],
+   "base_stats": {
+    "hp": 554,
+    "mp": 43,
+    "attack": 79,
+    "defense": 59,
+    "magic_attack": 88,
+    "magic_defense": 53,
+    "speed": 12,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "crystal",
+    "fire",
+    "ice"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "rock"
+   ],
+   "ai_profile": {
+    "tendency": "timid",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 40,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "flare",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "fire",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "frost",
+     "windup_ms": 850,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "ice",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.9,
+      "offset": 4
+     },
+     "status": {
+      "status": "freeze",
+      "chance": 0.25,
+      "duration_ms": 1500
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "beam",
+     "windup_ms": 1200,
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "thunder",
+     "range": 7,
+     "shape": {
+      "kind": "line",
+      "length": 8,
+      "width": 1.4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 931,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:insect:#e0a0f0",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_dew",
+     "type": "chance",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_leyline_warden",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_leyline_warden",
+   "species_id": "sp_leyline_warden",
+   "display_name": "地脈の守り手",
+   "enemy_class": "rare",
+   "level_range": [
+    39,
+    39
+   ],
+   "base_stats": {
+    "hp": 1003,
+    "mp": 44,
+    "attack": 82,
+    "defense": 95,
+    "magic_attack": 70,
+    "magic_defense": 72,
+    "speed": 9,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "earth",
+    "crystal",
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 18,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "slam",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "earth",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "prism",
+     "windup_ms": 1200,
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "crystal",
+     "range": 7,
+     "shape": {
+      "kind": "line",
+      "length": 8,
+      "width": 1.4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0.2,
+   "exp_reward": 956,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:golem:#4a7a8a",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_escape",
+     "type": "chance",
+     "chance": 0.4,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_terra_core",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_terra_core",
+   "species_id": "sp_terra_core",
+   "display_name": "テラ・コア",
+   "enemy_class": "region_boss",
+   "level_range": [
+    42,
+    42
+   ],
+   "base_stats": {
+    "hp": 2940,
+    "mp": 124,
+    "attack": 84,
+    "defense": 67,
+    "magic_attack": 59,
+    "magic_defense": 55,
+    "speed": 8,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "crystal",
+    "earth",
+    "rock"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 20,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "prism_beam",
+     "windup_ms": 1200,
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "crystal",
+     "range": 7,
+     "shape": {
+      "kind": "line",
+      "length": 8,
+      "width": 1.4
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "leyline_burst",
+     "windup_ms": 1300,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "earth",
+     "range": 4,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.2
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2400,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "crush",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "rock",
+     "range": 2,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [
+    {
+     "hp_below_percent": 50,
+     "attack_ids": [
+      "prism_beam",
+      "leyline_burst",
+      "crush"
+     ],
+     "speed_multiplier": 1.3,
+     "summon": {
+      "enemy_id": "enemy_leyline_slime",
+      "count": 2
+     },
+     "announce": "結晶柱が共鳴している"
+    }
+   ],
+   "parry_resistance": 0.4,
+   "exp_reward": 2100,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:golem:#8070a0",
+   "drops": [
+    {
+     "item_id": "item_herb_large",
+     "type": "chance",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_revive_full",
+     "type": "rare",
+     "chance": 0.05,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "region",
+  "id": "region_wetland",
+  "status": "review",
+  "data": {
+   "region_id": "region_wetland",
+   "map_asset_id": null,
+   "ambient_sfx": null,
+   "landmarks": [],
+   "spawn_rules": [
+    {
+     "enemy_id": "enemy_mud_slime",
+     "max": 6
+    },
+    {
+     "enemy_id": "enemy_marsh_lizard",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_venom_nymph",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_mist_firefly",
+     "max": 3
+    },
+    {
+     "enemy_id": "enemy_marsh_beetle",
+     "max": 3
+    },
+    {
+     "enemy_id": "enemy_black_mud_lord",
+     "max": 1
+    },
+    {
+     "enemy_id": "enemy_moonspot_firefly",
+     "max": 1,
+     "periods": [
+      "night"
+     ],
+     "weather": [
+      "fog"
+     ]
+    }
+   ],
+   "entrances": [
+    {
+     "id": "from_grassland",
+     "x": 48,
+     "y": 3
+    },
+    {
+     "id": "from_coast",
+     "x": 48,
+     "y": 76
+    },
+    {
+     "id": "from_cavern",
+     "x": 92,
+     "y": 40
+    }
+   ],
+   "exits": [
+    {
+     "id": "to_grassland",
+     "x": 48,
+     "y": 1,
+     "to_region_id": "grassland",
+     "to_entrance_id": "from_wetland"
+    },
+    {
+     "id": "to_coast",
+     "x": 48,
+     "y": 78,
+     "to_region_id": "region_coast",
+     "to_entrance_id": "from_wetland"
+    },
+    {
+     "id": "to_cavern",
+     "x": 94,
+     "y": 40,
+     "to_region_id": "region_cavern",
+     "to_entrance_id": "from_wetland"
+    }
+   ],
+   "bases": [
+    {
+     "id": "base_wetland",
+     "x": 48,
+     "y": 8,
+     "radius": 3
+    }
+   ],
+   "boss_points": [
+    {
+     "id": "venom_mother",
+     "x": 30,
+     "y": 60,
+     "enemy_id": "enemy_venom_mother"
+    }
+   ],
+   "treasure_points": [
+    {
+     "id": "wt1",
+     "x": 80,
+     "y": 66,
+     "items": [
+      {
+       "item_id": "item_herb_large",
+       "qty": 2
+      }
+     ]
+    }
+   ],
+   "hidden_points": [
+    {
+     "id": "wh1",
+     "x": 12,
+     "y": 44,
+     "reveal_radius": 2.5,
+     "label": "苔に覆われた小島",
+     "items": [
+      {
+       "item_id": "item_dew",
+       "qty": 3
+      }
+     ]
+    }
+   ],
+   "dungeon_entrances": [],
+   "movement_requirements": {},
+   "terrain_damage": {},
+   "pvp_allowed": true,
+   "is_start_region": false,
+   "name": "沈み苔の湿原",
+   "tile_set_id": "wetland",
+   "bgm_id": "bgm_wetland",
+   "width": 96,
+   "height": 80,
+   "seed": 4101,
+   "generator": {
+    "kind": "field",
+    "wall": 0.08,
+    "water": 0.34,
+    "tree": 0.16,
+    "lava": 0
+   },
+   "weather_profile": [
+    {
+     "weather_id": "fog",
+     "weight": 4
+    },
+    {
+     "weather_id": "cloudy",
+     "weight": 3
+    },
+    {
+     "weather_id": "rain",
+     "weight": 3
+    },
+    {
+     "weather_id": "clear",
+     "weight": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "region",
+  "id": "region_desert",
+  "status": "review",
+  "data": {
+   "region_id": "region_desert",
+   "map_asset_id": null,
+   "ambient_sfx": null,
+   "landmarks": [],
+   "spawn_rules": [
+    {
+     "enemy_id": "enemy_sand_worm",
+     "max": 5
+    },
+    {
+     "enemy_id": "enemy_sandrock_gecko",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_gale_vulture",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_sandshell_scorpion",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_dust_golem",
+     "max": 3
+    },
+    {
+     "enemy_id": "enemy_golden_sand_worm",
+     "max": 1,
+     "periods": [
+      "day"
+     ],
+     "weather": [
+      "clear"
+     ]
+    },
+    {
+     "enemy_id": "enemy_storm_wanderer",
+     "max": 1,
+     "weather": [
+      "sandstorm"
+     ]
+    }
+   ],
+   "entrances": [
+    {
+     "id": "from_forest",
+     "x": 3,
+     "y": 40
+    },
+    {
+     "id": "from_cliff",
+     "x": 56,
+     "y": 3
+    },
+    {
+     "id": "from_cavern",
+     "x": 56,
+     "y": 76
+    }
+   ],
+   "exits": [
+    {
+     "id": "to_forest",
+     "x": 1,
+     "y": 40,
+     "to_region_id": "forest",
+     "to_entrance_id": "from_desert"
+    },
+    {
+     "id": "to_cliff",
+     "x": 56,
+     "y": 1,
+     "to_region_id": "region_cliff",
+     "to_entrance_id": "from_desert"
+    },
+    {
+     "id": "to_cavern",
+     "x": 56,
+     "y": 78,
+     "to_region_id": "region_cavern",
+     "to_entrance_id": "from_desert"
+    }
+   ],
+   "bases": [
+    {
+     "id": "base_desert",
+     "x": 8,
+     "y": 40,
+     "radius": 3
+    }
+   ],
+   "boss_points": [
+    {
+     "id": "dune_tyrant",
+     "x": 90,
+     "y": 50,
+     "enemy_id": "enemy_dune_tyrant"
+    }
+   ],
+   "treasure_points": [
+    {
+     "id": "dt1",
+     "x": 100,
+     "y": 14,
+     "items": [
+      {
+       "item_id": "item_escape",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "hidden_points": [
+    {
+     "id": "dh1",
+     "x": 30,
+     "y": 66,
+     "reveal_radius": 2.5,
+     "label": "砂に埋もれた石柱",
+     "items": [
+      {
+       "item_id": "item_herb_large",
+       "qty": 2
+      }
+     ]
+    }
+   ],
+   "dungeon_entrances": [],
+   "movement_requirements": {},
+   "terrain_damage": {},
+   "pvp_allowed": true,
+   "is_start_region": false,
+   "name": "風紋の大砂海",
+   "tile_set_id": "desert",
+   "bgm_id": "bgm_desert",
+   "width": 112,
+   "height": 80,
+   "seed": 4202,
+   "generator": {
+    "kind": "field",
+    "wall": 0.12,
+    "water": 0.02,
+    "tree": 0.04,
+    "lava": 0
+   },
+   "weather_profile": [
+    {
+     "weather_id": "clear",
+     "weight": 6
+    },
+    {
+     "weather_id": "cloudy",
+     "weight": 2
+    },
+    {
+     "weather_id": "sandstorm",
+     "weight": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "region",
+  "id": "region_coast",
+  "status": "review",
+  "data": {
+   "region_id": "region_coast",
+   "map_asset_id": null,
+   "ambient_sfx": null,
+   "landmarks": [],
+   "spawn_rules": [
+    {
+     "enemy_id": "enemy_foam_slime",
+     "max": 6
+    },
+    {
+     "enemy_id": "enemy_reef_crab",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_wave_fish",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_sea_birdbeast",
+     "max": 3
+    },
+    {
+     "enemy_id": "enemy_tentacle_shell",
+     "max": 3
+    },
+    {
+     "enemy_id": "enemy_lapis_crab",
+     "max": 1
+    },
+    {
+     "enemy_id": "enemy_glow_jelly",
+     "max": 1,
+     "periods": [
+      "night"
+     ]
+    }
+   ],
+   "entrances": [
+    {
+     "id": "from_wetland",
+     "x": 52,
+     "y": 3
+    },
+    {
+     "id": "from_cliff",
+     "x": 100,
+     "y": 32
+    }
+   ],
+   "exits": [
+    {
+     "id": "to_wetland",
+     "x": 52,
+     "y": 1,
+     "to_region_id": "region_wetland",
+     "to_entrance_id": "from_coast"
+    },
+    {
+     "id": "to_cliff",
+     "x": 102,
+     "y": 32,
+     "to_region_id": "region_cliff",
+     "to_entrance_id": "from_coast"
+    }
+   ],
+   "bases": [
+    {
+     "id": "base_coast",
+     "x": 52,
+     "y": 8,
+     "radius": 3
+    }
+   ],
+   "boss_points": [
+    {
+     "id": "reef_crown",
+     "x": 24,
+     "y": 50,
+     "enemy_id": "enemy_reef_crown"
+    }
+   ],
+   "treasure_points": [
+    {
+     "id": "ct1",
+     "x": 86,
+     "y": 54,
+     "items": [
+      {
+       "item_id": "item_herb_large",
+       "qty": 2
+      }
+     ]
+    }
+   ],
+   "hidden_points": [
+    {
+     "id": "ch1",
+     "x": 10,
+     "y": 20,
+     "reveal_radius": 2.5,
+     "label": "海食洞の奥",
+     "items": [
+      {
+       "item_id": "item_dew",
+       "qty": 3
+      }
+     ]
+    }
+   ],
+   "dungeon_entrances": [],
+   "movement_requirements": {},
+   "terrain_damage": {},
+   "pvp_allowed": true,
+   "is_start_region": false,
+   "name": "砕波の海岸",
+   "tile_set_id": "coast",
+   "bgm_id": "bgm_coast",
+   "width": 104,
+   "height": 64,
+   "seed": 4303,
+   "generator": {
+    "kind": "field",
+    "wall": 0.1,
+    "water": 0.26,
+    "tree": 0.04,
+    "lava": 0
+   },
+   "weather_profile": [
+    {
+     "weather_id": "clear",
+     "weight": 4
+    },
+    {
+     "weather_id": "cloudy",
+     "weight": 3
+    },
+    {
+     "weather_id": "rain",
+     "weight": 2
+    },
+    {
+     "weather_id": "thunderstorm",
+     "weight": 1
+    },
+    {
+     "weather_id": "fog",
+     "weight": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "region",
+  "id": "region_cliff",
+  "status": "review",
+  "data": {
+   "region_id": "region_cliff",
+   "map_asset_id": null,
+   "ambient_sfx": null,
+   "landmarks": [],
+   "spawn_rules": [
+    {
+     "enemy_id": "enemy_horn_goat",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_howl_bat",
+     "max": 5
+    },
+    {
+     "enemy_id": "enemy_cliff_spider",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_rubble_lizard",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_thunder_eagle",
+     "max": 3
+    },
+    {
+     "enemy_id": "enemy_white_peak_beast",
+     "max": 1
+    },
+    {
+     "enemy_id": "enemy_thunder_crown_eagle",
+     "max": 1,
+     "weather": [
+      "thunderstorm"
+     ]
+    }
+   ],
+   "entrances": [
+    {
+     "id": "from_desert",
+     "x": 44,
+     "y": 84
+    },
+    {
+     "id": "from_coast",
+     "x": 3,
+     "y": 44
+    },
+    {
+     "id": "from_cavern",
+     "x": 84,
+     "y": 44
+    }
+   ],
+   "exits": [
+    {
+     "id": "to_desert",
+     "x": 44,
+     "y": 86,
+     "to_region_id": "region_desert",
+     "to_entrance_id": "from_cliff"
+    },
+    {
+     "id": "to_coast",
+     "x": 1,
+     "y": 44,
+     "to_region_id": "region_coast",
+     "to_entrance_id": "from_cliff"
+    },
+    {
+     "id": "to_cavern",
+     "x": 86,
+     "y": 44,
+     "to_region_id": "region_cavern",
+     "to_entrance_id": "from_cliff"
+    }
+   ],
+   "bases": [
+    {
+     "id": "base_cliff",
+     "x": 44,
+     "y": 79,
+     "radius": 3
+    }
+   ],
+   "boss_points": [
+    {
+     "id": "crag_behemoth",
+     "x": 44,
+     "y": 20,
+     "enemy_id": "enemy_crag_behemoth"
+    }
+   ],
+   "treasure_points": [
+    {
+     "id": "kt1",
+     "x": 14,
+     "y": 12,
+     "items": [
+      {
+       "item_id": "item_herb_large",
+       "qty": 3
+      }
+     ]
+    }
+   ],
+   "hidden_points": [
+    {
+     "id": "kh1",
+     "x": 74,
+     "y": 10,
+     "reveal_radius": 2.5,
+     "label": "風洞の岩棚",
+     "items": [
+      {
+       "item_id": "item_escape",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "dungeon_entrances": [],
+   "movement_requirements": {},
+   "terrain_damage": {},
+   "pvp_allowed": true,
+   "is_start_region": false,
+   "name": "轟きの断崖",
+   "tile_set_id": "cliff",
+   "bgm_id": "bgm_cliff",
+   "width": 88,
+   "height": 88,
+   "seed": 4404,
+   "generator": {
+    "kind": "field",
+    "wall": 0.24,
+    "water": 0.02,
+    "tree": 0.06,
+    "lava": 0
+   },
+   "weather_profile": [
+    {
+     "weather_id": "clear",
+     "weight": 4
+    },
+    {
+     "weather_id": "cloudy",
+     "weight": 3
+    },
+    {
+     "weather_id": "rain",
+     "weight": 2
+    },
+    {
+     "weather_id": "thunderstorm",
+     "weight": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "region",
+  "id": "region_cavern",
+  "status": "review",
+  "data": {
+   "region_id": "region_cavern",
+   "map_asset_id": null,
+   "ambient_sfx": null,
+   "landmarks": [],
+   "spawn_rules": [
+    {
+     "enemy_id": "enemy_cave_millipede",
+     "max": 5
+    },
+    {
+     "enemy_id": "enemy_crystal_bat",
+     "max": 5
+    },
+    {
+     "enemy_id": "enemy_rockshell_centipede",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_deep_mole",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_leyline_slime",
+     "max": 4
+    },
+    {
+     "enemy_id": "enemy_rainbow_crystal_bug",
+     "max": 1
+    },
+    {
+     "enemy_id": "enemy_leyline_warden",
+     "max": 1
+    }
+   ],
+   "entrances": [
+    {
+     "id": "from_wetland",
+     "x": 3,
+     "y": 48
+    },
+    {
+     "id": "from_desert",
+     "x": 48,
+     "y": 3
+    },
+    {
+     "id": "from_cliff",
+     "x": 92,
+     "y": 48
+    }
+   ],
+   "exits": [
+    {
+     "id": "to_wetland",
+     "x": 1,
+     "y": 48,
+     "to_region_id": "region_wetland",
+     "to_entrance_id": "from_cavern"
+    },
+    {
+     "id": "to_desert",
+     "x": 48,
+     "y": 1,
+     "to_region_id": "region_desert",
+     "to_entrance_id": "from_cavern"
+    },
+    {
+     "id": "to_cliff",
+     "x": 94,
+     "y": 48,
+     "to_region_id": "region_cliff",
+     "to_entrance_id": "from_cavern"
+    }
+   ],
+   "bases": [
+    {
+     "id": "base_cavern",
+     "x": 8,
+     "y": 48,
+     "radius": 3
+    }
+   ],
+   "boss_points": [
+    {
+     "id": "terra_core",
+     "x": 48,
+     "y": 70,
+     "enemy_id": "enemy_terra_core"
+    }
+   ],
+   "treasure_points": [
+    {
+     "id": "vt1",
+     "x": 80,
+     "y": 80,
+     "items": [
+      {
+       "item_id": "item_herb_large",
+       "qty": 2
+      }
+     ]
+    }
+   ],
+   "hidden_points": [
+    {
+     "id": "vh1",
+     "x": 20,
+     "y": 84,
+     "reveal_radius": 2,
+     "label": "地下湖の結晶だまり",
+     "items": [
+      {
+       "item_id": "item_revive_full",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "dungeon_entrances": [],
+   "movement_requirements": {},
+   "terrain_damage": {},
+   "pvp_allowed": true,
+   "is_start_region": false,
+   "name": "地脈の大空洞",
+   "tile_set_id": "cavern",
+   "bgm_id": "bgm_cavern",
+   "width": 96,
+   "height": 96,
+   "seed": 4505,
+   "generator": {
+    "kind": "cave",
+    "wall": 0.28,
+    "water": 0.08,
+    "tree": 0.02,
+    "lava": 0
+   },
+   "weather_profile": [
+    {
+     "weather_id": "clear",
+     "weight": 1
+    }
+   ]
   }
  }
 ]

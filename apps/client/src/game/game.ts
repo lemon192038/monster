@@ -138,6 +138,8 @@ export async function startGame(characterId: string) {
   room.onMessage = (m: ServerMsg) => {
     switch (m.t) {
       case 'welcome':
+        // sync the clock now: a pending death dialog can arrive before the first snapshot
+        renderer.offset = m.server_now - performance.now();
         renderer.setMap(m.width, m.height, m.tiles, m.tile_set);
         renderer.pois = m.pois;
         state.region = { id: m.region_id, name: m.region_name, kind: m.kind, dungeon: m.dungeon };

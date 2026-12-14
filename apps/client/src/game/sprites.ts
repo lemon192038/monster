@@ -27,6 +27,12 @@ const SHAPES: Record<string, Mask> = {
   humanoid: (x, y) => ell(8, 4, 2.6, 2.6)(x, y) || (x >= 6 && x <= 9 && y >= 6 && y <= 11) || ((x === 4 || x === 11) && y >= 6 && y <= 10) || ((x === 6 || x === 9) && y >= 11 && y <= 15),
   bird: (x, y) => ell(8, 8, 4, 4)(x, y) || (y >= 6 && y <= 9 && (x <= 3 || x >= 12) && Math.abs(y - 7.5) <= (x <= 3 ? 4 - x : x - 11) * 0.6 + 0.5),
   serpent: (x, y) => { const w = Math.sin((x / 15) * Math.PI * 2) * 2.5; return Math.abs(y + 0.5 - (9 + w)) <= 2 && x >= 1 && x <= 14; },
+  // segmented body with legs and antennae
+  insect: (x, y, f) => ell(8, 10, 3.2, 3.6)(x, y) || ell(8, 5.5, 2.4, 2)(x, y) || ((y === 8 || y === 11) && (x === 3 || x === 4 || x === 11 || x === 12) && !f) || ((y === 9 || y === 12) && (x === 3 || x === 4 || x === 11 || x === 12) && !!f) || ((x === 6 || x === 9) && y >= 2 && y <= 3),
+  // wide shell with two raised claws
+  crab: (x, y, f) => ell(8, 10, 5.5, 3.5)(x, y) || ell(3, 6 + (f ? 1 : 0), 1.8, 1.8)(x, y) || ell(13, 6 + (f ? 1 : 0), 1.8, 1.8)(x, y) || ((x === 4 || x === 7 || x === 8 || x === 11) && y >= 13 && y <= 14),
+  // body with a tail fin
+  fish: (x, y, f) => ell(7, 9, 5, 3.2)(x, y) || (x >= 11 && x <= 14 && Math.abs(y + 0.5 - 9) <= (x - 10) * (f ? 0.9 : 0.7)),
   plant: (x, y) => (x >= 7 && x <= 8 && y >= 6) || ell(8, 5, 4.5, 3.5)(x, y) || ell(4.5, 10, 2.5, 1.5)(x, y) || ell(11.5, 10, 2.5, 1.5)(x, y),
 };
 
@@ -104,6 +110,11 @@ export const TILE_COLORS: Record<string, string[]> = {
   // floor, wall, water, deep_water, tree, lava, rock, stairs, exit
   default: ['#4f7a3a', '#55504a', '#3a6ea8', '#25507e', '#2f5a2a', '#c8502a', '#7a746a', '#c8b070', '#d0d0a0'],
   cave: ['#4a4440', '#2a2624', '#2f5a80', '#1f3c58', '#3a4a30', '#c8502a', '#605850', '#c8b070', '#d0d0a0'],
+  wetland: ['#4a5a3a', '#4a463c', '#3a5a5a', '#24403f', '#34502a', '#c8502a', '#6a685a', '#c8b070', '#d0d0a0'],
+  desert: ['#c8a868', '#9a7a50', '#4a80a0', '#2f5a78', '#7a8a40', '#c8502a', '#a88a60', '#e0c890', '#f0e0b0'],
+  coast: ['#d0c090', '#6a6a70', '#3a7ab8', '#22507e', '#4a7a3a', '#c8502a', '#8a8a88', '#c8b070', '#e8e0c0'],
+  cliff: ['#7a7468', '#4a4440', '#3a6a98', '#24486e', '#4a5a38', '#c8502a', '#8a8478', '#c8b070', '#d8d0b0'],
+  cavern: ['#3e3a46', '#22202a', '#2a4a78', '#1a2e50', '#3a5048', '#c8502a', '#5a5868', '#a898c8', '#c8c0e0'],
   forest: ['#3f6a30', '#4a463f', '#33648f', '#214a70', '#24481f', '#c8502a', '#6a665c', '#c8b070', '#d0d0a0'],
 };
 
