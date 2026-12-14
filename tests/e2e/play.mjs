@@ -109,7 +109,10 @@ try {
     await page.waitForTimeout(400);
     const after = await page.evaluate(() => ({ ...window.__G.renderer.lastSelf }));
     if (dir !== 'down_right') throw new Error(`stick direction ${dir}`);
-    if (!(after.x > before.x + 0.1 && after.y > before.y + 0.1)) throw new Error(`not diagonal: ${before.x},${before.y} -> ${after.x},${after.y}`);
+    if (!(after.x > before.x + 0.1 && after.y > before.y + 0.1)) {
+      const why = await page.evaluate(() => { const s = window.__G.snap; return JSON.stringify({ hp: s?.you.hp, e: (s?.e ?? []).map((e) => [e.x, e.y, e.state]), p: (s?.p ?? []).length, server: [s?.you.x, s?.you.y] }); });
+      throw new Error(`not diagonal: ${before.x},${before.y} -> ${after.x},${after.y} ${why}`);
+    }
   });
   await step('the stick steers at any angle, not only 8 directions (server confirmed)', async () => {
     const box = await page.locator('.stick').boundingBox();
