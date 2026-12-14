@@ -203,14 +203,14 @@ export async function startGame(characterId: string) {
     audio.sfx('death');
     const remain = Math.max(0, Math.round((m.timeout_at - state.serverNow()) / 1000));
     const body = h('div', null,
-      h('p', null, m.in_dungeon ? 'ダンジョン内で倒れました。復活アイテムを使わない場合、保護されていない所持品の一部を失います。' : '倒れました。'),
+      h('p', null, m.in_dungeon ? 'ダンジョン内で倒れました。復活アイテムを使わない場合、習得済みスキルを1つランダムに失い、保護されていない所持品の一部も失います。' : '倒れました。復活アイテムを使わない場合、習得済みスキルを1つランダムに失います。'),
       h('p', { class: 'muted' }, `${remain}秒以内に選ばない場合は自動で処理されます。`),
       m.options.length ? h('p', null, '使用できる復活アイテム:') : h('p', { class: 'muted' }, '復活アイテムを所持していません。'));
-    const buttons = [...m.options.map((o) => ({ label: `${o.name}を使う`, value: o.item_id, kind: 'primary' })), { label: '新しい個体として再開', value: '__new__', kind: 'danger' }];
+    const buttons = [...m.options.map((o) => ({ label: `${o.name}を使う`, value: o.item_id, kind: 'primary' })), { label: '拠点で再開', value: '__new__', kind: 'danger' }];
     const v = await dialog('死亡', body, buttons);
     deathOpen = false;
     if (v === '__new__') {
-      const ok = await confirmDialog('新しい個体として再開', h('p', null, '最後に進化した種族のLv.1として再開します。レベル・能力配分・習得スキルなどの成長データは失われます。図鑑・実績は保持されます。'), '再開する');
+      const ok = await confirmDialog('拠点で再開', h('p', null, m.in_dungeon ? '習得済みスキルのうち1つをランダムに失い、保護されていない所持品の一部も失って拠点で再開します。種族の固有スキル、レベル、能力配分、図鑑・実績はそのまま残ります。' : '習得済みスキルのうち1つをランダムに失い、拠点で再開します。種族の固有スキル、レベル、能力配分、所持品、図鑑・実績はそのまま残ります。'), '再開する');
       if (!ok) return void deathDialog(m);
       room.send({ t: 'revive', item_id: null });
     } else room.send({ t: 'revive', item_id: v });

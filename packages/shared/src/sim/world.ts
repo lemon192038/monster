@@ -7,7 +7,7 @@ import { MOVE_VEC, facingFor, isMoveDir, type MoveDir } from '../protocol.ts';
 import type { ClientMsg, Dir4, EnemySnap, Look, PlayerSnap, PoiSnap, SelfSnap, ServerMsg, TelegraphSnap } from '../protocol.ts';
 import { attackInterval, computeDamage, inShape, moveSpeed, type Defender } from '../rules/combat.ts';
 import {
-  addItem, die, grantExperience, maxHpMp, reviveWithItem, revivalOptions, startNewIndividual, useItem, discoverHiddenEvolutions, isoNow,
+  addItem, die, grantExperience, maxHpMp, reviveWithItem, revivalOptions, respawnAfterDeath, useItem, discoverHiddenEvolutions, isoNow,
   type RuleCtx,
 } from '../rules/character.ts';
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
@@ -795,10 +795,12 @@ export class World {
       this.host.audit('revive_item', o.id, { item_id: itemId });
     } else {
       const loss = this.dungeon ? this.dungeon.death_item_loss_percent : 0;
-      const r = startNewIndividual(o.st, ctx, o.st.death_snapshot?.in_dungeon ? loss || this.cfg.death.default_dungeon_item_loss_percent : 0);
-      this.host.audit('new_individual', o.id, { species_id: r.species_id, lost: r.lost_items });
+      const r = respawnAfterDeath(o.st, ctx, o.st.death_snapshot?.in_dungeon ? loss || this.cfg.death.default_dungeon_item_loss_percent : 0);
+      this.host.audit('respawn', o.id, { lost_skill: r.lost_skill, lost: r.lost_items });
+      const lostName = r.lost_skill ? (this.content.skill.get(r.lost_skill)?.display_name ?? r.lost_skill) : null;
+      this.host.send(o.id, { t: 'notice', level: lostName ? 'warn' : 'info', text: lostName ? `死亡によりスキル「${lostName}」を失いました` : '失うスキルはありませんでした' });
       if (Object.keys(r.lost_items).length) this.host.send(o.id, { t: 'notice', level: 'warn', text: 'ダンジョンでの死亡により所持品の一部を失いました' });
-      // new individual restarts at a base of the region (or the dungeon's region)
+      // respawn at a base of the region (or the dungeon's region)
       this.refreshDerived(o);
       this.host.markDirty(o.id, true);
       if (this.kind === 'dungeon' && this.dungeon) {
@@ -813,7 +815,7 @@ export class World {
     }
     this.refreshDerived(o);
     this.host.markDirty(o.id, true);
-    this.host.send(o.id, { t: 'notice', level: 'info', text: itemId ? '復活しました' : '新しい個体として再開しました' });
+    this.host.send(o.id, { t: 'notice', level: 'info', text: itemId ? '復活しました' : '拠点で再開しました' });
   }
 
   private allyRevive(target: PlayerEnt, percent: number, source: string) {

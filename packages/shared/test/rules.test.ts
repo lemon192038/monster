@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   allocateStats, evolve, evolutionCandidates, grantExperience, learnSkill, equipSkills, synthesize, respec, gradeDown, die,
-  reviveWithItem, startNewIndividual, runCommand, expToNext, characterStats, validateName, GameError, addItem, useItem, mergeTunables, FIXED_RULES,
+  reviveWithItem, respawnAfterDeath, runCommand, expToNext, characterStats, validateName, GameError, addItem, useItem, mergeTunables, FIXED_RULES,
   discoverHiddenEvolutions,
 } from '../src/index.ts';
 import { bundle, cfg, ctx, makeChar, emptyAccountRecords } from './helpers.ts';
@@ -203,24 +203,46 @@ describe('death and revival', () => {
     addItem(s, 'item_herb_small', 10, ctx(content));
     return { s, acc };
   };
-  it('death runs once; without revival a new individual of the last evolved species starts', () => {
+  it('death runs once; without revival exactly one random learned skill is lost and everything else is kept', () => {
     const { s } = setup();
+    s.equipped = ['skill_tackle', 'skill_heavy_blow', 'skill_drop', 'skill_divide_strike'];
+    const before = { species: s.species_id, level: s.level, alloc: { ...s.alloc }, skills: Object.keys(s.skills).sort() };
     expect(die(s, ctx(content))).toBe(true);
     expect(die(s, ctx(content))).toBe(false);
     expect(s.records.deaths).toBe(1);
-    startNewIndividual(s, ctx(content), 0);
-    expect(s.species_id).toBe('slime_03');
-    expect(s.level).toBe(1);
-    expect(Object.keys(s.skills)).toEqual(['skill_divide_strike']);
+    const r = respawnAfterDeath(s, { ...ctx(content), rng: () => 0.99 }, 0);
+    expect(r.lost_skill).toBe('skill_tackle'); // last of the sorted learned (non-species) skills
+    expect(s.life_state).toBe('alive');
+    expect(s.species_id).toBe(before.species);
+    expect(s.level).toBe(before.level);
+    expect(s.alloc).toEqual(before.alloc);
+    expect(Object.keys(s.skills).sort()).toEqual(before.skills.filter((x) => x !== 'skill_tackle'));
+    expect(s.skills.skill_divide_strike).toBeDefined(); // species skill is never lost
+    expect(s.equipped).toEqual([null, 'skill_heavy_blow', 'skill_drop', 'skill_divide_strike']);
     expect(s.inventory.item_herb_small).toBe(10);
-    expect(s.records.deaths).toBe(1);
+    expect(s.hp).toBeGreaterThan(0);
+    expect(() => respawnAfterDeath(s, ctx(content), 0)).toThrow(); // not dead: no second penalty
+  });
+  it('the lost skill is chosen at random among learned skills; with none learned nothing is lost', () => {
+    const lost = new Set<string>();
+    for (const v of [0, 0.4, 0.99]) {
+      const { s } = setup();
+      die(s, ctx(content));
+      lost.add(respawnAfterDeath(s, { ...ctx(content), rng: () => v }, 0).lost_skill!);
+    }
+    expect([...lost].sort()).toEqual(['skill_drop', 'skill_heavy_blow', 'skill_tackle']);
+    const { s } = setup();
+    for (const k of ['skill_tackle', 'skill_heavy_blow', 'skill_drop']) delete s.skills[k];
+    die(s, ctx(content));
+    expect(respawnAfterDeath(s, ctx(content), 0).lost_skill).toBeNull();
+    expect(Object.keys(s.skills)).toEqual(['skill_divide_strike']);
   });
   it('dungeon death without revival loses a share of unprotected items', () => {
     const { s } = setup();
     addItem(s, 'item_cave_key', 1, ctx(content));
     s.dungeon = { dungeon_id: 'cave_1', floor: 2 };
     die(s, ctx(content));
-    const r = startNewIndividual(s, ctx(content), 20);
+    const r = respawnAfterDeath(s, ctx(content), 20);
     expect(r.lost_items).toEqual({ item_herb_small: 2 });
     expect(s.inventory.item_cave_key).toBe(1);
   });

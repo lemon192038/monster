@@ -559,10 +559,13 @@ export function reviveWithItem(state: CharacterState, itemId: unknown, ctx: Rule
   return { revived_with: chosen.item_id, profile_id: p.revival_profile_id };
 }
 
-/** No revival: start a new individual of the last evolved species and lose individual growth data. */
-export function startNewIndividual(state: CharacterState, ctx: RuleCtx, dungeonLossPercent: number) {
+/**
+ * No revival item: respawn keeping species, level, allocation and items, but lose ONE randomly chosen
+ * learned skill (species-innate skills are never lost). In a dungeon the dungeon's item-loss share also applies.
+ * (Owner decision 2026-12-14: replaces the earlier "new individual of the last evolved species" rule.)
+ */
+export function respawnAfterDeath(state: CharacterState, ctx: RuleCtx, dungeonLossPercent: number) {
   if (state.life_state !== 'dead' || !state.death_snapshot) fail('CONFLICT', '死亡していません');
-  const sp = speciesOrFail(ctx.content, state.last_evolved_species_id);
   const lost: Record<string, number> = {};
   if (state.death_snapshot.in_dungeon && dungeonLossPercent > 0) {
     for (const [itemId, qty] of Object.entries(state.inventory).sort(([a], [b]) => a.localeCompare(b))) {
@@ -575,25 +578,23 @@ export function startNewIndividual(state: CharacterState, ctx: RuleCtx, dungeonL
       }
     }
   }
-  state.species_id = sp.species_id;
-  state.level = 1;
-  state.experience = 0;
-  state.alloc = zeroStats();
-  state.base_bonus = zeroStats();
-  state.unspent_stat_points = 0;
-  state.unspent_skill_points = 0;
-  state.skills = speciesSkills(sp, ctx.nowMs);
-  state.equipped = state.equipped.map((s) => (s && state.skills[s] ? s : null));
-  state.records.deaths_this_form = 0;
+  const candidates = Object.entries(state.skills).filter(([, ls]) => ls.method !== 'species').map(([sid]) => sid).sort();
+  let lostSkill: string | null = null;
+  if (candidates.length) {
+    const i = Math.min(candidates.length - 1, Math.floor(ctx.rng() * candidates.length));
+    lostSkill = candidates[i]!;
+    delete state.skills[lostSkill];
+    state.equipped = state.equipped.map((s) => (s === lostSkill ? null : s));
+    delete state.cooldowns[lostSkill];
+  }
   state.cooldowns = {};
   state.life_state = 'alive';
   state.death_snapshot = null;
-  state.evolution_history.push({ species_id: sp.species_id, at: isoNow(ctx.nowMs), kind: 'death' });
   const m = maxHpMp(state, ctx);
   state.hp = m.hp;
   state.mp = m.mp;
   state.version += 1;
-  return { species_id: sp.species_id, lost_items: lost };
+  return { lost_skill: lostSkill, lost_items: lost };
 }
 
 // ---------- command envelope: idempotency + version (§30, §32) ----------
