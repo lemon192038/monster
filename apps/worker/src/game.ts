@@ -13,8 +13,10 @@ export async function loadGame(db: Db, force = false): Promise<Game> {
   if (checking) return checking;
   checking = (async () => {
     try {
-      const [meta] = await db.select<{ revision: number }>('content_meta', 'id=eq.1&select=revision');
-      const [conf] = await db.select<{ version: number; data: unknown }>('game_config', 'select=version,data&order=version.desc&limit=1');
+      const [[meta], [conf]] = await Promise.all([
+        db.select<{ revision: number }>('content_meta', 'id=eq.1&select=revision'),
+        db.select<{ version: number; data: unknown }>('game_config', 'select=version,data&order=version.desc&limit=1'),
+      ]);
       const revision = Number(meta?.revision ?? 0);
       const configVersion = Number(conf?.version ?? 0);
       if (!force && cached && cached.revision === revision && cached.configVersion === configVersion) {
