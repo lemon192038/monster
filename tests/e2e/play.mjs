@@ -151,6 +151,14 @@ try {
     await page.getByText('原始生命体').first().waitFor();
     const body = await page.locator('.overlay-panel .body').textContent();
     if (body.includes('粘液生命') || body.includes('???')) throw new Error('undiscovered species leaked in bestiary');
+    await page.locator('#menu-tabs button', { hasText: 'マップ' }).tap();
+    await page.locator('#map-tabs button', { hasText: '全体マップ' }).tap();
+    await page.locator('#atlas').waitFor();
+    await page.getByText('訪れた地域 1か所').waitFor();
+    await page.locator('#atlas-route').getByText('目的地を選ぶと経路を表示します').waitFor();
+    const atlasText = await page.locator('.overlay-panel .body').textContent();
+    if (atlasText.includes('沈み苔の湿原') || atlasText.includes('森林')) throw new Error('unvisited region leaked on the world map');
+    await page.screenshot({ path: `${OUT}/e2e-atlas.png` });
     await page.locator('#menu-tabs button', { hasText: '設定' }).tap();
     await page.screenshot({ path: `${OUT}/e2e-settings.png` });
     await page.getByRole('button', { name: '操作説明・用語集' }).tap();

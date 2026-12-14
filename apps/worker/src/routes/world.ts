@@ -1,6 +1,6 @@
 // World, combat, dungeon, duel and area-chat endpoints, plus WebSocket routing to AreaRoom / SocialHub.
 import { areaStub, hubStub } from '../do-stubs.ts';
-import { isActive, isExplored, base64ToBits, worldClock, GameError, type CharacterState, type ClientMsg, type Dir4 } from '@monster/shared';
+import { buildAtlas, regionLayout, isActive, isExplored, base64ToBits, worldClock, GameError, type CharacterState, type ClientMsg, type Dir4 } from '@monster/shared';
 import { q } from '../db.ts';
 import { loadGame } from '../game.ts';
 import { ownedCharacter } from '../repo.ts';
@@ -9,6 +9,8 @@ import { hubCall, liveRoomOf, rateLimit, roomCall, roomResult, type Ctx, type Ro
 import { uuid } from '../http.ts';
 import type { Env } from '../env.ts';
 import { displayNames } from './account.ts';
+
+const layouts = new WeakMap<object, ReturnType<typeof regionLayout>>();
 
 const DIRS = new Set(['up', 'down', 'left', 'right']);
 const MAX_FIELD_SHARDS = 50;
@@ -127,6 +129,18 @@ export function registerWorldRoutes(r: Router) {
       exits: region.exits.filter(seen).map((e) => ({ x: e.x, y: e.y, to_region_name: row.state.visited_regions.includes(e.to_region_id) ? game.content.region.get(e.to_region_id)?.name ?? '' : '' })),
       dungeon_entrances: region.dungeon_entrances.filter(seen).map((d) => ({ x: d.x, y: d.y, name: game.content.dungeon.get(d.dungeon_id)?.name ?? '' })),
     };
+  });
+
+  // World map: visited regions and the routes between them only (未探索マップを含めない).
+  r.add('GET', '/api/v1/world/atlas', async (c) => {
+    const user = await c.user();
+    await c.account();
+    const id = uuid(c.url.searchParams.get('character_id'), 'キャラクター');
+    const row = await ownedCharacter(c.db, id, user.id);
+    const game = await loadGame(c.db);
+    let layout = layouts.get(game.content);
+    if (!layout) { layout = regionLayout(game.content); layouts.set(game.content, layout); }
+    return buildAtlas(game.content, row.state.visited_regions, row.state.region_id, layout);
   });
 
   r.add('POST', '/api/v1/world/move', async (c) => {

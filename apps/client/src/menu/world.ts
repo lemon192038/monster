@@ -5,6 +5,7 @@ import { G } from '../game/game.ts';
 import { busy, fmtTime, h, mount, toast } from '../ui/dom.ts';
 import { STAT_LABELS } from './character.ts';
 import { drawSpritePreview } from '../game/sprites.ts';
+import { findRoute, type Atlas, type AtlasNode } from '@monster/shared';
 
 // ---------------- bestiary: discovered species only ----------------
 export async function renderBestiary(el: HTMLElement) {
@@ -51,6 +52,116 @@ export async function renderBestiary(el: HTMLElement) {
 
 // ---------------- map ----------------
 export async function renderMap(el: HTMLElement) {
+  const local = h('div');
+  const world = h('div');
+  const bLocal = h('button', { class: 'on' }, '現在地');
+  const bWorld = h('button', null, '全体マップ');
+  let worldDone = false;
+  const pick = (w: boolean) => {
+    bLocal.classList.toggle('on', !w); bWorld.classList.toggle('on', w);
+    local.style.display = w ? 'none' : ''; world.style.display = w ? '' : 'none';
+    if (w && !worldDone) { worldDone = true; void renderAtlas(world).catch((e) => { worldDone = false; mount(world, h('p', { class: 'muted' }, String((e as Error).message ?? e))); }); }
+  };
+  bLocal.onclick = () => pick(false); bWorld.onclick = () => pick(true);
+  world.style.display = 'none';
+  mount(el, h('div', { class: 'tabs', id: 'map-tabs', style: 'margin-bottom:0.6em' }, bLocal, bWorld), local, world);
+  await renderLocalMap(local);
+}
+
+// ---------------- world map: visited regions and known routes ----------------
+async function renderAtlas(el: HTMLElement) {
+  const g = G!;
+  const a = await api<Atlas>('GET', `/world/atlas?character_id=${g.characterId}`);
+  if (!a.nodes.length) { mount(el, h('p', { class: 'muted' }, '訪れた地域がまだありません。')); return; }
+  const byId = new Map<string, AtlasNode>(a.nodes.map((n) => [n.region_id, n]));
+  const name = (id: string) => byId.get(id)?.name ?? '';
+  let from = a.current ?? a.nodes[0]!.region_id;
+  let to = from;
+  const opts = (sel: string) => [...a.nodes].sort((x, y) => x.name.localeCompare(y.name, 'ja')).map((n) => h('option', { value: n.region_id, selected: n.region_id === sel }, n.region_id === a.current ? `${n.name}（現在地）` : n.name));
+  const selFrom = h('select', { 'aria-label': '出発地' }, opts(from));
+  const selTo = h('select', { 'aria-label': '目的地' }, opts(to));
+  const cv = h('canvas', { id: 'atlas', style: 'width:100%;height:56vh;background:#0f1114;border:1px solid var(--line);touch-action:none' });
+  const route = h('div', { id: 'atlas-route' });
+  const minX = Math.min(...a.nodes.map((n) => n.gx)), maxX = Math.max(...a.nodes.map((n) => n.gx));
+  const minY = Math.min(...a.nodes.map((n) => n.gy)), maxY = Math.max(...a.nodes.map((n) => n.gy));
+  let place: (n: AtlasNode) => { x: number; y: number } = () => ({ x: 0, y: 0 });
+  let boxW = 0, boxH = 0;
+
+  const draw = () => {
+    const path = findRoute(a, from, to);
+    const onPath = new Set<string>(); const pathEdges = new Set<string>();
+    if (path) { onPath.add(from); for (const e of path) { onPath.add(e.to); pathEdges.add(`${e.from}>${e.to}`); pathEdges.add(`${e.to}>${e.from}`); } }
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const c = cv.getContext('2d')!;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const cols = maxX - minX + 1, rows = maxY - minY + 1;
+    // boxes always fit inside the canvas: spacing is measured between box centres
+    boxW = Math.min(150, (W - 8) / cols * 0.94); boxH = Math.min(34, (H - 8) / rows * 0.7);
+    const sx = cols > 1 ? (W - 8 - boxW) / (cols - 1) : 0, sy = rows > 1 ? (H - 8 - boxH) / (rows - 1) : 0;
+    const ox = cols > 1 ? 4 + boxW / 2 : W / 2, oy = rows > 1 ? 4 + boxH / 2 : H / 2;
+    place = (n) => ({ x: ox + (n.gx - minX) * sx, y: oy + (n.gy - minY) * sy });
+    // routes
+    const drawn = new Set<string>();
+    for (const e of a.edges) {
+      const k = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`;
+      if (drawn.has(k)) continue; drawn.add(k);
+      const back = a.edges.find((x) => x.from === e.to && x.to === e.from);
+      const p = place(byId.get(e.from)!), q = place(byId.get(e.to)!);
+      const hl = pathEdges.has(`${e.from}>${e.to}`);
+      c.strokeStyle = hl ? '#6aa7d8' : '#4a505c'; c.lineWidth = hl ? 4 : 2;
+      c.setLineDash(e.hint || back?.hint ? [6, 5] : []);
+      c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke();
+    }
+    c.setLineDash([]);
+    // regions
+    c.font = `${Math.max(10, Math.min(15, boxH * 0.42, boxW / 7))}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const n of a.nodes) {
+      const p = place(n);
+      const isCur = n.region_id === a.current, isTo = n.region_id === to && to !== from, isFrom = n.region_id === from;
+      c.fillStyle = onPath.has(n.region_id) ? '#22303d' : '#1d2026';
+      c.fillRect(p.x - boxW / 2, p.y - boxH / 2, boxW, boxH);
+      c.strokeStyle = isTo ? '#d8b25a' : isFrom ? '#6aa7d8' : '#343944'; c.lineWidth = isTo || isFrom ? 2.5 : 1;
+      c.strokeRect(p.x - boxW / 2, p.y - boxH / 2, boxW, boxH);
+      c.fillStyle = '#e6e8ec';
+      c.fillText(isCur ? `${n.name}（現在地）` : n.name, p.x, p.y, boxW - 6);
+    }
+    // route list
+    if (from === to) { mount(route, h('p', { class: 'muted' }, '地図の地域をタップするか、目的地を選ぶと経路を表示します。')); return; }
+    if (!path) { mount(route, h('p', null, `${name(from)}から${name(to)}への経路は、まだ分かっていません。`), h('p', { class: 'muted' }, '訪れた地域どうしのつながりだけを表示しています。')); return; }
+    const via = path.slice(0, -1).map((e) => name(e.to));
+    mount(route,
+      h('div', { class: 'kv' },
+        h('span', null, '経路'), h('span', null, [name(from), ...path.map((e) => name(e.to))].join(' → ')),
+        h('span', null, '経由地'), h('span', null, via.length ? via.join('、') : 'なし（直接行けます）'),
+        h('span', null, '移動回数'), h('span', null, `${path.length}回`)),
+      h('ol', { class: 'list', style: 'margin-top:0.6em' }, path.map((e) => h('li', { style: 'display:block' },
+        h('div', null, `${name(e.from)} → ${name(e.to)}`),
+        e.hint ? h('div', { class: 'muted', style: 'font-size:0.85em' }, `通行条件: ${e.hint}`) : null))));
+  };
+  const hit = (ev: PointerEvent) => {
+    const r = cv.getBoundingClientRect();
+    const x = ev.clientX - r.left, y = ev.clientY - r.top;
+    const n = a.nodes.find((m) => { const p = place(m); return Math.abs(p.x - x) <= boxW / 2 && Math.abs(p.y - y) <= boxH / 2 + 6; });
+    if (!n) return;
+    to = n.region_id; selTo.value = to; draw();
+  };
+  cv.addEventListener('pointerup', hit);
+  selFrom.onchange = () => { from = selFrom.value; draw(); };
+  selTo.onchange = () => { to = selTo.value; draw(); };
+  const unknown = a.nodes.reduce((s, n) => s + n.unknown_exits, 0);
+  mount(el, h('div', { class: 'cols', style: 'grid-template-columns:3fr 2fr' },
+    h('div', null, cv, h('p', { class: 'muted' }, `訪れた地域 ${a.nodes.length}か所。点線は通行条件のある道です。${unknown ? `まだ先が分からない出口が${unknown}か所あります。` : ''}`)),
+    h('div', null,
+      h('div', { class: 'kv' }, h('span', null, '出発地'), selFrom, h('span', null, '目的地'), selTo),
+      h('h3', { style: 'margin-top:0.8em' }, '経路'), route)));
+  requestAnimationFrame(draw);
+}
+
+async function renderLocalMap(el: HTMLElement) {
   const g = G!;
   const cv = h('canvas', { style: 'width:100%;height:60vh;image-rendering:pixelated;background:#000;border:1px solid var(--line);object-fit:contain' });
   const info = h('div');
