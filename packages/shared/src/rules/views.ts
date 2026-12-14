@@ -33,9 +33,10 @@ export function characterView(state: CharacterState, content: ContentBundle, cfg
 }
 
 /** Terrain the character can cross: species traits plus passive traits of equipped skills (server movement and client prediction). */
-export function movementTraits(state: CharacterState, content: ContentBundle): MovementTrait[] {
+export function movementTraits(state: CharacterState, content: ContentBundle, nowMs = Date.now()): MovementTrait[] {
   const sp = content.species.get(state.species_id);
   const traits = new Set<MovementTrait>(['ground', ...(sp?.movement_traits ?? [])]);
+  for (const [t, until] of Object.entries(state.temp_traits ?? {})) if ((until ?? 0) > nowMs) traits.add(t as MovementTrait);
   for (const sid of state.equipped) {
     const sk = sid ? content.skill.get(sid) : undefined;
     for (const e of sk?.effects ?? []) if (e.type === 'passive') for (const t of e.traits ?? []) traits.add(t);

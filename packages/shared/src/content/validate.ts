@@ -145,13 +145,17 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
     c.str(d, 'display_name'); c.str(d, 'description');
     c.enumv(d, 'category', ['hp_recovery', 'mp_recovery', 'revival', 'evolution_material', 'skill_recipe', 'respec', 'escape', 'unlock_key', 'record']);
     c.enumv(d, 'rarity', RARITIES); c.num(d, 'stack_limit', 0, 1e9, true); c.enumv(d, 'use_target', ['self', 'ally', 'none']);
-    c.enumv(d, 'effect_type', ['heal_hp', 'heal_mp', 'cleanse', 'revival', 'respec', 'escape_dungeon', 'recipe', 'none']);
+    c.enumv(d, 'effect_type', ['heal_hp', 'heal_mp', 'cleanse', 'revival', 'respec', 'escape_dungeon', 'recipe', 'grant_trait', 'none']);
     if (!isObj(d.effect_value)) c.err('effect_value', '必須です');
     if (!isObj(d.use_conditions)) c.err('use_conditions', '必須です');
     c.bool(d, 'consumed_on_use'); c.bool(d, 'progression_protected'); c.bool(d, 'event_only');
     const ev = (d.effect_value ?? {}) as Obj;
     if (d.effect_type === 'revival' && typeof ev.revival_profile_id !== 'string') c.err('effect_value.revival_profile_id', '復活プロファイルが必要です');
     if (d.effect_type === 'recipe' && typeof ev.recipe_id !== 'string') c.err('effect_value.recipe_id', 'レシピIDが必要です');
+    if (d.effect_type === 'grant_trait') {
+      if (!(MOVEMENT_TRAITS as readonly string[]).includes(String(ev.trait))) c.err('effect_value.trait', '移動能力の指定が不正です');
+      if (!(Number(ev.duration_sec) > 0 && Number(ev.duration_sec) <= 7200)) c.err('effect_value.duration_sec', '効果時間は1〜7200秒です');
+    }
     if ((d.effect_type === 'heal_hp' || d.effect_type === 'heal_mp') && !(Number(ev.amount ?? 0) > 0 || Number(ev.percent ?? 0) > 0)) c.err('effect_value', '回復量が必要です');
   },
   revival_profile: (c, d) => {
@@ -205,6 +209,30 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
     for (const lm of c.arr(d, 'landmarks')) if (!isObj(lm) || !(TILE_NAMES as readonly unknown[]).includes(lm.tile)) c.err('landmarks', '不正なランドマークです');
     c.bool(d, 'pvp_allowed'); c.bool(d, 'is_start_region');
     if (!isObj(d.generator)) c.err('generator', '必須です');
+    const gids = new Set<string>();
+    for (const [i, g] of ((d.gimmicks as unknown[] | undefined) ?? []).entries()) {
+      if (!isObj(g)) { c.err(`gimmicks[${i}]`, '不正です'); continue; }
+      gids.add(String(g.id));
+      if (!(TILE_NAMES as readonly unknown[]).includes(g.from_tile) || !(TILE_NAMES as readonly unknown[]).includes(g.to_tile)) c.err(`gimmicks[${i}]`, '不正なタイルです');
+      if (g.from_tile === 'exit' || g.to_tile === 'exit' || g.from_tile === 'stairs' || g.to_tile === 'stairs') c.err(`gimmicks[${i}]`, '出口・階段は変化させられません');
+      const per = Number(g.period_sec), act = Number(g.active_sec), warn = Number(g.warn_sec);
+      if (!(per >= 30 && act > 0 && act < per && warn >= 3 && warn < per - act)) c.err(`gimmicks[${i}]`, '周期・継続・予告秒数が不正です（予告3秒以上）');
+      for (const r of (g.rects as unknown[] | undefined) ?? []) if (!isObj(r) || !(Number(r.x) >= 1 && Number(r.y) >= 1 && Number(r.x) + Number(r.w) <= w - 1 && Number(r.y) + Number(r.h) <= h - 1)) c.err(`gimmicks[${i}].rects`, '範囲が地図外です');
+      for (const k of ['warn_text', 'start_text', 'end_text', 'label']) if (typeof g[k] !== 'string' || !g[k]) c.err(`gimmicks[${i}].${k}`, '必須です');
+    }
+    for (const [list, name] of [[d.exits, 'exits'], [d.dungeon_entrances, 'dungeon_entrances']] as const) for (const [i, e] of ((list as unknown[] | undefined) ?? []).entries()) {
+      if (!isObj(e) || e.requires === undefined) continue;
+      const rq0 = e.requires;
+      if (!isObj(rq0) || typeof rq0.hint !== 'string' || !rq0.hint) { c.err(`${name}[${i}].requires`, 'hintが必須です'); continue; }
+      if (rq0.alternatives !== undefined && !Array.isArray(rq0.alternatives)) c.err(`${name}[${i}].requires.alternatives`, '配列が必要です');
+      for (const rq of [rq0, ...((Array.isArray(rq0.alternatives) ? rq0.alternatives : []) as Obj[]).filter(isObj)]) {
+      for (const t of (rq.traits_any as unknown[] | undefined) ?? []) if (!(MOVEMENT_TRAITS as readonly unknown[]).includes(t)) c.err(`${name}[${i}].requires.traits_any`, '不正な移動能力です');
+      for (const t of (rq.periods as unknown[] | undefined) ?? []) if (!(DAY_PERIODS as readonly unknown[]).includes(t)) c.err(`${name}[${i}].requires.periods`, '不正な時間帯です');
+      for (const t of (rq.weather as unknown[] | undefined) ?? []) if (!(WEATHERS as readonly unknown[]).includes(t)) c.err(`${name}[${i}].requires.weather`, '不正な天候です');
+      if (rq.gimmick_active !== undefined && !gids.has(String(rq.gimmick_active))) c.err(`${name}[${i}].requires.gimmick_active`, '同じ地域のギミックIDが必要です');
+      if (isObj(rq.claimed_count) && !(Number(rq.claimed_count.n) >= 1 && Number(rq.claimed_count.n) <= ((rq.claimed_count.keys as unknown[]) ?? []).length)) c.err(`${name}[${i}].requires.claimed_count`, '必要数が不正です');
+      }
+    }
   },
   dungeon: (c, d) => {
     c.str(d, 'name'); c.str(d, 'region_id'); c.str(d, 'tile_set_id');
@@ -371,6 +399,18 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
       if (target && !((target.entrances as Obj[]) ?? []).some((en) => en.id === e.to_entrance_id)) errors.push({ kind: 'region', id, path: 'exits', message: `遷移先入口がありません: ${String(e.to_entrance_id)}` });
     }
     for (const de of (d.dungeon_entrances as Obj[]) ?? []) ref('region', id, 'dungeon_entrances', 'dungeon', de.dungeon_id);
+    for (const e of [...((d.exits as Obj[]) ?? []), ...((d.dungeon_entrances as Obj[]) ?? [])]) {
+      const rq1 = e.requires as Obj | undefined;
+      if (!rq1) continue;
+      for (const rq of [rq1, ...((Array.isArray(rq1.alternatives) ? rq1.alternatives : []) as Obj[])]) {
+      for (const it of (rq.items_any as string[]) ?? []) ref('region', id, 'requires.items_any', 'item', it);
+      for (const k of [...((rq.claimed_all as string[]) ?? []), ...(((rq.claimed_count as Obj | undefined)?.keys as string[]) ?? [])]) {
+        const [kind, rid, pid] = String(k).split(':');
+        const reg = byKind.get('region')!.get(String(rid));
+        if (kind !== 'hidden' || !reg || !((reg.hidden_points as Obj[]) ?? []).some((hp) => hp.id === pid)) errors.push({ kind: 'region', id, path: 'requires.claimed', message: `発見地点が見つかりません: ${String(k)}` });
+      }
+      }
+    }
     for (const t of [...((d.treasure_points as Obj[]) ?? []), ...((d.hidden_points as Obj[]) ?? [])]) for (const it of (t.items as Obj[]) ?? []) ref('region', id, 'items', 'item', it.item_id);
     asset('region', id, 'map_asset_id', d.map_asset_id);
   }

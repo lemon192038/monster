@@ -54,3 +54,40 @@ describe('regions: generated maps', () => {
     }
   });
 });
+
+describe('regions: phases 2-5 and dungeons (docs/spec/15)', () => {
+  const ids = ['region_deepsea', 'region_snowfield', 'region_permafrost', 'region_volcano', 'region_ruins', 'region_necropolis', 'region_skyisles', 'region_temple', 'region_abyss', 'region_timerift', 'region_unborn'];
+  it('eleven more areas, each with five common enemies, two rares and a boss', () => {
+    for (const id of ids) {
+      const r = content.region.get(id);
+      expect(r, id).toBeDefined();
+      const classes = r!.spawn_rules.map((s) => content.enemy.get(s.enemy_id)!.enemy_class);
+      expect(classes.filter((c) => c === 'normal'), id).toHaveLength(5);
+      expect(classes.filter((c) => c === 'rare'), id).toHaveLength(2);
+      expect(r!.boss_points.length, id).toBe(1);
+    }
+  });
+  it('fifteen new dungeons, each entered from some region, with a final boss and first-clear reward', () => {
+    const entered = new Set([...content.region.values()].flatMap((r) => r.dungeon_entrances.map((d) => d.dungeon_id)));
+    const fresh = [...content.dungeon.values()].filter((d) => d.dungeon_id !== 'cave_1');
+    expect(fresh).toHaveLength(15);
+    for (const d of fresh) {
+      expect(entered.has(d.dungeon_id), d.dungeon_id).toBe(true);
+      const last = d.floors[d.floors.length - 1]!;
+      expect(last.boss_enemy_id, d.dungeon_id).toBeTruthy();
+      expect(last.first_clear_reward?.length, d.dungeon_id).toBeGreaterThan(0);
+    }
+  });
+  it('no locked way needs one particular species: every requirement can be met by items, discovery, time or terrain', () => {
+    for (const r of content.region.values()) {
+      for (const e of [...r.exits, ...r.dungeon_entrances]) {
+        const rq = e.requires;
+        if (!rq) continue;
+        const ways = [rq, ...(rq.alternatives ?? [])];
+        // a way that needs only traits must be backed by an item granting one of them, or have an alternative
+        const ok = ways.some((w) => !w.traits_any?.length || w.traits_any.some((t) => [...content.item.values()].some((i) => i.effect_type === 'grant_trait' && i.effect_value?.trait === t)));
+        expect(ok, `${r.region_id}.${e.id}`).toBe(true);
+      }
+    }
+  });
+});

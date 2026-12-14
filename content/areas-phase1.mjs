@@ -216,3 +216,6 @@ export const PHASE1_EXISTING_LINKS = {
   grassland: { entrance: { id: 'from_wetland', x: 48, y: 68 }, exit: link('to_wetland', 48, 70, 'region_wetland', 'from_grassland') },
   forest: { entrance: { id: 'from_desert', x: 76, y: 40 }, exit: link('to_desert', 78, 40, 'region_desert', 'from_forest') },
 };
+
+// shared builders for the later phases
+export { build, A, st, herbS, herbL, dew, escape, reviveFull, region, link, gen, W };

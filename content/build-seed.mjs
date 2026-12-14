@@ -3,6 +3,7 @@
 // starter.json: a minimal provisional set needed to run the game, status "review" (requires admin approval to publish).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PHASE1_RECORDS, PHASE1_REGIONS, PHASE1_EXISTING_LINKS } from './areas-phase1.mjs';
+import { PHASE2_RECORDS, PHASE2_REGIONS, PHASE2_EXISTING, PHASE2_DUNGEONS, PHASE2_ITEMS } from './areas-phase2.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -271,6 +272,14 @@ for (const [rid, l] of Object.entries(PHASE1_EXISTING_LINKS)) {
   const reg = out.starter.find((x) => x.kind === 'region' && x.id === rid);
   reg.data.entrances.push(l.entrance);
   reg.data.exits.push(l.exit);
+}
+
+// --- additional areas, phases 2-5 + 15 dungeons (docs/spec/15): provisional numbers, review only ---
+out.starter.push(...PHASE2_ITEMS, ...PHASE2_RECORDS, ...PHASE2_REGIONS, ...PHASE2_DUNGEONS);
+for (const [rid, add] of Object.entries(PHASE2_EXISTING)) {
+  const reg = out.starter.find((x) => x.kind === 'region' && x.id === rid);
+  if (!reg) throw new Error(`unknown region ${rid}`);
+  for (const [key, list] of Object.entries(add)) reg.data[key] = [...(reg.data[key] ?? []), ...list];
 }
 
 writeFileSync(join(here, 'seed/candidates.json'), JSON.stringify(out.candidates, null, 1) + '\n');

@@ -2,7 +2,7 @@
 import type { GameConfig } from '../config.ts';
 import { fail } from '../errors.ts';
 import {
-  STAT_KEYS, isActive, type AccountRecords, type CharacterState, type ContentBundle, type LearnedSkill, type SkillAcquisition,
+  MOVEMENT_TRAITS, STAT_KEYS, isActive, type MovementTrait, type AccountRecords, type CharacterState, type ContentBundle, type LearnedSkill, type SkillAcquisition,
   type SpeciesDef, type StatKey, type Stats,
 } from '../types.ts';
 import { characterStats, correctCurrent, expToNext, zeroStats } from './stats.ts';
@@ -467,6 +467,15 @@ export function useItem(state: CharacterState, itemId: unknown, ctx: RuleCtx, op
       break;
     case 'respec':
       return respec(state, itemId, ctx);
+    case 'grant_trait': {
+      const trait = def.effect_value.trait as MovementTrait | undefined;
+      const sec = Number(def.effect_value.duration_sec ?? 0);
+      if (!trait || !(MOVEMENT_TRAITS as readonly string[]).includes(trait) || !(sec > 0)) fail('CONFLICT', 'このアイテムは直接使用できません');
+      state.temp_traits = { ...(state.temp_traits ?? {}), [trait]: Math.max(state.temp_traits?.[trait] ?? 0, ctx.nowMs) + sec * 1000 };
+      result.trait = trait;
+      result.until = state.temp_traits[trait];
+      break;
+    }
     default:
       fail('CONFLICT', 'このアイテムは直接使用できません');
   }

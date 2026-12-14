@@ -16,7 +16,7 @@ import { worldClock } from '../rules/conditions.ts';
 import { characterView, movementTraits } from '../rules/views.ts';
 import {
   STAT_KEYS, isActive, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
-  type EventDef, type MovementTrait, type PointDef, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
+  type AccessRequirement, type EventDef, type MovementTrait, type PointDef, type RegionGimmick, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
 } from '../types.ts';
 
 export type TransferDest =
@@ -168,6 +168,9 @@ export class World {
   duels = new Map<string, DuelSession>();
   bossRespawnAt = new Map<string, number>();
   activeEvents = new Set<string>();
+  activeGimmicks = new Set<string>();
+  private gimmickWarned = new Map<string, number>();
+  private lastGimmickAt = 0;
   bossDefeatedThisEntry = false;
   now: number;
   private rng: () => number;
@@ -216,6 +219,7 @@ export class World {
       });
     }
     this.baseTiles = this.map.tiles.slice();
+    for (const g of this.kind === 'field' ? this.region.gimmicks ?? [] : []) if (World.gimmickPhase(g, this.now).active) this.activeGimmicks.add(g.id);
     this.applyEvents(true);
   }
 
@@ -273,7 +277,7 @@ export class World {
   /** Re-read a character after an out-of-band rules mutation (HTTP command forwarded into the room). */
   refreshDerived(p: PlayerEnt) {
     p.stats = this.effectiveStats(p);
-    p.traits = movementTraits(p.st, this.content);
+    p.traits = movementTraits(p.st, this.content, this.now);
     const m = maxHpMp(p.st, { content: this.content, cfg: this.cfg });
     p.st.hp = Math.min(p.st.hp, m.hp);
     p.st.mp = Math.min(p.st.mp, m.mp);
@@ -988,6 +992,8 @@ export class World {
       for (const d of this.region.dungeon_entrances) if (close(d)) {
         const dd = this.content.dungeon.get(d.dungeon_id);
         if (!dd) throw new GameError('NOT_FOUND', 'ダンジョンは公開されていません');
+        const miss = this.unmet(p, d.requires);
+        if (miss) throw new GameError('CONFLICT', miss);
         this.host.send(p.id, { t: 'dungeon_prompt', dungeon_id: dd.dungeon_id, name: dd.name, floor_count: dd.floor_count, highest_floor: p.st.dungeon_progress[dd.dungeon_id]?.highest_floor ?? 0, can_start_from_highest: this.cfg.dungeon.allow_start_from_highest });
         return;
       }
@@ -998,7 +1004,11 @@ export class World {
     } else if (this.dungeon) {
       const f = this.dungeon.floors[this.floor - 1]!;
       for (const c of f.chests) if (close(c)) return this.openChest(p, `dchest:${this.dungeon.dungeon_id}:${this.floor}:${c.id}`, c.items);
-      if (this.stairs && close(this.stairs)) return this.advanceFloor(p);
+      if (this.stairs && close(this.stairs)) {
+        // 資料15 §6: a floor guardian closes the way down until it falls
+        if (f.boss_enemy_id && !this.bossDefeatedThisEntry) throw new GameError('CONFLICT', 'この階層の主を倒すと階段が開きます');
+        return this.advanceFloor(p);
+      }
       if (f.special_exit && this.bossDefeatedThisEntry && close({ id: 'sx', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) + 2 })) return this.leaveDungeon(p, 'special_exit');
     }
     throw new GameError('NOT_FOUND', '近くに調べられるものがありません');
@@ -1032,6 +1042,8 @@ export class World {
     const dd = this.content.dungeon.get(dungeonId);
     if (!ent || !dd) throw new GameError('NOT_FOUND');
     if (Math.hypot(ent.x + 0.5 - p.st.pos.x, ent.y + 0.5 - p.st.pos.y) > 2) throw new GameError('CONFLICT', '入口から離れています');
+    const miss = this.unmet(p, ent.requires);
+    if (miss) throw new GameError('CONFLICT', miss);
     const highest = p.st.dungeon_progress[dungeonId]?.highest_floor ?? 0;
     const maxStart = this.cfg.dungeon.allow_start_from_highest ? Math.max(1, highest) : 1;
     if (!Number.isInteger(floor) || floor < 1 || floor > Math.min(maxStart, dd.floor_count)) throw new GameError('VALIDATION_ERROR', 'その階層からは開始できません');
@@ -1323,10 +1335,77 @@ export class World {
   }
 
   // ------------------------------------------------------------ events (§50, §85)
-  applyEvents(force = false) {
+  /** §6 unlock condition, checked on the server. Returns the hint when not met, null when met. */
+  unmet(p: PlayerEnt, rq: AccessRequirement | undefined): string | null {
+    if (!rq) return null;
+    if (!this.meets(p, rq) && !(rq.alternatives ?? []).some((alt) => this.meets(p, alt))) return rq.hint;
+    return null;
+  }
+
+  private meets(p: PlayerEnt, rq: Omit<AccessRequirement, 'hint' | 'alternatives'>): boolean {
+    if (rq.traits_any?.length && !rq.traits_any.some((t) => p.traits.includes(t))) return false;
+    if (rq.items_any?.length && !rq.items_any.some((i) => (p.st.inventory[i] ?? 0) > 0)) return false;
+    if (rq.claimed_all?.length && !rq.claimed_all.every((k) => p.st.claimed.includes(k))) return false;
+    if (rq.claimed_count && rq.claimed_count.keys.filter((k) => p.st.claimed.includes(k)).length < rq.claimed_count.n) return false;
+    if (rq.periods?.length || rq.weather?.length) {
+      const c = worldClock(this.region.region_id, this.content, this.now, this.cfg);
+      if (rq.periods?.length && !rq.periods.includes(c.period)) return false;
+      if (rq.weather?.length && !(c.weather && rq.weather.includes(c.weather))) return false;
+    }
+    if (rq.gimmick_active && !this.activeGimmicks.has(rq.gimmick_active)) return false;
+    return true;
+  }
+
+  /** phase of a timed terrain change at time t (seconds into its cycle) */
+  static gimmickPhase(g: RegionGimmick, nowMs: number): { active: boolean; toStart: number } {
+    const t = ((nowMs / 1000 + (g.offset_sec ?? 0)) % g.period_sec + g.period_sec) % g.period_sec;
+    return { active: t < g.active_sec, toStart: g.period_sec - t };
+  }
+
+  private updateGimmicks(force = false) {
+    if (this.kind !== 'field') return;
+    const gs = this.region.gimmicks ?? [];
+    if (!gs.length) return;
+    const active = new Set<string>();
+    for (const g of gs) {
+      const ph = World.gimmickPhase(g, this.now);
+      if (ph.active) active.add(g.id);
+      else if (ph.toStart <= g.warn_sec) {
+        const cycle = Math.floor((this.now / 1000 + (g.offset_sec ?? 0)) / g.period_sec);
+        if (this.gimmickWarned.get(g.id) !== cycle) { this.gimmickWarned.set(g.id, cycle); for (const p of this.players.values()) this.host.send(p.id, { t: 'notice', level: 'warn', text: g.warn_text }); }
+      }
+    }
+    const changed = force || active.size !== this.activeGimmicks.size || [...active].some((x) => !this.activeGimmicks.has(x));
+    if (!changed) return;
+    const started = [...active].filter((x) => !this.activeGimmicks.has(x));
+    const ended = [...this.activeGimmicks].filter((x) => !active.has(x));
+    this.activeGimmicks = active;
+    this.applyEvents(force, true);
+    if (force) return;
+    for (const p of this.players.values()) {
+      for (const id of started) this.host.send(p.id, { t: 'notice', level: 'info', text: gs.find((g) => g.id === id)!.start_text });
+      for (const id of ended) this.host.send(p.id, { t: 'notice', level: 'info', text: gs.find((g) => g.id === id)!.end_text });
+    }
+  }
+
+  /** move a player off a tile that just became impassable for them (never trap anyone) */
+  private rescueStuck(p: PlayerEnt) {
+    if (this.walkable(p, p.st.pos.x, p.st.pos.y)) return;
+    const cx = Math.floor(p.st.pos.x), cy = Math.floor(p.st.pos.y);
+    for (let r = 1; r <= 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const x = cx + dx + 0.5, y = cy + dy + 0.5;
+      if (this.walkable(p, x, y)) { p.st.pos = { x, y }; return; }
+    }
+    const e = this.entrances[0]!;
+    p.st.pos = { x: e.x + 0.5, y: e.y + 0.5 };
+  }
+
+  applyEvents(force = false, gimmicksChanged = false) {
     const active = new Set<string>();
     for (const ev of this.content.event.values()) if (this.eventActive(ev)) active.add(ev.event_id);
-    const changed = force || active.size !== this.activeEvents.size || [...active].some((x) => !this.activeEvents.has(x));
+    const eventsChanged = active.size !== this.activeEvents.size || [...active].some((x) => !this.activeEvents.has(x));
+    const changed = force || gimmicksChanged || eventsChanged;
     if (!changed) return;
     const ended = [...this.activeEvents].filter((x) => !active.has(x));
     this.activeEvents = active;
@@ -1338,15 +1417,25 @@ export class World {
         if (mc.region_id !== this.region.region_id || mc.x <= 0 || mc.y <= 0 || mc.x >= this.map.width - 1 || mc.y >= this.map.height - 1) continue;
         tiles[mc.y * this.map.width + mc.x] = TILE[mc.tile];
       }
+      for (const g of this.region.gimmicks ?? []) {
+        const on = this.activeGimmicks.has(g.id) !== !!g.invert;
+        if (!on) continue;
+        const from = TILE[g.from_tile], to = TILE[g.to_tile];
+        for (const r of g.rects) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+          const i = y * this.map.width + x;
+          if (this.baseTiles[i] === from) tiles[i] = to;
+        }
+      }
     }
     const diff: number[] = [];
     for (let i = 0; i < tiles.length; i++) if (tiles[i] !== this.map.tiles[i]) diff.push(i);
     this.map.tiles = tiles;
+    if (diff.length) for (const p of this.players.values()) this.rescueStuck(p);
     if (!force) {
       for (const p of this.players.values()) {
         const visible = diff.filter((i) => ((p.explored[i >> 3] ?? 0) & (1 << (i & 7))) !== 0);
         if (visible.length) this.sendTiles(p, visible);
-        for (const id of active) {
+        if (eventsChanged) for (const id of active) {
           const ann = this.content.event.get(id)?.announcement_policy;
           if (ann && !ended.includes(id)) this.host.send(p.id, { t: 'notice', level: 'info', text: ann.message });
         }
@@ -1378,6 +1467,7 @@ export class World {
       this.thinkEnemy(e, nearAny ? dt : Math.min(1, this.cfg.world.far_ai_interval_ms / 1000));
     }
     for (const d of [...this.drops.values()]) if (d.expiresAt <= now) this.drops.delete(d.id);
+    if (now - this.lastGimmickAt >= 500) { this.lastGimmickAt = now; this.updateGimmicks(); }
     if (now - this.lastSpawnAt >= this.cfg.world.spawn_update_interval_ms) {
       this.lastSpawnAt = now;
       this.applyEvents();
@@ -1391,6 +1481,13 @@ export class World {
 
   private tickPlayer(p: PlayerEnt, dt: number) {
     const st = p.st;
+    if (st.temp_traits) for (const [t, until] of Object.entries(st.temp_traits)) if ((until ?? 0) <= this.now) {
+      delete st.temp_traits[t as MovementTrait];
+      this.refreshDerived(p);
+      this.rescueStuck(p);
+      this.host.markDirty(p.id, true);
+      this.host.send(p.id, { t: 'notice', level: 'info', text: '一時的な移動能力の効果が切れました' });
+    }
     if (st.life_state === 'dead') {
       if (this.now - p.deathAt > this.cfg.recovery.respawn_choice_timeout_sec * 1000) {
         const opts = revivalOptions(st, this.ctx(p));
@@ -1469,6 +1566,12 @@ export class World {
       const ex = this.region.exits.find((e) => Math.floor(x) === e.x && Math.floor(y) === e.y);
       if (!ex || !this.content.region.has(ex.to_region_id)) return;
       if (this.inCombat(p)) { this.host.send(p.id, { t: 'notice', level: 'warn', text: '戦闘中はエリアを移動できません' }); return; }
+      const miss = this.unmet(p, ex.requires);
+      if (miss) {
+        const pe = p as PlayerEnt & { _reqNoticeAt?: number };
+        if (this.now - (pe._reqNoticeAt ?? -1e9) > 3000) { pe._reqNoticeAt = this.now; this.host.send(p.id, { t: 'notice', level: 'warn', text: miss }); }
+        return;
+      }
       this.host.markDirty(p.id, true);
       this.host.transfer(p.id, { kind: 'field', region_id: ex.to_region_id, entrance_id: ex.to_entrance_id });
     } else if (this.floor === 1) this.leaveDungeon(p, 'entrance');

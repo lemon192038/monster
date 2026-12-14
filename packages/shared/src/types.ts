@@ -208,8 +208,8 @@ export interface ItemDef {
   stack_limit: number; // 0 = unlimited
   use_target: 'self' | 'ally' | 'none';
   use_conditions: { in_combat: boolean; in_dungeon_only?: boolean; at_base_only?: boolean };
-  effect_type: 'heal_hp' | 'heal_mp' | 'cleanse' | 'revival' | 'respec' | 'escape_dungeon' | 'recipe' | 'none';
-  effect_value: { amount?: number; percent?: number; revival_profile_id?: string; recipe_id?: string; statuses?: StatusEffectId[] | 'all' };
+  effect_type: 'heal_hp' | 'heal_mp' | 'cleanse' | 'revival' | 'respec' | 'escape_dungeon' | 'recipe' | 'grant_trait' | 'none';
+  effect_value: { amount?: number; percent?: number; revival_profile_id?: string; recipe_id?: string; statuses?: StatusEffectId[] | 'all'; trait?: MovementTrait; duration_sec?: number };
   consumed_on_use: boolean;
   progression_protected: boolean; // protected from dungeon death loss
   event_only: boolean;
@@ -318,15 +318,50 @@ export interface RegionDef {
   landmarks: { x: number; y: number; w: number; h: number; tile: TileName }[];
   spawn_rules: SpawnRule[];
   entrances: PointDef[];
-  exits: (PointDef & { to_region_id: string; to_entrance_id: string })[];
+  exits: (PointDef & { to_region_id: string; to_entrance_id: string; requires?: AccessRequirement })[];
   bases: (PointDef & { radius: number })[];
   boss_points: (PointDef & { enemy_id: string })[];
   treasure_points: (PointDef & { items: { item_id: string; qty: number }[] })[];
   hidden_points: (PointDef & { reveal_radius: number; label: string; items: { item_id: string; qty: number }[] })[];
-  dungeon_entrances: (PointDef & { dungeon_id: string })[];
+  dungeon_entrances: (PointDef & { dungeon_id: string; requires?: AccessRequirement })[];
   terrain_damage: Partial<Record<TileName, number>>; // percent max HP per second
+  /** timed terrain changes (tide, lava waves, time phases …): announced warn_sec before, never block a key point permanently */
+  gimmicks?: RegionGimmick[];
   pvp_allowed: boolean;
   is_start_region: boolean;
+}
+
+/** Natural-discovery unlock condition (資料15 §6 Unlock condition). All listed groups must hold (AND); lists inside a group are ANY. Items are never consumed. */
+export interface AccessRequirement {
+  traits_any?: MovementTrait[];
+  items_any?: string[];
+  /** claimed keys such as "hidden:<region_id>:<point_id>" (a discovered hidden spot) */
+  claimed_all?: string[];
+  claimed_count?: { keys: string[]; n: number };
+  periods?: DayPeriod[];
+  weather?: WeatherId[];
+  gimmick_active?: string;
+  /** other ways in: met when ANY alternative is met (資料15 §7: never one species only) */
+  alternatives?: Omit<AccessRequirement, 'hint' | 'alternatives'>[];
+  /** shown when the requirement is not met (must not name undiscovered content) */
+  hint: string;
+}
+
+export interface RegionGimmick {
+  id: string;
+  label: string;
+  rects: { x: number; y: number; w: number; h: number }[];
+  from_tile: TileName;
+  to_tile: TileName;
+  /** when true the rects switch the other way round: to_tile → from_tile (used for paired phases) */
+  invert?: boolean;
+  period_sec: number;
+  active_sec: number;
+  offset_sec?: number;
+  warn_sec: number;
+  warn_text: string;
+  start_text: string;
+  end_text: string;
 }
 
 export const TILE_NAMES = ['floor', 'wall', 'water', 'deep_water', 'tree', 'lava', 'rock', 'stairs', 'exit'] as const;
@@ -469,6 +504,8 @@ export interface CharacterState {
   claimed: string[]; // treasure / first-clear reward keys (one time)
   visited_regions: string[];
   pvp_enabled: boolean;
+  /** movement traits granted for a time by items (epoch ms until) */
+  temp_traits?: Partial<Record<MovementTrait, number>>;
   version: number; // expected_version target (bumped on every committed change)
   recent_commands: { id: string; result: unknown }[];
 }

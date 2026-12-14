@@ -53,3 +53,4 @@
 | 地形変更スキル | タイル変更・持続・到達性維持 | — | — | 未（資料にこの効果を持つスキルがないため未実装） |
 | コンテンツ量 | 種族・スキル・アイテム・敵・地域 | `content/seed/starter.json`（82 件、review）、`candidates.json`（種族候補、draft） | content:validate | 基盤（資料に数値があるものだけ。残りは draft） |
 | 13, 14（攻撃エフェクト仕様・500一覧） | 500件の台帳取込、5段階アニメーション、レイヤー順、フレーム数・再生時間・優先度、重複抑制、画面外省略、予兆を隠さない、通常攻撃・命中等の自作エフェクト、vfx_id 検証 | `packages/shared/src/fx/catalog.ts`, `catalog.gen.ts`, `scripts/fx/import_catalog.py`, `apps/client/src/game/fx.ts`, `sim/world.ts`（afx） | U（台帳・選択・検証・全500件描画・ドット格子・色数・重複・上限・画面外）, E（攻撃でエフェクト発生） | 済（画像素材ではなく手続き描画） |
+| 15（追加エリア・ダンジョン資料） | 16地域（第1〜5段階）、ダンジョン15種、レア出現条件、地域ボス・階層主、環境ギミック（潮汐・凍結・溶岩・遺跡門・雲橋・光・空間反転・時間位相・形成）、解放条件（移動能力・発見・時間帯・天候・ギミック、代替手段必須）、一時移動能力アイテム | `content/areas-phase1.mjs`, `content/areas-phase2.mjs`, `sim/world.ts`（unmet/updateGimmicks/rescueStuck/階段）, `rules/character.ts`（grant_trait）, `content/validate.ts` | U（regions/areas2：到達性・全フェーズ・解放・救出・階層主）, I, E | 済（数値は暫定、review） |
