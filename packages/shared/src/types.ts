@@ -15,6 +15,7 @@ export const RARITIES = ['N', 'R', 'SR', 'SSR', 'UR', 'LR', 'EX'] as const;
 export type Rarity = (typeof RARITIES)[number];
 export const EXISTENCE_RANKS = ['none', 'Ancient', 'Mythical', 'Divine', 'Creation', 'Transcendent'] as const;
 export type ExistenceRank = (typeof EXISTENCE_RANKS)[number];
+export const EXISTENCE_RANK_LABELS: Record<ExistenceRank, string> = { none: '通常', Ancient: '古代', Mythical: '神話', Divine: '神域', Creation: '創造', Transcendent: '超越' };
 
 // §9 attributes
 export const ELEMENTS = [
@@ -50,6 +51,7 @@ export const STATUS_LABELS: Record<StatusEffectId, string> = {
 // §13
 export const MOVEMENT_TRAITS = ['ground', 'water_walk', 'swim', 'wall_pass', 'obstacle_pass', 'fly', 'burrow'] as const;
 export type MovementTrait = (typeof MOVEMENT_TRAITS)[number];
+export const MOVEMENT_LABELS: Record<MovementTrait, string> = { ground: '地上', water_walk: '水上歩行', swim: '水中', wall_pass: '壁抜け', obstacle_pass: '障害物通過', fly: '飛行', burrow: '潜行' };
 export const DAY_PERIODS = ['morning', 'day', 'evening', 'night'] as const;
 export type DayPeriod = (typeof DAY_PERIODS)[number];
 export const DAY_PERIOD_LABELS: Record<DayPeriod, string> = { morning: '朝', day: '昼', evening: '夕', night: '夜' };

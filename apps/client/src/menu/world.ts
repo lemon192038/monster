@@ -5,7 +5,8 @@ import { G } from '../game/game.ts';
 import { busy, fmtTime, h, mount, toast } from '../ui/dom.ts';
 import { STAT_LABELS } from './character.ts';
 import { drawSpritePreview } from '../game/sprites.ts';
-import { findRoute, type Atlas, type AtlasNode } from '@monster/shared';
+import { findRoute, ELEMENT_LABELS, MOVEMENT_LABELS, EXISTENCE_RANK_LABELS, type Atlas, type AtlasNode } from '@monster/shared';
+const lbl = (m: Record<string, string>, k: string) => m[k] ?? k;
 
 // ---------------- bestiary: discovered species only ----------------
 export async function renderBestiary(el: HTMLElement) {
@@ -21,14 +22,14 @@ export async function renderBestiary(el: HTMLElement) {
     const parts = String(d.asset_set_id ?? 'proc:blob').split(':');
     drawSpritePreview(cv, parts[0] === 'proc' ? parts[1] ?? 'blob' : 'blob', parts[2] ?? '#888');
     mount(detail,
-      h('div', { class: 'row' }, cv, h('div', null, h('h3', { style: 'margin:0' }, d.display_name), h('div', { class: 'muted' }, `${d.category} / ${d.rarity_tier} / 存在数 ${d.existence_rank}`))),
+      h('div', { class: 'row' }, cv, h('div', null, h('h3', { style: 'margin:0' }, d.display_name), h('div', { class: 'muted' }, `${d.category} / ${d.rarity_tier} / 存在格 ${lbl(EXISTENCE_RANK_LABELS, d.existence_rank)}`))),
       h('p', null, d.description),
       h('div', { class: 'kv' },
-        h('span', null, '主属性'), h('span', null, d.primary_attribute),
-        h('span', null, '副属性'), h('span', null, (d.secondary_attributes ?? []).join('、') || 'なし'),
-        h('span', null, '弱点'), h('span', null, (d.weaknesses ?? []).join('、') || 'なし'),
-        h('span', null, '耐性'), h('span', null, Object.entries(d.resistances ?? {}).map(([k, v]) => `${k} ${v}`).join('、') || 'なし'),
-        h('span', null, '移動'), h('span', null, (d.movement_traits ?? []).join('、')),
+        h('span', null, '主属性'), h('span', null, lbl(ELEMENT_LABELS, d.primary_attribute)),
+        h('span', null, '副属性'), h('span', null, (d.secondary_attributes ?? []).map((x: string) => lbl(ELEMENT_LABELS, x)).join('、') || 'なし'),
+        h('span', null, '弱点'), h('span', null, (d.weaknesses ?? []).map((x: string) => lbl(ELEMENT_LABELS, x)).join('、') || 'なし'),
+        h('span', null, '耐性'), h('span', null, Object.entries(d.resistances ?? {}).map(([k, v]) => `${lbl(ELEMENT_LABELS, k)} ${v}`).join('、') || 'なし'),
+        h('span', null, '移動'), h('span', null, (d.movement_traits ?? []).map((x: string) => lbl(MOVEMENT_LABELS, x)).join('、')),
         h('span', null, '体格'), h('span', null, String(d.body_size)),
         h('span', null, '討伐数'), h('span', null, String(d.defeat_count ?? 0))),
       h('h3', { style: 'margin-top:0.8em' }, '基礎能力 / 成長'),
@@ -36,8 +37,20 @@ export async function renderBestiary(el: HTMLElement) {
         h('tbody', null, h('tr', null, h('th', null, '基礎'), STAT_LABELS.map(([k]) => h('td', { class: 'num' }, String(d.base_stats?.[k] ?? '')))),
           h('tr', null, h('th', null, '成長'), STAT_LABELS.map(([k]) => h('td', { class: 'num' }, String(d.growth_profile?.[k] ?? '')))))),
       h('h3', { style: 'margin-top:0.8em' }, 'スキル'), h('p', null, (d.skills ?? []).map((s: any) => s.display_name).join('、') || 'なし'),
-      h('h3', null, 'ドロップ'), h('p', null, (d.drops ?? []).map((x: any) => x.display_name).join('、') || 'なし'),
-      h('h3', null, '生息地'), h('p', null, (d.habitats ?? []).map((x: any) => x.name).join('、') || '不明'),
+      h('h3', null, '出現場所'),
+      (d.encounters ?? []).some((e: any) => e.places.length)
+        ? h('table', { id: 'bestiary-places' }, h('thead', null, h('tr', null, h('th', null, '敵'), h('th', null, '区分'), h('th', { class: 'num' }, 'レベル'), h('th', null, '場所'), h('th', null, '条件'))),
+          h('tbody', null, (d.encounters ?? []).flatMap((e: any) => e.places.map((p: any) => h('tr', null,
+            h('td', null, e.name), h('td', null, e.class), h('td', { class: 'num' }, e.level_min === e.level_max ? `${e.level_min}` : `${e.level_min}〜${e.level_max}`),
+            h('td', null, p.kind === 'dungeon' ? `${p.name}（ダンジョン）` : p.name), h('td', null, p.note))))))
+        : h('p', null, (d.habitats ?? []).map((x: any) => x.name).join('、') || '野生では出現しません'),
+      h('h3', { style: 'margin-top:0.8em' }, 'ドロップ'),
+      (d.drops ?? []).length
+        ? h('table', { id: 'bestiary-drops' }, h('thead', null, h('tr', null, h('th', null, 'アイテム'), h('th', null, '種類'), h('th', { class: 'num' }, '確率'), h('th', { class: 'num' }, '個数'), h('th', null, '落とす敵'))),
+          h('tbody', null, (d.drops ?? []).map((x: any) => h('tr', null,
+            h('td', null, x.display_name), h('td', null, x.note ? `${x.type}（${x.note}）` : x.type), h('td', { class: 'num' }, `${x.chance_percent}%`),
+            h('td', { class: 'num' }, x.min === x.max ? `${x.min}` : `${x.min}〜${x.max}`), h('td', null, x.enemy_name)))))
+        : h('p', null, 'なし'),
       h('h3', null, '進化経路（発見済み）'),
       h('p', null, [...(d.evolves_from_known ?? []).map((e: any) => `${e.from_name} → ${d.display_name}`), ...(d.evolutions_known ?? []).map((e: any) => `${d.display_name} → ${e.to_name}`)].join(' / ') || 'なし'));
   };

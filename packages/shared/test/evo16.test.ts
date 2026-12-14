@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evolve, evolutionCandidates, discoverHiddenEvolutions, expToNext, grantExperience, addItem, itemLabel, UNKNOWN_CORE_NAME, GameError, World, mulberry32, newExplored } from '../src/index.ts';
+import { evolve, evolutionCandidates, discoverHiddenEvolutions, expToNext, grantExperience, addItem, itemLabel, UNKNOWN_CORE_NAME, bestiaryEntry, GameError, World, mulberry32, newExplored } from '../src/index.ts';
 import { bundle, cfg, ctx, makeChar, emptyAccountRecords } from './helpers.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -97,5 +97,31 @@ describe('資料16 secrecy', () => {
     const txt = sent.filter((m) => m.t === 'notice').map((m) => m.text).join(' ');
     expect(txt).toContain(UNKNOWN_CORE_NAME);
     expect(txt).not.toContain('フェニックス');
+  });
+});
+
+describe('bestiary details', () => {
+  const acc = (discovered: string[]) => ({ ...emptyAccountRecords(), discovered_species: discovered });
+  it('shows where an enemy appears and every drop with its rate and amount', () => {
+    const e = bestiaryEntry('sp_e16_001', acc(['sp_e16_001']), content, null)!;
+    expect(e.encounters.length).toBeGreaterThan(0);
+    const places = e.encounters.flatMap((x) => x.places);
+    expect(places.length).toBeGreaterThan(0);
+    for (const p of places) expect(p.name).not.toBe('');
+    const en = content.enemy.get('enemy_e16_001')!;
+    expect(e.drops.length).toBe(en.drops.length);
+    expect(e.drops.map((d) => d.chance_percent).sort()).toEqual(en.drops.map((d) => Math.round(d.chance * 10000) / 100).sort());
+    // cores towards undiscovered species are masked: no id, no species name
+    expect(e.drops.every((d) => d.display_name === UNKNOWN_CORE_NAME && d.item_id === null)).toBe(true);
+    expect(JSON.stringify(e.drops)).not.toContain(content.species.get('sp_hum_001')!.display_name);
+    const known = bestiaryEntry('sp_e16_001', acc(['sp_e16_001', 'sp_hum_001']), content, null)!;
+    expect(known.drops.find((d) => d.item_id === 'item_core_hum_001')!.display_name).toBe(content.item.get('item_core_hum_001')!.display_name);
+  });
+  it('boss and dungeon appearances are named', () => {
+    const boss = [...content.region.values()].find((r) => r.boss_points.length)!;
+    const sp = content.enemy.get(boss.boss_points[0]!.enemy_id)!.species_id;
+    const e = bestiaryEntry(sp, acc([sp]), content, null)!;
+    expect(e.encounters.flatMap((x) => x.places)).toContainEqual({ kind: 'region', name: boss.name, note: 'ボス出現地点' });
+    expect(bestiaryEntry(sp, acc([]), content, null)).toBeNull();
   });
 });

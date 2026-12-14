@@ -1,5 +1,7 @@
 // Account-level records: discoveries, achievements, titles, decorations (§12, §18, §25, §46).
-import type { AccountRecords, AchievementCondition, CharacterState, ContentBundle, SpeciesDef } from '../types.ts';
+import type { AccountRecords, AchievementCondition, CharacterState, ContentBundle, DayPeriod, EnemyClass, SpeciesDef, WeatherId } from '../types.ts';
+import { isActive, DAY_PERIOD_LABELS, WEATHER_LABELS } from '../types.ts';
+import { itemLabel } from './views.ts';
 import { fail } from '../errors.ts';
 
 export function discoverSpecies(account: AccountRecords, speciesId: string, content: ContentBundle): boolean {
@@ -67,8 +69,9 @@ export function bestiaryEntry(speciesId: string, a: AccountRecords, content: Con
   if (!sp) return null;
   return {
     ...speciesPublicDetail(sp, content),
-    habitats: sp.habitat_ids.map((id) => ({ id, name: content.region.get(id)?.name ?? content.dungeon.get(id)?.name ?? '' })).filter((h) => h.name !== ''),
-    drops: dropsForSpecies(sp, content),
+    habitats: habitatsForSpecies(sp, content),
+    encounters: encountersForSpecies(sp, content),
+    drops: dropsForSpecies(sp, content, a.discovered_species),
     evolutions_known: [...content.evolution.values()]
       .filter((e) => e.from_species_id === speciesId && a.discovered_species.includes(e.to_species_id) && a.discovered_evolutions.includes(e.condition_group.discovery_key ?? e.evolution_id))
       .map((e) => ({ evolution_id: e.evolution_id, to_species_id: e.to_species_id, to_name: content.species.get(e.to_species_id)?.display_name ?? '' })),
@@ -101,17 +104,61 @@ export function speciesPublicDetail(sp: SpeciesDef, content: ContentBundle) {
   };
 }
 
-function dropsForSpecies(sp: SpeciesDef, content: ContentBundle) {
-  const out: { item_id: string; display_name: string }[] = [];
-  const seen = new Set<string>();
+export const ENEMY_CLASS_LABEL: Record<EnemyClass, string> = {
+  normal: '通常', strong: '強敵', rare: '希少', region_boss: '地域ボス', wandering_boss: '徘徊ボス', hidden_boss: '隠しボス', dungeon_boss: 'ダンジョンボス',
+  mythic: '神話級', divine: '神域級', creation: '創造級', transcendent: '超越級', world_boss: 'ワールドボス',
+};
+
+const whenLabel = (r: { periods?: DayPeriod[]; weather?: WeatherId[] }) => [
+  r.periods?.length ? `${r.periods.map((x) => DAY_PERIOD_LABELS[x] ?? x).join('・')}のみ` : '',
+  r.weather?.length ? `${r.weather.map((x) => WEATHER_LABELS[x] ?? x).join('・')}のとき` : '',
+].filter(Boolean).join('、');
+
+/** where each enemy of this species appears: regions, dungeon floors, bosses (published content only) */
+function encountersForSpecies(sp: SpeciesDef, content: ContentBundle) {
+  const out: { enemy_id: string; name: string; class: string; level_min: number; level_max: number; places: { kind: 'region' | 'dungeon'; name: string; note: string }[] }[] = [];
   for (const e of content.enemy.values()) {
-    if (e.species_id !== sp.species_id) continue;
+    if (e.species_id !== sp.species_id || !isActive(content, 'enemy', e.enemy_id)) continue;
+    const places: { kind: 'region' | 'dungeon'; name: string; note: string }[] = [];
+    const when = whenLabel;
+    for (const r of content.region.values()) {
+      if (!isActive(content, 'region', r.region_id)) continue;
+      for (const sr of r.spawn_rules) if (sr.enemy_id === e.enemy_id) places.push({ kind: 'region', name: r.name, note: when(sr) || '常時' });
+      if (r.boss_points.some((b) => b.enemy_id === e.enemy_id)) places.push({ kind: 'region', name: r.name, note: 'ボス出現地点' });
+    }
+    for (const d of content.dungeon.values()) {
+      if (!isActive(content, 'dungeon', d.dungeon_id)) continue;
+      const floors = d.floors.filter((f) => f.spawn_rules.some((x) => x.enemy_id === e.enemy_id)).map((f) => f.floor);
+      if (floors.length) places.push({ kind: 'dungeon', name: d.name, note: floors.length > 1 ? `${floors[0]}〜${floors.at(-1)}階` : `${floors[0]}階` });
+      for (const f of d.floors) if (f.boss_enemy_id === e.enemy_id) places.push({ kind: 'dungeon', name: d.name, note: `${f.floor}階のボス` });
+    }
+    out.push({ enemy_id: e.enemy_id, name: e.display_name, class: ENEMY_CLASS_LABEL[e.enemy_class] ?? e.enemy_class, level_min: e.level_range[0], level_max: e.level_range[1], places });
+  }
+  return out;
+}
+
+function habitatsForSpecies(sp: SpeciesDef, content: ContentBundle) {
+  const names = new Map<string, string>();
+  for (const id of sp.habitat_ids) { const n = content.region.get(id)?.name ?? content.dungeon.get(id)?.name; if (n) names.set(id, n); }
+  for (const e of encountersForSpecies(sp, content)) for (const p of e.places) names.set(`${p.kind}:${p.name}`, p.name);
+  return [...new Set(names.values())].map((name) => ({ name }));
+}
+
+const DROP_TYPE_LABEL: Record<string, string> = { guaranteed: '確定', chance: '通常', rare: 'レア', first_kill: '初回撃破', conditional: '条件付き', hidden: '隠し' };
+
+/** every drop with its rate and amount; evolution cores to undiscovered species stay masked */
+function dropsForSpecies(sp: SpeciesDef, content: ContentBundle, discovered: readonly string[]) {
+  const out: { item_id: string | null; display_name: string; enemy_name: string; type: string; chance_percent: number; min: number; max: number; note: string }[] = [];
+  for (const e of content.enemy.values()) {
+    if (e.species_id !== sp.species_id || !isActive(content, 'enemy', e.enemy_id)) continue;
     for (const d of e.drops) {
-      if (d.type === 'hidden' || seen.has(d.item_id)) continue;
-      const it = content.item.get(d.item_id);
-      if (!it) continue;
-      seen.add(d.item_id);
-      out.push({ item_id: d.item_id, display_name: it.display_name });
+      if (d.type === 'hidden' || !content.item.has(d.item_id)) continue;
+      const label = itemLabel(content, d.item_id, discovered);
+      const chance = d.type === 'guaranteed' || d.type === 'first_kill' ? 1 : d.chance ?? 0;
+      out.push({
+        item_id: label.masked ? null : d.item_id, display_name: label.name, enemy_name: e.display_name, type: DROP_TYPE_LABEL[d.type] ?? d.type,
+        chance_percent: Math.round(chance * 10000) / 100, min: d.min ?? 1, max: d.max ?? d.min ?? 1, note: d.condition ? whenLabel(d.condition) : '',
+      });
     }
   }
   return out;
