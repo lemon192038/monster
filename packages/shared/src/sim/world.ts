@@ -47,6 +47,8 @@ export interface WorldOptions {
 
 const DIRS: Record<Dir4, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
 const COMBAT_MS = 5000;
+/** distance at which the client offers the interact button; the server accepts a little more (prediction / latency) */
+export const INTERACT_RADIUS = 1.5;
 
 interface StatusInst { until: number; nextTick: number }
 interface Buff { stat: keyof Stats; percent: number; until: number }
@@ -87,6 +89,8 @@ export interface PlayerEnt {
   deathAt: number;
   selfDirty: boolean;
   lastStatus: string;
+  /** last in-combat flag sent in the character view; a change re-sends it (combat ending must not leave the view stale) */
+  combatFlag: boolean;
   revealed: Set<string>;
   lastSelfSentAt: number;
 }
@@ -225,7 +229,7 @@ export class World {
       stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, faceVec: null, attackHeld: false,
       lastAttackPressAt: -1e9, lastDodgePressAt: -1e9, comboStep: 0, comboResetAt: 0, nextAttackAt: 0, dodgeReadyAt: 0,
       iframesUntil: 0, dashUntil: 0, dashVel: { x: 0, y: 0 }, castUntil: 0, pendingCast: null, buffs: [], statuses: new Map(),
-      lastCombatAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', revealed: new Set(),
+      lastCombatAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', combatFlag: false, revealed: new Set(),
       lastSelfSentAt: 0,
     };
     this.refreshDerived(p);
@@ -956,7 +960,7 @@ export class World {
 
   private interact(p: PlayerEnt) {
     const { x, y } = p.st.pos;
-    const close = (pt: PointDef, r = 1.6) => Math.hypot(pt.x + 0.5 - x, pt.y + 0.5 - y) <= r;
+    const close = (pt: PointDef, r = INTERACT_RADIUS + 0.4) => Math.hypot(pt.x + 0.5 - x, pt.y + 0.5 - y) <= r;
     if (this.kind === 'field') {
       for (const t of this.region.treasure_points) if (close(t)) return this.openChest(p, `chest:${this.region.region_id}:${t.id}`, t.items);
       for (const h of this.region.hidden_points) if (close(h) && p.revealed.has(h.id)) return this.openChest(p, `hidden:${this.region.region_id}:${h.id}`, h.items);
@@ -1338,7 +1342,11 @@ export class World {
   tick(now: number) {
     const dt = Math.min(0.25, Math.max(0, (now - this.now) / 1000));
     this.now = now;
-    for (const p of this.players.values()) this.tickPlayer(p, dt);
+    for (const p of this.players.values()) {
+      this.tickPlayer(p, dt);
+      const ic = this.inCombat(p);
+      if (ic !== p.combatFlag) { p.combatFlag = ic; p.selfDirty = true; }
+    }
     if (now - this.lastStatusTick >= 200) { this.tickStatuses(); this.lastStatusTick = now; }
     for (const e of [...this.enemies.values()]) {
       const nearAny = [...this.players.values()].some((p) => this.near(p, e.x, e.y));

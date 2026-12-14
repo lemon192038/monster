@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { World, newExplored, mulberry32, type ServerMsg, type TransferDest, expToNext, grantExperience, addItem, type CharacterState } from '../src/index.ts';
+import { World, newExplored, mulberry32, type ServerMsg, type TransferDest, expToNext, grantExperience, addItem, type CharacterState, INTERACT_RADIUS } from '../src/index.ts';
 import { bundle, cfg, ctx, emptyAccountRecords } from './helpers.ts';
 import { newCharacter } from '../src/index.ts';
 
@@ -254,5 +254,44 @@ describe('world: snapshot size control', () => {
     expect(n1.x).toBe(12.12);
     expect('dead' in n1 || 'pvp' in n1 || 'party' in n1 || 'statuses' in n1).toBe(false);
     expect(snap.p.find((p) => p.id === 'far_friend')!.party).toBe(true);
+  });
+});
+
+describe('world: combat state', () => {
+  it('the character view stops saying in-combat after the fight ends, without pressing escape', () => {
+    const t = setup();
+    const a = t.add('a');
+    const e = t.spawn('enemy_small_slime', 12.5, 34.5);
+    (e as { hp: number }).hp = 1;
+    a.dir = 'right';
+    t.w.handle('a', { t: 'attack', down: true, seq: 1 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 2 });
+    t.step(300);
+    t.w.flushSelf();
+    const views = () => msgs(t.sent, 'a', 'self') as { character: { in_combat: boolean } }[];
+    expect(views().at(-1)?.character.in_combat).toBe(true);
+    t.step(6000);
+    t.w.flushSelf();
+    expect(t.w.inCombat(a)).toBe(false);
+    expect(views().at(-1)?.character.in_combat).toBe(false);
+  });
+
+  it('the stairs work from anywhere the client offers the button, even if the server position lags a little', () => {
+    const content = bundle();
+    const transfers: TransferDest[] = [];
+    const w = new World({
+      instanceId: 'dungeon:cave_1:1:g', kind: 'dungeon', region: content.region.get('grassland')!, dungeon: content.dungeon.get('cave_1')!, floor: 1, entryNonce: 1,
+      content, cfg, rng: mulberry32(1), now: 0,
+      host: { send() {}, markDirty() {}, markAccountDirty() {}, transfer: (_i, d) => transfers.push(d), audit() {} },
+    });
+    const st = newCharacter({ id: 'a', owner_user_id: 'u_a', name: 'a', color_id: 'color_moss' }, ctx(content));
+    st.dungeon = { dungeon_id: 'cave_1', floor: 1 };
+    const p = w.addPlayer(st, emptyAccountRecords(), newExplored(40, 32), { id: null, members: [] });
+    const s = w.stairs!;
+    const d = INTERACT_RADIUS + 0.3; // button shown at 1.5 from the predicted position, server copy slightly behind
+    p.st.pos = { x: s.x + 0.5 - d / Math.SQRT2, y: s.y + 0.5 - d / Math.SQRT2 };
+    w.handle('a', { t: 'interact' });
+    expect(transfers).toEqual([{ kind: 'dungeon', dungeon_id: 'cave_1', floor: 2 }]);
+    expect(p.st.dungeon_progress.cave_1?.highest_floor).toBe(2);
   });
 });

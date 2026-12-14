@@ -18,7 +18,7 @@ export async function charCmd(method: string, path: string, body: Record<string,
 function baseOnly(action: string): string | null {
   const c = G!.character;
   if (c.life_state !== 'alive') return '死亡中は実行できません';
-  if (c.in_combat || G!.snap?.you.in_combat) return '戦闘中は実行できません';
+  if (G!.snap ? G!.snap.you.in_combat : c.in_combat) return '戦闘中は実行できません';
   if (!c.at_base && !(G!.snap?.you.at_base)) return `${action}は拠点で行えます`;
   return null;
 }
@@ -81,7 +81,7 @@ export async function renderStatus(el: HTMLElement) {
           h('span', null, 'スキルポイント'), h('span', null, String(c.unspent_skill_points)),
           h('span', null, '地域'), h('span', null, c.region_name ?? ''),
           h('span', null, 'PvP'), h('span', null, c.pvp_enabled ? 'ON' : 'OFF'),
-          h('span', null, '状態'), h('span', null, c.life_state === 'dead' ? '死亡中' : c.in_combat ? '戦闘中' : c.at_base ? '拠点' : '探索中')),
+          h('span', null, '状態'), h('span', null, c.life_state === 'dead' ? '死亡中' : (G?.snap ? G.snap.you.in_combat : c.in_combat) ? '戦闘中' : c.at_base ? '拠点' : '探索中')),
         h('div', { class: 'row', style: 'margin-top:1em' }, pvp, save),
         h('p', { class: 'muted' }, 'PvPがOFFのプレイヤーは通常PvPの対象になりません。戦闘中は切り替えられません。')),
       h('div', null,

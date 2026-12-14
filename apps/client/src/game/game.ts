@@ -1,6 +1,7 @@
 // Game screen: world canvas + HUD + input + room/hub connections + background/rotation/reconnect handling.
 import { maybeShowFirstHelp } from '../ui/help.ts';
 import type { MoveDir, HubServerMsg, PoiSnap, ServerMsg } from '@monster/shared';
+import { INTERACT_RADIUS } from '@monster/shared';
 import { api } from '../api.ts';
 import { app } from '../main.ts';
 import { settings, onSettings } from '../settings.ts';
@@ -34,7 +35,7 @@ export let G: GameState | null = null;
 
 function nearestPoi(pois: PoiSnap[], x: number, y: number): PoiSnap | null {
   let best: PoiSnap | null = null;
-  let bd = 1.7;
+  let bd = INTERACT_RADIUS;
   for (const p of pois) {
     if (p.kind === 'boss') continue;
     const d = Math.hypot(p.x + 0.5 - x, p.y + 0.5 - y);

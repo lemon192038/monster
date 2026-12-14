@@ -458,3 +458,27 @@ describe('degraded read-only mode', () => {
     expect((await api('POST', '/api/v1/ws-ticket', p.token, { character_id: p.character.id })).ok).toBe(true);
   }, 45000);
 });
+
+describe('dungeon floors', () => {
+  it('stairs take the character to the next floor and the new room accepts it', async () => {
+    const p = await player('かいだん');
+    await patchState(p.character.id, (s) => {
+      s.dungeon = { dungeon_id: 'cave_1', floor: 1 };
+      s.dungeon_progress = { cave_1: { highest_floor: 1 } };
+      s.pos = { x: 36.5, y: 27.5 };
+    });
+    const ws = await connectRoom(p.token, p.character.id);
+    await ws.wait((m) => m.t === 's');
+    ws.send({ t: 'interact' });
+    const tr = await ws.wait((m) => m.t === 'transfer' || (m.t === 'notice' && m.level !== 'info') || m.t === 'error');
+    expect(tr.t).toBe('transfer');
+    await sleep(500);
+    const ws2 = await connectRoom(p.token, p.character.id);
+    const welcome = await ws2.wait((m) => m.t === 'welcome');
+    expect(JSON.stringify(welcome)).toContain('cave_1');
+    await ws2.wait((m) => m.t === 's');
+    const c = await current(p.token, p.character.id);
+    expect(c.dungeon_progress?.cave_1?.highest_floor ?? (await service<any[]>(`characters?character_id=eq.${p.character.id}&select=state`))[0].state.dungeon_progress.cave_1.highest_floor).toBe(2);
+    ws2.close();
+  });
+});
