@@ -1,5 +1,6 @@
 // Character endpoints (§120). Owner-checked; commands are server-confirmed with command_id + expected_version.
 import {
+  itemLabel,
   characterView, evolutionCandidates, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
   validateCommandId, isActive, type CharacterState, type RuleCtx,
 } from '@monster/shared';
@@ -65,11 +66,12 @@ function skillView(game: Game, id: string) {
   };
 }
 
-function itemView(game: Game, id: string, qty: number) {
+function itemView(game: Game, id: string, qty: number, discovered: readonly string[]) {
   const it = game.content.item.get(id);
   if (!it) return { item_id: id, display_name: '提供終了アイテム', quantity: qty, usable: false, category: 'unknown' };
+  const label = itemLabel(game.content, id, discovered);
   return {
-    item_id: id, display_name: it.display_name, description: it.description, category: it.category, rarity: it.rarity, quantity: qty,
+    item_id: id, display_name: label.name, description: label.description, category: it.category, rarity: it.rarity, quantity: qty,
     use_target: it.use_target, use_conditions: it.use_conditions, effect_type: it.effect_type, progression_protected: it.progression_protected,
     usable: isActive(game.content, 'item', id) && it.effect_type !== 'none', asset_id: it.asset_id,
   };
@@ -185,10 +187,11 @@ export function registerCharacterRoutes(r: Router) {
 
   r.add('GET', '/api/v1/characters/:id/inventory', async (c) => {
     const { row, game } = await owned(c);
+    const acct = await c.account();
     const cat = c.url.searchParams.get('category');
     const qtext = (c.url.searchParams.get('q') ?? '').slice(0, 40);
     const items = Object.entries(row.state.inventory)
-      .map(([id, n]) => itemView(game, id, n))
+      .map(([id, n]) => itemView(game, id, n, acct.records.discovered_species))
       .filter((x) => (!cat || x.category === cat) && (!qtext || x.display_name.includes(qtext)));
     return { items };
   });

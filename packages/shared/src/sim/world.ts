@@ -13,7 +13,7 @@ import {
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
 import { worldClock } from '../rules/conditions.ts';
-import { characterView, movementTraits } from '../rules/views.ts';
+import { characterView, itemLabel, movementTraits } from '../rules/views.ts';
 import {
   STAT_KEYS, isActive, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
   type AccessRequirement, type EventDef, type MovementTrait, type PointDef, type RegionGimmick, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
@@ -1027,7 +1027,7 @@ export class World {
     const got: string[] = [];
     for (const it of items) {
       const n = addItem(p.st, it.item_id, it.qty, this.ctx(p));
-      if (n > 0) got.push(`${this.content.item.get(it.item_id)?.display_name ?? it.item_id} ×${n}`);
+      if (n > 0) got.push(`${itemLabel(this.content, it.item_id, p.account.discovered_species).name} ×${n}`);
     }
     p.selfDirty = true;
     this.host.markDirty(p.id, true);
@@ -1110,9 +1110,10 @@ export class World {
       const x = 2 + Math.floor(this.rng() * (this.map.width - 4));
       const y = 2 + Math.floor(this.rng() * (this.map.height - 4));
       if (!passable(this.map.tiles[y * this.map.width + x]!, traits)) continue;
-      // keep spawns away from entrances/bases
+      // keep spawns away from entrances/bases: in the field beyond an enemy's usual sight, so arriving never starts a fight
       const pts = [...this.entrances, ...(this.kind === 'field' ? this.region.bases : [])];
-      if (pts.some((pt) => Math.hypot(pt.x - x, pt.y - y) < 6)) continue;
+      const clear = this.kind === 'field' ? 10 : 6;
+      if (pts.some((pt) => Math.hypot(pt.x - x, pt.y - y) < clear)) continue;
       return { x: x + 0.5, y: y + 0.5 };
     }
     return null;
@@ -1537,7 +1538,7 @@ export class World {
       this.drops.delete(d.id);
       p.selfDirty = true;
       this.host.markDirty(p.id, true);
-      this.host.send(p.id, { t: 'notice', level: 'info', text: `${this.content.item.get(d.item_id)?.display_name ?? d.item_id} ×${n} を入手` });
+      this.host.send(p.id, { t: 'notice', level: 'info', text: `${itemLabel(this.content, d.item_id, p.account.discovered_species).name} ×${n} を入手` });
     }
     // terrain damage
     const tile = this.map.tiles[Math.floor(st.pos.y) * this.map.width + Math.floor(st.pos.x)]!;
@@ -1738,7 +1739,7 @@ export class World {
       });
       if (e.windup) tgs.push({ id: e.windup.tgId, src: e.id, shape: e.windup.attack.shape, x: e.windup.ox, y: e.windup.oy, fx: e.windup.fx, fy: e.windup.fy, start: e.windup.hitAt - e.windup.attack.windup_ms, hit_at: e.windup.hitAt, dodgeable: e.windup.attack.dodgeable });
     }
-    const drops = [...this.drops.values()].filter((d) => Math.hypot(d.x - x, d.y - y) <= r).map((d) => ({ id: d.id, x: d.x, y: d.y, item_id: d.item_id, name: this.content.item.get(d.item_id)?.display_name ?? '', qty: d.qty }));
+    const drops = [...this.drops.values()].filter((d) => Math.hypot(d.x - x, d.y - y) <= r).map((d) => ({ id: d.id, x: d.x, y: d.y, item_id: d.item_id, name: itemLabel(this.content, d.item_id, p.account.discovered_species).name, qty: d.qty }));
     return { t: 's', now: this.now, you, p: players, e: enemies, dr: drops, tg: tgs };
   }
 

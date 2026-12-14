@@ -3,6 +3,7 @@
 // starter.json: a minimal provisional set needed to run the game, status "review" (requires admin approval to publish).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PHASE1_RECORDS, PHASE1_REGIONS, PHASE1_EXISTING_LINKS } from './areas-phase1.mjs';
+import { EVO16_RECORDS, EVO16_SPAWNS } from './evolution-360.mjs';
 import { PHASE2_RECORDS, PHASE2_REGIONS, PHASE2_EXISTING, PHASE2_DUNGEONS, PHASE2_ITEMS } from './areas-phase2.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -280,6 +281,14 @@ for (const [rid, add] of Object.entries(PHASE2_EXISTING)) {
   const reg = out.starter.find((x) => x.kind === 'region' && x.id === rid);
   if (!reg) throw new Error(`unknown region ${rid}`);
   for (const [key, list] of Object.entries(add)) reg.data[key] = [...(reg.data[key] ?? []), ...list];
+}
+
+// --- 資料16: 360 species from the starting species, evolution cores and the enemies that drop them (review) ---
+out.starter.push(...EVO16_RECORDS);
+for (const [rid, rules] of Object.entries(EVO16_SPAWNS)) {
+  const reg = out.starter.find((x) => x.kind === 'region' && x.id === rid);
+  if (!reg) throw new Error(`unknown region ${rid}`);
+  reg.data.spawn_rules.push(...rules);
 }
 
 writeFileSync(join(here, 'seed/candidates.json'), JSON.stringify(out.candidates, null, 1) + '\n');

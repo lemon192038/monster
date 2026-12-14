@@ -47,7 +47,7 @@ describe('regions: generated maps', () => {
   it('phase 1 areas exist with five common enemies, two rares and a boss each', () => {
     for (const id of ['region_wetland', 'region_desert', 'region_coast', 'region_cliff', 'region_cavern']) {
       const r = content.region.get(id)!;
-      const classes = r.spawn_rules.map((s) => content.enemy.get(s.enemy_id)!.enemy_class);
+      const classes = r.spawn_rules.filter((s) => !s.enemy_id.startsWith('enemy_e16_')).map((s) => content.enemy.get(s.enemy_id)!.enemy_class); // 資料16 core droppers are counted separately
       expect(classes.filter((c) => c === 'normal')).toHaveLength(5);
       expect(classes.filter((c) => c === 'rare')).toHaveLength(2);
       expect(r.boss_points.map((b) => content.enemy.get(b.enemy_id)!.enemy_class)).toEqual(['region_boss']);
@@ -61,7 +61,7 @@ describe('regions: phases 2-5 and dungeons (docs/spec/15)', () => {
     for (const id of ids) {
       const r = content.region.get(id);
       expect(r, id).toBeDefined();
-      const classes = r!.spawn_rules.map((s) => content.enemy.get(s.enemy_id)!.enemy_class);
+      const classes = r!.spawn_rules.filter((s) => !s.enemy_id.startsWith('enemy_e16_')).map((s) => content.enemy.get(s.enemy_id)!.enemy_class);
       expect(classes.filter((c) => c === 'normal'), id).toHaveLength(5);
       expect(classes.filter((c) => c === 'rare'), id).toHaveLength(2);
       expect(r!.boss_points.length, id).toBe(1);

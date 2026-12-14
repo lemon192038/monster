@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { evolve, evolutionCandidates, discoverHiddenEvolutions, expToNext, grantExperience, addItem, itemLabel, UNKNOWN_CORE_NAME, GameError, World, mulberry32, newExplored } from '../src/index.ts';
+import { bundle, cfg, ctx, makeChar, emptyAccountRecords } from './helpers.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root } from './helpers.ts';
+
+// 資料16: 360 species from the starting species, one core each, consumed on success; drop rates per route stage.
+const content = bundle();
+const SRC = JSON.parse(readFileSync(join(root, 'docs/spec/16_進化アイテム_ドロップデータ.json'), 'utf8'));
+const code = (fn: () => unknown) => { try { fn(); } catch (e) { return (e as GameError).code; } return 'OK'; };
+const levelTo = (s: ReturnType<typeof makeChar>, lv: number) => {
+  let total = 0;
+  for (let l = s.level; l < lv; l++) total += expToNext(l, cfg);
+  grantExperience(s, total, ctx(content));
+};
+const sid = (id: string) => `sp_${id.toLowerCase().replace('-', '_')}`;
+const core = (id: string) => `item_core_${id.toLowerCase().replace('-', '_')}`;
+
+describe('資料16 data', () => {
+  it('360 species, 360 cores, 360 evolutions; 36 branch from the starting species; every species is reachable', () => {
+    const evo = [...content.evolution.values()].filter((e) => e.evolution_id.startsWith('evo16_'));
+    expect(evo).toHaveLength(360);
+    expect(evo.filter((e) => e.from_species_id === 'primordial_life')).toHaveLength(36);
+    for (const s of SRC.species) {
+      expect(content.species.get(sid(s.id))?.display_name).toBe(s.name);
+      expect(content.item.get(core(s.id))?.evolution_target_species_id).toBe(sid(s.id));
+    }
+    const reach = new Set(['primordial_life']);
+    for (let k = 0; k < 6; k++) for (const e of evo) if (reach.has(e.from_species_id)) reach.add(e.to_species_id);
+    expect(SRC.species.every((s: { id: string }) => reach.has(sid(s.id)))).toBe(true);
+  });
+  it('each core drops from the named enemy at the rate of its stage (資料16 §2)', () => {
+    const rate: Record<string, number[]> = { 通常進化: [12, 9, 6, 4, 3], 特殊進化: [4, 2.5, 1.5, 0.8, 0.35] };
+    const byName = new Map([...content.enemy.values()].map((e) => [e.display_name, e]));
+    for (const it of SRC.evolution_item_system.items) {
+      const e = byName.get(it.drop_enemy)!;
+      expect(e, it.drop_enemy).toBeDefined();
+      const d = e.drops.find((x) => x.item_id === core(it.species_id))!;
+      expect(d.chance).toBeCloseTo(rate[it.candidate_type]![it.stage - 1]! / 100, 6);
+      // and the enemy actually spawns in the named region
+      const regionName = it.drop_region.split('・')[0];
+      const reg = [...content.region.values()].find((r) => r.name === regionName)!;
+      expect(reg.spawn_rules.some((r) => r.enemy_id === e.enemy_id), `${it.drop_enemy} in ${regionName}`).toBe(true);
+    }
+  });
+});
+
+describe('資料16 evolution', () => {
+  it('a branch shows only with its core at Lv.50; the core is consumed on success and only then', () => {
+    const s = makeChar(content);
+    const acc = emptyAccountRecords();
+    levelTo(s, 50);
+    const target = sid('HUM-001');
+    expect(evolutionCandidates(s, acc, ctx(content)).map((c) => c.to.species_id)).not.toContain(target);
+    addItem(s, core('HUM-001'), 2, ctx(content));
+    expect(evolutionCandidates(s, acc, ctx(content)).map((c) => c.to.species_id)).toContain(target);
+    expect(code(() => evolve(s, acc, sid('HUM-002'), ctx(content)))).toBe('EVOLUTION_REQUIREMENT_NOT_MET');
+    expect(s.inventory[core('HUM-001')]).toBe(2);
+    evolve(s, acc, target, ctx(content));
+    expect(s.species_id).toBe(target);
+    expect(s.inventory[core('HUM-001')]).toBe(1);
+  });
+  it('stage 2 also needs the region visited; special routes stay hidden until all their conditions are met', () => {
+    const s = makeChar(content);
+    const acc = emptyAccountRecords();
+    s.species_id = sid('HUM-001');
+    levelTo(s, 50);
+    addItem(s, core('HUM-002'), 1, ctx(content));
+    expect(evolutionCandidates(s, acc, ctx(content))).toHaveLength(0);
+    s.visited_regions = [...s.visited_regions, 'region_cavern'];
+    expect(evolutionCandidates(s, acc, ctx(content)).map((c) => c.to.species_id)).toEqual([sid('HUM-002')]);
+    // special stage 1 from the normal stage-3 species
+    const sp = SRC.species.find((x: { candidate_type: string; evolution: { stage: number } }) => x.candidate_type !== 'normal' && x.evolution.stage === 1);
+    s.species_id = sid(sp.evolution.predecessor_id);
+    expect(evolutionCandidates(s, acc, ctx(content)).map((c) => c.to.species_id)).not.toContain(sid(sp.id));
+    addItem(s, core(sp.id), 1, ctx(content));
+    expect(discoverHiddenEvolutions(s, acc, ctx(content))).toContain(`evo16_${sp.id}`);
+    expect(evolutionCandidates(s, acc, ctx(content)).map((c) => c.to.species_id)).toContain(sid(sp.id));
+  });
+});
+
+describe('資料16 secrecy', () => {
+  it('a core shows no name until its species is discovered, in the inventory label and in drop notices', () => {
+    const id = core('DRG-021');
+    expect(itemLabel(content, id, []).name).toBe(UNKNOWN_CORE_NAME);
+    expect(itemLabel(content, id, []).description).not.toContain('フェニックス');
+    expect(itemLabel(content, id, [sid('DRG-021')]).name).toBe('フェニックスの進化核');
+    const region = { ...content.region.get('grassland')!, spawn_rules: [], boss_points: [] };
+    const sent: { t: string; text?: string }[] = [];
+    const w = new World({ instanceId: 'f', kind: 'field', region, content, cfg, rng: mulberry32(1), now: 0, host: { send: (_i, m) => sent.push(m as never), markDirty() {}, markAccountDirty() {}, transfer() {}, audit() {} } });
+    const st = makeChar(content);
+    st.pos = { x: 11.5, y: 34.5 };
+    w.addPlayer(st, emptyAccountRecords(), newExplored(region.width, region.height), { id: null, members: [] });
+    w.drops.set('d', { id: 'd', item_id: id, qty: 1, x: 11.5, y: 34.5, expiresAt: 1e12, claimedBy: null });
+    w.tick(50);
+    const txt = sent.filter((m) => m.t === 'notice').map((m) => m.text).join(' ');
+    expect(txt).toContain(UNKNOWN_CORE_NAME);
+    expect(txt).not.toContain('フェニックス');
+  });
+});

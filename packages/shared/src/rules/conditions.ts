@@ -31,6 +31,7 @@ export function evaluateGroup(g: ConditionGroup, ctx: ConditionContext): boolean
   if (g.minimum_level !== undefined && s.level < g.minimum_level) return false;
   for (const it of g.required_items ?? []) if ((s.inventory[it.item_id] ?? 0) < it.qty) return false;
   if (g.allowed_region_ids?.length && !g.allowed_region_ids.includes(s.region_id)) return false;
+  if (g.visited_region_ids?.length && !g.visited_region_ids.every((r) => (s.visited_regions ?? []).includes(r))) return false;
   if (g.time_windows?.length && !g.time_windows.includes(ctx.period)) return false;
   if (g.weather_ids?.length && (!ctx.weather || !g.weather_ids.includes(ctx.weather))) return false;
   for (const d of g.defeat_records ?? []) if ((s.records.defeats[d.target_id] ?? 0) < d.count) return false;
@@ -41,6 +42,7 @@ export function evaluateGroup(g: ConditionGroup, ctx: ConditionContext): boolean
     if (c.type === 'min_duel_wins' && s.records.duel_wins < c.value) return false;
     if (c.type === 'min_boss_defeats' && s.records.boss_defeats < c.value) return false;
     if (c.type === 'min_parries' && s.records.parries < c.value) return false;
+    if (c.type === 'min_skill_uses' && Object.values(s.records.skill_uses).reduce((x, y) => x + y, 0) < c.value) return false;
   }
   if (g.custom_predicate_id) {
     const p = CUSTOM_PREDICATES[g.custom_predicate_id];

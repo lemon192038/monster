@@ -116,12 +116,14 @@ export interface ConditionGroup {
   required_items?: { item_id: string; qty: number }[];
   minimum_level?: number;
   allowed_region_ids?: string[];
+  /** regions the character has reached at least once (資料16: 対応環境への到達記録) */
+  visited_region_ids?: string[];
   time_windows?: DayPeriod[];
   weather_ids?: WeatherId[];
   defeat_records?: { target_id: string; count: number }[];
   skill_usage_records?: { skill_id: string; count: number }[];
   attribute_constraints?: { stat: StatKey; op: CompareOp; value: number }[];
-  combat_constraints?: { type: 'max_deaths_this_form' | 'min_duel_wins' | 'min_boss_defeats' | 'min_parries'; value: number }[];
+  combat_constraints?: { type: 'max_deaths_this_form' | 'min_duel_wins' | 'min_boss_defeats' | 'min_parries' | 'min_skill_uses'; value: number }[];
   custom_predicate_id?: string | null;
 }
 
@@ -214,6 +216,8 @@ export interface ItemDef {
   progression_protected: boolean; // protected from dungeon death loss
   event_only: boolean;
   asset_id: string | null;
+  /** evolution cores (資料16): the species this core evolves into; name and description stay hidden until that species is discovered */
+  evolution_target_species_id?: string | null;
 }
 
 // recovery.json revival_restore_profiles (§173.3). Each item names a profile.

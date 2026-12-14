@@ -326,6 +326,7 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
     const walk = (x: Obj, path: string) => {
       for (const it of (x.required_items as Obj[]) ?? []) ref('evolution', id, `${path}.required_items`, 'item', it.item_id);
       for (const r of (x.allowed_region_ids as string[]) ?? []) ref('evolution', id, `${path}.allowed_region_ids`, 'region', r);
+      for (const r of (x.visited_region_ids as string[]) ?? []) ref('evolution', id, `${path}.visited_region_ids`, 'region', r);
       for (const s of (x.skill_usage_records as Obj[]) ?? []) ref('evolution', id, `${path}.skill_usage_records`, 'skill', s.skill_id);
       for (const dr of (x.defeat_records as Obj[]) ?? []) {
         if (!has('enemy', dr.target_id) && !has('species', dr.target_id)) errors.push({ kind: 'evolution', id, path: `${path}.defeat_records`, message: `討伐対象が見つかりません: ${String(dr.target_id)}` });
@@ -382,6 +383,7 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
     const ev = (d.effect_value ?? {}) as Obj;
     if (d.effect_type === 'revival') ref('item', id, 'effect_value.revival_profile_id', 'revival_profile', ev.revival_profile_id);
     if (d.effect_type === 'recipe') ref('item', id, 'effect_value.recipe_id', 'recipe', ev.recipe_id);
+    if (d.evolution_target_species_id) ref('item', id, 'evolution_target_species_id', 'species', d.evolution_target_species_id);
     asset('item', id, 'asset_id', d.asset_id);
   }
   for (const [id, d] of byKind.get('enemy')!) {
