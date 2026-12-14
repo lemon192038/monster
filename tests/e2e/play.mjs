@@ -165,6 +165,20 @@ try {
     await page.locator('.modal').getByRole('button', { name: '閉じる' }).tap();
     await page.getByRole('button', { name: '閉じる' }).tap();
   });
+  await step('double tap does not zoom the page', async () => {
+    const hud = page.locator('.hud-top');
+    const box = await hud.boundingBox();
+    for (let i = 0; i < 2; i++) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(() => ({ scale: window.visualViewport?.scale ?? 1, ta: window.getComputedStyle(document.querySelector('.hud-top')).touchAction, meta: document.querySelector('meta[name=viewport]').content }));
+    if (r.scale !== 1) throw new Error(`page zoomed to ${r.scale}`);
+    if (!/pan-x pan-y|manipulation|none/.test(r.ta)) throw new Error(`touch-action allows double-tap zoom: ${r.ta}`);
+    if (!r.meta.includes('maximum-scale=1')) throw new Error('viewport allows zoom');
+    // a quick second tap on a button still works as a tap
+    await page.getByRole('button', { name: 'メニュー' }).tap();
+    await page.locator('#menu-tabs').waitFor();
+    await page.getByRole('button', { name: '閉じる' }).tap();
+  });
   await step('rotation to portrait keeps controls usable', async () => {
     await page.setViewportSize({ width: 834, height: 1194 });
     await page.waitForTimeout(500);

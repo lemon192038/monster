@@ -110,3 +110,6 @@
 - 発見済み種族の詳細に「出現場所」（敵名・区分・レベル・地域/ダンジョン階・時間帯/天候条件）と「ドロップ」（アイテム・種類・確率%・個数・落とす敵）を追加。rules/account.ts bestiaryEntry。
 - 行き先の種族が未発見の進化核は「未知の進化核」のまま（item_id も返さない）。隠しドロップは出さない。
 - 属性・移動・存在格を日本語表示（MOVEMENT_LABELS / EXISTENCE_RANK_LABELS）。
+
+## ダブルタップ拡大の防止（2026-12-14）
+- 全要素 touch-action: pan-x pan-y、viewport に maximum-scale=1、iOS Safari 向けに350ms以内の2回目の touchend を preventDefault（ボタン等は click を再発火、入力欄は除外）。E2E「double tap does not zoom the page」。

@@ -71,4 +71,18 @@ export async function start() {
 }
 
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // iOS pinch zoom
+// iOS Safari ignores user-scalable=no for double-tap zoom: swallow the second tap of a quick pair
+// (text fields keep their native behaviour so the caret and selection still work)
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = e.timeStamp;
+  const t = e.target as HTMLElement | null;
+  const editable = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if (!editable && now - lastTouchEnd < 350) {
+    e.preventDefault();
+    if (t && t.closest('button, a, [role="button"], li.click, canvas')) t.click?.(); // the swallowed tap still counts as a tap
+  }
+  lastTouchEnd = now;
+}, { passive: false });
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 void start();
