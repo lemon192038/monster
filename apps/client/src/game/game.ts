@@ -57,6 +57,11 @@ export async function startGame(characterId: string) {
   const hudStatus = h('div', { class: 'hud-status' }, h('div', { class: 'row' }, lvl, h('span', { class: 'right' }, hpText)),
     h('div', { class: 'bar' }, hp), h('div', { class: 'bar' }, mp), h('div', { class: 'bar', style: 'height:5px' }, ex), statusLine);
   const areaName = h('div', { class: 'hud-top' }, '');
+  // boss HP bar: shown only while a boss is hostile to this player (server sends its id in the snapshot)
+  const bossName = h('span');
+  const bossPct = h('span', { class: 'right muted' });
+  const bossHp = h('i', { style: 'background:var(--hp);width:0' });
+  const bossBar = h('div', { class: 'boss-bar', role: 'status', 'aria-label': 'ボスHP', style: 'display:none' }, h('div', { class: 'row' }, bossName, bossPct), h('div', { class: 'bar' }, bossHp));
   const connBadge = h('span', { class: 'warnc' });
   const menuBtn = h('button', { class: 'small', on: { click: () => { audio.ui(); openMenu(); } } }, 'メニュー');
   const chatBtn = h('button', { class: 'small', on: { click: () => chat.toggle() } }, 'チャット');
@@ -75,7 +80,7 @@ export async function startGame(characterId: string) {
   const surrenderBtn = h('button', { class: 'danger', style: 'display:none' }, '降参');
   const ctxBtns = h('div', { class: 'ctx-btns' }, interactBtn, restBtn, escapeBtn, leaveBtn, surrenderBtn);
   const chat = new ChatBox();
-  const hud = h('div', { class: 'hud' }, hudStatus, areaName, h('div', { class: 'hud-menu' }, connBadge, chatBtn, menuBtn), minimap, stickZone, actions, ctxBtns, chat.el);
+  const hud = h('div', { class: 'hud' }, hudStatus, areaName, bossBar, h('div', { class: 'hud-menu' }, connBadge, chatBtn, menuBtn), minimap, stickZone, actions, ctxBtns, chat.el);
   // shown until the first world snapshot arrives (connection, room transfer, reconnect)
   const loadingMsg = h('p', null, 'ワールドに接続しています');
   const loadingSub = h('p', { class: 'muted' }, '');
@@ -310,6 +315,15 @@ export async function startGame(characterId: string) {
       ex.style.width = `${c.level >= app.boot!.rules.max_level ? 100 : (c.experience / Math.max(1, c.exp_to_next)) * 100}%`;
     }
     statusLine.textContent = [you.in_combat ? '戦闘中' : '', you.at_base ? '拠点' : '', you.statuses.length ? you.statuses.join(' ') : '', state.duel ? `決闘中: ${state.duel.opponent_name}` : '', c?.pvp_enabled ? 'PvP ON' : ''].filter(Boolean).join(' / ');
+    const boss = you.boss ? st.e.find((e) => e.id === you.boss) : undefined;
+    bossBar.style.display = boss && !you.dead ? '' : 'none';
+    document.body.classList.toggle('boss-on', !!boss && !you.dead);
+    if (boss) {
+      bossName.textContent = `${boss.name ?? '未確認のボス'}  Lv.${boss.level}`;
+      const pct = Math.max(0, Math.min(100, boss.hp_pct * 100));
+      bossPct.textContent = `${Math.ceil(pct)}%`;
+      bossHp.style.width = `${pct}%`;
+    }
     const now = st.now;
     skillBtns.forEach((b, i) => {
       const id = c?.equipped?.[i] as string | null | undefined;
@@ -364,6 +378,7 @@ export async function startGame(characterId: string) {
     audio.stopBgm(); audio.ambient(null);
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVis);
+    document.body.classList.remove('boss-on');
     G = null;
     const { start } = await import('../main.ts');
     await start(); // reloads boot: maintenance / read-only notices are shown there

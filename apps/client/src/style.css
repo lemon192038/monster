@@ -65,8 +65,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .swatch.on { border-color: var(--text); }
 .bar { height: 8px; background: #0e1013; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
 .bar > i { display: block; height: 100%; }
+.boss-bar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(48px + var(--safe-t)); width: min(44vw, 520px); background: rgba(20, 22, 26, 0.82); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px 6px; font-size: 0.85em; }
+.boss-bar .row { margin-bottom: 3px; }
+.boss-bar .bar { height: 10px; }
 .toast-wrap { position: absolute; left: 50%; top: calc(8px + var(--safe-t)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 50; pointer-events: none; }
 .toast { background: var(--panel); border: 1px solid var(--line); padding: 0.5em 1em; border-radius: 6px; max-width: 80vw; }
+body.boss-on .toast-wrap { top: calc(104px + var(--safe-t)); }
 .toast.warn { border-color: var(--warn); }
 .toast.error { border-color: var(--bad); }
 .modal-back { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px; }

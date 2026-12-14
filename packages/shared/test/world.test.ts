@@ -258,22 +258,58 @@ describe('world: snapshot size control', () => {
 });
 
 describe('world: combat state', () => {
-  it('the character view stops saying in-combat after the fight ends, without pressing escape', () => {
+  it('approaching a monster makes it hostile (in combat); moving out of its pursuit range ends combat', () => {
     const t = setup();
     const a = t.add('a');
-    const e = t.spawn('enemy_small_slime', 12.5, 34.5);
-    (e as { hp: number }).hp = 1;
-    a.dir = 'right';
-    t.w.handle('a', { t: 'attack', down: true, seq: 1 });
-    t.w.handle('a', { t: 'attack', down: false, seq: 2 });
+    t.spawn('enemy_small_slime', 14.5, 34.5); // sight 5, pursuit 12
+    expect(t.w.inCombat(a)).toBe(false);
+    t.step(200);
+    expect(t.w.inCombat(a)).toBe(true);
+    a.st.pos = { x: a.st.pos.x - 20, y: a.st.pos.y };
+    t.step(200);
+    expect(t.w.inCombat(a)).toBe(false);
+  });
+
+  it('defeating the last hostile enemy ends combat at once; another hostile enemy keeps it, and the view is re-sent', () => {
+    const t = setup();
+    const a = t.add('a');
+    const e1 = t.spawn('enemy_small_slime', 12.5, 34.5);
     t.step(300);
     t.w.flushSelf();
     const views = () => msgs(t.sent, 'a', 'self') as { character: { in_combat: boolean } }[];
     expect(views().at(-1)?.character.in_combat).toBe(true);
-    t.step(6000);
+    (e1 as { hp: number }).hp = 1;
+    a.dir = 'right';
+    t.w.handle('a', { t: 'attack', down: true, seq: 1 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 2 });
+    expect(t.w.enemies.has(e1.id)).toBe(false);
+    expect(t.w.inCombat(a)).toBe(false); // no waiting period
+    t.step(300);
     t.w.flushSelf();
-    expect(t.w.inCombat(a)).toBe(false);
     expect(views().at(-1)?.character.in_combat).toBe(false);
+
+    const e2 = t.spawn('enemy_small_slime', 12.5, 34.5);
+    t.spawn('enemy_small_slime', 11.5, 36.5);
+    t.step(200);
+    (e2 as { hp: number }).hp = 1;
+    t.w.handle('a', { t: 'attack', down: true, seq: 3 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 4 });
+    expect(t.w.enemies.has(e2.id)).toBe(false);
+    expect(t.w.inCombat(a)).toBe(true);
+  });
+
+  it('a hostile boss is sent for the HP bar; ordinary enemies are not', () => {
+    const t = setup();
+    const a = t.add('a');
+    t.spawn('enemy_small_slime', 13.5, 34.5);
+    t.step(200);
+    expect((t.w.snapshotFor(a) as { you: { boss?: string } }).you.boss).toBeUndefined();
+    const b = t.spawn('enemy_crown_slime', 11.5, 37.5);
+    t.step(200);
+    expect((t.w.snapshotFor(a) as { you: { boss?: string } }).you.boss).toBe(b.id);
+    t.w.handle('a', { t: 'escape' });
+    expect(t.w.inCombat(a)).toBe(false);
+    expect((t.w.snapshotFor(a) as { you: { boss?: string } }).you.boss).toBeUndefined();
   });
 
   it('the stairs work from anywhere the client offers the button, even if the server position lags a little', () => {

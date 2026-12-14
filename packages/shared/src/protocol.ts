@@ -58,6 +58,8 @@ export interface SelfSnap {
   in_combat: boolean;
   at_base: boolean;
   duel: string | null;
+  /** id of a boss enemy currently hostile to this player (its HP bar is shown) */
+  boss?: string;
 }
 
 /** Flags and status lists are omitted when false / empty to keep snapshots small. */

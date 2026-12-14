@@ -47,6 +47,7 @@ export interface WorldOptions {
 
 const DIRS: Record<Dir4, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
 const COMBAT_MS = 5000;
+const isBossClass = (c: string) => c !== 'normal' && c !== 'strong' && c !== 'rare';
 /** distance at which the client offers the interact button; the server accepts a little more (prediction / latency) */
 export const INTERACT_RADIUS = 1.5;
 
@@ -82,7 +83,10 @@ export interface PlayerEnt {
   pendingCast: { skillId: string; at: number } | null;
   buffs: Buff[];
   statuses: Map<StatusEffectId, StatusInst>;
+  /** last hit dealt or taken (any source): suppresses natural regeneration */
   lastCombatAt: number;
+  /** last player-vs-player hit: PvP combat state lasts COMBAT_MS after it */
+  lastPvpAt: number;
   escapeUntil: number;
   parryTimes: number[];
   duelId: string | null;
@@ -218,7 +222,7 @@ export class World {
   private ctx(p?: PlayerEnt): RuleCtx {
     return {
       content: this.content, cfg: this.cfg, nowMs: this.now, rng: this.rng,
-      atBase: p ? this.atBase(p) : false, inCombat: p ? this.now - p.lastCombatAt < COMBAT_MS : false,
+      atBase: p ? this.atBase(p) : false, inCombat: p ? this.inCombat(p) : false,
     };
   }
 
@@ -229,7 +233,7 @@ export class World {
       stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, faceVec: null, attackHeld: false,
       lastAttackPressAt: -1e9, lastDodgePressAt: -1e9, comboStep: 0, comboResetAt: 0, nextAttackAt: 0, dodgeReadyAt: 0,
       iframesUntil: 0, dashUntil: 0, dashVel: { x: 0, y: 0 }, castUntil: 0, pendingCast: null, buffs: [], statuses: new Map(),
-      lastCombatAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', combatFlag: false, revealed: new Set(),
+      lastCombatAt: -1e9, lastPvpAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', combatFlag: false, revealed: new Set(),
       lastSelfSentAt: 0,
     };
     this.refreshDerived(p);
@@ -288,8 +292,20 @@ export class World {
     return this.region.bases.some((b) => Math.hypot(p.st.pos.x - (b.x + 0.5), p.st.pos.y - (b.y + 0.5)) <= b.radius);
   }
 
+  /**
+   * Combat state: an enemy is hostile to the player (it noticed them on approach or was attacked,
+   * and drops them when they leave its pursuit range or it dies), a duel, or a recent PvP hit.
+   */
   inCombat(p: PlayerEnt): boolean {
-    return this.now - p.lastCombatAt < COMBAT_MS;
+    if (p.duelId || this.now - p.lastPvpAt < COMBAT_MS) return true;
+    for (const e of this.enemies.values()) if (e.target === p.id) return true;
+    return false;
+  }
+
+  /** The boss hostile to this player, if any (for the boss HP bar). */
+  hostileBoss(p: PlayerEnt): EnemyEnt | null {
+    for (const e of this.enemies.values()) if (e.target === p.id && isBossClass(e.def.enemy_class)) return e;
+    return null;
   }
 
   private walkable(p: PlayerEnt | null, x: number, y: number, traits?: MovementTrait[]): boolean {
@@ -357,6 +373,7 @@ export class World {
         p.escapeUntil = this.now + this.cfg.combat.escape_aggro_drop_ms;
         for (const e of this.enemies.values()) if (e.target === p.id) { e.target = null; e.state = 'return'; }
         p.lastCombatAt = -1e9;
+        p.lastPvpAt = -1e9;
         this.host.send(p.id, { t: 'notice', level: 'info', text: '戦闘から離脱しました' });
         return;
       case 'revive':
@@ -598,6 +615,7 @@ export class World {
       const def: Defender = { stats: o.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
       const { damage, crit } = computeDamage({ ...atk, attacker: p.stats }, def, this.cfg, this.rng);
       p.lastCombatAt = this.now;
+      p.lastPvpAt = this.now;
       this.damagePlayer(o, damage, crit, { kind: mode, by: p.id });
       hit.push(o.id);
     }
@@ -731,6 +749,7 @@ export class World {
     if (o.st.life_state !== 'alive') return;
     if (o.statuses.has('petrify')) dmg = Math.max(1, Math.floor(dmg * 0.5));
     if (src.kind !== 'terrain' && src.kind !== 'status') o.lastCombatAt = this.now;
+    if (src.kind === 'pvp' || src.kind === 'duel') o.lastPvpAt = this.now;
     if (src.kind === 'duel' && o.st.hp - dmg <= 0) {
       o.st.hp = 1;
       this.fxAll({ t: 'fx', kind: crit ? 'crit' : 'hit', x: o.st.pos.x, y: o.st.pos.y, value: dmg, target: o.id });
@@ -1534,8 +1553,8 @@ export class World {
 
   /** Activity status for friends list (§18 online states). */
   activityStatus(p: PlayerEnt): string {
-    if (p.duelId || (p.st.pvp_enabled && this.inCombat(p) && [...this.players.values()].some((o) => o !== p && this.canHitPlayer(p, o) === 'pvp' && this.now - o.lastCombatAt < COMBAT_MS))) return 'pvp';
-    if (this.inCombat(p) && [...this.enemies.values()].some((e) => e.target === p.id && e.def.enemy_class !== 'normal' && e.def.enemy_class !== 'strong' && e.def.enemy_class !== 'rare')) return 'boss';
+    if (p.duelId || (p.st.pvp_enabled && this.inCombat(p) && [...this.players.values()].some((o) => o !== p && this.canHitPlayer(p, o) === 'pvp' && this.now - o.lastPvpAt < COMBAT_MS))) return 'pvp';
+    if (this.hostileBoss(p)) return 'boss';
     if (this.inCombat(p)) return 'combat';
     if (this.kind === 'dungeon') return 'dungeon';
     if (this.atBase(p)) return 'base';
@@ -1552,6 +1571,8 @@ export class World {
       statuses: [...p.statuses.keys()], dodge_ready_at: p.dodgeReadyAt, iframes_until: p.iframesUntil, cast_until: p.castUntil,
       combo_step: p.comboStep, in_combat: this.inCombat(p), at_base: this.atBase(p), duel: p.duelId,
     };
+    const boss = this.hostileBoss(p);
+    if (boss) you.boss = boss.id;
     const players: PlayerSnap[] = [];
     const near: { o: PlayerEnt; d: number; must: boolean }[] = [];
     for (const o of this.players.values()) {
