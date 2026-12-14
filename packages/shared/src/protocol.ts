@@ -76,6 +76,10 @@ export interface SelfSnap {
   boss?: string;
   /** server time the current charge attack started (資料18 ため攻撃) */
   charge_since?: number;
+  /** charge level reached so far (0 = none; it keeps rising while held) */
+  charge_level?: number;
+  /** progress toward the next charge level, 0..1 */
+  charge_frac?: number;
 }
 
 /** Flags and status lists are omitted when false / empty to keep snapshots small. */

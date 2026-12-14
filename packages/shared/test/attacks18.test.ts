@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { World, newExplored, mulberry32, newCharacter, characterView, type ServerMsg } from '../src/index.ts';
+import { World, newExplored, mulberry32, newCharacter, characterView, chargeOf, type ServerMsg } from '../src/index.ts';
 import { bundle, cfg, ctx, emptyAccountRecords } from './helpers.ts';
 
 // 資料18: race normal attacks (style, build-up, charge, lunge, knockback, lifesteal, follow-up)
@@ -97,6 +97,21 @@ describe('資料18 combat', () => {
     expect(e3.hp).toBe(1e6);
     far.step(800); far.press(); far.step(1100); far.release();
     expect(e3.hp).toBeLessThan(1e6);
+  });
+  it('charge has no upper limit: holding longer keeps raising the power; reach stops at the configured multiple', () => {
+    const ch = content.combo.get('atk_oni')!.charge!;
+    const a = chargeOf(ch, 1000, cfg.combat.charge_range_max), b = chargeOf(ch, 5000, cfg.combat.charge_range_max), c = chargeOf(ch, 60000, cfg.combat.charge_range_max);
+    expect(b.power).toBeGreaterThan(a.power);
+    expect(c.power).toBeGreaterThan(b.power * 5);
+    expect(c.level).toBeGreaterThan(b.level);
+    expect(c.range).toBe(cfg.combat.charge_range_max);
+    const long = setup('トロール'); const e = long.spawn(12.6);
+    long.press(); long.step(5000);
+    expect(long.p.chargeSince).not.toBeNull(); // still charging, never auto-released
+    long.release();
+    const short = setup('トロール'); const e2 = short.spawn(12.6);
+    short.press(); short.step(1100); short.release();
+    expect(1e6 - e.hp).toBeGreaterThan((1e6 - e2.hp) * 2);
   });
   it('knockback pushes a normal enemy away; lunge moves the attacker', () => {
     const t = setup('オーク');

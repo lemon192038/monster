@@ -199,6 +199,27 @@ interface EnemyEnt {
 interface DropEnt { id: string; item_id: string; qty: number; x: number; y: number; expiresAt: number; claimedBy: string | null }
 interface DuelSession { id: string; a: string; b: string; state: 'pending' | 'active'; createdAt: number; restore: Record<string, { hp: number; mp: number }> }
 
+/** 資料18 charge, held without limit: past the last listed level power keeps rising by the last level's step every
+ *  further interval (no cap); reach rises the same way up to rangeMax. frac = progress toward the next level. */
+export function chargeOf(ch: NonNullable<ComboDef['charge']>, ms: number, rangeMax: number) {
+  const ls = ch.levels;
+  let i = 0;
+  ls.forEach((l, k) => { if (ms >= l.hold_ms) i = k; });
+  if (i < ls.length - 1 || ls.length < 2) {
+    const next = ls[i + 1];
+    return { level: i, power: ls[i]!.power, range: ls[i]!.range, frac: next ? (ms - ls[i]!.hold_ms) / Math.max(1, next.hold_ms - ls[i]!.hold_ms) : 1 };
+  }
+  const last = ls[ls.length - 1]!, prev = ls[ls.length - 2]!;
+  const span = Math.max(1, last.hold_ms - prev.hold_ms);
+  const extra = Math.max(0, ms - last.hold_ms) / span;
+  return {
+    level: ls.length - 1 + Math.floor(extra),
+    power: last.power + extra * (last.power - prev.power),
+    range: Math.min(Math.max(last.range, rangeMax), last.range + extra * (last.range - prev.range)),
+    frac: extra - Math.floor(extra),
+  };
+}
+
 function scaleShape(sh: ShapeDef, k: number): ShapeDef {
   if (sh.kind === 'circle') return { ...sh, radius: sh.radius * k };
   if (sh.kind === 'cone') return { ...sh, radius: sh.radius * k };
@@ -538,29 +559,29 @@ export class World {
     if (!sp || !combo || combo.steps.length === 0) return;
     if (this.now > p.comboResetAt) p.comboStep = 0;
     const step = combo.steps[p.comboStep % combo.steps.length]!;
-    let power = step.power, shape = step.shape, level = 0;
+    let power = step.power, shape = step.shape, level = 0, chPower = 1, chRange = 1;
     if (combo.charge && chargeMs !== undefined) {
-      combo.charge.levels.forEach((l, i) => { if (chargeMs >= l.hold_ms) level = i; });
-      const l = combo.charge.levels[level]!;
-      power *= l.power;
-      shape = scaleShape(shape, l.range);
+      const c = chargeOf(combo.charge, chargeMs, this.cfg.combat.charge_range_max);
+      level = c.level; chPower = c.power; chRange = c.range;
+      power *= c.power;
+      shape = scaleShape(shape, c.range);
     }
     const f = this.facing(p);
     const last = p.comboStep % combo.steps.length === combo.steps.length - 1;
     const element = step.element ?? sp.primary_attribute;
     if (step.lunge) this.lunge(p, f, step.lunge);
-    const maxed = !!combo.charge && level === combo.charge.levels.length - 1;
+    const maxed = !!combo.charge && level >= combo.charge.levels.length - 1;
     this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: f.x, fy: f.y, shape, el: element, step: p.comboStep % combo.steps.length, last: last || maxed, style: step.style, level });
     const hits = this.hitArea(p, shape, p.st.pos.x, p.st.pos.y, f.x, f.y, { power, scaling: step.scaling, element, mods: step.lifesteal ? { lifesteal: step.lifesteal } : undefined }, null);
     const builds = [...(step.build ?? [])];
     const eb = ELEMENT_BUILD[element];
     if (eb && combo.element_build) builds.push({ kind: eb, amount: combo.element_build });
-    const buildMult = combo.charge ? combo.charge.levels[level]!.power : 1;
+    const buildMult = chPower;
     for (const id of hits) {
       const e = this.enemies.get(id);
       if (!e) continue;
       for (const b of builds) this.addBuild(p, e, b.kind, b.amount * buildMult);
-      if (step.knockback) this.knockback(e, p.st.pos.x, p.st.pos.y, step.knockback * (combo.charge ? combo.charge.levels[level]!.range : 1));
+      if (step.knockback) this.knockback(e, p.st.pos.x, p.st.pos.y, step.knockback * chRange);
     }
     if (step.follow_up) {
       const fu = step.follow_up;
@@ -2162,7 +2183,11 @@ export class World {
     };
     const boss = this.hostileBoss(p);
     if (boss) you.boss = boss.id;
-    if (p.chargeSince !== null) you.charge_since = p.chargeSince;
+    if (p.chargeSince !== null) {
+      you.charge_since = p.chargeSince;
+      const ch = this.comboOf(p)?.charge;
+      if (ch) { const c = chargeOf(ch, this.now - p.chargeSince, this.cfg.combat.charge_range_max); you.charge_level = c.level; you.charge_frac = Math.round(Math.min(1, c.frac) * 100) / 100; }
+    }
     const players: PlayerSnap[] = [];
     const near: { o: PlayerEnt; d: number; must: boolean }[] = [];
     for (const o of this.players.values()) {

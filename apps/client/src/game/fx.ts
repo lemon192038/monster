@@ -80,7 +80,7 @@ export class FxEngine {
       const style = m.style && STYLE_FORM[m.style] ? m.style : undefined;
       const tint2 = (style && STYLE_TINT[style]) || tint;
       const form: FxForm = style ? STYLE_FORM[style]! : m.shape?.kind === 'line' ? 'lance' : m.shape?.kind === 'cone' ? 'slash' : 'impact';
-      const level = m.level ?? 0, heavy = !!m.last || level >= 2;
+      const level = Math.min(4, m.level ?? 0), heavy = !!m.last || level >= 2; // charge is unlimited; the effect stops growing at 4
       const slow = form === 'wave' || form === 'crack' || form === 'pillar' || form === 'projectile';
       this.push({ def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur: (heavy ? 300 : 220) + (slow ? 120 : 0) + level * 60, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1,
         size, reach, arc, pal: [tint2[0], tint2[1], tint2[2], tint2[2], '#ffffff', tint2[1]], seed: Math.random() * 1e9, step: m.step ?? 0, last: !!m.last, heavy,

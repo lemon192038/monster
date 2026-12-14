@@ -246,12 +246,18 @@ export class Renderer {
     const you = st.you;
     const blink = you.iframes_until > st.now && Math.floor(performance.now() / 60) % 2 === 0;
     if (!blink) this.unit(you.x, you.y, this.selfLook.shape, this.selfLook.color, you.dir, frame, 0.4, sx, sy, px, '', -1, '#fff', false, you.dead);
-    if (you.charge_since !== undefined && !you.dead) { // 資料18 charge: ring that fills while the attack button is held
-      const f = Math.min(1, Math.max(0, (st.now - you.charge_since) / 1200));
-      g.strokeStyle = '#1c1f26'; g.lineWidth = Math.max(3, px * 0.12);
-      g.beginPath(); g.arc(sx(you.x), sy(you.y), px * 0.7, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = f >= 1 ? '#ffd060' : f >= 0.45 ? '#ffb040' : '#e8e8e8'; g.lineWidth = Math.max(2, px * 0.08);
-      g.beginPath(); g.arc(sx(you.x), sy(you.y), px * 0.7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); g.stroke();
+    if (you.charge_since !== undefined && !you.dead) { // 資料18 charge: the ring fills toward the next level; levels keep rising while held
+      const lv = you.charge_level ?? 0, f = you.charge_frac ?? 0;
+      const ring = (r: number, frac: number, color: string) => {
+        g.strokeStyle = '#1c1f26'; g.lineWidth = Math.max(3, px * 0.12); g.beginPath(); g.arc(sx(you.x), sy(you.y), r, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = color; g.lineWidth = Math.max(2, px * 0.08); g.beginPath(); g.arc(sx(you.x), sy(you.y), r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); g.stroke();
+      };
+      ring(px * 0.7, f, lv >= 2 ? '#ffd060' : lv >= 1 ? '#ffb040' : '#e8e8e8');
+      if (lv >= 1) {
+        g.font = `${Math.max(11, Math.round(px * 0.32))}px sans-serif`; g.textAlign = 'center';
+        g.fillStyle = '#1c1f26'; g.fillText(`溜め ${lv}`, sx(you.x) + 1, sy(you.y) - px * 0.85 + 1);
+        g.fillStyle = '#ffffff'; g.fillText(`溜め ${lv}`, sx(you.x), sy(you.y) - px * 0.85);
+      }
     }
     // attack effects above units; attack previews are outlined again on top so effects never hide them (§103)
     this.fxe.drawAbove(g, view);

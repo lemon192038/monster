@@ -68,6 +68,8 @@ export interface TunableConfig {
     build_decay_per_sec: number;
     build_stat_k: number;
     build_duration_ms: number;
+    /** charge attacks keep growing past their last level without limit; only the reach stops at this multiple */
+    charge_range_max: number;
   };
   recovery: {
     hp_regeneration_percent_per_sec: number;
@@ -170,6 +172,7 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     build_decay_per_sec: 12,
     build_stat_k: 100,
     build_duration_ms: 4000,
+    charge_range_max: 3,
   },
   recovery: {
     hp_regeneration_percent_per_sec: 1,
