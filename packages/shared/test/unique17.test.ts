@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { World, newExplored, mulberry32, evolve, addItem, expToNext, grantExperience, newCharacter, type ServerMsg, type SkillDef, type CharacterState } from '../src/index.ts';
+import { World, newExplored, mulberry32, evolve, addItem, expToNext, grantExperience, newCharacter, shapeFromAsset, parseCreatureShape, creaturePixels, type ServerMsg, type SkillDef, type CharacterState } from '../src/index.ts';
 import { bundle, cfg, ctx, emptyAccountRecords, makeChar, root } from './helpers.ts';
 
 // 資料17: 3 unique skills per species, learned on becoming that species and kept after evolution.
@@ -213,5 +213,39 @@ describe('資料17 for characters that were already that species', () => {
     const w2 = new World({ instanceId: 'h', kind: 'field', region, content, cfg, rng: mulberry32(1), now: Date.UTC(2026, 11, 14), host: { send: (_i, m) => sent.push(m), markDirty() {}, markAccountDirty() {}, transfer() {}, audit() {} } });
     w2.addPlayer(st, emptyAccountRecords(), newExplored(region.width, region.height), { id: null, members: [] });
     expect(sent.slice(n).some((m) => m.t === 'notice' && m.text.includes('固有スキル'))).toBe(false);
+  });
+});
+
+describe('species looks', () => {
+  const species = [...content.species.values()];
+  it('every species has its own composable look, and every enemy shows its species\' look', () => {
+    const seen = new Map<string, string>();
+    for (const sp of species) {
+      const l = shapeFromAsset(sp.asset_set_id);
+      const spec = parseCreatureShape(l.shape);
+      expect(spec, sp.species_id).toBeTruthy();
+      const px = creaturePixels(spec!, l.color, 'down', 0).map((c) => c ?? '.').join(',');
+      expect(seen.get(px), `${sp.display_name} looks like ${seen.get(px)}`).toBeUndefined();
+      seen.set(px, sp.display_name);
+    }
+    for (const e of content.enemy.values()) expect(e.asset_set_id).toBe(content.species.get(e.species_id)!.asset_set_id);
+  });
+  it('names shape the look: dragons have wings and horns, angels halos, skeletons skulls', () => {
+    const look = (n: string) => content.species.get([...content.species.values()].find((s) => s.display_name === n)!.species_id)!.asset_set_id;
+    expect(look('ドラゴン')).toMatch(/^proc:dragon:.*wb/);
+    expect(look('エンジェル')).toMatch(/:ha/);
+    expect(look('スケルトン')).toMatch(/sz/);
+    expect(look('ヒルジャイアント')).toMatch(/^proc:giant:/);
+    expect(look('九尾の狐')).toMatch(/t9/);
+  });
+  it('sprites stay inside a 24x24 grid with few colors and change with facing and frame', () => {
+    for (const sp of species) {
+      const l = shapeFromAsset(sp.asset_set_id);
+      const spec = parseCreatureShape(l.shape)!;
+      const down = creaturePixels(spec, l.color, 'down', 0);
+      expect(down).toHaveLength(576);
+      expect(new Set(down.filter(Boolean)).size, sp.display_name).toBeLessThanOrEqual(40);
+      expect(creaturePixels(spec, l.color, 'down', 1).join()).not.toBe(down.join());
+    }
   });
 });

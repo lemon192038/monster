@@ -5,6 +5,7 @@ import { app, enterGame } from '../main.ts';
 import { settings, saveSettings } from '../settings.ts';
 import { busy, fmtTime, h, mount } from '../ui/dom.ts';
 import { drawSpritePreview } from '../game/sprites.ts';
+import { shapeFromAsset } from '@monster/shared';
 
 interface CharItem { character_id: string; name: string; color_id: string; species_name: string | null; level: number; life_state: string; region_name: string | null; updated_at: string }
 
@@ -42,7 +43,8 @@ export function showCreate(canBack: boolean) {
   const name = h('input', { maxlength: 16, placeholder: '1〜16文字', autocomplete: 'off' });
   const err = h('p', { class: 'error' });
   const preview = h('canvas', { width: 96, height: 96, style: 'width:96px;height:96px;image-rendering:pixelated;background:#111317;border:1px solid var(--line);border-radius:6px' });
-  const redraw = () => drawSpritePreview(preview, 'blob', boot.body_colors.find((c) => c.color_id === color)?.hex ?? '#888');
+  const startShape = shapeFromAsset(String((boot as { start_species_asset_set_id?: string }).start_species_asset_set_id ?? 'proc:blob')).shape;
+  const redraw = () => drawSpritePreview(preview, startShape, boot.body_colors.find((c) => c.color_id === color)?.hex ?? '#888');
   const swatches = h('div', { class: 'row' });
   const renderSwatches = () => mount(swatches, boot.body_colors.map((c) => h('button', {
     class: `swatch${c.color_id === color ? ' on' : ''}`, title: c.display_name, 'aria-label': c.display_name,

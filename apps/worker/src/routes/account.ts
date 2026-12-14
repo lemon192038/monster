@@ -44,6 +44,7 @@ export function registerAccountRoutes(r: Router) {
       read_only: game.cfg.client.read_only, read_only_message: game.cfg.client.read_only_message,
       minimum_client_version: game.cfg.client.minimum_client_version, update_required: tooOld,
       terms_version: game.cfg.client.terms_version, terms_text: game.cfg.client.terms_text, content_revision: game.revision,
+      start_species_asset_set_id: game.content.species.get(FIXED_RULES.start_species_id)?.asset_set_id ?? 'proc:blob',
       body_colors: [...game.content.body_color.values()].filter((b) => isActive(game.content, 'body_color', b.color_id)).sort((a, b) => a.sort - b.sort),
       rules: { max_level: FIXED_RULES.max_level, evolution_unlock_level: FIXED_RULES.evolution_unlock_level, stat_points_per_level: FIXED_RULES.stat_points_per_level, skill_points_per_level: FIXED_RULES.skill_points_per_level, skill_slots: FIXED_RULES.skill_slots, party_max_members: FIXED_RULES.party_max_members, friend_limit: FIXED_RULES.friend_limit, synthesis_min: FIXED_RULES.synthesis_min, synthesis_max: FIXED_RULES.synthesis_max, parry_input: game.cfg.combat.parry_input },
       chat_max_length: game.cfg.social.chat_max_length,

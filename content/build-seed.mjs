@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { PHASE1_RECORDS, PHASE1_REGIONS, PHASE1_EXISTING_LINKS } from './areas-phase1.mjs';
 import { EVO16_RECORDS, EVO16_SPAWNS } from './evolution-360.mjs';
 import { buildUniqueSkills } from './skills-360.mjs';
+import { applyLooks } from './looks.mjs';
 import { PHASE2_RECORDS, PHASE2_REGIONS, PHASE2_EXISTING, PHASE2_DUNGEONS, PHASE2_ITEMS } from './areas-phase2.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -298,6 +299,9 @@ for (const [rid, rules] of Object.entries(EVO16_SPAWNS)) {
   if (!reg) throw new Error(`unknown region ${rid}`);
   reg.data.spawn_rules.push(...rules);
 }
+
+// species looks from their names; enemies show their species' look
+applyLooks(out.starter);
 
 writeFileSync(join(here, 'seed/candidates.json'), JSON.stringify(out.candidates, null, 1) + '\n');
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');

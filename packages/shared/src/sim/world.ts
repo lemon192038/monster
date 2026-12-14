@@ -2,6 +2,7 @@
 // Runs inside the AreaRoom Durable Object; contains no IO so it is unit-testable.
 import type { GameConfig } from '../config.ts';
 import { GameError } from '../errors.ts';
+import { shapeFromAsset } from '../art/creature.ts';
 import { generateMap, passable, TILE, exploreAround, maskTiles, type GeneratedMap } from '../mapgen.ts';
 import { facingFor, isMoveDir, moveVector, type MoveDir } from '../protocol.ts';
 import type { ClientMsg, Dir4, EnemySnap, Look, PlayerSnap, PoiSnap, SelfSnap, ServerMsg, TelegraphSnap } from '../protocol.ts';
@@ -198,10 +199,8 @@ function snap4(dx: number, dy: number): Dir4 {
 }
 
 export function lookFromAsset(assetSetId: string, size: number): Look {
-  // asset ids like "proc:blob:#88c070" -> procedural pixel sprite; registered assets render via manifest
-  const parts = assetSetId.split(':');
-  if (parts[0] === 'proc') return { shape: parts[1] ?? 'blob', color: parts[2] ?? '#a0a0a0', size };
-  return { shape: `asset:${assetSetId}`, color: '#a0a0a0', size };
+  // "proc:..." -> procedural pixel sprite (art/creature.ts); registered assets render via manifest
+  return { ...shapeFromAsset(assetSetId), size };
 }
 
 /** Snapshot coordinates/ratios are sent with 2 decimals (0.01 tile is below one rendered pixel). */

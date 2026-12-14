@@ -1,6 +1,7 @@
 // Procedural 16x16 pixel sprites (proc:<shape>:<color>) with outline, single top-left light, nearest-neighbor scaling.
 // Registered (licensed) assets are loaded from /api/v1/assets/<id> when an asset_set_id is not procedural.
 import { API_BASE } from '../api.ts';
+import { CREATURE_SIZE, creaturePixels, parseCreatureShape } from '@monster/shared';
 
 export const S = 16;
 type Dir = 'up' | 'down' | 'left' | 'right';
@@ -36,7 +37,7 @@ const SHAPES: Record<string, Mask> = {
   plant: (x, y) => (x >= 7 && x <= 8 && y >= 6) || ell(8, 5, 4.5, 3.5)(x, y) || ell(4.5, 10, 2.5, 1.5)(x, y) || ell(11.5, 10, 2.5, 1.5)(x, y),
 };
 
-export function hasShape(shape: string) { return shape in SHAPES; }
+export function hasShape(shape: string) { return shape in SHAPES || !!parseCreatureShape(shape); }
 
 const cache = new Map<string, HTMLCanvasElement>();
 
@@ -56,6 +57,16 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number): H
   let c = cache.get(key);
   if (c) return c;
   c = document.createElement('canvas');
+  const spec = parseCreatureShape(shape);
+  if (spec) {
+    // composable species look (24x24)
+    c.width = CREATURE_SIZE; c.height = CREATURE_SIZE;
+    const g = c.getContext('2d')!;
+    const px = creaturePixels(spec, color, dir, frame);
+    for (let i = 0; i < px.length; i++) if (px[i]) { g.fillStyle = px[i]!; g.fillRect(i % CREATURE_SIZE, Math.floor(i / CREATURE_SIZE), 1, 1); }
+    cache.set(key, c);
+    return c;
+  }
   c.width = S; c.height = S;
   const g = c.getContext('2d')!;
   const mask = SHAPES[shape] ?? SHAPES.blob!;
@@ -100,9 +111,10 @@ export function drawSpritePreview(canvas: HTMLCanvasElement, shape: string, colo
   const g = canvas.getContext('2d')!;
   g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, canvas.width, canvas.height);
-  const scale = Math.floor(Math.min(canvas.width, canvas.height) / S);
-  const off = (canvas.width - S * scale) / 2;
-  g.drawImage(sprite(shape, color, 'down', 0), off, off, S * scale, S * scale);
+  const img = sprite(hasShape(shape) ? shape : 'blob', color, 'down', 0);
+  const scale = Math.max(1, Math.floor(Math.min(canvas.width, canvas.height) / img.width));
+  const off = (canvas.width - img.width * scale) / 2;
+  g.drawImage(img, off, off, img.width * scale, img.width * scale);
 }
 
 // ---------- tiles ----------

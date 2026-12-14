@@ -1,7 +1,7 @@
 // Game screen: world canvas + HUD + input + room/hub connections + background/rotation/reconnect handling.
 import { maybeShowFirstHelp } from '../ui/help.ts';
 import type { MoveDir, HubServerMsg, PoiSnap, ServerMsg } from '@monster/shared';
-import { INTERACT_RADIUS } from '@monster/shared';
+import { INTERACT_RADIUS, shapeFromAsset } from '@monster/shared';
 import { api } from '../api.ts';
 import { app } from '../main.ts';
 import { settings, onSettings } from '../settings.ts';
@@ -127,7 +127,7 @@ export async function startGame(characterId: string) {
     const color = app.boot!.body_colors.find((b) => b.color_id === c.color_id)?.hex ?? '#888';
     const asset = String(c.species_asset_set_id ?? 'proc:blob');
     renderer.traits = Array.isArray(c.movement_traits) ? c.movement_traits : ['ground'];
-    renderer.selfLook = { shape: asset.startsWith('proc:') ? asset.split(':')[1] ?? 'blob' : `asset:${asset}`, color };
+    renderer.selfLook = { shape: shapeFromAsset(asset).shape, color };
     const key = JSON.stringify([Object.keys(c.skills).sort(), c.equipped]);
     if (key !== skillsKey) { skillsKey = key; void loadSkills(); }
     if (prevSpecies && prevSpecies !== c.species_id) audio.sfx('evolve');

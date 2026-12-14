@@ -5,7 +5,7 @@ import { G } from '../game/game.ts';
 import { busy, fmtTime, h, mount, toast } from '../ui/dom.ts';
 import { STAT_LABELS } from './character.ts';
 import { drawSpritePreview } from '../game/sprites.ts';
-import { findRoute, ELEMENT_LABELS, MOVEMENT_LABELS, EXISTENCE_RANK_LABELS, type Atlas, type AtlasNode } from '@monster/shared';
+import { findRoute, shapeFromAsset, ELEMENT_LABELS, MOVEMENT_LABELS, EXISTENCE_RANK_LABELS, type Atlas, type AtlasNode } from '@monster/shared';
 const lbl = (m: Record<string, string>, k: string) => m[k] ?? k;
 
 // ---------------- bestiary: discovered species only ----------------
@@ -19,8 +19,8 @@ export async function renderBestiary(el: HTMLElement) {
     mount(detail, h('p', { class: 'muted' }, '読み込み中'));
     const d = await api<any>('GET', `/bestiary/${encodeURIComponent(id)}?character_id=${G!.characterId}`);
     const cv = h('canvas', { width: 64, height: 64, style: 'width:64px;height:64px;image-rendering:pixelated;background:#111317;border:1px solid var(--line)' });
-    const parts = String(d.asset_set_id ?? 'proc:blob').split(':');
-    drawSpritePreview(cv, parts[0] === 'proc' ? parts[1] ?? 'blob' : 'blob', parts[2] ?? '#888');
+    const look = shapeFromAsset(String(d.asset_set_id ?? 'proc:blob'));
+    drawSpritePreview(cv, look.shape, look.color);
     mount(detail,
       h('div', { class: 'row' }, cv, h('div', null, h('h3', { style: 'margin:0' }, d.display_name), h('div', { class: 'muted' }, `${d.category} / ${d.rarity_tier} / 存在格 ${lbl(EXISTENCE_RANK_LABELS, d.existence_rank)}`))),
       h('p', null, d.description),
