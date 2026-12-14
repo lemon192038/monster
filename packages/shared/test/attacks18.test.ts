@@ -113,6 +113,19 @@ describe('資料18 combat', () => {
     short.press(); short.step(1100); short.release();
     expect(1e6 - e.hp).toBeGreaterThan((1e6 - e2.hp) * 2);
   });
+  it('資料19: the attack event carries the family motif, tier, body size and a variant number, never the species id', () => {
+    const t = setup('アークエンジェル');
+    t.press(); t.release();
+    const m = t.afx().at(-1)!;
+    const sp = spByName('アークエンジェル');
+    expect(m.motif).toBe('angel');
+    expect(m.tier).toBeGreaterThanOrEqual(1);
+    expect(m.bs).toBe(sp.body_size);
+    expect(typeof m.vs).toBe('number');
+    expect(JSON.stringify(m)).not.toContain(sp.species_id);
+    const other = setup('エルフ'); other.press(); other.release();
+    expect(other.afx().at(-1)!.vs).not.toBe(m.vs);
+  });
   it('knockback pushes a normal enemy away; lunge moves the attacker', () => {
     const t = setup('オーク');
     const e = t.spawn(12.6);

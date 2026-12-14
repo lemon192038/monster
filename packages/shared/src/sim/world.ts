@@ -84,6 +84,7 @@ const newUniqueRt = (): UniqueRt => ({
 interface EnemyDebuff { stat: 'attack' | 'move_speed' | 'accuracy' | 'defense'; percent: number; until: number }
 
 /** 資料18 §5: element -> what its hits build up */
+const RARITY_TIER: Record<string, number> = { N: 1, R: 1, SR: 2, SSR: 3, UR: 4, LR: 5, EX: 5 };
 const ELEMENT_BUILD: Partial<Record<Element, BuildKind>> = {
   fire: 'burn', ice: 'freeze', thunder: 'paralysis', poison: 'poison', corrosion: 'corrode', plant: 'bind', earth: 'petrify', rock: 'petrify',
   dark: 'curse', curse: 'curse', light: 'purify', holy: 'purify', wind: 'slow',
@@ -546,6 +547,16 @@ export class World {
     return p.st.life_state === 'alive' && !p.statuses.has('freeze') && !p.statuses.has('petrify') && this.now >= p.castUntil;
   }
 
+  /** 資料19 normal-attack look of the attacker's species: family motif, tier, body scale, secondary colour, per-species variant
+   *  (a hash, never the species id, so undiscovered species are not revealed) */
+  private attackLook(p: PlayerEnt): { motif?: string; tier?: number; bs?: number; el2?: string; vs?: number } {
+    const sp = this.content.species.get(p.st.species_id);
+    if (!sp) return {};
+    let h = 0;
+    for (const ch of sp.species_id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return { motif: sp.category_id, tier: RARITY_TIER[sp.rarity_tier] ?? 1, bs: sp.body_size, el2: sp.secondary_attributes?.[0], vs: h % 1000 };
+  }
+
   private comboOf(p: PlayerEnt): ComboDef | undefined {
     const sp = this.content.species.get(p.st.species_id);
     return sp ? this.content.combo.get(sp.combo_definition_id) : undefined;
@@ -571,7 +582,7 @@ export class World {
     const element = step.element ?? sp.primary_attribute;
     if (step.lunge) this.lunge(p, f, step.lunge);
     const maxed = !!combo.charge && level >= combo.charge.levels.length - 1;
-    this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: f.x, fy: f.y, shape, el: element, step: p.comboStep % combo.steps.length, last: last || maxed, style: step.style, level });
+    this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: f.x, fy: f.y, shape, el: element, step: p.comboStep % combo.steps.length, last: last || maxed, style: step.style, level, ...this.attackLook(p) });
     const hits = this.hitArea(p, shape, p.st.pos.x, p.st.pos.y, f.x, f.y, { power, scaling: step.scaling, element, mods: step.lifesteal ? { lifesteal: step.lifesteal } : undefined }, null);
     const builds = [...(step.build ?? [])];
     const eb = ELEMENT_BUILD[element];
@@ -609,10 +620,10 @@ export class World {
         const e = u.target ? this.enemies.get(u.target) : undefined;
         if (!e || e.hp <= 0) continue;
         const d = Math.hypot(e.x - p.st.pos.x, e.y - p.st.pos.y) || 1;
-        this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: (e.x - p.st.pos.x) / d, fy: (e.y - p.st.pos.y) / d, shape: { kind: 'line', length: d, width: 0.6 }, el: u.element, step: 0, last: false, style: u.fu.style });
+        this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: (e.x - p.st.pos.x) / d, fy: (e.y - p.st.pos.y) / d, shape: { kind: 'line', length: d, width: 0.6 }, el: u.element, step: 0, last: false, style: u.fu.style, ...this.attackLook(p) });
         hits = this.hitArea(p, { kind: 'circle', radius: 0.5, offset: d }, p.st.pos.x, p.st.pos.y, (e.x - p.st.pos.x) / d, (e.y - p.st.pos.y) / d, { power: u.fu.power, scaling: u.fu.scaling, element: u.element }, null);
       } else if (u.fu.shape) {
-        this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: u.x, y: u.y, fx: u.fx, fy: u.fy, shape: u.fu.shape, el: u.element, step: 0, last: false, style: u.fu.style });
+        this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: u.x, y: u.y, fx: u.fx, fy: u.fy, shape: u.fu.shape, el: u.element, step: 0, last: false, style: u.fu.style, ...this.attackLook(p) });
         hits = this.hitArea(p, u.fu.shape, u.x, u.y, u.fx, u.fy, { power: u.fu.power, scaling: u.fu.scaling, element: u.element }, null);
       }
       for (const id of hits) { const e = this.enemies.get(id); if (e) for (const b of u.fu.build ?? []) this.addBuild(p, e, b.kind, b.amount); }

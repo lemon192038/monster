@@ -18,6 +18,8 @@ interface Inst {
   size: number; reach: number; arc: number; pal: readonly string[]; seed: number; step: number; last: boolean; heavy: boolean; ground: boolean;
   /** 資料18 race normal-attack style and charge level */
   style?: string; level?: number;
+  /** 資料19: species family motif, tier 1-5, body scale, secondary-element colours, per-species variant */
+  motif?: string; tier?: number; scale?: number; mpal?: readonly [string, string, string, string]; vs?: number;
 }
 
 export interface View { cx: number; cy: number; px: number; scale: number; w: number; h: number }
@@ -48,6 +50,15 @@ const STYLE_TINT: Record<string, [string, string, string]> = {
   shadowstab: ['#0a0614', '#7050a0', '#d8c8f0'], afterimage: ['#0a0614', '#7050a0', '#d8c8f0'], shadowblade: ['#0a0614', '#7050a0', '#d8c8f0'], shadowspike: ['#0a0614', '#7050a0', '#d8c8f0'],
   foxfire: ['#3a1206', '#ff9a4a', '#fff0d0'], spiritpalm: ['#101830', '#88a8e8', '#f0f4ff'], spiritwave: ['#101830', '#88a8e8', '#f0f4ff'],
 };
+// 資料19 §3: the 12 families' motif colours [outline, main, light, accent]
+const MOTIF_PAL: Record<string, [string, string, string, string]> = {
+  humanoid: ['#1a1c2c', '#9ab8ff', '#f0f4ff', '#c8a8ff'], beastfolk: ['#2a1608', '#ffb060', '#fff0d8', '#ff7040'],
+  aquatic: ['#08203a', '#60c0ff', '#e8f8ff', '#a0f0d0'], plant_spirit: ['#0e2410', '#88e070', '#f4ffe8', '#ffe070'],
+  demon: ['#14061c', '#b040e0', '#f8d8ff', '#ff3050'], angel: ['#2a2408', '#fff0a0', '#ffffff', '#ffd860'],
+  dragon: ['#2a0e06', '#ff8a30', '#fff0c0', '#ffd040'], giant_oni: ['#20140a', '#d09060', '#fff0d8', '#a07850'],
+  undead: ['#0a1420', '#88c8e8', '#f0fbff', '#c04050'], slime: ['#0c2018', '#70e0a0', '#f0fff4', '#a080ff'],
+  yokai: ['#200a18', '#ff7ab0', '#fff0f6', '#80e0ff'], artificial: ['#0c1420', '#70e8ff', '#ffffff', '#ffd040'],
+};
 const tintOf = (el: string): [string, string, string] => ELEMENT_TINT[el] ?? ['#1c1f26', '#c8d0dc', '#ffffff'];
 
 function rng(seed: number) {
@@ -70,7 +81,7 @@ export class FxEngine {
   get active(): number { return this.list.length; }
 
   /** Attack event from the server. Returns the chosen ledger effect (for tests / diagnostics). */
-  attack(m: { kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean; style?: string; level?: number }, isSelf: boolean): FxDef | null {
+  attack(m: { kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean; style?: string; level?: number; motif?: string; tier?: number; bs?: number; el2?: string; vs?: number }, isSelf: boolean): FxDef | null {
     const ang = Math.atan2(m.fy || 0, m.fx || 1);
     const size = m.shape ? (m.shape.kind === 'line' ? m.shape.length : m.shape.radius) : 1.2;
     if (m.kind === 'combo') {
@@ -82,7 +93,13 @@ export class FxEngine {
       const form: FxForm = style ? STYLE_FORM[style]! : m.shape?.kind === 'line' ? 'lance' : m.shape?.kind === 'cone' ? 'slash' : 'impact';
       const level = Math.min(4, m.level ?? 0), heavy = !!m.last || level >= 2; // charge is unlimited; the effect stops growing at 4
       const slow = form === 'wave' || form === 'crack' || form === 'pillar' || form === 'projectile';
-      this.push({ def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur: (heavy ? 300 : 220) + (slow ? 120 : 0) + level * 60, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1,
+      // 資料19 §4: 0.12-0.28 s normally, 0.25-0.45 s for charged breath / heavy impacts / large shots
+      const dur = heavy ? Math.min(450, 300 + (slow ? 60 : 0) + level * 40) : Math.min(280, 200 + (m.last ? 40 : 0) + (slow ? 40 : 0));
+      // §4: large species 1.2-1.8x, tiny 0.65-0.9x (decorations only: the trail keeps the real hit area)
+      const scale = Math.max(0.65, Math.min(1.8, (m.bs ?? 0.55) / 0.55));
+      const mp = m.motif ? MOTIF_PAL[m.motif] : undefined;
+      const mpal: [string, string, string, string] | undefined = mp ? [mp[0], mp[1], mp[2], m.el2 && ELEMENT_TINT[m.el2] ? ELEMENT_TINT[m.el2]![1] : mp[3]] : undefined;
+      this.push({ def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1, motif: mp ? m.motif : undefined, tier: m.tier ?? 1, scale, mpal, vs: m.vs ?? 0,
         size, reach, arc, pal: [tint2[0], tint2[1], tint2[2], tint2[2], '#ffffff', tint2[1]], seed: Math.random() * 1e9, step: m.step ?? 0, last: !!m.last, heavy,
         ground: form === 'crack' || form === 'pillar', style, level }, `combo:${m.src}:${style ?? ''}`);
       if (heavy && isSelf) this.shakeUntil = performance.now() + 90 + level * 40;
@@ -407,6 +424,121 @@ class Painter {
     for (let k = 0; k < n; k++) this.dot(c.x + (r() - 0.5) * i.size, c.y + (r() - 0.5) * i.size, k % 2 ? p[3]! : p[2]!);
   }
 
+  /** plain combo strike by hit-area shape (no race style) */
+  private plainCombo() {
+    const i = this.i, t = this.t, p = i.pal;
+        const e = ease(clamp01(t / 0.7)), thin = t > 0.7;
+        const sz = (i.last ? 3 : 2) - (thin ? 1 : 0);
+        if (i.form === 'lance') { // thrust: streak forward, bright tip, then a short flash at full reach
+          const len = i.size * e;
+          this.line(0.25, 0, len, 0, p[0]!, sz + 2); this.line(0.25, 0, len, 0, p[1]!, sz); this.line(0.35, 0, len, 0, p[2]!, 1);
+          if (t > 0.5) this.flash({ x: i.size, y: 0 }, i.last ? 0.4 : 0.25, p[4]!, p[1]!);
+        } else if (i.form === 'slash') { // sweep: an arc crossing the cone with two fading afterimages; alternate direction per combo step
+          const half = i.arc / 2, dir = i.step % 2 === 0 ? 1 : -1, rad = i.size * 0.75;
+          const head = -half + 2 * half * e;
+          for (let ghost = 2; ghost >= 0; ghost--) {
+            const h = head - ghost * 0.35;
+            if (h < -half) continue;
+            const col = ghost === 0 ? p[2]! : ghost === 1 ? p[1]! : p[0]!;
+            this.arc(rad, dir * Math.max(-half, h - half * 0.6), dir * h, col, ghost === 0 ? sz : 1);
+          }
+          if (t > 0.55) this.flash({ x: rad * Math.cos(dir * half * 0.6), y: rad * Math.sin(dir * half * 0.6) }, i.last ? 0.35 : 0.2, p[4]!, p[1]!);
+        } else { // jab / bite: a short crescent at the reach point, then three sparks
+          const rad = i.size * 0.8, cx = i.reach * 0.6;
+          const a = (i.arc / 2) * (i.step % 2 === 0 ? 1 : -1);
+          this.arc(rad, -a * e, a * e, p[0]!, sz + 2, cx, 0); this.arc(rad, -a * e, a * e, p[1]!, sz, cx, 0); this.arc(rad * 0.92, -a * e * 0.8, a * e * 0.8, p[2]!, 1, cx, 0);
+          if (t > 0.45) for (let k = 0; k < 3; k++) { const ang = (k - 1) * 0.5; const d = cx + rad + 0.1 + (t - 0.45) * 0.5; this.dot(Math.cos(ang) * d, Math.sin(ang) * d, p[4]!); }
+        }
+        if (i.last && t > 0.35 && t < 0.8) this.arc(0.2 + t * 0.4, 0, Math.PI * 2, p[1]!, 1, i.form === 'lance' ? i.size : i.size * 0.6, 0);
+  }
+
+  // ---------------------------------------------------------------- 資料19 family motifs (12 families x tier x species variant)
+  /** omen drawn before the trail (first 20%): gathering or rising particles, a sigil for higher tiers */
+  private motifPre() {
+    const i = this.i, t = this.t, mp = i.mpal!, k = i.scale ?? 1, r = rng(i.seed + 11 + (i.vs ?? 0));
+    const s = stage(t, 0, 0.25);
+    if (s < 0) return;
+    const n = 5 + ((i.vs ?? 0) % 4) + (i.tier ?? 1);
+    switch (i.motif) {
+      case 'demon': case 'undead': // particles sucked toward the body
+        for (let q = 0; q < n; q++) { const a = r() * Math.PI * 2, d = (0.5 + r() * 0.5) * k * (1 - ease(s)); this.dot(Math.cos(a) * d, Math.sin(a) * d, q % 2 ? mp[1] : mp[3], 1); }
+        break;
+      case 'angel': // small halo above
+        this.wline(-0.22 * k, -0.62 * k, 0.22 * k, -0.62 * k, mp[3], 2);
+        break;
+      case 'artificial': { // targeting reticle at the strike point
+        const x = i.size * 0.8 + i.reach * 0.5, rr = 0.3 * k * (1.4 - 0.4 * s);
+        this.arc(rr, 0, Math.PI * 2, mp[1], 1, x, 0);
+        for (let q = 0; q < 4; q++) { const a = (q / 4) * Math.PI * 2; this.line(x + Math.cos(a) * rr * 0.6, Math.sin(a) * rr * 0.6, x + Math.cos(a) * rr * 1.3, Math.sin(a) * rr * 1.3, mp[1]); }
+        break;
+      }
+      case 'giant_oni': // dust kicked up behind the stance
+        for (let q = 0; q < n; q++) this.wdot((r() - 0.5) * 0.8 * k, 0.3 * k - r() * 0.3 * s, mp[3], 2);
+        break;
+      default: // gathering motes in the family colours
+        for (let q = 0; q < Math.ceil(n / 2); q++) { const a = r() * Math.PI * 2, d = (0.3 + r() * 0.3) * k * (1 - s); this.dot(Math.cos(a) * d, Math.sin(a) * d, mp[3]); }
+    }
+    if ((i.tier ?? 1) >= 3) this.arc(0.4 * k, 0, Math.PI * 2 * s, mp[1], 1); // higher tiers: a sigil ring draws itself
+  }
+
+  /** family impact flash (middle) and particles (end); tiers add more, per-species variant shifts angles and counts */
+  private motifPost() {
+    const i = this.i, t = this.t, mp = i.mpal!, k = i.scale ?? 1, tier = i.tier ?? 1, vs = i.vs ?? 0;
+    const r = rng(i.seed + 23 + vs);
+    const at = { x: i.form === 'lance' || i.form === 'projectile' ? i.size : i.form === 'impact' || i.form === 'pillar' || i.form === 'crack' || i.form === 'burst' ? i.reach : i.size * 0.75 + i.reach, y: 0 };
+    const hit = stage(t, 0.4, 0.65), part = stage(t, 0.5, 1);
+    const n = 4 + (vs % 3) + tier, rot = (vs % 7) * 0.4;
+    if (hit >= 0) {
+      const rr = (0.18 + 0.12 * tier) * k * (1 - hit * 0.4);
+      switch (i.motif) {
+        case 'angel': // symmetric four-point holy star
+          for (let q = 0; q < 4; q++) { const a = (q / 4) * Math.PI * 2; this.line(at.x, at.y, at.x + Math.cos(a) * rr * 1.6, Math.sin(a) * rr * 1.6, q % 2 ? mp[3] : mp[2], 2); }
+          this.dot(at.x, at.y, '#ffffff', 3);
+          break;
+        case 'demon': // dark-red cross slash with a curse ring
+          this.line(at.x - rr, -rr, at.x + rr, rr, mp[3], 2); this.line(at.x - rr, rr, at.x + rr, -rr, mp[1], 2); this.arc(rr * 1.2, 0, Math.PI * 2, mp[0], 1, at.x, 0);
+          break;
+        case 'dragon': // thick glowing band at the point of impact
+          for (let q = -1; q <= 1; q++) this.line(at.x - rr, q * rr * 0.5, at.x + rr, q * rr * 0.5, q === 0 ? mp[2] : mp[1], q === 0 ? 3 : 2);
+          break;
+        case 'giant_oni': // heavy outline burst with rock chips falling to the ground
+          this.stroke((c, sz) => this.arc(rr * 1.3, 0, Math.PI * 2, c, sz, at.x, 0), 2);
+          break;
+        case 'undead': // cold blade-like ghost arc
+          this.arc(rr * 1.4, -1 + rot * 0.2, 1 + rot * 0.2, mp[1], 2, at.x - rr, 0); this.arc(rr * 1.4, -0.8, 0.8, mp[2], 1, at.x - rr * 0.6, 0);
+          break;
+        case 'artificial': // concentric rings
+          this.arc(rr, 0, Math.PI * 2, mp[1], 1, at.x, 0); this.arc(rr * 1.6, 0, Math.PI * 2, mp[3], 1, at.x, 0); this.dot(at.x, 0, mp[2], 3);
+          break;
+        default: this.flash(at, rr, mp[2], mp[1]);
+      }
+      if (tier >= 2) this.arc(rr * 1.9, rot, rot + Math.PI * 0.6, mp[3], 1, at.x, 0); // second trace for higher tiers
+      if (tier >= 4) for (let q = 0; q < 6; q++) { const a = rot + (q / 6) * Math.PI * 2; this.dot(at.x + Math.cos(a) * rr * 2.2, Math.sin(a) * rr * 2.2, mp[2], 2); } // geometric marks
+    }
+    if (part < 0) return;
+    const fade = (q: number) => (q + Math.floor(part * 6)) % 4 === 3 && part > 0.6; // thinning out, never all at once
+    for (let q = 0; q < n; q++) {
+      if (fade(q)) continue;
+      const a = rot + r() * Math.PI * 2, d = (0.2 + r() * 0.6) * k * part;
+      const x = at.x + Math.cos(a) * d, y = Math.sin(a) * d;
+      const wx = x * this.cos - y * this.sin, wy = x * this.sin + y * this.cos;
+      switch (i.motif) {
+        case 'plant_spirit': this.wdot(wx, wy + part * 0.3, q % 2 ? mp[1] : mp[3], 2); this.wdot(wx + 1 / S, wy + part * 0.3 - 1 / S, mp[1]); break; // leaves / pollen drifting down
+        case 'aquatic': this.wdot(wx, wy - part * 0.4, mp[2]); this.wdot(wx + 1 / S, wy - part * 0.4, mp[1]); this.wdot(wx, wy - part * 0.4 - 1 / S, mp[1]); break; // bubbles rising
+        case 'demon': case 'undead': this.wdot(wx, wy - part * 0.5, q % 2 ? mp[1] : mp[3], 1); break; // rising dark embers / spirit light
+        case 'angel': if (q % 2 === 0) { this.wdot(wx, wy, mp[2]); this.wdot(wx - 1 / S, wy, mp[3]); this.wdot(wx + 1 / S, wy, mp[3]); this.wdot(wx, wy - 1 / S, mp[3]); this.wdot(wx, wy + 1 / S, mp[3]); } else this.wdot(wx, wy + part * 0.2, mp[2]); break; // stars and feathers
+        case 'dragon': this.wdot(wx - Math.cos(i.ang) * part * 0.4, wy - Math.sin(i.ang) * part * 0.4, q % 2 ? mp[1] : mp[3], 2); break; // tail of the element
+        case 'giant_oni': this.wdot(wx, wy + part * 0.5, mp[3], 2); break; // rock chips falling
+        case 'slime': this.wdot(wx, wy + part * part * 0.4, q % 3 ? mp[1] : mp[3], q % 2 ? 2 : 3); break; // round gel splashes
+        case 'yokai': if (q % 3 === 0) { this.wdot(wx, wy - part * 0.3, mp[3], 3); this.wdot(wx, wy - part * 0.3 - 1 / S, mp[2]); } else this.wdot(wx, wy + part * 0.2, '#f4ecd8', 2); break; // small will-o-wisps and paper scraps
+        case 'artificial': this.wdot(wx, wy, q % 2 ? mp[2] : mp[3]); if (q % 3 === 0) { this.wdot(wx - 1 / S, wy, mp[1]); this.wdot(wx + 1 / S, wy, mp[1]); } break; // stardust
+        case 'beastfolk': this.wline(wx, wy, wx - Math.cos(i.ang) * 0.15, wy - Math.sin(i.ang) * 0.15, q % 2 ? mp[1] : mp[3]); break; // wind of the lunge
+        default: this.wdot(wx, wy, q % 2 ? mp[1] : mp[3], q % 3 === 0 ? 2 : 1); // humanoid: magic motes
+      }
+    }
+    if (i.motif === 'humanoid' && tier >= 3 && hit >= 0) { const rr = 0.35 * k; for (let q = 0; q < 3; q++) { const a0 = rot + (q / 3) * Math.PI * 2, a1 = a0 + (Math.PI * 2) / 3; this.line(at.x + Math.cos(a0) * rr, Math.sin(a0) * rr, at.x + Math.cos(a1) * rr, Math.sin(a1) * rr, mp[3]); } } // geometric magic sigil
+  }
+
   // ---------------------------------------------------------------- 資料18 race normal attacks
   /** draws a styled normal attack; false = fall back to the plain combo strike of its form */
   private styled(style: string): boolean {
@@ -540,30 +672,10 @@ class Painter {
     const i = this.i, t = this.t, p = i.pal;
     switch (i.own) {
       case 'combo': {
-        if (i.style && this.styled(i.style)) break;
-        const e = ease(clamp01(t / 0.7)), thin = t > 0.7;
-        const sz = (i.last ? 3 : 2) - (thin ? 1 : 0);
-        if (i.form === 'lance') { // thrust: streak forward, bright tip, then a short flash at full reach
-          const len = i.size * e;
-          this.line(0.25, 0, len, 0, p[0]!, sz + 2); this.line(0.25, 0, len, 0, p[1]!, sz); this.line(0.35, 0, len, 0, p[2]!, 1);
-          if (t > 0.5) this.flash({ x: i.size, y: 0 }, i.last ? 0.4 : 0.25, p[4]!, p[1]!);
-        } else if (i.form === 'slash') { // sweep: an arc crossing the cone with two fading afterimages; alternate direction per combo step
-          const half = i.arc / 2, dir = i.step % 2 === 0 ? 1 : -1, rad = i.size * 0.75;
-          const head = -half + 2 * half * e;
-          for (let ghost = 2; ghost >= 0; ghost--) {
-            const h = head - ghost * 0.35;
-            if (h < -half) continue;
-            const col = ghost === 0 ? p[2]! : ghost === 1 ? p[1]! : p[0]!;
-            this.arc(rad, dir * Math.max(-half, h - half * 0.6), dir * h, col, ghost === 0 ? sz : 1);
-          }
-          if (t > 0.55) this.flash({ x: rad * Math.cos(dir * half * 0.6), y: rad * Math.sin(dir * half * 0.6) }, i.last ? 0.35 : 0.2, p[4]!, p[1]!);
-        } else { // jab / bite: a short crescent at the reach point, then three sparks
-          const rad = i.size * 0.8, cx = i.reach * 0.6;
-          const a = (i.arc / 2) * (i.step % 2 === 0 ? 1 : -1);
-          this.arc(rad, -a * e, a * e, p[0]!, sz + 2, cx, 0); this.arc(rad, -a * e, a * e, p[1]!, sz, cx, 0); this.arc(rad * 0.92, -a * e * 0.8, a * e * 0.8, p[2]!, 1, cx, 0);
-          if (t > 0.45) for (let k = 0; k < 3; k++) { const ang = (k - 1) * 0.5; const d = cx + rad + 0.1 + (t - 0.45) * 0.5; this.dot(Math.cos(ang) * d, Math.sin(ang) * d, p[4]!); }
-        }
-        if (i.last && t > 0.35 && t < 0.8) this.arc(0.2 + t * 0.4, 0, Math.PI * 2, p[1]!, 1, i.form === 'lance' ? i.size : i.size * 0.6, 0);
+        // 資料19 §4 order: omen behind -> trail -> impact flash -> fading particles
+        if (i.motif) this.motifPre();
+        if (!(i.style && this.styled(i.style))) this.plainCombo();
+        if (i.motif) this.motifPost();
         break;
       }
       case 'hit': case 'crit': { // star burst at the target; critical: larger, eight rays and a ring
