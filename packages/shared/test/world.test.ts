@@ -154,21 +154,21 @@ describe('world: dodge, parry, death', () => {
     let total = 0;
     for (let l = 1; l < 10; l++) total += expToNext(l, cfg);
     grantExperience(a.st, total, ctx(t.content));
-    addItem(a.st, 'item_revive_low', 1, ctx(t.content));
+    addItem(a.st, 'item_revive_full', 1, ctx(t.content));
     a.st.skills.skill_tackle = { method: 'sp', source_id: null, at: '2026-01-01' };
     (t.w as unknown as { damagePlayer: (p: unknown, d: number, c: boolean, s: unknown) => void }).damagePlayer(a, 99999, false, { kind: 'enemy', by: 'x' });
     (t.w as unknown as { damagePlayer: (p: unknown, d: number, c: boolean, s: unknown) => void }).damagePlayer(a, 99999, false, { kind: 'enemy', by: 'x' });
     expect(a.st.records.deaths).toBe(1);
     const death = msgs(t.sent, 'a', 'death');
     expect(death).toHaveLength(1);
-    expect((death[0] as Extract<ServerMsg, { t: 'death' }>).options.map((o) => o.item_id)).toEqual(['item_revive_low']);
+    expect((death[0] as Extract<ServerMsg, { t: 'death' }>).options.map((o) => o.item_id)).toEqual(['item_revive_full']);
     t.w.handle('a', { t: 'revive', item_id: null });
     expect(a.st.life_state).toBe('alive');
     expect(a.st.level).toBe(10);
     expect(a.st.skills.skill_tackle).toBeUndefined();
     expect(Object.keys(a.st.skills).length).toBeGreaterThan(0); // species skill stays
     expect(msgs(t.sent, 'a', 'notice').some((m) => (m as { text: string }).text.includes('スキル「'))).toBe(true);
-    expect(a.st.inventory.item_revive_low).toBe(1);
+    expect(a.st.inventory.item_revive_full).toBe(1);
   });
 });
 

@@ -154,9 +154,10 @@ out.starter.push(
   item('item_herb_large', { display_name: '大回復草', description: '最大HPの50%を回復する。', category: 'hp_recovery', rarity: 'R', effect_type: 'heal_hp', effect_value: { percent: 50 } }),
   item('item_dew', { display_name: '魔力の雫', description: 'MPを30回復する。', category: 'mp_recovery', effect_type: 'heal_mp', effect_value: { amount: 30 } }),
   item('item_antidote', { display_name: '浄化の実', description: '状態異常をすべて解除する。', category: 'hp_recovery', effect_type: 'cleanse', effect_value: { statuses: 'all' } }),
-  item('item_revive_low', { display_name: '再生の欠片', description: '死亡時に使用。最後に進化した種族のLv.1として復活する（スキルは種族専用のみ）。', category: 'revival', rarity: 'R', use_target: 'self', use_conditions: { in_combat: false }, effect_type: 'revival', effect_value: { revival_profile_id: 'revival_low' } }),
-  item('item_revive_mid', { display_name: '再生の結晶', description: '死亡時に使用。種族とSP習得・合成スキルの一部を保持して復活する。', category: 'revival', rarity: 'SR', use_conditions: { in_combat: false }, effect_type: 'revival', effect_value: { revival_profile_id: 'revival_mid' } }),
-  item('item_revive_high', { display_name: '再生の核', description: '死亡時に使用。レベルと能力配分の半分、SP習得・合成スキルを保持して復活する。仲間にも使用できる。', category: 'revival', rarity: 'SSR', use_target: 'ally', use_conditions: { in_combat: true }, effect_type: 'revival', effect_value: { revival_profile_id: 'revival_high' } }),
+  // owner decision 2026-12-14 (death penalty = lose one skill): only full revival remains usable; these stay in inventories but do nothing and no longer drop
+  item('item_revive_low', { display_name: '再生の欠片', description: '現在は使用できません（2026-12-14 運営決定：復活アイテムは完全再生の核のみ）。', category: 'revival', rarity: 'R', use_target: 'self', use_conditions: { in_combat: false }, effect_type: 'none', effect_value: {} }),
+  item('item_revive_mid', { display_name: '再生の結晶', description: '現在は使用できません（2026-12-14 運営決定：復活アイテムは完全再生の核のみ）。', category: 'revival', rarity: 'SR', use_conditions: { in_combat: false }, effect_type: 'none', effect_value: {} }),
+  item('item_revive_high', { display_name: '再生の核', description: '現在は使用できません（2026-12-14 運営決定：復活アイテムは完全再生の核のみ）。', category: 'revival', rarity: 'SSR', use_conditions: { in_combat: false }, effect_type: 'none', effect_value: {} }),
   item('item_revive_full', { display_name: '完全再生の核', description: '死亡時に使用。死亡直前の状態へ完全に復元する。', category: 'revival', rarity: 'UR', use_conditions: { in_combat: false }, effect_type: 'revival', effect_value: { revival_profile_id: 'revival_full' } }),
   item('item_respec', { display_name: '忘却の水', description: '割り振った能力ポイントをすべて未使用に戻す。拠点で使用する。', category: 'respec', rarity: 'SR', use_conditions: { in_combat: false, at_base_only: true }, effect_type: 'respec' }),
   item('item_escape', { display_name: '脱出の羽', description: 'ダンジョンから入口の外へ脱出する。', category: 'escape', rarity: 'R', use_conditions: { in_combat: true, in_dungeon_only: true }, effect_type: 'escape_dungeon' }),
@@ -164,11 +165,12 @@ out.starter.push(
   item('item_cell_core', { display_name: '細胞核', description: '進化素材。単細胞生命への進化に必要。', category: 'evolution_material', rarity: 'R', use_target: 'none', use_conditions: { in_combat: false }, effect_type: 'none', consumed_on_use: false }),
   item('item_cave_key', { display_name: '洞窟の古鍵', description: '洞窟の最奥で得られる記録の鍵。', category: 'unlock_key', rarity: 'SR', use_target: 'none', use_conditions: { in_combat: false }, effect_type: 'none', consumed_on_use: false, progression_protected: true }),
 );
-const prof = (id, o) => rec('revival_profile', id, 'review', { revival_profile_id: id, keep_species: 'last_evolved', keep_level_percent: 0, keep_allocation_percent: 0, keep_skills: 'none', full_restore: false, hp_percent: 50, mp_percent: 50, ...o });
+const prof = (id, o, status = 'review') => rec('revival_profile', id, status, { revival_profile_id: id, keep_species: 'last_evolved', keep_level_percent: 0, keep_allocation_percent: 0, keep_skills: 'none', full_restore: false, hp_percent: 50, mp_percent: 50, ...o });
 out.starter.push(
-  prof('revival_low', { display_name: '下位復活', priority: 10 }),
-  prof('revival_mid', { display_name: '中位復活', priority: 20, keep_species: 'current', keep_skills: 'partial_sp_synthesis' }),
-  prof('revival_high', { display_name: '上位復活', priority: 30, keep_species: 'current', keep_level_percent: 50, keep_allocation_percent: 50, keep_skills: 'sp_synthesis', hp_percent: 60 }),
+  // disabled by owner decision 2026-12-14: only full revival remains
+  prof('revival_low', { display_name: '下位復活', priority: 10 }, 'disabled'),
+  prof('revival_mid', { display_name: '中位復活', priority: 20, keep_species: 'current', keep_skills: 'partial_sp_synthesis' }, 'disabled'),
+  prof('revival_high', { display_name: '上位復活', priority: 30, keep_species: 'current', keep_level_percent: 50, keep_allocation_percent: 50, keep_skills: 'sp_synthesis', hp_percent: 60 }, 'disabled'),
   prof('revival_full', { display_name: '完全復活', priority: 40, keep_species: 'current', keep_level_percent: 100, keep_allocation_percent: 100, keep_skills: 'all', full_restore: true, hp_percent: 100, mp_percent: 100 }),
 );
 
@@ -184,12 +186,12 @@ out.starter.push(
   enemy('enemy_fire_slime', { species_id: nameToId.get('火スライム'), display_name: '火スライム', level_range: [6, 12], base_stats: S(55, 10, 11, 6, 8, 5, 7, 3), attributes: ['fire'], weaknesses: ['water'], resistances: { fire: 0.5 },
     ai_profile: { tendency: 'territorial', sight_range: 6, pursuit_range: 10, flee_hp_percent: 0, group: false }, exp_reward: 40, asset_set_id: 'proc:slime:#e0703c',
     attacks: [atk('flame', { windup_ms: 800, element: 'fire', scaling: 'magic_attack', power: 1.2, range: 2.4, shape: { kind: 'cone', radius: 2.4, angle_deg: 60 }, status: { status: 'burn', chance: 0.25, duration_ms: 3000 } })],
-    drops: [{ item_id: 'item_herb_small', type: 'chance', chance: 0.3, min: 1, max: 2 }, { item_id: 'item_recipe_steam', type: 'rare', chance: 0.02, min: 1, max: 1 }, { item_id: 'item_revive_low', type: 'rare', chance: 0.01, min: 1, max: 1 }] }),
+    drops: [{ item_id: 'item_herb_small', type: 'chance', chance: 0.3, min: 1, max: 2 }, { item_id: 'item_recipe_steam', type: 'rare', chance: 0.02, min: 1, max: 1 }] }),
   enemy('enemy_crown_slime', { species_id: nameToId.get('王冠スライム'), display_name: '王冠スライム', enemy_class: 'region_boss', level_range: [15, 15], base_stats: S(900, 60, 30, 20, 20, 18, 8, 10), attributes: ['water'],
     ai_profile: { tendency: 'territorial', sight_range: 8, pursuit_range: 14, flee_hp_percent: 0, group: false }, move_speed: 1.8, exp_reward: 600, respawn_sec: 600, parry_resistance: 0.3, asset_set_id: 'proc:crown:#4ab0a0',
     attacks: [atk('press', { windup_ms: 1000, power: 1.6, range: 2.5, shape: { kind: 'circle', radius: 2.2 } }), atk('wave', { windup_ms: 1300, power: 1.3, range: 5, scaling: 'magic_attack', element: 'water', shape: { kind: 'line', length: 6, width: 1.6 }, cooldown_ms: 4000 })],
     phases: [{ hp_below_percent: 50, attack_ids: ['press', 'wave'], speed_multiplier: 1.3, summon: { enemy_id: 'enemy_small_slime', count: 3 }, announce: '王冠スライムが仲間を呼んだ' }],
-    drops: [{ item_id: 'item_cell_core', type: 'guaranteed', chance: 1, min: 1, max: 1 }, { item_id: 'item_revive_mid', type: 'first_kill', chance: 1, min: 1, max: 1 }, { item_id: 'item_herb_large', type: 'chance', chance: 0.5, min: 1, max: 2 }] }),
+    drops: [{ item_id: 'item_cell_core', type: 'guaranteed', chance: 1, min: 1, max: 1 }, { item_id: 'item_herb_large', type: 'chance', chance: 0.5, min: 1, max: 2 }] }),
   enemy('enemy_earth_spirit', { species_id: nameToId.get('土精'), display_name: '土精', level_range: [8, 14], base_stats: S(70, 20, 12, 14, 8, 8, 6, 3), attributes: ['earth'], weaknesses: ['wind'],
     ai_profile: { tendency: 'ambush', sight_range: 6, pursuit_range: 12, flee_hp_percent: 20, group: false }, exp_reward: 55, asset_set_id: 'proc:spirit:#b08850',
     attacks: [atk('rockfall', { windup_ms: 900, element: 'earth', power: 1.3, range: 3.5, shape: { kind: 'circle', radius: 1.3, offset: 2 } })], drops: [{ item_id: 'item_dew', type: 'chance', chance: 0.25, min: 1, max: 1 }, { item_id: 'item_escape', type: 'chance', chance: 0.05, min: 1, max: 1 }] }),
@@ -197,7 +199,7 @@ out.starter.push(
     ai_profile: { tendency: 'aggressive', sight_range: 10, pursuit_range: 30, flee_hp_percent: 0, group: false }, move_speed: 2, exp_reward: 1500, respawn_sec: 3600, parry_resistance: 0.5, asset_set_id: 'proc:golem:#8a8070',
     attacks: [atk('smash', { windup_ms: 900, power: 1.8, range: 1.8, shape: { kind: 'cone', radius: 2.2, angle_deg: 90 } }), atk('quake', { windup_ms: 1500, power: 1.4, range: 4, shape: { kind: 'circle', radius: 3.5 }, cooldown_ms: 6000, parryable: false, status: { status: 'paralysis', chance: 0.3, duration_ms: 2000 } })],
     phases: [{ hp_below_percent: 40, attack_ids: ['smash', 'quake'], speed_multiplier: 1.4, summon: { enemy_id: 'enemy_earth_spirit', count: 2 }, announce: '岩鬼の体が赤熱し始めた' }],
-    drops: [{ item_id: 'item_revive_high', type: 'chance', chance: 0.1, min: 1, max: 1 }, { item_id: 'item_respec', type: 'first_kill', chance: 1, min: 1, max: 1 }] }),
+    drops: [{ item_id: 'item_respec', type: 'first_kill', chance: 1, min: 1, max: 1 }] }),
 );
 
 const gen = (kind, wall, water, tree, lava = 0) => ({ kind, wall, water, tree, lava });
@@ -214,7 +216,7 @@ out.starter.push(
     exits: [{ id: 'to_forest', x: 94, y: 36, to_region_id: 'forest', to_entrance_id: 'from_grassland' }],
     spawn_rules: [{ enemy_id: 'enemy_small_slime', max: 14 }],
     boss_points: [{ id: 'crown', x: 70, y: 58, enemy_id: 'enemy_crown_slime' }],
-    treasure_points: [{ id: 't1', x: 40, y: 12, items: [{ item_id: 'item_herb_large', qty: 2 }] }, { id: 't2', x: 80, y: 18, items: [{ item_id: 'item_revive_low', qty: 1 }] }],
+    treasure_points: [{ id: 't1', x: 40, y: 12, items: [{ item_id: 'item_herb_large', qty: 2 }] }],
     hidden_points: [{ id: 'h1', x: 26, y: 62, reveal_radius: 2.5, label: '草むらの窪み', items: [{ item_id: 'item_dew', qty: 3 }] }],
     dungeon_entrances: [{ id: 'cave_gate', x: 52, y: 40, dungeon_id: 'cave_1' }] }),
   region('forest', { name: '森林', tile_set_id: 'forest', bgm_id: 'bgm_forest', weather_profile: [{ weather_id: 'clear', weight: 3 }, { weather_id: 'rain', weight: 3 }, { weather_id: 'heavy_rain', weight: 1 }, { weather_id: 'fog', weight: 2 }],

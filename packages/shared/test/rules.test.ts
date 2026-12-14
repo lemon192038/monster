@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   allocateStats, evolve, evolutionCandidates, grantExperience, learnSkill, equipSkills, synthesize, respec, gradeDown, die,
-  reviveWithItem, respawnAfterDeath, runCommand, expToNext, characterStats, validateName, GameError, addItem, useItem, mergeTunables, FIXED_RULES,
+  reviveWithItem, revivalOptions, respawnAfterDeath, runCommand, expToNext, characterStats, validateName, GameError, addItem, useItem, mergeTunables, FIXED_RULES,
   discoverHiddenEvolutions,
 } from '../src/index.ts';
 import { bundle, cfg, ctx, makeChar, emptyAccountRecords } from './helpers.ts';
@@ -246,22 +246,21 @@ describe('death and revival', () => {
     expect(r.lost_items).toEqual({ item_herb_small: 2 });
     expect(s.inventory.item_cave_key).toBe(1);
   });
-  it('revival profiles restore as defined', () => {
-    for (const [item, check] of [
-      ['item_revive_low', (s: ReturnType<typeof makeChar>) => { expect(s.level).toBe(1); expect(Object.keys(s.skills)).toEqual(['skill_divide_strike']); }],
-      ['item_revive_mid', (s: ReturnType<typeof makeChar>) => { expect(s.level).toBe(1); expect(s.skills.skill_tackle).toBeDefined(); expect(s.skills.skill_heavy_blow).toBeUndefined(); }],
-      ['item_revive_high', (s: ReturnType<typeof makeChar>) => { expect(s.level).toBe(15); expect(s.alloc.attack).toBe(50); expect(s.skills.skill_drop).toBeUndefined(); expect(s.skills.skill_heavy_blow).toBeDefined(); }],
-      ['item_revive_full', (s: ReturnType<typeof makeChar>) => { expect(s.level).toBe(30); expect(s.alloc.attack).toBe(100); expect(s.skills.skill_drop).toBeDefined(); }],
-    ] as const) {
-      const { s } = setup();
-      addItem(s, item, 1, ctx(content));
-      die(s, ctx(content));
-      reviveWithItem(s, item, ctx(content));
-      expect(s.life_state).toBe('alive');
-      expect(s.inventory[item]).toBeUndefined();
-      expect(s.inventory.item_herb_small).toBe(10);
-      check(s);
-    }
+  it('only the full revival item revives (owner decision); the other revival items are no longer usable', () => {
+    const { s } = setup();
+    for (const it of ['item_revive_low', 'item_revive_mid', 'item_revive_high', 'item_revive_full']) addItem(s, it, 1, ctx(content));
+    die(s, ctx(content));
+    expect(revivalOptions(s, ctx(content)).map((o) => o.item_id)).toEqual(['item_revive_full']);
+    for (const it of ['item_revive_low', 'item_revive_mid', 'item_revive_high']) expect(() => reviveWithItem(s, it, ctx(content))).toThrow();
+    expect(s.life_state).toBe('dead');
+    reviveWithItem(s, 'item_revive_full', ctx(content));
+    expect(s.life_state).toBe('alive');
+    expect(s.level).toBe(30);
+    expect(s.alloc.attack).toBe(100);
+    expect(s.skills.skill_drop).toBeDefined();
+    expect(s.inventory.item_revive_full).toBeUndefined();
+    expect(s.inventory.item_revive_low).toBe(1); // kept, just not usable
+    expect(s.inventory.item_herb_small).toBe(10);
   });
 });
 

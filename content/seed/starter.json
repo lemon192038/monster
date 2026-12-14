@@ -1334,23 +1334,21 @@
   "status": "review",
   "data": {
    "item_id": "item_revive_low",
-   "description": "死亡時に使用。最後に進化した種族のLv.1として復活する（スキルは種族専用のみ）。",
+   "description": "現在は使用できません（2026-12-14 運営決定：復活アイテムは完全再生の核のみ）。",
    "rarity": "R",
    "stack_limit": 0,
    "use_target": "self",
    "use_conditions": {
     "in_combat": false
    },
-   "effect_value": {
-    "revival_profile_id": "revival_low"
-   },
+   "effect_value": {},
    "consumed_on_use": true,
    "progression_protected": false,
    "event_only": false,
    "asset_id": null,
    "display_name": "再生の欠片",
    "category": "revival",
-   "effect_type": "revival"
+   "effect_type": "none"
   }
  },
  {
@@ -1359,23 +1357,21 @@
   "status": "review",
   "data": {
    "item_id": "item_revive_mid",
-   "description": "死亡時に使用。種族とSP習得・合成スキルの一部を保持して復活する。",
+   "description": "現在は使用できません（2026-12-14 運営決定：復活アイテムは完全再生の核のみ）。",
    "rarity": "SR",
    "stack_limit": 0,
    "use_target": "self",
    "use_conditions": {
     "in_combat": false
    },
-   "effect_value": {
-    "revival_profile_id": "revival_mid"
-   },
+   "effect_value": {},
    "consumed_on_use": true,
    "progression_protected": false,
    "event_only": false,
    "asset_id": null,
    "display_name": "再生の結晶",
    "category": "revival",
-   "effect_type": "revival"
+   "effect_type": "none"
   }
  },
  {
@@ -1384,23 +1380,21 @@
   "status": "review",
   "data": {
    "item_id": "item_revive_high",
-   "description": "死亡時に使用。レベルと能力配分の半分、SP習得・合成スキルを保持して復活する。仲間にも使用できる。",
+   "description": "現在は使用できません（2026-12-14 運営決定：復活アイテムは完全再生の核のみ）。",
    "rarity": "SSR",
    "stack_limit": 0,
-   "use_target": "ally",
+   "use_target": "self",
    "use_conditions": {
-    "in_combat": true
+    "in_combat": false
    },
-   "effect_value": {
-    "revival_profile_id": "revival_high"
-   },
+   "effect_value": {},
    "consumed_on_use": true,
    "progression_protected": false,
    "event_only": false,
    "asset_id": null,
    "display_name": "再生の核",
    "category": "revival",
-   "effect_type": "revival"
+   "effect_type": "none"
   }
  },
  {
@@ -1550,7 +1544,7 @@
  {
   "kind": "revival_profile",
   "id": "revival_low",
-  "status": "review",
+  "status": "disabled",
   "data": {
    "revival_profile_id": "revival_low",
    "keep_species": "last_evolved",
@@ -1567,7 +1561,7 @@
  {
   "kind": "revival_profile",
   "id": "revival_mid",
-  "status": "review",
+  "status": "disabled",
   "data": {
    "revival_profile_id": "revival_mid",
    "keep_species": "current",
@@ -1584,7 +1578,7 @@
  {
   "kind": "revival_profile",
   "id": "revival_high",
-  "status": "review",
+  "status": "disabled",
   "data": {
    "revival_profile_id": "revival_high",
    "keep_species": "current",
@@ -1743,13 +1737,6 @@
      "chance": 0.02,
      "min": 1,
      "max": 1
-    },
-    {
-     "item_id": "item_revive_low",
-     "type": "rare",
-     "chance": 0.01,
-     "min": 1,
-     "max": 1
     }
    ],
    "species_id": "slime_07",
@@ -1838,13 +1825,6 @@
     {
      "item_id": "item_cell_core",
      "type": "guaranteed",
-     "chance": 1,
-     "min": 1,
-     "max": 1
-    },
-    {
-     "item_id": "item_revive_mid",
-     "type": "first_kill",
      "chance": 1,
      "min": 1,
      "max": 1
@@ -2035,13 +2015,6 @@
    "move_speed": 2,
    "drops": [
     {
-     "item_id": "item_revive_high",
-     "type": "chance",
-     "chance": 0.1,
-     "min": 1,
-     "max": 1
-    },
-    {
      "item_id": "item_respec",
      "type": "first_kill",
      "chance": 1,
@@ -2178,17 +2151,6 @@
       {
        "item_id": "item_herb_large",
        "qty": 2
-      }
-     ]
-    },
-    {
-     "id": "t2",
-     "x": 80,
-     "y": 18,
-     "items": [
-      {
-       "item_id": "item_revive_low",
-       "qty": 1
       }
      ]
     }
