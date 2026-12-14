@@ -41,6 +41,18 @@ export class Db {
   select<T>(table: string, query: string): Promise<T[]> {
     return this.call<T[]>(`${table}?${query}`);
   }
+  /**
+   * Every matching row. PostgREST caps one response (Supabase default: 1000 rows), so read in pages
+   * with a stable order; a single select would silently drop the rest.
+   */
+  async selectAll<T>(table: string, query: string, order: string, page = 1000): Promise<T[]> {
+    const out: T[] = [];
+    for (let offset = 0; ; offset += page) {
+      const rows = await this.select<T>(table, `${query}&order=${order}&limit=${page}&offset=${offset}`);
+      out.push(...rows);
+      if (rows.length < page) return out;
+    }
+  }
   async one<T>(table: string, query: string): Promise<T | null> {
     const rows = await this.select<T>(table, `${query}&limit=1`);
     return rows[0] ?? null;

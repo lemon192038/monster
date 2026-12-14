@@ -21,7 +21,7 @@ export async function loadGame(db: Db, force = false): Promise<Game> {
         cached.loadedAt = Date.now();
         return cached;
       }
-      const recs = await db.select<ContentRecord>('content', 'status=in.(published,disabled)&select=kind,id,status,version,data');
+      const recs = await db.selectAll<ContentRecord>('content', 'status=in.(published,disabled)&select=kind,id,status,version,data', 'kind,id');
       cached = { content: buildBundle(recs, revision), cfg: buildConfig(conf?.data ?? {}), configVersion, revision, loadedAt: Date.now() };
       return cached;
     } finally {

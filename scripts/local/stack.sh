@@ -55,7 +55,7 @@ start() {
   node "$ROOT/scripts/migrate.mjs" --quiet
   if ! (echo > /dev/tcp/127.0.0.1/3000) >/dev/null 2>&1; then
     PGRST_DB_URI="postgres://authenticator:postgres@127.0.0.1:$PGPORT/postgres" PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon \
-      PGRST_JWT_SECRET="$LOCAL_JWT_SECRET" PGRST_SERVER_PORT=3000 PGRST_SERVER_HOST=127.0.0.1 PGRST_LOG_LEVEL=warn \
+      PGRST_JWT_SECRET="$LOCAL_JWT_SECRET" PGRST_SERVER_PORT=3000 PGRST_SERVER_HOST=127.0.0.1 PGRST_LOG_LEVEL=warn PGRST_DB_MAX_ROWS=1000 \
       setsid nohup "$L/bin/postgrest" > "$LOGS/postgrest.log" 2>&1 < /dev/null &
     wait_port 3000
   fi

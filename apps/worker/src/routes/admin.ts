@@ -44,7 +44,7 @@ function reasonOf(b: Record<string, unknown>): string {
 }
 
 async function allRecords(c: Ctx): Promise<ContentRecord[]> {
-  return c.db.select<ContentRecord>('content', 'select=kind,id,status,version,data');
+  return c.db.selectAll<ContentRecord>('content', 'select=kind,id,status,version,data', 'kind,id');
 }
 
 async function assetIds(c: Ctx): Promise<Set<string>> {

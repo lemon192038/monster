@@ -1,7 +1,7 @@
 // End-to-end API + WebSocket tests against `wrangler dev` and the local Supabase-compatible stack.
 // Run: npm run local:start && npm run dev:worker (separate shell) && npm run test:integration
 import { beforeAll, describe, expect, it } from 'vitest';
-import { api, anonUser, cid, connectHub, connectRoom, emailUser, player, service, sleep } from './helpers.ts';
+import { api, anonUser, cid, connectHub, connectRoom, emailUser, player, service, sleep, SUPA, SERVICE } from './helpers.ts';
 
 async function patchState(characterId: string, fn: (s: any) => void) {
   const [row] = await service<any[]>(`characters?character_id=eq.${characterId}&select=state,row_version`);
@@ -306,6 +306,20 @@ describe('link guest', () => {
     const g2 = await player('連携2');
     const again = await api('POST', '/api/v1/auth/link-guest', e.token, { guest_access_token: g2.token });
     expect(again.error?.code).toBe('CONFLICT');
+  });
+});
+
+describe('world map', () => {
+  it('loads all published content past the 1000-row API page and lists every visited region', async () => {
+    const regions = await service<{ id: string }[]>('content?kind=eq.region&status=eq.published&select=id');
+    const total = await fetch(`${SUPA}/rest/v1/content?status=eq.published&select=id`, { method: 'HEAD', headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, prefer: 'count=exact' } });
+    expect(Number(total.headers.get('content-range')?.split('/')[1] ?? 0)).toBeGreaterThan(1000); // the page cap actually applies here
+    const u = await player('地図');
+    await patchState(u.character.id, (s) => { s.visited_regions = regions.map((r) => r.id); });
+    const a = await api('GET', `/api/v1/world/atlas?character_id=${u.character.id}`, u.token);
+    expect(a.ok, a.raw).toBe(true);
+    expect(a.data.nodes.length).toBe(regions.length);
+    expect(a.data.nodes.every((n: { name: string }) => n.name)).toBe(true);
   });
 });
 

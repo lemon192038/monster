@@ -1653,7 +1653,8 @@ export class World {
     if (this.kind === 'field') {
       const r = this.region;
       for (const b of r.bases) if (seen(b)) out.push({ id: b.id, kind: 'base', x: b.x, y: b.y, label: '拠点' });
-      for (const e of r.exits) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: this.content.region.get(e.to_region_id)?.name ?? '出口' });
+      // unvisited regions are never named (未探索マップを含めない)
+      for (const e of r.exits) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: p.st.visited_regions.includes(e.to_region_id) ? this.content.region.get(e.to_region_id)?.name ?? '未踏の地' : '未踏の地' });
       for (const d of r.dungeon_entrances) if (seen(d)) out.push({ id: d.id, kind: 'dungeon', x: d.x, y: d.y, label: this.content.dungeon.get(d.dungeon_id)?.name ?? 'ダンジョン' });
       for (const t of r.treasure_points) if (seen(t)) out.push({ id: t.id, kind: 'treasure', x: t.x, y: t.y, label: '宝箱', opened: p.st.claimed.includes(`chest:${r.region_id}:${t.id}`) });
       for (const h of r.hidden_points) if (p.revealed.has(h.id) && seen(h)) out.push({ id: h.id, kind: 'hidden', x: h.x, y: h.y, label: h.label, opened: p.st.claimed.includes(`hidden:${r.region_id}:${h.id}`) });

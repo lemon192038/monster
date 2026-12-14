@@ -29,8 +29,8 @@ export class SocialHub implements DurableObject {
   private load(): Promise<void> {
     if (!this.loaded) {
       this.loaded = (async () => {
-        const parties = await this.db.select<{ party_id: string; leader_user_id: string }>('parties', 'disbanded_at=is.null&select=party_id,leader_user_id');
-        const members = await this.db.select<{ party_id: string; user_id: string }>('party_members', 'left_at=is.null&select=party_id,user_id');
+        const parties = await this.db.selectAll<{ party_id: string; leader_user_id: string }>('parties', 'disbanded_at=is.null&select=party_id,leader_user_id', 'party_id');
+        const members = await this.db.selectAll<{ party_id: string; user_id: string }>('party_members', 'left_at=is.null&select=party_id,user_id', 'party_id,user_id');
         for (const p of parties) this.parties.set(p.party_id, { party_id: p.party_id, leader: p.leader_user_id, members: [], invites: new Map() });
         for (const m of members) {
           const p = this.parties.get(m.party_id);

@@ -16,7 +16,7 @@ const K = keys();
 export const WORKER = process.env.WORKER_URL ?? 'http://127.0.0.1:8787';
 export const SUPA = process.env.SUPABASE_URL ?? K.SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const ANON = process.env.SUPABASE_ANON_KEY ?? K.SUPABASE_ANON_KEY ?? '';
-const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY ?? K.SUPABASE_SERVICE_ROLE_KEY ?? '';
+export const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY ?? K.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
 export interface ApiRes<T = any> { status: number; ok: boolean; data: T; error?: { code: string; message: string; detail?: unknown }; raw: string }
 

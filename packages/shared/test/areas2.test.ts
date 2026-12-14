@@ -203,3 +203,17 @@ describe('dungeon floor exits', () => {
     }
   });
 });
+
+describe('exit labels', () => {
+  it('name the next region only once it has been visited', () => {
+    const f = field('grassland');
+    const ex = f.region.exits.find((e) => e.to_region_id === 'region_wetland')!;
+    const p = f.add(ex.x, ex.y - 1);
+    p.explored.fill(255);
+    const label = () => f.w.poisFor(p).find((x) => x.kind === 'exit' && x.x === ex.x && x.y === ex.y)!.label;
+    expect(label()).toBe('未踏の地');
+    expect(JSON.stringify(f.w.poisFor(p))).not.toContain(content.region.get('region_wetland')!.name);
+    p.st.visited_regions.push('region_wetland');
+    expect(label()).toBe(content.region.get('region_wetland')!.name);
+  });
+});
