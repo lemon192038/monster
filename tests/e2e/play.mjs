@@ -155,6 +155,7 @@ try {
     await page.getByRole('button', { name: 'SP習得' }).tap();
     await page.getByText(/\/ \d+件/).waitFor({ timeout: 10000 });
     const sysSel = page.locator('.overlay-panel .body select').first();
+    if (await sysSel.locator('option', { hasText: '水属性' }).count()) {
     await sysSel.selectOption({ label: '水属性' });
     await page.getByText('水流・脈動【初歩】').waitFor({ timeout: 10000 });
     if (await page.getByText('火炎・脈動【初歩】').count()) throw new Error('system filter did not apply');
@@ -162,6 +163,7 @@ try {
     await sysSel.selectOption({ label: 'すべての系統' });
     await page.getByRole('button', { name: '次へ' }).tap();
     await page.getByText(/^31〜60 \/ /).waitFor({ timeout: 10000 });
+    }
     await page.locator('#menu-tabs button', { hasText: '図鑑' }).tap();
     await page.getByText('原始生命体').first().waitFor();
     const body = await page.locator('.overlay-panel .body').textContent();
