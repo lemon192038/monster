@@ -1,7 +1,7 @@
 // Content schema + reference validation (§47, §86, §173.8). Publishing requires zero errors.
 import { getFx } from '../fx/catalog.ts';
 import {
-  CONTENT_KINDS, ELEMENTS, EXISTENCE_RANKS, ID_FIELD, MOVEMENT_TRAITS, RARITIES, STAT_KEYS, STATUS_EFFECTS, TILE_NAMES,
+  BUILD_KINDS, CONTENT_KINDS, ELEMENTS, EXISTENCE_RANKS, ID_FIELD, MOVEMENT_TRAITS, RARITIES, STAT_KEYS, STATUS_EFFECTS, TILE_NAMES,
   WEATHERS, DAY_PERIODS, type ContentBundle, type ContentKind, type ContentRecord, type ShapeDef,
 } from '../types.ts';
 
@@ -108,7 +108,37 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
     steps.forEach((s, i) => {
       if (!isObj(s)) return c.err(`steps[${i}]`, '不正です');
       c.num(s, 'power', 0.1, 20); c.num(s, 'recovery_ms', 50, 3000); c.enumv(s, 'scaling', ['attack', 'magic_attack']); c.shape(s.shape, `steps[${i}].shape`);
+      if (s.element !== undefined) c.enumv(s, 'element', ELEMENTS);
+      if (s.lunge !== undefined) c.num(s, 'lunge', -2, 3);
+      if (s.knockback !== undefined) c.num(s, 'knockback', 0, 3);
+      if (s.lifesteal !== undefined) c.num(s, 'lifesteal', 0, 0.5);
+      const builds = (v: unknown, path: string) => {
+        if (v === undefined) return;
+        if (!Array.isArray(v)) return c.err(path, '配列が必要です');
+        v.forEach((b, k) => { if (!isObj(b) || !(BUILD_KINDS as readonly string[]).includes(String(b.kind)) || typeof b.amount !== 'number' || b.amount <= 0 || b.amount > 100) c.err(`${path}[${k}]`, '蓄積の種類と量(1〜100)が不正です'); });
+      };
+      builds(s.build, `steps[${i}].build`);
+      if (s.follow_up !== undefined) {
+        const f = s.follow_up;
+        if (!isObj(f)) c.err(`steps[${i}].follow_up`, '不正です');
+        else {
+          c.num(f, 'delay_ms', 50, 2000); c.num(f, 'power', 0.1, 10); c.enumv(f, 'scaling', ['attack', 'magic_attack']);
+          if (f.element !== undefined) c.enumv(f, 'element', ELEMENTS);
+          if (!f.chase) c.shape(f.shape, `steps[${i}].follow_up.shape`);
+          builds(f.build, `steps[${i}].follow_up.build`);
+        }
+      }
     });
+    if (d.element_build !== undefined) c.num(d, 'element_build', 0, 100);
+    if (d.charge !== undefined) {
+      if (!isObj(d.charge)) c.err('charge', '不正です');
+      else {
+        c.num(d.charge, 'move_slow', 0, 0.9);
+        const lv = c.arr(d.charge, 'levels');
+        if (lv.length < 2 || lv.length > 4) c.err('charge.levels', '2〜4段階が必要です');
+        lv.forEach((l, k) => { if (!isObj(l)) return c.err(`charge.levels[${k}]`, '不正です'); c.num(l, 'hold_ms', 0, 5000); c.num(l, 'power', 0.5, 5); c.num(l, 'range', 0.5, 3); });
+      }
+    }
   },
   skill: (c, d) => {
     c.str(d, 'display_name'); c.str(d, 'description'); c.str(d, 'category'); c.enumv(d, 'attribute', ELEMENTS);

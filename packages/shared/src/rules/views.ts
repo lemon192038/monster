@@ -1,6 +1,6 @@
 // Response views. Own character data is returned in full (minus internal bookkeeping).
 import type { GameConfig } from '../config.ts';
-import type { CharacterState, ContentBundle, MovementTrait, RegionDef } from '../types.ts';
+import { BUILD_LABELS, type BuildKind, type CharacterState, type ComboDef, type ContentBundle, type MovementTrait, type RegionDef } from '../types.ts';
 import { baseValues, characterStats, expToNext } from './stats.ts';
 
 export function isAtBase(state: Pick<CharacterState, 'region_id' | 'pos' | 'dungeon'>, content: ContentBundle): boolean {
@@ -29,7 +29,16 @@ export function characterView(state: CharacterState, content: ContentBundle, cfg
     in_combat: live.inCombat ?? false,
     in_dungeon: live.inDungeon ?? !!state.dungeon,
     can_evolve_level: state.level >= cfg.fixed.evolution_unlock_level,
+    normal_attack: normalAttackView(sp ? content.combo.get(sp.combo_definition_id) : undefined),
   };
+}
+
+/** 資料18: the species' normal attack as shown to its player (name, description, build-ups, charge) */
+export function normalAttackView(c: ComboDef | undefined) {
+  if (!c) return null;
+  const kinds = new Set<BuildKind>();
+  for (const st of c.steps) { for (const b of st.build ?? []) kinds.add(b.kind); for (const b of st.follow_up?.build ?? []) kinds.add(b.kind); }
+  return { name: c.display_name ?? '通常攻撃', description: c.description ?? '', steps: c.steps.length, charge: !!c.charge, builds: [...kinds].map((k) => BUILD_LABELS[k]) };
 }
 
 /** Terrain the character can cross: species traits plus passive traits of equipped skills (server movement and client prediction). */

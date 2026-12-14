@@ -57,4 +57,5 @@
 
 | 資料16 進化アイテム・ドロップ | content/evolution-360.mjs, rules/conditions.ts (visited_region_ids, min_skill_uses), rules/views.ts itemLabel | packages/shared/test/evo16.test.ts |
 | 資料17 固有スキル1080 | content/skills-360.mjs（36効果テンプレート→EffectNode）, types.ts DamageMods/TriggerDef, sim/world.ts 固有効果・トリガー, rules/character.ts keep_on_evolve・grantMissingSpeciesSkills | packages/shared/test/unique17.test.ts |
+| 資料18 種族別通常攻撃 | content/attacks-24.mjs（24種＋酸スライム・毒虫の型、種族名→型の対応）, types.ts ComboStep/ComboDef・BUILD_KINDS, config.ts build_*, sim/world.ts tryAttack・溜め・追撃・突進・吹き飛ばし・吸収・蓄積, client game/fx.ts 型別エフェクト・render.ts 溜めリング, rules/views.ts normal_attack | packages/shared/test/attacks18.test.ts |
 | 全体マップ・経路案内（オーナー追加 2026-12-14） | rules/atlas.ts, GET /api/v1/world/atlas, menu/world.ts renderAtlas | atlas.test.ts, E2E menu tabs |

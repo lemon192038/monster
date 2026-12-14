@@ -16,6 +16,8 @@ interface Inst {
   def: FxDef | null; own: OwnKind | null; form: FxForm;
   x: number; y: number; ang: number; born: number; dur: number; frames: number; prio: number;
   size: number; reach: number; arc: number; pal: readonly string[]; seed: number; step: number; last: boolean; heavy: boolean; ground: boolean;
+  /** 資料18 race normal-attack style and charge level */
+  style?: string; level?: number;
 }
 
 export interface View { cx: number; cy: number; px: number; scale: number; w: number; h: number }
@@ -27,6 +29,24 @@ const ELEMENT_TINT: Record<string, [string, string, string]> = {
   rock: ['#26221c', '#b8a890', '#f8f4ec'], light: ['#3a3008', '#ffe890', '#ffffff'], holy: ['#3a3008', '#fff0a0', '#ffffff'],
   dark: ['#0e0618', '#a878d8', '#f0e0ff'], curse: ['#18060e', '#e070b0', '#ffe8f4'], poison: ['#142408', '#a8e060', '#f4ffe0'],
   plant: ['#0e2410', '#90e070', '#f8fff0'], life: ['#0e2410', '#a8f0a0', '#ffffff'],
+};
+// 資料18: race normal-attack styles -> drawing form (own effects reuse the ledger body forms where they fit)
+const STYLE_FORM: Record<string, FxForm> = {
+  fist: 'impact', gearpunch: 'impact', chomp: 'impact', squash: 'impact', smash: 'impact', heavyblow: 'impact', ram: 'impact',
+  kick: 'slash', sweep: 'slash', sweep_heavy: 'slash', claw: 'slash', vclaw: 'slash', darkslash: 'slash', slash: 'slash', tail: 'slash', mandible: 'slash',
+  thrust: 'lance', stab: 'lance', sting: 'lance', bone: 'lance', shadowstab: 'lance', spiritpalm: 'lance', stretch: 'lance', tongue: 'lance',
+  vine: 'lance', shadowblade: 'lance', crystalspike: 'lance', pounce: 'lance',
+  windwave: 'projectile', featherblade: 'projectile', boneshard: 'projectile', shot: 'projectile', elembolt: 'projectile', foxfire: 'projectile',
+  afterimage: 'lance', lightspear: 'lance', spiritwave: 'lance',
+  breath: 'wave', elemwave: 'wave', quake: 'crack', roots: 'pillar', shadowspike: 'pillar', lightburst: 'burst', shards: 'burst',
+};
+// styles whose material has its own colour regardless of element
+const STYLE_TINT: Record<string, [string, string, string]> = {
+  vclaw: ['#2a0610', '#e04060', '#ffd8e0'], bone: ['#2a2620', '#e8e0c8', '#ffffff'], boneshard: ['#2a2620', '#e8e0c8', '#ffffff'],
+  tongue: ['#3a0c1c', '#f080a8', '#ffe8f0'], chomp: ['#2a1a0c', '#f0d080', '#ffffff'], gearpunch: ['#1c2028', '#a0b0c0', '#ffffff'], shot: ['#1c2028', '#ffd060', '#ffffff'],
+  crystalspike: ['#0c2430', '#90e8ff', '#ffffff'], shards: ['#0c2430', '#90e8ff', '#ffffff'], vine: ['#0e2410', '#70c850', '#e8ffd8'], roots: ['#241808', '#a07840', '#f0e0c0'],
+  shadowstab: ['#0a0614', '#7050a0', '#d8c8f0'], afterimage: ['#0a0614', '#7050a0', '#d8c8f0'], shadowblade: ['#0a0614', '#7050a0', '#d8c8f0'], shadowspike: ['#0a0614', '#7050a0', '#d8c8f0'],
+  foxfire: ['#3a1206', '#ff9a4a', '#fff0d0'], spiritpalm: ['#101830', '#88a8e8', '#f0f4ff'], spiritwave: ['#101830', '#88a8e8', '#f0f4ff'],
 };
 const tintOf = (el: string): [string, string, string] => ELEMENT_TINT[el] ?? ['#1c1f26', '#c8d0dc', '#ffffff'];
 
@@ -50,17 +70,22 @@ export class FxEngine {
   get active(): number { return this.list.length; }
 
   /** Attack event from the server. Returns the chosen ledger effect (for tests / diagnostics). */
-  attack(m: { kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean }, isSelf: boolean): FxDef | null {
+  attack(m: { kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean; style?: string; level?: number }, isSelf: boolean): FxDef | null {
     const ang = Math.atan2(m.fy || 0, m.fx || 1);
     const size = m.shape ? (m.shape.kind === 'line' ? m.shape.length : m.shape.radius) : 1.2;
     if (m.kind === 'combo') {
       const tint = tintOf(m.el);
       const arc = m.shape?.kind === 'cone' ? (m.shape.angle_deg * Math.PI) / 180 : m.shape?.kind === 'line' ? 0 : Math.PI * 0.6;
       const reach = m.shape?.kind === 'circle' ? (m.shape.offset ?? 0) : 0;
-      const form: FxForm = m.shape?.kind === 'line' ? 'lance' : m.shape?.kind === 'cone' ? 'slash' : 'impact';
-      this.push({ def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur: m.last ? 300 : 220, frames: m.last ? 8 : 6, prio: isSelf ? 2 : 1,
-        size, reach, arc, pal: [tint[0], tint[1], tint[2], tint[2], '#ffffff', tint[1]], seed: Math.random() * 1e9, step: m.step ?? 0, last: !!m.last, heavy: !!m.last, ground: false }, `combo:${m.src}`);
-      if (m.last && isSelf) this.shakeUntil = performance.now() + 90;
+      const style = m.style && STYLE_FORM[m.style] ? m.style : undefined;
+      const tint2 = (style && STYLE_TINT[style]) || tint;
+      const form: FxForm = style ? STYLE_FORM[style]! : m.shape?.kind === 'line' ? 'lance' : m.shape?.kind === 'cone' ? 'slash' : 'impact';
+      const level = m.level ?? 0, heavy = !!m.last || level >= 2;
+      const slow = form === 'wave' || form === 'crack' || form === 'pillar' || form === 'projectile';
+      this.push({ def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur: (heavy ? 300 : 220) + (slow ? 120 : 0) + level * 60, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1,
+        size, reach, arc, pal: [tint2[0], tint2[1], tint2[2], tint2[2], '#ffffff', tint2[1]], seed: Math.random() * 1e9, step: m.step ?? 0, last: !!m.last, heavy,
+        ground: form === 'crack' || form === 'pillar', style, level }, `combo:${m.src}:${style ?? ''}`);
+      if (heavy && isSelf) this.shakeUntil = performance.now() + 90 + level * 40;
       return null;
     }
     const def = chooseFx({ vfx: m.vfx, element: m.el, shape: m.shape, range: m.range, ref: m.ref, heavy: m.heavy });
@@ -382,11 +407,140 @@ class Painter {
     for (let k = 0; k < n; k++) this.dot(c.x + (r() - 0.5) * i.size, c.y + (r() - 0.5) * i.size, k % 2 ? p[3]! : p[2]!);
   }
 
+  // ---------------------------------------------------------------- 資料18 race normal attacks
+  /** draws a styled normal attack; false = fall back to the plain combo strike of its form */
+  private styled(style: string): boolean {
+    const i = this.i, t = this.t, p = i.pal, e = ease(clamp01(t / 0.7)), r = rng(i.seed);
+    const sz = (i.heavy ? 3 : 2) - (t > 0.7 ? 1 : 0);
+    const tipFlash = (x: number, rr: number) => { if (t > 0.5) this.flash({ x, y: 0 }, rr, p[4]!, p[1]!); };
+    switch (style) {
+      case 'claw': case 'vclaw': case 'mandible': { // three parallel claw marks raking across the cone (mandible: two pincers)
+        const marks = style === 'mandible' ? 2 : 3, half = Math.min(1.2, i.arc / 2), dir = i.step % 2 === 0 ? 1 : -1;
+        for (let k = 0; k < marks; k++) {
+          const rad = i.size * (0.55 + k * 0.16);
+          const a0 = style === 'mandible' ? (k === 0 ? -half : half) : -half, a1 = style === 'mandible' ? (k === 0 ? -half * (1 - e) : half * (1 - e)) : -half + 2 * half * e;
+          this.arc(rad, dir * a0, dir * a1, p[0]!, sz + 1); this.arc(rad, dir * a0, dir * a1, p[1]!, Math.max(1, sz - 1));
+        }
+        if (style === 'vclaw' && t > 0.4) for (let k = 0; k < 5; k++) { const f = clamp01((t - 0.4) / 0.6) * (0.4 + k * 0.12); const d = i.size * 0.8 * (1 - f); this.dot(d, (r() - 0.5) * 0.3, k % 2 ? '#ff6080' : '#ffd8e0', 2); } // drained life flows back
+        if (t > 0.55) this.flash({ x: i.size * 0.7, y: 0 }, 0.2, p[4]!, p[1]!);
+        return true;
+      }
+      case 'kick': case 'tail': case 'sweep_heavy': { // wide arc with a thick leading edge
+        const half = i.arc / 2, rad = i.size * 0.8, head = -half + 2 * half * e;
+        this.stroke((c, s2) => this.arc(rad, Math.max(-half, head - 0.9), head, c, s2), sz + (style === 'kick' ? 0 : 1));
+        if (style === 'tail') for (let k = 0; k < 4; k++) this.dot(Math.cos(head) * (rad + 0.15), Math.sin(head) * (rad + 0.15) + (r() - 0.5) * 0.2, p[3]!, 2);
+        return true;
+      }
+      case 'vine': case 'stretch': case 'tongue': { // a stretching limb: wavy for vines, thick and round for slime / tongue
+        const len = i.size * e, n = Math.max(2, Math.ceil(len * S / 2));
+        for (let k = 0; k <= n; k++) {
+          const x = 0.25 + (len - 0.25) * (k / n), y = style === 'vine' ? Math.sin(k * 0.9 + t * 8) * 0.12 : 0;
+          this.dot(x, y, p[0]!, style === 'vine' ? 4 : 6); this.dot(x, y, p[1]!, style === 'vine' ? 2 : 4);
+        }
+        this.dot(len, 0, p[2]!, style === 'vine' ? 3 : 5);
+        if (style === 'vine' && t > 0.4) for (let k = 0; k < 3; k++) this.dot(len * (0.3 + k * 0.25), (k % 2 ? 1 : -1) * 0.16, '#a0e070', 2); // leaves
+        tipFlash(i.size, 0.22);
+        return true;
+      }
+      case 'crystalspike': { // spikes grow out along the line one after another
+        const n = Math.max(3, Math.round(i.size * 2.5));
+        for (let k = 0; k < n; k++) {
+          const f = clamp01(e * n - k); if (f <= 0) continue;
+          const x = 0.4 + (k / n) * i.size, h = (0.18 + (k % 2) * 0.12) * f;
+          this.line(x - 0.08, 0, x, (k % 2 ? 1 : -1) * h, p[0]!, 3); this.line(x - 0.08, 0, x, (k % 2 ? 1 : -1) * h, p[1]!, 1); this.dot(x, (k % 2 ? 1 : -1) * h, p[4]!);
+        }
+        return true;
+      }
+      case 'lightspear': case 'spiritwave': case 'afterimage': { // long straight streak; spirit wave ripples, afterimage is a dark copy of a thrust
+        const len = i.size * e;
+        for (let k = 0; k <= Math.ceil(len * S / 2); k++) {
+          const x = 0.3 + (len - 0.3) * (k / Math.max(1, Math.ceil(len * S / 2))), y = style === 'spiritwave' ? Math.sin(k * 0.7 - t * 10) * 0.1 : 0;
+          this.dot(x, y, p[0]!, 4); this.dot(x, y, style === 'afterimage' && k % 2 ? p[0]! : p[1]!, 2);
+        }
+        this.dot(len, 0, p[4]!, style === 'lightspear' ? 4 : 2);
+        if (style === 'lightspear') { this.dot(len - 0.2, -0.12, p[2]!, 2); this.dot(len - 0.2, 0.12, p[2]!, 2); }
+        return true;
+      }
+      case 'windwave': case 'featherblade': case 'boneshard': case 'shot': case 'elembolt': case 'foxfire': { // flying shot with its own head shape
+        const hx = 0.3 + (Math.max(1, i.size) - 0.3) * e;
+        for (let k = 1; k <= 5; k++) this.dot(hx - k * 0.1, 0, k < 3 ? p[3]! : p[1]!, 1);
+        if (style === 'windwave') { this.stroke((c, s2) => this.arc(0.35, -1.1, 1.1, c, s2, hx - 0.35, 0), 1); }
+        else if (style === 'featherblade') { for (let k = 0; k < 3; k++) { this.line(hx - k * 0.18, 0, hx - k * 0.18 - 0.14, -0.14, p[1]!, 2); this.line(hx - k * 0.18, 0, hx - k * 0.18 - 0.14, 0.14, p[1]!, 2); } this.dot(hx, 0, p[4]!, 2); }
+        else if (style === 'boneshard') { for (let k = -1; k <= 1; k++) { this.line(hx - 0.2, k * 0.14, hx, k * 0.14, p[0]!, 3); this.line(hx - 0.2, k * 0.14, hx, k * 0.14, p[2]!, 1); } }
+        else if (style === 'foxfire') { const fl = Math.floor(t * 8) % 2; this.dot(hx, 0, p[0]!, 6); this.dot(hx, 0, p[1]!, 4); this.dot(hx, -0.12 - fl * 0.04, p[2]!, 2); this.dot(hx, 0, p[4]!, 1); }
+        else { this.dot(hx, 0, p[0]!, style === 'shot' ? 4 : 6); this.dot(hx, 0, p[2]!, style === 'shot' ? 2 : 4); this.dot(hx, 0, p[4]!, 1); }
+        return true;
+      }
+      case 'breath': case 'elemwave': { // expanding cone of element particles; charge level widens and thickens it
+        const half = Math.min(1.2, i.arc / 2), n = 18 + (i.level ?? 0) * 10;
+        for (let k = 0; k < n; k++) {
+          const f = r(), a = (r() * 2 - 1) * half * (0.3 + 0.7 * f), d = i.size * f * e;
+          if (d < 0.25) continue;
+          this.dot(Math.cos(a) * d, Math.sin(a) * d, f < 0.35 ? p[4]! : f < 0.7 ? p[2]! : p[1]!, f < 0.5 ? 2 : 1 + (i.level ?? 0 ? 1 : 0));
+        }
+        this.arc(i.size * e, -half, half, p[1]!, 1);
+        return true;
+      }
+      case 'fist': case 'gearpunch': { // short jab: motion lines toward the hit point and a small star (gear: a turning cog)
+        const cx = i.reach + i.size * 0.2 * e;
+        for (let k = -1; k <= 1; k++) this.line(cx - 0.55, k * 0.12, cx - 0.2 - 0.1 * Math.abs(k), k * 0.12, p[1]!);
+        if (style === 'gearpunch') { const rr = 0.22 + 0.1 * e; this.stroke((c, s2) => this.arc(rr, 0, Math.PI * 2, c, s2, cx, 0), 1); for (let k = 0; k < 6; k++) { const a2 = t * 4 + (k / 6) * Math.PI * 2; this.dot(cx + Math.cos(a2) * (rr + 0.08), Math.sin(a2) * (rr + 0.08), p[2]!, 3); } }
+        else this.flash({ x: cx, y: 0 }, 0.18 + 0.12 * e, p[4]!, p[1]!);
+        return true;
+      }
+      case 'chomp': {
+        const cx = i.reach, o = 0.3 * (1 - e);
+        this.arc(0.32, Math.PI * 1.15, Math.PI * 1.85, p[0]!, 3, cx, o + 0.1); this.arc(0.32, Math.PI * 0.15, Math.PI * 0.85, p[0]!, 3, cx, -o - 0.1);
+        for (let k = -2; k <= 2; k++) { this.dot(cx + k * 0.09, -0.24 + o, p[2]!, 2); this.dot(cx + k * 0.09, 0.24 - o, p[2]!, 2); }
+        if (t > 0.6) this.flash({ x: cx, y: 0 }, 0.15, p[4]!, p[1]!);
+        return true;
+      }
+      case 'squash': { // flattened splash at the reach point with droplets
+        const cx = i.reach, rx = (0.2 + i.size * 0.5 * e), ry = rx * 0.45;
+        for (let k = 0; k <= 24; k++) { const a2 = (k / 24) * Math.PI * 2; this.dot(cx + Math.cos(a2) * ry, Math.sin(a2) * rx, p[0]!, 3); this.dot(cx + Math.cos(a2) * ry, Math.sin(a2) * rx, p[1]!, 1); }
+        for (let k = 0; k < 6; k++) { const a2 = (k / 6) * Math.PI * 2 + 0.3; this.dot(cx + Math.cos(a2) * ry * 1.6, Math.sin(a2) * rx * 1.4, p[2]!, 2); }
+        return true;
+      }
+      case 'ram': { // forward chevrons and a dust puff behind
+        for (let k = 0; k < 3; k++) { const x = i.reach * 0.5 + (k * 0.22 + e * 0.4); this.line(x - 0.2, -0.3, x, 0, p[k === 2 ? 2 : 1]!, 2); this.line(x - 0.2, 0.3, x, 0, p[k === 2 ? 2 : 1]!, 2); }
+        for (let k = 0; k < 4; k++) this.dot(-0.3 - r() * 0.3 * e, (r() - 0.5) * 0.5, '#c8b898', 2);
+        return true;
+      }
+      case 'heavyblow': case 'smash': { // impact ring and ground cracks; charge level grows both
+        const lv = i.level ?? 0, rr = (0.15 + i.size * 0.45 * e) * (1 + lv * 0.25), cx = i.reach;
+        this.stroke((c, s2) => this.arc(rr, 0, Math.PI * 2, c, s2, cx, 0), Math.max(1, sz - 1));
+        if (t > 0.25) for (let k = 0; k < 4 + lv * 2; k++) { let a2 = (k / (4 + lv * 2)) * Math.PI * 2 + r() * 0.4, x = cx, y = 0; for (let q = 0; q < 3; q++) { a2 += (r() - 0.5) * 0.8; const nx = x + Math.cos(a2) * rr * 0.45, ny = y + Math.sin(a2) * rr * 0.45; this.line(x, y, nx, ny, p[0]!, 1); x = nx; y = ny; } }
+        if (t < 0.5) this.flash({ x: cx, y: 0 }, 0.2 + lv * 0.1, p[4]!, p[1]!);
+        return true;
+      }
+      case 'roots': case 'shadowspike': { // pointed spikes rising out of the ground at the target spot
+        const n = 5, bx = i.reach;
+        for (let k = 0; k < n; k++) {
+          const ox = (k - 2) * 0.22, oy = (k % 2) * 0.14 - 0.07, h = (0.35 + (k === 2 ? 0.25 : 0) + (k % 2) * 0.1) * clamp01(e * 1.4 - k * 0.08);
+          if (h <= 0) continue;
+          const wx = bx * this.cos + ox, wy = bx * this.sin + oy;
+          this.wline(wx - 0.06, wy, wx, wy - h, p[0]!, 3); this.wline(wx + 0.06, wy, wx, wy - h, p[0]!, 3);
+          this.wline(wx - 0.03, wy, wx, wy - h, p[1]!, 1); this.wdot(wx, wy - h, p[2]!);
+        }
+        this.arc(0.45, 0, Math.PI * 2, p[0]!, 1, bx, 0);
+        return true;
+      }
+      case 'quake': case 'lightburst': case 'shards': {
+        this.body(STYLE_FORM[style]!, e);
+        if (style === 'shards') for (let k = 0; k < 8; k++) { const a2 = (k / 8) * Math.PI * 2 + 0.2, d = i.size * (0.3 + 0.6 * e); this.dot(i.reach + Math.cos(a2) * d, Math.sin(a2) * d, p[4]!, 2); this.dot(i.reach + Math.cos(a2) * (d - 0.08), Math.sin(a2) * (d - 0.08), p[1]!, 2); }
+        if (style === 'lightburst') for (let k = 0; k < 4; k++) { const a2 = (k / 4) * Math.PI * 2; this.line(i.reach + Math.cos(a2) * 0.1, Math.sin(a2) * 0.1, i.reach + Math.cos(a2) * 0.5 * e, Math.sin(a2) * 0.5 * e, p[4]!, 2); }
+        return true;
+      }
+      default: return false;
+    }
+  }
+
   // ---------------------------------------------------------------- own effects (normal attack, results)
   private own() {
     const i = this.i, t = this.t, p = i.pal;
     switch (i.own) {
       case 'combo': {
+        if (i.style && this.styled(i.style)) break;
         const e = ease(clamp01(t / 0.7)), thin = t > 0.7;
         const sz = (i.last ? 3 : 2) - (thin ? 1 : 0);
         if (i.form === 'lance') { // thrust: streak forward, bright tip, then a short flash at full reach

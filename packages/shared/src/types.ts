@@ -42,10 +42,10 @@ export const ELEMENT_LABELS: Record<Element, string> = {
 };
 
 // §12 status effects
-export const STATUS_EFFECTS = ['poison', 'paralysis', 'freeze', 'burn', 'petrify', 'curse', 'silence', 'fear'] as const;
+export const STATUS_EFFECTS = ['poison', 'paralysis', 'freeze', 'burn', 'petrify', 'curse', 'silence', 'fear', 'bleed'] as const;
 export type StatusEffectId = (typeof STATUS_EFFECTS)[number];
 export const STATUS_LABELS: Record<StatusEffectId, string> = {
-  poison: '毒', paralysis: '麻痺', freeze: '凍結', burn: '火傷', petrify: '石化', curse: '呪い', silence: '沈黙', fear: '恐怖',
+  poison: '毒', paralysis: '麻痺', freeze: '凍結', burn: '火傷', petrify: '石化', curse: '呪い', silence: '沈黙', fear: '恐怖', bleed: '出血',
 };
 
 // §13
@@ -141,16 +141,44 @@ export type ShapeDef =
   | { kind: 'cone'; radius: number; angle_deg: number }
   | { kind: 'line'; length: number; width: number };
 
+/** 資料18: what a normal-attack hit builds up on the target (reaching the threshold triggers it). */
+export const BUILD_KINDS = ['burn', 'freeze', 'paralysis', 'poison', 'bleed', 'petrify', 'curse', 'fear', 'slow', 'bind', 'corrode', 'flinch', 'purify'] as const;
+export type BuildKind = (typeof BUILD_KINDS)[number];
+export const BUILD_LABELS: Record<BuildKind, string> = {
+  burn: '火傷', freeze: '凍結', paralysis: '感電', poison: '毒', bleed: '出血', petrify: '石化', curse: '呪い', fear: '恐怖',
+  slow: '鈍足', bind: '束縛', corrode: '腐食', flinch: '怯み', purify: '浄化',
+};
 export interface ComboStep {
   power: number;
   shape: ShapeDef;
   scaling: 'attack' | 'magic_attack';
   recovery_ms: number; // base time before next input is accepted (scaled by speed, clamped)
+  /** effect drawn for this step (client); absent = plain strike */
+  style?: string;
+  /** fixed attack element; absent = the species' primary attribute */
+  element?: Element;
+  /** build-up per hit (資料18 §3, §6) */
+  build?: { kind: BuildKind; amount: number }[];
+  /** attacker steps forward (negative = steps back) this many tiles */
+  lunge?: number;
+  /** pushes non-boss targets back this many tiles */
+  knockback?: number;
+  /** share of damage dealt restored as HP (not a status effect) */
+  lifesteal?: number;
+  /** a second hit after a delay: on the first target hit (chase) or in its own shape */
+  follow_up?: { delay_ms: number; power: number; scaling: 'attack' | 'magic_attack'; element?: Element; style?: string; chase?: boolean; shape?: ShapeDef; build?: { kind: BuildKind; amount: number }[] };
 }
 export interface ComboDef {
   combo_definition_id: string;
   steps: ComboStep[];
   reset_ms: number; // input window to continue combo
+  /** 資料18 normal attack name/description shown to players */
+  display_name?: string;
+  description?: string;
+  /** element-matched build-up added to every hit from the species' attribute (資料18 §5) */
+  element_build?: number;
+  /** hold the attack button to charge, release to strike (鬼人・ドラゴニュート) */
+  charge?: { levels: { hold_ms: number; power: number; range: number }[]; move_slow: number };
 }
 
 // §03 typed effect model. No scripts.

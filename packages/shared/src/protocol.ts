@@ -74,6 +74,8 @@ export interface SelfSnap {
   duel: string | null;
   /** id of a boss enemy currently hostile to this player (its HP bar is shown) */
   boss?: string;
+  /** server time the current charge attack started (資料18 ため攻撃) */
+  charge_since?: number;
 }
 
 /** Flags and status lists are omitted when false / empty to keep snapshots small. */
@@ -91,7 +93,7 @@ export type ServerMsg =
   | { t: 'self'; character: unknown }
   | { t: 'clock'; period: string; weather: string | null }
   /** Attack presentation (combo step, skill, enemy attack). Display only: hits and damage are already decided (§13-5). */
-  | { t: 'afx'; kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean }
+  | { t: 'afx'; kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean; style?: string; level?: number }
   | { t: 'fx'; kind: 'hit' | 'crit' | 'parry' | 'heal' | 'dodge' | 'miss' | 'status' | 'levelup' | 'death' | 'evolve' | 'skill'; x: number; y: number; value?: number; target?: string; text?: string }
   | { t: 'notice'; level: 'info' | 'warn' | 'error'; text: string; code?: string }
   | { t: 'transfer'; reason: string; ticket_hint: string }

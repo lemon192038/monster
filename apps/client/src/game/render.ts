@@ -246,6 +246,13 @@ export class Renderer {
     const you = st.you;
     const blink = you.iframes_until > st.now && Math.floor(performance.now() / 60) % 2 === 0;
     if (!blink) this.unit(you.x, you.y, this.selfLook.shape, this.selfLook.color, you.dir, frame, 0.4, sx, sy, px, '', -1, '#fff', false, you.dead);
+    if (you.charge_since !== undefined && !you.dead) { // 資料18 charge: ring that fills while the attack button is held
+      const f = Math.min(1, Math.max(0, (st.now - you.charge_since) / 1200));
+      g.strokeStyle = '#1c1f26'; g.lineWidth = Math.max(3, px * 0.12);
+      g.beginPath(); g.arc(sx(you.x), sy(you.y), px * 0.7, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = f >= 1 ? '#ffd060' : f >= 0.45 ? '#ffb040' : '#e8e8e8'; g.lineWidth = Math.max(2, px * 0.08);
+      g.beginPath(); g.arc(sx(you.x), sy(you.y), px * 0.7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); g.stroke();
+    }
     // attack effects above units; attack previews are outlined again on top so effects never hide them (§103)
     this.fxe.drawAbove(g, view);
     this.telegraphs(st, sx, sy, px, true);

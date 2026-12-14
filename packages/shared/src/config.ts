@@ -63,6 +63,11 @@ export interface TunableConfig {
     escape_aggro_drop_ms: number;
     party_enemy_hp_scale: number; // extra enemy HP per additional party member
     party_enemy_attack_scale: number;
+    /** 資料18 status build-up: threshold, decay per second, stat scale (factor = 0.5 + s/(s+k)), durations */
+    build_threshold: number;
+    build_decay_per_sec: number;
+    build_stat_k: number;
+    build_duration_ms: number;
   };
   recovery: {
     hp_regeneration_percent_per_sec: number;
@@ -74,6 +79,7 @@ export interface TunableConfig {
     status_tick_ms: number;
     poison_percent_per_tick: number;
     burn_percent_per_tick: number;
+    bleed_percent_per_tick: number;
   };
   death: {
     default_dungeon_item_loss_percent: number;
@@ -160,6 +166,10 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     escape_aggro_drop_ms: 4000,
     party_enemy_hp_scale: 0.5,
     party_enemy_attack_scale: 0.1,
+    build_threshold: 100,
+    build_decay_per_sec: 12,
+    build_stat_k: 100,
+    build_duration_ms: 4000,
   },
   recovery: {
     hp_regeneration_percent_per_sec: 1,
@@ -171,6 +181,7 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     status_tick_ms: 1000,
     poison_percent_per_tick: 2,
     burn_percent_per_tick: 3,
+    bleed_percent_per_tick: 2,
   },
   death: { default_dungeon_item_loss_percent: 0 },
   party: { exp_share_radius: 30 },

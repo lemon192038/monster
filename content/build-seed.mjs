@@ -6,6 +6,7 @@ import { PHASE1_RECORDS, PHASE1_REGIONS, PHASE1_EXISTING_LINKS } from './areas-p
 import { EVO16_RECORDS, EVO16_SPAWNS } from './evolution-360.mjs';
 import { buildUniqueSkills } from './skills-360.mjs';
 import { applyLooks } from './looks.mjs';
+import { applyAttacks } from './attacks-24.mjs';
 import { PHASE2_RECORDS, PHASE2_REGIONS, PHASE2_EXISTING, PHASE2_DUNGEONS, PHASE2_ITEMS } from './areas-phase2.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -301,6 +302,8 @@ for (const [rid, rules] of Object.entries(EVO16_SPAWNS)) {
 }
 
 // species looks from their names; enemies show their species' look
+const attackCounts = applyAttacks(out.starter);
+console.log('attacks', JSON.stringify(attackCounts));
 applyLooks(out.starter);
 
 writeFileSync(join(here, 'seed/candidates.json'), JSON.stringify(out.candidates, null, 1) + '\n');
