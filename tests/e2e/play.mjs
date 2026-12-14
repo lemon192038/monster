@@ -158,7 +158,7 @@ try {
     if (await sysSel.locator('option', { hasText: '水属性' }).count()) {
     await sysSel.selectOption({ label: '水属性' });
     await page.getByText('水流・脈動【初歩】').waitFor({ timeout: 10000 });
-    if (await page.getByText('火炎・脈動【初歩】').count()) throw new Error('system filter did not apply');
+    await page.getByText('火炎・脈動【初歩】').waitFor({ state: 'detached', timeout: 10000 }).catch(() => { throw new Error('system filter did not apply'); });
     await page.screenshot({ path: `${OUT}/e2e-sp-learn.png` });
     await sysSel.selectOption({ label: 'すべての系統' });
     await page.getByRole('button', { name: '次へ' }).tap();
