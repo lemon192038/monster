@@ -1,7 +1,7 @@
 // Character endpoints (§120). Owner-checked; commands are server-confirmed with command_id + expected_version.
 import {
   itemLabel,
-  characterView, evolutionCandidates, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
+  characterView, evolutionCandidates, recipeConditionError, RECIPE_CONDITION_LABELS, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
   validateCommandId, isActive, type CharacterState, type RuleCtx,
 } from '@monster/shared';
 import { q } from '../db.ts';
@@ -168,19 +168,31 @@ export function registerCharacterRoutes(r: Router) {
 
   r.add('GET', '/api/v1/characters/:id/skills/learnable', async (c) => {
     const { row, game } = await owned(c);
-    return { unspent_skill_points: row.state.unspent_skill_points, items: learnableSkills(row.state, { content: game.content }).map((x) => ({ ...skillView(game, x.skill_id), sp_cost: x.sp_cost, learned: !!row.state.skills[x.skill_id] })) };
+    const all = learnableSkills(row.state, { content: game.content });
+    const p = c.url.searchParams;
+    const system = p.get('system') ?? '', cls = p.get('class') ?? '', grade = p.get('grade') ?? '', qtext = (p.get('q') ?? '').slice(0, 40);
+    const offset = Math.max(0, Math.min(100000, Number(p.get('offset')) | 0));
+    const limit = Math.max(1, Math.min(60, Number(p.get('limit')) || 30));
+    const hit = all.filter((s) => (!system || s.system === system) && (!cls || s.skill_class === cls) && (!grade || s.grade === grade) && (!qtext || s.display_name.includes(qtext)));
+    const uniq = (xs: (string | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))];
+    return {
+      unspent_skill_points: row.state.unspent_skill_points, total: hit.length, offset, limit,
+      facets: { systems: uniq(all.map((s) => s.system)), classes: uniq(all.map((s) => s.skill_class)), grades: uniq(all.map((s) => s.grade)) },
+      items: hit.slice(offset, offset + limit).map((x) => ({ ...skillView(game, x.skill_id), sp_cost: x.sp_cost, min_level: x.min_level, learned: false })),
+    };
   });
 
   r.add('GET', '/api/v1/characters/:id/recipes', async (c) => {
     const { row, game } = await owned(c);
     // §120: only the result skill names of held recipe items — no ingredients, no unheld recipes.
-    const out: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number }[] = [];
+    const out: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number; condition: string; condition_met: boolean }[] = [];
     for (const [itemId, qty] of Object.entries(row.state.inventory)) {
       const it = game.content.item.get(itemId);
       if (!it || it.effect_type !== 'recipe' || qty <= 0) continue;
       const rec = it.effect_value.recipe_id ? game.content.recipe.get(it.effect_value.recipe_id) : undefined;
       const sk = rec ? game.content.skill.get(rec.result_skill_id) : undefined;
-      out.push({ recipe_item_id: itemId, item_name: it.display_name, result_skill_name: sk?.display_name ?? '', quantity: qty });
+      const err = rec ? recipeConditionError(rec, row.state, game.content, Date.now(), game.cfg) : null;
+      out.push({ recipe_item_id: itemId, item_name: it.display_name, result_skill_name: sk?.display_name ?? '', quantity: qty, condition: RECIPE_CONDITION_LABELS[rec?.condition ?? 'any'], condition_met: !err });
     }
     return { items: out };
   });

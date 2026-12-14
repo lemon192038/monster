@@ -63,7 +63,7 @@ export const WEATHER_LABELS: Record<WeatherId, string> = {
 
 export const CONTENT_KINDS = [
   'category', 'species', 'evolution', 'combo', 'skill', 'recipe', 'item', 'revival_profile', 'enemy', 'region', 'dungeon',
-  'achievement', 'title', 'decoration', 'event', 'body_color',
+  'achievement', 'title', 'decoration', 'event', 'body_color', 'skill_pack',
 ] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];
 
@@ -203,6 +203,10 @@ export interface DamageMods {
   env_bonus?: number;
   /** extra hit of this fraction of the damage in the element of the caster's previous skill */
   convert_last_element?: number;
+  /** 資料20: hit at most this many targets, nearest to the area centre first (単体=1, 分岐=n) */
+  max_targets?: number;
+  /** 資料20 合成の副次効果: only when weather / ground matches the element */
+  env_only?: boolean;
 }
 
 /** Passive triggers (資料17 固有スキル): active while equipped. Counters reset when combat ends. */
@@ -223,7 +227,11 @@ export type TriggerDef =
 export type EffectNode =
   | { type: 'damage'; power: number; scaling: 'attack' | 'magic_attack'; element: Element; mods?: DamageMods }
   | { type: 'status_build'; amount: number }
-  | { type: 'enemy_debuff'; stat: 'attack' | 'move_speed' | 'accuracy'; percent: number; duration_ms: number; radius: number }
+  | { type: 'enemy_debuff'; stat: 'attack' | 'move_speed' | 'accuracy' | 'defense'; percent: number; duration_ms: number; radius: number }
+  /** 資料20: damage in its own area, possibly delayed and repeated (脈動・領域・反響・奔流・追尾・分岐・刻印) */
+  | { type: 'area_damage'; power: number; scaling: 'attack' | 'magic_attack'; element: Element; shape: ShapeDef; range: number; ticks: number; interval_ms: number; delay_ms: number; mods?: DamageMods }
+  /** 資料20 再生: heals this % of max HP in total, spread over the duration (once per second) */
+  | { type: 'regen'; percent: number; duration_ms: number; target: 'self' | 'party' }
   | { type: 'shield'; percent: number; duration_ms: number; hp_cost_percent?: number; single_hit?: boolean }
   | { type: 'guard'; percent: number; duration_ms: number; env_bonus?: number; ranged_only?: boolean; end_burst_power?: number }
   | { type: 'next_skill_boost'; percent: number; duration_ms: number }
@@ -264,9 +272,23 @@ export interface SkillDef {
   inheritance_class: 'standard' | 'species_bound';
   /** 資料17: species unique skills stay learned after evolution */
   keep_on_evolve?: boolean;
+  /** 資料20: system (系統), class (分類), grade and source id; 'enemy_near' = usable only with an enemy nearby */
+  system?: string; skill_class?: string; grade?: string; source_id?: string; use_condition?: 'enemy_near';
   animation_id: string | null;
   sfx_id: string | null;
   vfx_id: string | null;
+}
+
+/** 資料20: compact source rows for many skills; expanded into skill / recipe / item records when the bundle is built.
+ *  sp rows: [no, name, class, grade, sp_cost, target, description, duration_s, cooldown_s, value, radius_m, condition]
+ *  recipe rows: [no, name, synth_class, a_no, b_no, a_percent, b_percent, sub_radius_m, condition, mp_cost, duration_s, cooldown_s, description] */
+export interface SkillPackDef {
+  pack_id: string;
+  type: 'sp' | 'recipe';
+  /** sp: 系統 name, its element in this game and the status word of its description */
+  system?: string;
+  element?: Element;
+  rows: (string | number)[][];
 }
 
 export interface RecipeDef {
@@ -275,6 +297,9 @@ export interface RecipeDef {
   ingredient_skill_ids: string[]; // 2..5, order-independent
   required_recipe_item_id: string;
   allow_duplicate_ingredient: boolean;
+  /** 資料20 合成条件: night = only at night, element_env = weather matches the element, terrain = the region's ground matches it */
+  condition?: 'night' | 'element_env' | 'terrain' | 'any';
+  condition_element?: Element;
 }
 
 export type ItemCategory = 'hp_recovery' | 'mp_recovery' | 'revival' | 'evolution_material' | 'skill_recipe' | 'respec' | 'escape' | 'unlock_key' | 'record';
@@ -535,6 +560,9 @@ export interface ContentBundle {
   title: Map<string, TitleDef>;
   decoration: Map<string, DecorationDef>;
   event: Map<string, EventDef>;
+  skill_pack: Map<string, SkillPackDef>;
+  /** 資料20: recipe items found as enemy drops, by element ('*' = all) — built from skill packs */
+  recipe_pool?: Map<string, string[]>;
   revision: number;
   /** kind:id of disabled records: kept for existing holdings, excluded from new spawns/acquisition (§30). */
   disabled: Set<string>;
@@ -548,6 +576,7 @@ export const ID_FIELD: Record<ContentKind, string> = {
   category: 'category_id', body_color: 'color_id', species: 'species_id', evolution: 'evolution_id', combo: 'combo_definition_id',
   skill: 'skill_id', recipe: 'recipe_id', item: 'item_id', revival_profile: 'revival_profile_id', enemy: 'enemy_id',
   region: 'region_id', dungeon: 'dungeon_id', achievement: 'achievement_id', title: 'title_id', decoration: 'decoration_id', event: 'event_id',
+  skill_pack: 'pack_id',
 };
 
 export type LifeState = 'alive' | 'dead';

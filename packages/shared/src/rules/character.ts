@@ -3,10 +3,10 @@ import type { GameConfig } from '../config.ts';
 import { fail } from '../errors.ts';
 import {
   MOVEMENT_TRAITS, STAT_KEYS, isActive, type MovementTrait, type AccountRecords, type CharacterState, type ContentBundle, type LearnedSkill, type SkillAcquisition,
-  type SpeciesDef, type StatKey, type Stats,
+  type SkillDef, type SpeciesDef, type StatKey, type Stats,
 } from '../types.ts';
 import { characterStats, correctCurrent, expToNext, zeroStats } from './stats.ts';
-import { evaluateGroup, worldClock, type ConditionContext } from './conditions.ts';
+import { evaluateGroup, recipeConditionError, worldClock, type ConditionContext } from './conditions.ts';
 
 export interface RuleCtx {
   content: ContentBundle;
@@ -363,18 +363,15 @@ export function gradeDown(state: CharacterState, ctx: RuleCtx) {
   return { species_id: lower.species_id, base_bonus: bonus };
 }
 
+export function canLearnSkill(state: CharacterState, s: SkillDef | undefined, ctx: Pick<RuleCtx, 'content'>): s is SkillDef {
+  if (!s || s.sp_cost === null || !isActive(ctx.content, 'skill', s.skill_id) || !s.acquisition_methods.includes('sp') || state.skills[s.skill_id] || state.level < s.min_level) return false;
+  if (s.species_restrictions.length && !s.species_restrictions.includes(state.species_id)) return false;
+  if (s.category_restrictions.length) { const sp = ctx.content.species.get(state.species_id); if (!sp || !s.category_restrictions.includes(sp.category_id)) return false; }
+  return true;
+}
+
 export function learnableSkills(state: CharacterState, ctx: Pick<RuleCtx, 'content'>) {
-  const sp = ctx.content.species.get(state.species_id);
-  return [...ctx.content.skill.values()].filter(
-    (s) =>
-      s.sp_cost !== null &&
-      isActive(ctx.content, 'skill', s.skill_id) &&
-      s.acquisition_methods.includes('sp') &&
-      !state.skills[s.skill_id] &&
-      state.level >= s.min_level &&
-      (s.species_restrictions.length === 0 || s.species_restrictions.includes(state.species_id)) &&
-      (s.category_restrictions.length === 0 || (sp && s.category_restrictions.includes(sp.category_id))),
-  );
+  return [...ctx.content.skill.values()].filter((s) => canLearnSkill(state, s, ctx));
 }
 
 export function learnSkill(state: CharacterState, skillId: unknown, ctx: RuleCtx) {
@@ -382,8 +379,8 @@ export function learnSkill(state: CharacterState, skillId: unknown, ctx: RuleCtx
   requireBase('learn', ctx);
   if (typeof skillId !== 'string') fail('VALIDATION_ERROR');
   if (state.skills[skillId]) fail('CONFLICT', '習得済みです');
-  const sk = learnableSkills(state, ctx).find((s) => s.skill_id === skillId);
-  if (!sk || sk.sp_cost === null) fail('VALIDATION_ERROR', 'このスキルは習得できません');
+  const sk = ctx.content.skill.get(skillId);
+  if (!canLearnSkill(state, sk, ctx) || sk.sp_cost === null) fail('VALIDATION_ERROR', 'このスキルは習得できません');
   if (state.unspent_skill_points < sk.sp_cost) fail('VALIDATION_ERROR', 'スキルポイントが不足しています');
   state.unspent_skill_points -= sk.sp_cost;
   state.skills[skillId] = { method: 'sp', source_id: null, at: isoNow(ctx.nowMs) };
@@ -433,6 +430,8 @@ export function synthesize(state: CharacterState, input: { skill_ids: unknown; r
   if ((state.inventory[item.item_id] ?? 0) < 1) fail('INSUFFICIENT_ITEM');
   const recipe = ctx.content.recipe.get(item.effect_value.recipe_id);
   if (!recipe || !isActive(ctx.content, 'recipe', recipe.recipe_id)) fail('TEMPORARY_UNAVAILABLE');
+  const condErr = recipeConditionError(recipe, state, ctx.content, ctx.nowMs, ctx.cfg);
+  if (condErr) fail('CONFLICT', condErr);
   const hasDup = new Set(list).size !== list.length;
   const ok =
     (!hasDup || recipe.allow_duplicate_ingredient) &&

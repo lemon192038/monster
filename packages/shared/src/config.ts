@@ -100,6 +100,9 @@ export interface TunableConfig {
     spawn_update_interval_ms: number;
     far_ai_interval_ms: number;
     world_drop_lifetime_sec: number;
+    /** 資料20: chance per kill that a skill recipe drops (normal enemies / bosses) */
+    recipe_drop_chance: number;
+    recipe_drop_chance_boss: number;
     party_disconnect_timeout_sec: number;
     nameplate_radius: number;
     base_only_actions: string[];
@@ -206,6 +209,8 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     spawn_update_interval_ms: 2000,
     far_ai_interval_ms: 500,
     world_drop_lifetime_sec: 60,
+    recipe_drop_chance: 0.03,
+    recipe_drop_chance_boss: 0.35,
     party_disconnect_timeout_sec: 120,
     nameplate_radius: 6,
     base_only_actions: ['evolve', 'grade_down', 'respec', 'learn', 'synthesize', 'equip', 'manual_save'],

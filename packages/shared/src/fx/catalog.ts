@@ -124,3 +124,14 @@ const CATEGORY_PALETTE: Record<string, string> = {
 export function paletteFor(category: string): readonly string[] {
   return FX_PALETTES[CATEGORY_PALETTE[category] ?? '複合']!;
 }
+
+/** 資料20: ledger effect for a skill family — the element's category, first available form in order of preference */
+export function pickFx(element: string, forms: FxForm[], ref: string): FxDef {
+  const cat = categoryFor(element, null);
+  const inCat = FX_CATALOG.filter((d) => d.category === cat);
+  for (const form of forms) {
+    const pool = inCat.filter((d) => d.form === form);
+    if (pool.length) return pool[hash(ref) % pool.length]!;
+  }
+  return inCat[hash(ref) % Math.max(1, inCat.length)] ?? FX_CATALOG[0]!;
+}

@@ -13,7 +13,7 @@ import {
 } from '../rules/character.ts';
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
-import { worldClock } from '../rules/conditions.ts';
+import { worldClock, WEATHER_ELEMENTS } from '../rules/conditions.ts';
 import { characterView, itemLabel, movementTraits } from '../rules/views.ts';
 import {
   STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
@@ -75,11 +75,13 @@ interface UniqueRt {
   lastHurtAt: number; lastRegenAt: number;
   lastElement: Element | null;
   wasInCombat: boolean;
+  /** 資料20 再生: % of max HP healed each second */
+  regen: { perTick: number; left: number; next: number } | null;
 }
 const newUniqueRt = (): UniqueRt => ({
   shield: 0, shieldUntil: 0, shieldSingle: false, guard: null, skillBoost: null, evade: null, dodgeBoost: null, nextAttack: 0, nextElement: 0,
   adapt: {}, usesHeal: 0, usesStand: 0, hits: 0, skillUses: 0, healDown: null, lastDodgeAt: -1e9, autoGuardAt: 0, focus: null, engage: null,
-  lastHurtAt: -1e9, lastRegenAt: -1e9, lastElement: null, wasInCombat: false,
+  lastHurtAt: -1e9, lastRegenAt: -1e9, lastElement: null, wasInCombat: false, regen: null,
 });
 interface EnemyDebuff { stat: 'attack' | 'move_speed' | 'accuracy' | 'defense'; percent: number; until: number }
 
@@ -104,10 +106,6 @@ const ELEMENT_STATUS: Partial<Record<Element, StatusEffectId>> = {
   light: 'silence', holy: 'silence', divine: 'silence', blessing: 'silence',
 };
 /** "環境一致 / 地形一致": weather or the tile under the caster suits the element (provisional interpretation) */
-const WEATHER_ELEMENTS: Record<string, Element[]> = {
-  clear: ['fire', 'light', 'holy', 'plant', 'life'], cloudy: ['wind', 'dark'], rain: ['water', 'plant', 'poison'], heavy_rain: ['water', 'thunder'],
-  thunderstorm: ['thunder', 'wind', 'water'], snow: ['ice', 'water'], blizzard: ['ice', 'wind'], fog: ['dark', 'curse', 'death', 'void', 'water'], sandstorm: ['sand', 'earth', 'wind', 'rock'],
-};
 const TILE_ELEMENTS: Partial<Record<number, Element[]>> = {
   [TILE.water]: ['water', 'ice'], [TILE.deep_water]: ['water', 'ice'], [TILE.lava]: ['fire', 'earth'], [TILE.tree]: ['plant', 'insect', 'beast', 'life'], [TILE.rock]: ['earth', 'rock', 'metal', 'crystal'],
 };
@@ -606,6 +604,30 @@ export class World {
     p.selfDirty = true;
   }
 
+  /** 資料20 delayed / repeated skill hits */
+  private skillTicks: { at: number; pid: string; shape: ShapeDef; x: number; y: number; fx: number; fy: number; power: number; scaling: 'attack' | 'magic_attack'; element: Element; mods?: DamageMods; vfx: string | null; show: boolean }[] = [];
+  private runSkillTicks() {
+    if (!this.skillTicks.length) return;
+    const due = this.skillTicks.filter((j) => j.at <= this.now);
+    if (!due.length) return;
+    this.skillTicks = this.skillTicks.filter((j) => j.at > this.now);
+    for (const j of due) {
+      const p = this.players.get(j.pid);
+      if (!p || p.st.life_state !== 'alive') continue;
+      if (j.show) this.fxAll({ t: 'afx', kind: 'skill', src: p.id, x: j.x, y: j.y, fx: j.fx, fy: j.fy, shape: j.shape, el: j.element, range: 0, ref: j.vfx ?? undefined, vfx: j.vfx });
+      this.hitArea(p, j.shape, j.x, j.y, j.fx, j.fy, { power: j.power, scaling: j.scaling, element: j.element, mods: j.mods }, null);
+    }
+  }
+  private runRegen(p: PlayerEnt) {
+    const r = p.u.regen;
+    if (!r || this.now < r.next || p.st.life_state !== 'alive') return;
+    const m = maxHpMp(p.st, this.ctx(p));
+    const amt = Math.max(1, Math.floor((m.hp * r.perTick) / 100 * this.healMult(p)));
+    if (p.st.hp < m.hp) { p.st.hp = Math.min(m.hp, p.st.hp + amt); p.selfDirty = true; this.fxAll({ t: 'fx', kind: 'heal', x: p.st.pos.x, y: p.st.pos.y, value: amt, target: p.id }); }
+    r.left -= 1; r.next += 1000;
+    if (r.left <= 0) p.u.regen = null;
+  }
+
   private followUps: { at: number; pid: string; fu: NonNullable<ComboStep['follow_up']>; target: string | null; x: number; y: number; fx: number; fy: number; element: Element }[] = [];
 
   private runFollowUps() {
@@ -709,6 +731,7 @@ export class World {
     if (this.now < ready) throw new GameError('COOLDOWN_ACTIVE');
     if (p.st.mp < sk.mp_cost) throw new GameError('INSUFFICIENT_MP');
     if (sk.effects.some((e) => e.type === 'escape_dungeon') && this.kind !== 'dungeon') throw new GameError('CONFLICT', 'ダンジョン内でのみ使用できます');
+    if (sk.use_condition === 'enemy_near' && ![...this.enemies.values()].some((e) => e.hp > 0 && Math.hypot(e.x - p.st.pos.x, e.y - p.st.pos.y) <= 6)) throw new GameError('CONFLICT', '周囲に対象がいるときに使えます');
     p.st.mp -= sk.mp_cost;
     p.st.cooldowns[sid] = this.now + sk.cooldown_ms;
     p.st.records.skill_uses[sid] = (p.st.records.skill_uses[sid] ?? 0) + 1;
@@ -755,6 +778,23 @@ export class World {
           }
           const conv = e.mods?.convert_last_element;
           if (conv && prevElement && prevElement !== 'none') this.hitArea(p, shape, ax, ay, f.x, f.y, { power: e.power * conv, scaling: e.scaling, element: prevElement }, null);
+          break;
+        }
+        case 'area_damage': {
+          // 資料20: own area; first tick now (unless delayed), the rest queued (脈動・領域 ticks, 反響 echo, 合成の時間差)
+          const ax = p.st.pos.x + f.x * e.range, ay = p.st.pos.y + f.y * e.range;
+          for (let k = 0; k < Math.max(1, Math.min(20, e.ticks)); k++) {
+            const at = this.now + e.delay_ms + k * e.interval_ms;
+            const job = { at, pid: p.id, shape: e.shape, x: ax, y: ay, fx: f.x, fy: f.y, power: e.power, scaling: e.scaling, element: e.element, mods: e.mods, vfx: sk.vfx_id, show: k > 0 || e.delay_ms > 0 };
+            if (at <= this.now) { for (const id of this.hitArea(p, e.shape, ax, ay, f.x, f.y, { power: e.power, scaling: e.scaling, element: e.element, mods: e.mods }, null)) if (!hitTargets.includes(id)) hitTargets.push(id); }
+            else this.skillTicks.push(job);
+          }
+          break;
+        }
+        case 'regen': {
+          const targets = e.target === 'party' ? [...this.players.values()].filter((o) => o === p || (!!p.partyId && o.partyId === p.partyId && Math.hypot(o.st.pos.x - p.st.pos.x, o.st.pos.y - p.st.pos.y) <= 8)) : [p];
+          const secs = Math.max(1, Math.round(e.duration_ms / 1000));
+          for (const o of targets) o.u.regen = { perTick: e.percent / secs, left: secs, next: this.now + 1000 };
           break;
         }
         case 'status_apply':
@@ -1052,7 +1092,10 @@ export class World {
     const scaling = mods?.best_of ? (p.stats.magic_attack > p.stats.attack ? 'magic_attack' : 'attack') : atk.scaling;
     const opts = { ignore_defense: mods?.ignore_defense, ignore_resist: mods?.ignore_resist };
     let consumed = false;
-    for (const e of [...this.enemies.values()]) {
+    if (mods?.env_only && !this.envMatch(p, atk.element)) return hit;
+    let pool = [...this.enemies.values()];
+    if (mods?.max_targets) pool = pool.filter((e) => e.hp > 0 && inShape(shape, ox, oy, fx, fy, e.x, e.y, this.enemyRadius(e))).sort((a, b) => Math.hypot(a.x - ox, a.y - oy) - Math.hypot(b.x - ox, b.y - oy)).slice(0, mods.max_targets);
+    for (const e of pool) {
       if (e.hp <= 0 || !inShape(shape, ox, oy, fx, fy, e.x, e.y, this.enemyRadius(e))) continue;
       const defCut = Math.min(80, this.enemyDebuff(e, 'defense') + (e.statuses.has('curse') ? 15 : 0));
       const eStats = defCut > 0 ? { ...e.stats, defense: Math.floor(e.stats.defense * (1 - defCut / 100)), magic_defense: Math.floor(e.stats.magic_defense * (1 - defCut / 100)) } : e.stats;
@@ -1175,6 +1218,20 @@ export class World {
       if (!this.content.item.has(d.item_id) || !isActive(this.content, 'item', d.item_id) || qty <= 0) continue;
       const id = uid('d');
       this.drops.set(id, { id, item_id: d.item_id, qty, x: e.x + (this.rng() - 0.5), y: e.y + (this.rng() - 0.5), expiresAt: this.now + this.cfg.world.world_drop_lifetime_sec * 1000, claimedBy: null });
+    }
+    // 資料20: recipes are found as drops — a small chance per kill (bosses more), a recipe of the enemy's element when there is one
+    const pool = this.content.recipe_pool;
+    if (pool && pool.get('*')!.length) {
+      const boss = this.isBoss(e);
+      if (this.rng() < (boss ? this.cfg.world.recipe_drop_chance_boss : this.cfg.world.recipe_drop_chance)) {
+        const own = e.def.attributes.flatMap((a) => pool.get(a) ?? []);
+        const list = own.length ? own : pool.get('*')!;
+        const item_id = list[Math.floor(this.rng() * list.length)]!;
+        if (isActive(this.content, 'item', item_id)) {
+          const id = uid('d');
+          this.drops.set(id, { id, item_id, qty: 1, x: e.x + (this.rng() - 0.5), y: e.y + (this.rng() - 0.5), expiresAt: this.now + this.cfg.world.world_drop_lifetime_sec * 1000, claimedBy: null });
+        }
+      }
     }
     // dungeon boss floor clear: first-clear reward per character (one time), special exit
     if (this.kind === 'dungeon' && this.dungeon && e.sourceKey === 'dungeon_boss') {
@@ -1957,6 +2014,7 @@ export class World {
       this.tickUnique(p, ic);
     }
     this.runFollowUps();
+    this.runSkillTicks();
     if (now - this.lastStatusTick >= 200) {
       this.tickStatuses();
       const decay = this.cfg.combat.build_decay_per_sec * ((now - this.lastStatusTick) / 1000);
@@ -1985,6 +2043,7 @@ export class World {
   }
 
   private tickPlayer(p: PlayerEnt, dt: number) {
+    this.runRegen(p);
     const st = p.st;
     if (st.temp_traits) for (const [t, until] of Object.entries(st.temp_traits)) if ((until ?? 0) <= this.now) {
       delete st.temp_traits[t as MovementTrait];

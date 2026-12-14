@@ -95,13 +95,15 @@ export async function renderStatus(el: HTMLElement) {
 }
 
 // ---------------- skills ----------------
+type Learnable = { unspent_skill_points: number; total: number; offset: number; limit: number; facets?: { systems: string[]; classes: string[]; grades: string[] }; items: (SkillInfo & { sp_cost: number })[] };
+const learnFilter = { system: '', class: '', grade: '', q: '', offset: 0 };
 export async function renderSkills(el: HTMLElement) {
   const g = G!;
   const c = g.character;
   const [owned, learnable, recipes] = await Promise.all([
     api<{ items: SkillInfo[]; equipped: (string | null)[] }>('GET', `/characters/${g.characterId}/skills`),
-    api<{ unspent_skill_points: number; items: (SkillInfo & { sp_cost: number })[] }>('GET', `/characters/${g.characterId}/skills/learnable`),
-    api<{ items: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number }[] }>('GET', `/characters/${g.characterId}/recipes`),
+    api<Learnable>('GET', `/characters/${g.characterId}/skills/learnable?limit=30`),
+    api<{ items: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number; condition?: string; condition_met?: boolean }[] }>('GET', `/characters/${g.characterId}/recipes`),
   ]);
   let sub: 'owned' | 'equip' | 'learn' | 'synth' = (el.dataset.sub as any) || 'owned';
   const subTabs = h('div', { class: 'tabs' });
@@ -159,24 +161,46 @@ export async function renderSkills(el: HTMLElement) {
   }
 
   function learnView() {
-    mount(area, h('p', null, `スキルポイント: ${learnable.unspent_skill_points}`),
-      learnable.items.length === 0 ? h('p', { class: 'muted' }, '現在習得できるスキルはありません。') :
-        h('ul', { class: 'list' }, learnable.items.map((s) => {
-          const b = h('button', { class: 'small', disabled: s.sp_cost > learnable.unspent_skill_points }, `習得 (SP${s.sp_cost})`);
-          b.onclick = busy(b, async () => {
-            const reason = baseOnly('スキル習得');
-            if (reason) { toast(reason, 'warn'); return; }
-            await charCmd('POST', '/skills/learn', { skill_id: s.skill_id });
-            toast(`${s.display_name}を習得しました`);
-            await renderSkills(el);
-          });
-          return h('li', null, h('div', { class: 'grow' }, h('div', null, s.display_name), h('div', { class: 'muted', style: 'font-size:0.85em' }, s.description ?? '')), b);
-        })));
+    const f = learnFilter;
+    const opt = (label: string, xs: string[], v: string) => [h('option', { value: '' }, label), ...xs.map((x) => h('option', { value: x, selected: x === v }, x))];
+    const sys = h('select', { 'data-editing': '1' }, opt('すべての系統', learnable.facets?.systems ?? [], f.system));
+    const cls = h('select', { 'data-editing': '1' }, opt('すべての分類', learnable.facets?.classes ?? [], f.class));
+    const grd = h('select', { 'data-editing': '1' }, opt('すべての段階', learnable.facets?.grades ?? [], f.grade));
+    const q = h('input', { placeholder: '名前で検索', value: f.q });
+    const list = h('ul', { class: 'list' });
+    const pager = h('div', { class: 'row' });
+    const load = async () => {
+      const qs = new URLSearchParams({ system: f.system, class: f.class, grade: f.grade, q: f.q, offset: String(f.offset), limit: '30' });
+      const r = await api<Learnable>('GET', `/characters/${g.characterId}/skills/learnable?${qs}`);
+      if (!list.isConnected) return;
+      mount(list, r.items.length === 0 ? h('li', { class: 'muted' }, '条件に合う習得可能なスキルはありません。') : r.items.map((s) => {
+        const b = h('button', { class: 'small', disabled: s.sp_cost > r.unspent_skill_points }, `習得 (SP${s.sp_cost})`);
+        b.onclick = busy(b, async () => {
+          const reason = baseOnly('スキル習得');
+          if (reason) { toast(reason, 'warn'); return; }
+          await charCmd('POST', '/skills/learn', { skill_id: s.skill_id });
+          toast(`${s.display_name}を習得しました`);
+          await renderSkills(el);
+        });
+        return h('li', null, h('div', { class: 'grow' }, h('div', null, s.display_name, h('span', { class: 'muted' }, ` 消費MP${s.mp_cost ?? 0}・待機${((s.cooldown_ms ?? 0) / 1000).toFixed(0)}秒`)), h('div', { class: 'muted', style: 'font-size:0.85em' }, s.description ?? '')), b);
+      }));
+      const prev = h('button', { class: 'small', disabled: f.offset === 0 }, '前へ');
+      const next = h('button', { class: 'small', disabled: f.offset + r.limit >= r.total }, '次へ');
+      prev.onclick = () => { f.offset = Math.max(0, f.offset - 30); void load(); };
+      next.onclick = () => { f.offset += 30; void load(); };
+      mount(pager, prev, h('span', { class: 'muted' }, r.total ? `${f.offset + 1}〜${Math.min(r.total, f.offset + r.limit)} / ${r.total}件` : '0件'), next);
+    };
+    const apply = () => { f.system = sys.value; f.class = cls.value; f.grade = grd.value; f.q = q.value; f.offset = 0; void load(); };
+    sys.onchange = apply; cls.onchange = apply; grd.onchange = apply;
+    let t = 0; q.oninput = () => { clearTimeout(t); t = window.setTimeout(apply, 300); };
+    for (const x of [sys, cls, grd, q]) x.setAttribute('style', 'width:auto;flex:1 1 0;min-width:0');
+    mount(area, h('p', null, `スキルポイント: ${learnable.unspent_skill_points}`), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, sys, cls, grd, q), list, pager);
+    void load();
   }
 
   function synthView() {
     const picked: string[] = [];
-    const recipeSel = h('select', { 'data-editing': '1' }, recipes.items.length ? recipes.items.map((r) => h('option', { value: r.recipe_item_id }, `${r.item_name} → ${r.result_skill_name} (所持${r.quantity})`)) : h('option', { value: '' }, 'レシピを所持していません'));
+    const recipeSel = h('select', { 'data-editing': '1' }, recipes.items.length ? recipes.items.map((r) => h('option', { value: r.recipe_item_id }, `${r.result_skill_name} (所持${r.quantity})${r.condition && r.condition !== '条件なし' ? `・${r.condition}${r.condition_met ? '' : '（今は不可）'}` : ''}`)) : h('option', { value: '' }, 'レシピを所持していません'));
     const pickList = h('ul', { class: 'list' });
     const status = h('p', { class: 'muted' });
     const drawPick = () => {

@@ -1,8 +1,9 @@
 // Content schema + reference validation (§47, §86, §173.8). Publishing requires zero errors.
 import { getFx } from '../fx/catalog.ts';
+import { expandPacks } from './packs.ts';
 import {
   BUILD_KINDS, CONTENT_KINDS, ELEMENTS, EXISTENCE_RANKS, ID_FIELD, MOVEMENT_TRAITS, RARITIES, STAT_KEYS, STATUS_EFFECTS, TILE_NAMES,
-  WEATHERS, DAY_PERIODS, type ContentBundle, type ContentKind, type ContentRecord, type ShapeDef,
+  WEATHERS, DAY_PERIODS, type ContentBundle, type ContentKind, type ContentRecord, type ShapeDef, type SkillPackDef,
 } from '../types.ts';
 
 export interface Issue { kind: ContentKind; id: string; path: string; message: string }
@@ -163,7 +164,9 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
       else if (t === 'defense_effect') { c.enumv(e, 'stat', STAT_KEYS); c.num(e, 'percent', -90, 300); c.num(e, 'duration_ms', 100, 600000); }
       else if (t === 'passive') { if (!isObj(e.bonus_percent)) c.err(`effects[${i}].bonus_percent`, '必須です'); }
       else if (t === 'status_build') c.num(e, 'amount', 1, 100);
-      else if (t === 'enemy_debuff') { c.enumv(e, 'stat', ['attack', 'move_speed', 'accuracy']); c.num(e, 'percent', 1, 90); c.num(e, 'duration_ms', 100, 60000); c.num(e, 'radius', 0, 12); }
+      else if (t === 'area_damage') { c.num(e, 'power', 0.1, 50); c.enumv(e, 'scaling', ['attack', 'magic_attack']); c.enumv(e, 'element', ELEMENTS); c.shape(e.shape, `effects[${i}].shape`); c.num(e, 'range', 0, 12); c.num(e, 'ticks', 1, 20, true); c.num(e, 'interval_ms', 100, 5000); c.num(e, 'delay_ms', 0, 5000); }
+      else if (t === 'regen') { c.num(e, 'percent', 1, 100); c.num(e, 'duration_ms', 500, 60000); }
+      else if (t === 'enemy_debuff') { c.enumv(e, 'stat', ['attack', 'move_speed', 'accuracy', 'defense']); c.num(e, 'percent', 1, 90); c.num(e, 'duration_ms', 100, 60000); c.num(e, 'radius', 0, 12); }
       else if (t === 'shield') { c.num(e, 'percent', 1, 100); c.num(e, 'duration_ms', 100, 60000); if (e.hp_cost_percent !== undefined) c.num(e, 'hp_cost_percent', 0, 90); }
       else if (t === 'guard') { c.num(e, 'percent', 1, 90); c.num(e, 'duration_ms', 100, 60000); }
       else if (t === 'next_skill_boost') { c.num(e, 'percent', 1, 100); c.num(e, 'duration_ms', 100, 60000); }
@@ -176,8 +179,17 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
       else if (!['cleanse', 'reveal', 'revive', 'escape_dungeon'].includes(String(t))) c.err(`effects[${i}].type`, '未知の効果型です');
     }
   },
+  skill_pack: (c, d) => {
+    c.enumv(d, 'type', ['sp', 'recipe']);
+    const rows = c.arr(d, 'rows');
+    if (rows.length === 0 || rows.length > 200) c.err('rows', '1〜200行が必要です');
+    if (d.type === 'sp') { c.str(d, 'system'); c.enumv(d, 'element', ELEMENTS); }
+    rows.forEach((r, i) => { if (!Array.isArray(r) || r.length !== (d.type === 'sp' ? 12 : 13)) c.err(`rows[${i}]`, '列数が不正です'); });
+  },
   recipe: (c, d) => {
     c.str(d, 'result_skill_id'); c.str(d, 'required_recipe_item_id'); c.bool(d, 'allow_duplicate_ingredient');
+    if (d.condition !== undefined) c.enumv(d, 'condition', ['night', 'element_env', 'terrain', 'any']);
+    if (d.condition_element !== undefined) c.enumv(d, 'condition_element', ELEMENTS);
     const ing = c.arr(d, 'ingredient_skill_ids');
     if (ing.length < 2 || ing.length > 5) c.err('ingredient_skill_ids', '素材は2〜5個です');
     if (new Set(ing).size !== ing.length && d.allow_duplicate_ingredient !== true) c.err('ingredient_skill_ids', '重複素材は明示許可が必要です');
@@ -339,6 +351,24 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
     warnings.push(...c.warnings);
     if (live(r)) byKind.get(r.kind)!.set(r.id, r.data);
   }
+  // 資料20 skill packs: expand and check every generated skill / recipe / item like a normal record
+  {
+    const packRecs = records.filter((r) => r.kind === 'skill_pack' && isObj(r.data) && Array.isArray(r.data.rows));
+    const ex = expandPacks(packRecs.map((r) => r.data as unknown as SkillPackDef));
+    for (const m of ex.errors) errors.push({ kind: 'skill_pack', id: m.split(':')[0]!, path: 'rows', message: m });
+    const liveIds = new Set(packRecs.filter(live).map((r) => r.id));
+    const anyLive = liveIds.size > 0;
+    const put = (k: ContentKind, id: string, d: Obj) => {
+      const c = new Checker(k, id);
+      if (seen.has(key(k, id))) c.err('id', '展開したIDが既存レコードと重複しています');
+      SCHEMAS[k](c, d);
+      for (const e of c.errors) errors.push({ ...e, kind: 'skill_pack', path: `${k}:${id}.${e.path}` });
+      if (anyLive) byKind.get(k)!.set(id, d);
+    };
+    for (const sk of ex.skills) put('skill', sk.skill_id, sk as unknown as Obj);
+    for (const rc of ex.recipes) put('recipe', rc.recipe_id, rc as unknown as Obj);
+    for (const it of ex.items) put('item', it.item_id, it as unknown as Obj);
+  }
   const has = (k: ContentKind, id: unknown) => typeof id === 'string' && byKind.get(k)!.has(id);
   const ref = (k: ContentKind, id: string, path: string, target: ContentKind, v: unknown) => {
     if (v === null || v === undefined) return;
@@ -490,6 +520,21 @@ export function buildBundle(records: ContentRecord[], revision: number): Content
     if (r.status === 'disabled' && r.kind !== 'event') b.disabled.add(`${r.kind}:${r.id}`);
     else if (r.status !== 'published') continue;
     (b as unknown as Record<string, Map<string, unknown>>)[r.kind]!.set(r.id, r.data);
+  }
+  // 資料20: expand skill packs into skills / recipes / recipe items (existing ids win), and index recipe drops by element
+  if (b.skill_pack.size) {
+    const ex = expandPacks([...b.skill_pack.values()]);
+    for (const sk of ex.skills) if (!b.skill.has(sk.skill_id)) b.skill.set(sk.skill_id, sk);
+    for (const rc of ex.recipes) if (!b.recipe.has(rc.recipe_id)) b.recipe.set(rc.recipe_id, rc);
+    for (const it of ex.items) if (!b.item.has(it.item_id)) b.item.set(it.item_id, it);
+    const pool = new Map<string, string[]>([['*', []]]);
+    for (const rc of ex.recipes) {
+      pool.get('*')!.push(rc.required_recipe_item_id);
+      const el = rc.condition_element ?? 'none';
+      if (!pool.has(el)) pool.set(el, []);
+      pool.get(el)!.push(rc.required_recipe_item_id);
+    }
+    b.recipe_pool = pool;
   }
   return b;
 }

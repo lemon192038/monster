@@ -16,3 +16,4 @@ export * from './sim/world.ts';
 export * from './release.ts';
 export * from './fx/catalog.ts';
 export * from './art/creature.ts';
+export * from './content/packs.ts';

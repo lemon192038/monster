@@ -150,6 +150,18 @@ try {
       const err = await page.locator('.overlay-panel .body .error').count();
       if (err) throw new Error(`tab ${t} shows an error: ${await page.locator('.overlay-panel .body .error').first().textContent()}`);
     }
+    // 資料20: SP skill list with 系統/分類/段階 filters and paging
+    await page.locator('#menu-tabs button', { hasText: 'スキル' }).tap();
+    await page.getByRole('button', { name: 'SP習得' }).tap();
+    await page.getByText(/\/ \d+件/).waitFor({ timeout: 10000 });
+    const sysSel = page.locator('.overlay-panel .body select').first();
+    await sysSel.selectOption({ label: '水属性' });
+    await page.getByText('水流・脈動【初歩】').waitFor({ timeout: 10000 });
+    if (await page.getByText('火炎・脈動【初歩】').count()) throw new Error('system filter did not apply');
+    await page.screenshot({ path: `${OUT}/e2e-sp-learn.png` });
+    await sysSel.selectOption({ label: 'すべての系統' });
+    await page.getByRole('button', { name: '次へ' }).tap();
+    await page.getByText(/^31〜60 \/ /).waitFor({ timeout: 10000 });
     await page.locator('#menu-tabs button', { hasText: '図鑑' }).tap();
     await page.getByText('原始生命体').first().waitFor();
     const body = await page.locator('.overlay-panel .body').textContent();

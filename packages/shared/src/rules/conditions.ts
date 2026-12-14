@@ -1,4 +1,4 @@
-import type { CharacterState, CompareOp, ConditionGroup, ContentBundle, DayPeriod, RegionDef, Stats, WeatherId } from '../types.ts';
+import type { CharacterState, CompareOp, ConditionGroup, ContentBundle, DayPeriod, Element, RecipeDef, RegionDef, Stats, WeatherId } from '../types.ts';
 import { dayPeriodAt, type GameConfig } from '../config.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 
@@ -69,4 +69,30 @@ export function weatherAt(region: RegionDef | undefined, nowMs: number, cfg: Gam
 
 export function worldClock(regionId: string, content: ContentBundle, nowMs: number, cfg: GameConfig) {
   return { period: dayPeriodAt(nowMs, cfg), weather: weatherAt(content.region.get(regionId), nowMs, cfg) };
+}
+
+/** "環境一致": the weather suits the element (provisional interpretation, shared by skills and synthesis) */
+export const WEATHER_ELEMENTS: Record<string, Element[]> = {
+  clear: ['fire', 'light', 'holy', 'plant', 'life'], cloudy: ['wind', 'dark'], rain: ['water', 'plant', 'poison'], heavy_rain: ['water', 'thunder'],
+  thunderstorm: ['thunder', 'wind', 'water'], snow: ['ice', 'water'], blizzard: ['ice', 'wind'], fog: ['dark', 'curse', 'death', 'void', 'water'], sandstorm: ['sand', 'earth', 'wind', 'rock'],
+};
+/** "特定地形": the region's terrain suits the element (provisional) */
+export const TILESET_ELEMENTS: Record<string, Element[]> = {
+  volcano: ['fire', 'earth'], coast: ['water'], deepsea: ['water', 'void'], wetland: ['water', 'poison', 'plant'], snow: ['ice'], permafrost: ['ice', 'rock'],
+  desert: ['sand', 'earth', 'fire'], cavern: ['earth', 'rock', 'crystal'], cliff: ['earth', 'rock', 'wind'], forest: ['plant', 'insect', 'beast', 'life'], grass: ['plant', 'wind', 'life', 'beast'],
+  ruins: ['metal', 'time'], necropolis: ['death', 'dark', 'curse'], sky: ['wind', 'light', 'thunder'], temple: ['holy', 'light', 'divine', 'blessing'], abyss: ['void', 'dark', 'demon'],
+  timerift: ['time', 'space', 'gravity'], unborn: ['creation', 'chaos', 'eternity'],
+};
+export const RECIPE_CONDITION_LABELS: Record<NonNullable<RecipeDef['condition']>, string> = { any: '条件なし', night: '夜間に合成可能', element_env: '対応属性の天候で合成可能', terrain: '対応する地形の地域で合成可能' };
+
+/** 資料20 合成条件. Returns null when met, otherwise the reason shown to the player. */
+export function recipeConditionError(recipe: RecipeDef, state: CharacterState, content: ContentBundle, nowMs: number, cfg: GameConfig): string | null {
+  const c = recipe.condition ?? 'any';
+  if (c === 'any') return null;
+  const el = recipe.condition_element as Element | undefined;
+  const clock = worldClock(state.region_id, content, nowMs, cfg);
+  if (c === 'night') return clock.period === 'night' ? null : '夜間にのみ合成できます';
+  if (c === 'element_env') return el && clock.weather && WEATHER_ELEMENTS[clock.weather]?.includes(el) ? null : '対応属性の天候のときにのみ合成できます';
+  const ts = content.region.get(state.region_id)?.tile_set_id;
+  return el && ts && TILESET_ELEMENTS[ts]?.includes(el) ? null : '対応する地形の地域でのみ合成できます';
 }
