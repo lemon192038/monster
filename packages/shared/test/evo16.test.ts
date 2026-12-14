@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evolve, evolutionCandidates, discoverHiddenEvolutions, expToNext, grantExperience, addItem, itemLabel, UNKNOWN_CORE_NAME, bestiaryEntry, GameError, World, mulberry32, newExplored } from '../src/index.ts';
+import { evolve, evolutionCandidates, discoverHiddenEvolutions, expToNext, grantExperience, addItem, itemLabel, UNKNOWN_CORE_NAME, bestiaryEntry, GameError, World, mulberry32, newExplored, evolutionOverview, conditionCtx } from '../src/index.ts';
 import { bundle, cfg, ctx, makeChar, emptyAccountRecords } from './helpers.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -81,10 +81,9 @@ describe('資料16 evolution', () => {
 });
 
 describe('資料16 secrecy', () => {
-  it('a core shows no name until its species is discovered, in the inventory label and in drop notices', () => {
+  it('owner exception 2026-12-14: a core always shows its real name, in the inventory label and in drop notices', () => {
     const id = core('DRG-021');
-    expect(itemLabel(content, id, []).name).toBe(UNKNOWN_CORE_NAME);
-    expect(itemLabel(content, id, []).description).not.toContain('フェニックス');
+    expect(itemLabel(content, id, []).name).toBe('フェニックスの進化核');
     expect(itemLabel(content, id, [sid('DRG-021')]).name).toBe('フェニックスの進化核');
     const region = { ...content.region.get('grassland')!, spawn_rules: [], boss_points: [] };
     const sent: { t: string; text?: string }[] = [];
@@ -95,8 +94,8 @@ describe('資料16 secrecy', () => {
     w.drops.set('d', { id: 'd', item_id: id, qty: 1, x: 11.5, y: 34.5, expiresAt: 1e12, claimedBy: null });
     w.tick(50);
     const txt = sent.filter((m) => m.t === 'notice').map((m) => m.text).join(' ');
-    expect(txt).toContain(UNKNOWN_CORE_NAME);
-    expect(txt).not.toContain('フェニックス');
+    expect(txt).toContain('フェニックスの進化核');
+    expect(txt).not.toContain(UNKNOWN_CORE_NAME);
   });
 });
 
@@ -111,9 +110,9 @@ describe('bestiary details', () => {
     const en = content.enemy.get('enemy_e16_001')!;
     expect(e.drops.length).toBe(en.drops.length);
     expect(e.drops.map((d) => d.chance_percent).sort()).toEqual(en.drops.map((d) => Math.round(d.chance * 10000) / 100).sort());
-    // cores towards undiscovered species are masked: no id, no species name
-    expect(e.drops.every((d) => d.display_name === UNKNOWN_CORE_NAME && d.item_id === null)).toBe(true);
-    expect(JSON.stringify(e.drops)).not.toContain(content.species.get('sp_hum_001')!.display_name);
+    // owner exception 2026-12-14: cores are named even when their species is undiscovered
+    expect(e.drops.some((d) => d.display_name === UNKNOWN_CORE_NAME)).toBe(false);
+    expect(e.drops.find((d) => d.item_id === 'item_core_hum_001')!.display_name).toBe(content.item.get('item_core_hum_001')!.display_name);
     const known = bestiaryEntry('sp_e16_001', acc(['sp_e16_001', 'sp_hum_001']), content, null)!;
     expect(known.drops.find((d) => d.item_id === 'item_core_hum_001')!.display_name).toBe(content.item.get('item_core_hum_001')!.display_name);
   });
@@ -123,5 +122,26 @@ describe('bestiary details', () => {
     const e = bestiaryEntry(sp, acc([sp]), content, null)!;
     expect(e.encounters.flatMap((x) => x.places)).toContainEqual({ kind: 'region', name: boss.name, note: 'ボス出現地点' });
     expect(bestiaryEntry(sp, acc([]), content, null)).toBeNull();
+  });
+});
+
+describe('evolution overview (owner exception 2026-12-14)', () => {
+  it('lists every route from the current species with its items and conditions, even below the unlock level', () => {
+    const st = makeChar(content);
+    st.level = 1;
+    const c = ctx(content);
+    const routes = evolutionOverview(st, emptyAccountRecords(), content, cfg, conditionCtx(st, c));
+    const all = [...content.evolution.values()].filter((e) => e.from_species_id === st.species_id);
+    expect(routes.length).toBe(all.length);
+    expect(routes.every((r) => !r.ready)).toBe(true);
+    expect(routes.every((r) => r.requirements.some((q) => q.label === `Lv.${cfg.fixed.evolution_unlock_level}以上` && !q.met))).toBe(true);
+    const withCore = routes.find((r) => r.required_items.length)!;
+    expect(withCore.required_items[0]!.name).not.toBe(UNKNOWN_CORE_NAME);
+    expect(withCore.requirements.some((q) => q.label.startsWith(withCore.required_items[0]!.name))).toBe(true);
+    st.level = 50;
+    st.inventory[withCore.required_items[0]!.item_id] = 1;
+    const again = evolutionOverview(st, emptyAccountRecords(), content, cfg, conditionCtx(st, ctx(content)));
+    const r2 = again.find((r) => r.evolution_id === withCore.evolution_id)!;
+    expect(r2.requirements.find((q) => q.label.startsWith(withCore.required_items[0]!.name))!.met).toBe(true);
   });
 });

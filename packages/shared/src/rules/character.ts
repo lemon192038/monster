@@ -248,7 +248,7 @@ export function respec(state: CharacterState, itemId: unknown, ctx: RuleCtx) {
   return { refunded };
 }
 
-function conditionCtx(state: CharacterState, ctx: RuleCtx): ConditionContext {
+export function conditionCtx(state: CharacterState, ctx: RuleCtx): ConditionContext {
   const clock = worldClock(state.region_id, ctx.content, ctx.nowMs, ctx.cfg);
   return { state, stats: characterStats(state, ctx.content, ctx.cfg), period: clock.period, weather: clock.weather };
 }

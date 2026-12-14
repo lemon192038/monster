@@ -4,6 +4,7 @@ import { app } from '../main.ts';
 import { G, type SkillInfo } from '../game/game.ts';
 import { busy, confirmDialog, h, mount, toast } from '../ui/dom.ts';
 import { audio } from '../game/audio.ts';
+import { ELEMENT_LABELS } from '@monster/shared';
 
 export const STAT_LABELS: [string, string][] = [['hp', 'HP'], ['mp', 'MP'], ['attack', '攻撃'], ['defense', '防御'], ['magic_attack', '魔法攻撃'], ['magic_defense', '魔法防御'], ['speed', '速度'], ['luck', '運']];
 
@@ -233,21 +234,19 @@ export async function renderSkills(el: HTMLElement) {
 export async function renderEvolution(el: HTMLElement) {
   const g = G!;
   const c = g.character;
-  const r = await api<{ unlock_level: number; candidates: { evolution_id: string; species: any; required_items: { item_id: string; name: string; qty: number; held: number }[] }[] }>('GET', `/characters/${g.characterId}/evolutions`);
-  if (c.level < r.unlock_level) {
-    mount(el, h('p', null, `進化はLv.${r.unlock_level}で解放されます（現在Lv.${c.level}）。`));
-    return;
-  }
+  const r = await api<{ unlock_level: number; candidates: { evolution_id: string; ready: boolean; hidden: boolean; requirements: { label: string; met: boolean; current?: string }[]; species: any; required_items: { item_id: string; name: string; qty: number; held: number }[] }[] }>('GET', `/characters/${g.characterId}/evolutions`);
   if (r.candidates.length === 0) {
-    mount(el, h('p', null, '条件を満たした進化先はありません。'), h('p', { class: 'muted' }, '討伐・探索・所持品・行動などの条件を満たすと、進化先がここに表示されます。'));
+    mount(el, h('p', null, 'この種族からの進化先はありません。'));
     return;
   }
+  const head = h('p', { class: 'muted' }, c.level < r.unlock_level
+    ? `進化はLv.${r.unlock_level}で解放されます（現在Lv.${c.level}）。進化先と条件は今から確認できます。`
+    : `進化先 ${r.candidates.length}件（条件達成 ${r.candidates.filter((x) => x.ready).length}件）`);
   const kept = Object.entries(c.skills as Record<string, { method: string }>).filter(([, s]) => s.method === 'sp' || s.method === 'synthesis').length;
   const lost = Object.entries(c.skills as Record<string, { method: string }>).filter(([, s]) => s.method !== 'sp' && s.method !== 'synthesis').length;
-  mount(el, h('ul', { class: 'list' }, r.candidates.map((cand) => {
+  mount(el, head, h('ul', { class: 'list' }, r.candidates.map((cand) => {
     const sp = cand.species;
-    const missing = cand.required_items.filter((i) => i.held < i.qty);
-    const btn = h('button', { class: 'primary', disabled: missing.length > 0 }, 'この種族へ進化');
+    const btn = h('button', { class: 'primary', disabled: !cand.ready }, cand.ready ? 'この種族へ進化' : '条件未達成');
     btn.onclick = busy(btn, async () => {
       const reason = baseOnly('進化');
       if (reason) { toast(reason, 'warn'); return; }
@@ -266,12 +265,12 @@ export async function renderEvolution(el: HTMLElement) {
       await renderEvolution(el);
     });
     return h('li', { style: 'display:block' },
-      h('div', { class: 'row' }, h('h3', { class: 'grow', style: 'margin:0' }, sp.display_name), btn),
-      h('p', { class: 'muted' }, `${sp.category} / ${sp.rarity_tier} / 主属性 ${sp.primary_attribute}`),
+      h('div', { class: 'row' }, h('h3', { class: 'grow', style: 'margin:0' }, sp.display_name, cand.hidden ? h('span', { class: 'muted', style: 'font-size:0.75em;margin-left:0.6em' }, '隠し進化') : null), btn),
+      h('p', { class: 'muted' }, `${sp.category} / ${sp.rarity_tier} / 主属性 ${(ELEMENT_LABELS as Record<string, string>)[sp.primary_attribute] ?? sp.primary_attribute}`),
       h('p', null, sp.description),
       h('table', null, h('thead', null, h('tr', null, STAT_LABELS.map(([, n]) => h('th', { class: 'num' }, n)))), h('tbody', null, h('tr', null, STAT_LABELS.map(([k]) => h('td', { class: 'num' }, String(sp.base_stats?.[k] ?? '')))))),
-      cand.required_items.length ? h('p', null, '必要アイテム: ', cand.required_items.map((i) => `${i.name} ${i.held}/${i.qty}`).join('、')) : null,
-      missing.length ? h('p', { class: 'warnc' }, '必要アイテムが不足しています') : null);
+      h('table', null, h('thead', null, h('tr', null, h('th', null, '条件'), h('th', null, '現在'), h('th', null, '状態'))),
+        h('tbody', null, cand.requirements.map((q) => h('tr', null, h('td', null, q.label), h('td', null, q.current ?? ''), h('td', { class: q.met ? '' : 'warnc' }, q.met ? '達成' : '未達成'))))));
   })));
 }
 

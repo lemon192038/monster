@@ -150,7 +150,9 @@ describe('characters', () => {
     const p = await player('進化');
     const id = p.character.id;
     const before = await api('GET', `/api/v1/characters/${id}/evolutions`, p.token);
-    expect(before.data.candidates).toEqual([]);
+    // owner exception 2026-12-14: every route is listed with its conditions; none is ready below Lv.50
+    expect(before.data.candidates.length).toBeGreaterThan(0);
+    expect(before.data.candidates.some((c: any) => c.ready)).toBe(false);
     const v = await patchState(id, (s) => {
       s.level = 50; s.alloc.attack = 100; s.unspent_skill_points = 3;
       s.skills.skill_tackle = { method: 'sp', source_id: null, at: new Date().toISOString() };
@@ -158,8 +160,10 @@ describe('characters', () => {
       s.inventory = { item_cell_core: 1, item_herb_small: 4 };
     });
     const cands = await api('GET', `/api/v1/characters/${id}/evolutions`, p.token);
-    expect(cands.data.candidates.map((c: any) => c.species.species_id)).toEqual(['slime_03']);
-    expect(cands.raw).not.toContain('slime_04'); // unmet candidate never returned
+    expect(cands.data.candidates.filter((c: any) => c.ready).map((c: any) => c.species.species_id)).toEqual(['slime_03']);
+    expect(cands.data.candidates.find((c: any) => c.species.species_id === 'slime_04').ready).toBe(false); // unmet: listed, not ready
+    const bad = await api('POST', `/api/v1/characters/${id}/evolve`, p.token, { to_species_id: 'slime_04', expected_version: v, command_id: cid() });
+    expect(bad.ok).toBe(false); // the server still refuses an unmet evolution
     const ev = await api('POST', `/api/v1/characters/${id}/evolve`, p.token, { to_species_id: 'slime_03', expected_version: v, command_id: cid() });
     expect(ev.ok, ev.raw).toBe(true);
     const ch = ev.data.character;

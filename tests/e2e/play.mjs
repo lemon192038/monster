@@ -150,6 +150,13 @@ try {
       const err = await page.locator('.overlay-panel .body .error').count();
       if (err) throw new Error(`tab ${t} shows an error: ${await page.locator('.overlay-panel .body .error').first().textContent()}`);
     }
+    // owner exception: the evolution tab lists every route with its items and conditions even at Lv.1
+    await page.locator('#menu-tabs button', { hasText: '進化' }).tap();
+    await page.getByText(/進化先と条件は今から確認できます/).waitFor({ timeout: 10000 });
+    await page.getByText('単細胞生命').first().waitFor();
+    await page.getByText(/細胞核×1/).first().waitFor();
+    if (await page.getByText('未知の進化核').count()) throw new Error('core name still masked');
+    await page.screenshot({ path: `${OUT}/e2e-evolution.png` });
     // 資料20: SP skill list with 系統/分類/段階 filters and paging
     await page.locator('#menu-tabs button', { hasText: 'スキル' }).tap();
     await page.getByRole('button', { name: 'SP習得' }).tap();

@@ -59,5 +59,6 @@
 | 資料17 固有スキル1080 | content/skills-360.mjs（36効果テンプレート→EffectNode）, types.ts DamageMods/TriggerDef, sim/world.ts 固有効果・トリガー, rules/character.ts keep_on_evolve・grantMissingSpeciesSkills | packages/shared/test/unique17.test.ts |
 | 資料18 種族別通常攻撃 | content/attacks-24.mjs（24種＋酸スライム・毒虫の型、種族名→型の対応）, types.ts ComboStep/ComboDef・BUILD_KINDS, config.ts build_*, sim/world.ts tryAttack・溜め・追撃・突進・吹き飛ばし・吸収・蓄積, client game/fx.ts 型別エフェクト・render.ts 溜めリング, rules/views.ts normal_attack | packages/shared/test/attacks18.test.ts |
 | 資料19 360種族 通常攻撃エフェクト | sim/world.ts attackLook（系統・段階・体格・副属性・種族ごとの変化番号を afx に付与、種族IDは送らない）, client game/fx.ts motifPre/motifPost（12系統の予兆・着弾・粒子、段階による追加、体格倍率0.65〜1.8、表示時間0.2〜0.45秒） | packages/shared/test/attacks18.test.ts（資料19） |
+| 進化先一覧・進化核実名（オーナー特例） | shared rules/evolution-view.ts, rules/views.ts itemLabel, worker evolutions, client renderEvolution | packages/shared/test/evo16.test.ts |
 | 資料20 SPスキル5000・合成スキル5000・レシピ5000 | content/skills-10000.mjs（skill_pack）, shared content/packs.ts（展開・暫定換算）, sim/world.ts（area_damage・regen・enemy_near・レシピドロップ）, rules/conditions.ts recipeConditionError（夜間・天候・地形）, worker learnable 絞り込み/ページ送り, client menu/character.ts | packages/shared/test/skills20.test.ts, tests/e2e/play.mjs（SP習得の絞り込み） |
 | 全体マップ・経路案内（オーナー追加 2026-12-14） | rules/atlas.ts, GET /api/v1/world/atlas, menu/world.ts renderAtlas | atlas.test.ts, E2E menu tabs |

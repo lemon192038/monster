@@ -61,7 +61,7 @@ export const UNKNOWN_CORE_NAME = '未知の進化核';
 export function itemLabel(content: ContentBundle, itemId: string, discoveredSpecies: readonly string[]): { name: string; description: string; masked: boolean } {
   const it = content.item.get(itemId);
   if (!it) return { name: '提供終了アイテム', description: '', masked: false };
-  const target = it.evolution_target_species_id;
-  if (target && !discoveredSpecies.includes(target)) return { name: UNKNOWN_CORE_NAME, description: 'まだ見ぬ種族への進化に使う核。進化の条件を満たすと正体がわかる。', masked: true };
+  // owner exception 2026-12-14: evolution cores always show their real name (資料16 §4 masking lifted)
+  void discoveredSpecies;
   return { name: it.display_name, description: it.description, masked: false };
 }

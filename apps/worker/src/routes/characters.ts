@@ -1,7 +1,7 @@
 // Character endpoints (§120). Owner-checked; commands are server-confirmed with command_id + expected_version.
 import {
   itemLabel,
-  characterView, evolutionCandidates, recipeConditionError, RECIPE_CONDITION_LABELS, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
+  characterView, evolutionOverview, conditionCtx, recipeConditionError, RECIPE_CONDITION_LABELS, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
   validateCommandId, isActive, type CharacterState, type RuleCtx,
 } from '@monster/shared';
 import { q } from '../db.ts';
@@ -141,13 +141,15 @@ export function registerCharacterRoutes(r: Router) {
   r.add('GET', '/api/v1/characters/:id/evolutions', async (c) => {
     const { row, game } = await owned(c);
     const account = (await c.account()).records;
-    const list = evolutionCandidates(row.state, account, ruleCtx(game, row.state));
+    const ctx = ruleCtx(game, row.state);
+    // owner exception 2026-12-14: every route from the current species, met or not, hidden ones included
+    const routes = evolutionOverview(row.state, account, game.content, game.cfg, conditionCtx(row.state, ctx));
     return {
       unlock_level: game.cfg.fixed.evolution_unlock_level,
-      candidates: list.map((x) => ({
-        evolution_id: x.evolution_id,
+      candidates: routes.map((x) => ({
+        evolution_id: x.evolution_id, ready: x.ready, hidden: x.hidden, requirements: x.requirements,
         species: speciesPublicDetail(x.to, game.content),
-        required_items: x.required_items.map((ri) => ({ item_id: ri.item_id, name: game.content.item.get(ri.item_id)?.display_name ?? '', qty: ri.qty, held: row.state.inventory[ri.item_id] ?? 0 })),
+        required_items: x.required_items,
       })),
     };
   });
