@@ -154,8 +154,54 @@ export interface ComboDef {
 }
 
 // §03 typed effect model. No scripts.
+/** Optional damage modifiers (資料17 固有スキル). Absent = plain damage. */
+export interface DamageMods {
+  /** number of hits (each rolls its own damage) */
+  hits?: number;
+  /** last hit staggers non-boss enemies for this long */
+  flinch_ms?: number;
+  /** use the higher of attack / magic attack */
+  best_of?: boolean;
+  /** extra power per 100% of the target's missing HP (0.2 = +20% power at 0 HP) */
+  missing_hp_power?: number;
+  ignore_defense?: number; // 0..1
+  ignore_resist?: number; // 0..1
+  lifesteal?: number; // 0..1 of damage dealt
+  /** extra power when the target has any status effect / enemy debuff */
+  bonus_vs_debuffed?: number;
+  /** extra power per active status/debuff on the target, up to max */
+  per_debuff?: { power: number; max: number };
+  /** extra power when weather or the ground under the caster matches the element */
+  env_bonus?: number;
+  /** extra hit of this fraction of the damage in the element of the caster's previous skill */
+  convert_last_element?: number;
+}
+
+/** Passive triggers (資料17 固有スキル): active while equipped. Counters reset when combat ends. */
+export type TriggerDef =
+  | { kind: 'adapt_resist'; percent: number; max: number }
+  | { kind: 'emergency_heal'; uses: number; heal_percent: number; speed_percent: number; duration_ms: number }
+  | { kind: 'every_hits'; n: number; power: number }
+  | { kind: 'skill_uses_restore'; n: number; percent: number }
+  | { kind: 'hits_weaken'; n: number; percent: number; duration_ms: number }
+  | { kind: 'after_dodge'; window_ms: number; attack_percent: number; heal_percent: number }
+  | { kind: 'auto_guard'; percent: number; next_element_percent: number; cooldown_ms: number }
+  | { kind: 'melee_guard'; percent: number; next_attack_percent: number }
+  | { kind: 'last_stand'; uses: number; hp: number; heal_down_percent: number; duration_ms: number }
+  | { kind: 'focus_stack'; percent: number; max: number }
+  | { kind: 'engage_tick'; every_ms: number; power: number }
+  | { kind: 'calm_regen'; after_ms: number; percent: number };
+
 export type EffectNode =
-  | { type: 'damage'; power: number; scaling: 'attack' | 'magic_attack'; element: Element }
+  | { type: 'damage'; power: number; scaling: 'attack' | 'magic_attack'; element: Element; mods?: DamageMods }
+  | { type: 'status_build'; amount: number }
+  | { type: 'enemy_debuff'; stat: 'attack' | 'move_speed' | 'accuracy'; percent: number; duration_ms: number; radius: number }
+  | { type: 'shield'; percent: number; duration_ms: number; hp_cost_percent?: number; single_hit?: boolean }
+  | { type: 'guard'; percent: number; duration_ms: number; env_bonus?: number; ranged_only?: boolean; end_burst_power?: number }
+  | { type: 'next_skill_boost'; percent: number; duration_ms: number }
+  | { type: 'evade'; duration_ms: number; dash?: number; slow_percent?: number; counter_power?: number }
+  | { type: 'dodge_boost'; distance_percent: number; next_attack_percent: number; duration_ms: number }
+  | { type: 'trigger'; trigger: TriggerDef }
   | { type: 'heal'; percent: number; target: 'self' | 'party' }
   | { type: 'defense_effect'; stat: StatKey; percent: number; duration_ms: number; target: 'self' | 'party' }
   | { type: 'status_apply'; status: StatusEffectId; chance: number; duration_ms: number }
@@ -188,6 +234,8 @@ export interface SkillDef {
   species_restrictions: string[]; // empty = any
   category_restrictions: string[];
   inheritance_class: 'standard' | 'species_bound';
+  /** 資料17: species unique skills stay learned after evolution */
+  keep_on_evolve?: boolean;
   animation_id: string | null;
   sfx_id: string | null;
   vfx_id: string | null;

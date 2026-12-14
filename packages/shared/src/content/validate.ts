@@ -132,6 +132,17 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
       else if (t === 'movement') { c.num(e, 'distance', 0.5, 12); c.num(e, 'iframes_ms', 0, 2000); }
       else if (t === 'defense_effect') { c.enumv(e, 'stat', STAT_KEYS); c.num(e, 'percent', -90, 300); c.num(e, 'duration_ms', 100, 600000); }
       else if (t === 'passive') { if (!isObj(e.bonus_percent)) c.err(`effects[${i}].bonus_percent`, '必須です'); }
+      else if (t === 'status_build') c.num(e, 'amount', 1, 100);
+      else if (t === 'enemy_debuff') { c.enumv(e, 'stat', ['attack', 'move_speed', 'accuracy']); c.num(e, 'percent', 1, 90); c.num(e, 'duration_ms', 100, 60000); c.num(e, 'radius', 0, 12); }
+      else if (t === 'shield') { c.num(e, 'percent', 1, 100); c.num(e, 'duration_ms', 100, 60000); if (e.hp_cost_percent !== undefined) c.num(e, 'hp_cost_percent', 0, 90); }
+      else if (t === 'guard') { c.num(e, 'percent', 1, 90); c.num(e, 'duration_ms', 100, 60000); }
+      else if (t === 'next_skill_boost') { c.num(e, 'percent', 1, 100); c.num(e, 'duration_ms', 100, 60000); }
+      else if (t === 'evade') { c.num(e, 'duration_ms', 100, 10000); if (e.dash !== undefined) c.num(e, 'dash', 0.5, 12); }
+      else if (t === 'dodge_boost') { c.num(e, 'distance_percent', 0, 200); c.num(e, 'next_attack_percent', 0, 500); c.num(e, 'duration_ms', 100, 60000); }
+      else if (t === 'trigger') {
+        const tg = e.trigger;
+        if (!isObj(tg) || !['adapt_resist', 'emergency_heal', 'every_hits', 'skill_uses_restore', 'hits_weaken', 'after_dodge', 'auto_guard', 'melee_guard', 'last_stand', 'focus_stack', 'engage_tick', 'calm_regen'].includes(String(tg.kind))) c.err(`effects[${i}].trigger`, '未知の発動条件です');
+      }
       else if (!['cleanse', 'reveal', 'revive', 'escape_dungeon'].includes(String(t))) c.err(`effects[${i}].type`, '未知の効果型です');
     }
   },

@@ -30,6 +30,16 @@ async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
+// PostgREST returns at most 1000 rows per request: read every row in pages
+async function restAll<T>(path: string): Promise<T[]> {
+  const out: T[] = [];
+  for (let off = 0; ; off += 1000) {
+    const page = await rest<T[]>(`${path}&order=kind,id&limit=1000&offset=${off}`);
+    out.push(...page);
+    if (page.length < 1000) return out;
+  }
+}
+
 function load(file: string): ContentRecord[] {
   const recs = JSON.parse(readFileSync(file, 'utf8')) as ContentRecord[];
   if (!Array.isArray(recs)) throw new Error(`${file}: expected an array of records`);
@@ -57,7 +67,7 @@ async function main() {
     const recs = load(file);
     // disabled = imported switched off (never visible to players); publishing still goes through the admin console
     for (const r of recs) if (r.status !== 'draft' && r.status !== 'review' && r.status !== 'disabled') throw new Error(`${r.kind}:${r.id}: import status must be draft, review or disabled`);
-    const existing = await rest<{ kind: string; id: string; status: string; data: unknown }[]>('content?select=kind,id,status,data');
+    const existing = await restAll<{ kind: string; id: string; status: string; data: unknown }>('content?select=kind,id,status,data');
     const live = new Set(existing.filter((e) => e.status === 'published' || e.status === 'disabled').map((e) => `${e.kind}:${e.id}`));
     const todo = recs.filter((r) => !live.has(`${r.kind}:${r.id}`));
     // live records are never overwritten by an import; list the ones whose file data differs so they can be reviewed in the admin console
@@ -71,7 +81,7 @@ async function main() {
     if (args.includes('--dev-publish')) {
       const { url } = env();
       if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(url)) throw new Error('--dev-publish is only allowed against the local stack');
-      const all = await rest<ContentRecord[]>('content?select=kind,id,status,version,data');
+      const all = await restAll<ContentRecord>('content?select=kind,id,status,version,data');
       const review = all.filter((r) => r.status === 'review');
       const rep = validateContent(all.filter((r) => r.status === 'published' || r.status === 'disabled' || r.status === 'review'), {}, new Set(review.map((r) => `${r.kind}:${r.id}`)));
       printReport(rep);

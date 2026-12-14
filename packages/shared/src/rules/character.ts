@@ -47,6 +47,19 @@ function speciesSkills(sp: SpeciesDef, nowMs: number): Record<string, LearnedSki
   return out;
 }
 
+/** Species unique skills added to content after a character became that species are learned on the next load (資料17). */
+export function grantMissingSpeciesSkills(state: CharacterState, content: ContentBundle, nowMs: number): string[] {
+  const sp = content.species.get(state.species_id);
+  if (!sp) return [];
+  const added: string[] = [];
+  for (const sid of sp.exclusive_skill_ids) {
+    if (state.skills[sid] || !content.skill.has(sid)) continue;
+    state.skills[sid] = { method: 'species', source_id: sp.species_id, at: isoNow(nowMs) };
+    added.push(sid);
+  }
+  return added;
+}
+
 export function maxHpMp(state: CharacterState, ctx: Pick<RuleCtx, 'content' | 'cfg'>) {
   const s = characterStats(state, ctx.content, ctx.cfg);
   return { hp: s.hp, mp: s.mp };
@@ -289,7 +302,8 @@ export function evolve(state: CharacterState, account: AccountRecords, toSpecies
   for (const it of cand.required_items) removeItem(state, it.item_id, it.qty);
   const to = cand.to;
   const kept: Record<string, LearnedSkill> = {};
-  for (const [sid, ls] of Object.entries(state.skills)) if (KEEP_ON_EVOLVE.includes(ls.method)) kept[sid] = ls;
+  // SP / synthesis skills, plus species unique skills marked keep_on_evolve (資料17: 進化後も過去種族の固有スキルを保持)
+  for (const [sid, ls] of Object.entries(state.skills)) if (KEEP_ON_EVOLVE.includes(ls.method) || (ls.method === 'species' && ctx.content.skill.get(sid)?.keep_on_evolve)) kept[sid] = ls;
   const fresh = speciesSkills(to, ctx.nowMs);
   for (const [sid, ls] of Object.entries(fresh)) if (!kept[sid]) kept[sid] = ls;
   state.species_id = to.species_id;

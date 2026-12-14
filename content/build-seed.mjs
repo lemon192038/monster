@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PHASE1_RECORDS, PHASE1_REGIONS, PHASE1_EXISTING_LINKS } from './areas-phase1.mjs';
 import { EVO16_RECORDS, EVO16_SPAWNS } from './evolution-360.mjs';
+import { buildUniqueSkills } from './skills-360.mjs';
 import { PHASE2_RECORDS, PHASE2_REGIONS, PHASE2_EXISTING, PHASE2_DUNGEONS, PHASE2_ITEMS } from './areas-phase2.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -285,6 +286,13 @@ for (const [rid, add] of Object.entries(PHASE2_EXISTING)) {
 
 // --- 資料16: 360 species from the starting species, evolution cores and the enemies that drop them (review) ---
 out.starter.push(...EVO16_RECORDS);
+// 資料17: 3 unique skills per species (learned on becoming that species, kept after evolution)
+{
+  const spRec = new Map(EVO16_RECORDS.filter((r) => r.kind === 'species').map((r) => [r.id, r]));
+  const { skills, bySpecies } = buildUniqueSkills((id) => spRec.get(id)?.data.primary_attribute);
+  for (const [id, ids] of Object.entries(bySpecies)) { const r = spRec.get(id); if (!r) throw new Error(`資料17: species ${id} not in 資料16`); r.data.exclusive_skill_ids = ids; }
+  out.starter.push(...skills);
+}
 for (const [rid, rules] of Object.entries(EVO16_SPAWNS)) {
   const reg = out.starter.find((x) => x.kind === 'region' && x.id === rid);
   if (!reg) throw new Error(`unknown region ${rid}`);

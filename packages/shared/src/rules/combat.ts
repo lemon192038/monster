@@ -9,13 +9,14 @@ export interface Defender {
   resistances: Partial<Record<Element, number>>;
 }
 
-export function elementMultiplier(atkEl: Element, def: Defender, cfg: GameConfig): number {
+export function elementMultiplier(atkEl: Element, def: Defender, cfg: GameConfig, ignoreResist = 0): number {
   if (atkEl === 'none') return 1;
   let m = 1;
   if (def.weaknesses.includes(atkEl)) m *= cfg.combat.weak_multiplier;
   else if (cfg.combat.strong_affinity.some(([a, b]) => a === atkEl && b === def.primary)) m *= cfg.combat.weak_multiplier;
   else if (cfg.combat.special_affinity.some(([a, b]) => (a === atkEl && b === def.primary) || (b === atkEl && a === def.primary))) m *= cfg.combat.weak_multiplier;
-  const res = def.resistances[atkEl] ?? 0;
+  let res = def.resistances[atkEl] ?? 0;
+  if (res > 0) res *= 1 - Math.max(0, Math.min(1, ignoreResist)); // only positive resistance can be ignored
   m *= 1 - Math.max(-1, Math.min(0.9, res));
   return m;
 }
@@ -26,13 +27,14 @@ export function computeDamage(
   cfg: GameConfig,
   rng: () => number,
   extraMultiplier = 1,
+  opts: { ignore_defense?: number; ignore_resist?: number } = {},
 ): { damage: number; crit: boolean } {
   const atk = p.attacker[p.scaling];
-  const dstat = p.scaling === 'attack' ? def.stats.defense : def.stats.magic_defense;
+  const dstat = (p.scaling === 'attack' ? def.stats.defense : def.stats.magic_defense) * (1 - Math.max(0, Math.min(1, opts.ignore_defense ?? 0)));
   const C = cfg.combat.defense_constant;
   const critChance = Math.min(0.75, cfg.combat.crit_base + p.attacker.luck * cfg.combat.crit_per_luck);
   const crit = rng() < critChance;
-  const raw = p.power * Math.max(1, atk) * (C / (C + Math.max(0, dstat))) * elementMultiplier(p.element, def, cfg) * (crit ? cfg.combat.crit_multiplier : 1) * extraMultiplier;
+  const raw = p.power * Math.max(1, atk) * (C / (C + Math.max(0, dstat))) * elementMultiplier(p.element, def, cfg, opts.ignore_resist ?? 0) * (crit ? cfg.combat.crit_multiplier : 1) * extraMultiplier;
   return { damage: Math.max(1, Math.floor(raw)), crit };
 }
 

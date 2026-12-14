@@ -56,4 +56,5 @@
 | 15（追加エリア・ダンジョン資料） | 16地域（第1〜5段階）、ダンジョン15種、レア出現条件、地域ボス・階層主、環境ギミック（潮汐・凍結・溶岩・遺跡門・雲橋・光・空間反転・時間位相・形成）、解放条件（移動能力・発見・時間帯・天候・ギミック、代替手段必須）、一時移動能力アイテム | `content/areas-phase1.mjs`, `content/areas-phase2.mjs`, `sim/world.ts`（unmet/updateGimmicks/rescueStuck/階段）, `rules/character.ts`（grant_trait）, `content/validate.ts` | U（regions/areas2：到達性・全フェーズ・解放・救出・階層主）, I, E | 済（数値は暫定、review） |
 
 | 資料16 進化アイテム・ドロップ | content/evolution-360.mjs, rules/conditions.ts (visited_region_ids, min_skill_uses), rules/views.ts itemLabel | packages/shared/test/evo16.test.ts |
+| 資料17 固有スキル1080 | content/skills-360.mjs（36効果テンプレート→EffectNode）, types.ts DamageMods/TriggerDef, sim/world.ts 固有効果・トリガー, rules/character.ts keep_on_evolve・grantMissingSpeciesSkills | packages/shared/test/unique17.test.ts |
 | 全体マップ・経路案内（オーナー追加 2026-12-14） | rules/atlas.ts, GET /api/v1/world/atlas, menu/world.ts renderAtlas | atlas.test.ts, E2E menu tabs |
