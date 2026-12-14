@@ -15,6 +15,56 @@ const CLASS_FORMS: Record<string, FxForm[]> = {
 const num = (re: RegExp, s: string, d = 0) => { const m = re.exec(s); return m ? Number(m[1]) : d; };
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
+
+// ---- player-facing names and descriptions (owner request 2026-12-14): natural unique names, short vague texts like the
+// first skills (「周囲に小さな衝撃を放つ。」). The material's exact numbers stay in the effects, not in the text.
+const GRADE_PREFIX: Record<string, string> = { 初歩: '', 安定: '確かなる', 強化: '強き', 拡張: '広がる', 高速: '疾き' };
+const CLASS_TEXT: Record<string, (f: string) => string> = {
+  脈動: (f) => `周囲に${f}の波動を繰り返し放つ。`,
+  奔流: (f) => `前方へ${f}の奔流を放つ。`,
+  障壁: (f) => `${f}の障壁をまとい、受けるダメージを和らげる。`,
+  刻印: (f) => `前方の敵に${f}の刻印を刻み、守りを弱める。`,
+  領域: (f) => `前方に${f}の領域を広げ、中の敵を攻撃し続ける。`,
+  追尾: (f) => `${f}の弾で前方の敵一体を狙い撃つ。`,
+  分岐: (f) => `${f}の力を枝分かれさせ、近くの敵を何体か攻撃する。`,
+  蓄積: (f) => `${f}の力を溜め、しばらく攻撃と魔法攻撃が上がる。`,
+  反響: (f) => `周囲に${f}の衝撃を放ち、少し遅れてもう一度響かせる。`,
+  再生: (f) => `${f}の力で自分と近くの仲間を少しずつ癒やす。`,
+};
+function spText(prefix: string, cls: string, m: DamageMods | undefined, near: boolean): string {
+  let t = (CLASS_TEXT[cls] ?? ((f: string) => `${f}の力を放つ。`))(prefix);
+  if (m?.bonus_vs_debuffed && !['障壁', '蓄積', '再生'].includes(cls)) t += '弱った相手によく効く。';
+  if (m?.env_bonus) t += '環境が合うと威力が増す。';
+  if (near) t += '近くに敵がいるときだけ使える。';
+  return t;
+}
+const RC_ADJ = ['静かなる', '猛き', '深き', '遥かなる', '鋭き', '古の', '揺らぐ', '澄んだ', '荒ぶる', '秘めたる', '眠れる', '目覚めし', '果てなき', '儚き', '気高き', '渦巻く', '舞い散る', '交わる', '砕ける', '満ちる', '煌めく', '翳る', '響く', '尽きぬ', '還る'];
+const RC_FLAVOR: Partial<Record<Element, string[]>> & { _: string[] } = {
+  fire: ['紅蓮', '焔', '灼熱', '陽炎', '煉獄', '火輪', '熾火', '業火', '火焔', '烈火', '炎環', '残り火', '炎舞', '緋', '朱炎', '篝火', '火柱', '炎刃', '火花', '炎嵐'],
+  water: ['蒼波', '水鏡', '潮騒', '清流', '渦潮', '霧雨', '深海', '水泡', '雫', '激流', '水面', '波濤', '水環', '湧水', '滝', '潮流', '水刃', '碧水', '白波', '雨垂れ'],
+  _: ['星火', '光輪', '影', '嵐', '雷鳴', '大地', '樹海', '結晶', '鋼', '砂塵', '霜', '霊', '夢', '刻', '虚空', '天球', '花', '風花', '月', '陽'],
+};
+const RC_NOUN: Record<string, string[]> = {
+  複合領域: ['陣', '結界', '領域', '庭', '円環', '聖域', '檻', '渦域', '帳', '野'],
+  反応変換: ['転化', '変成', '反転', '昇華', '転生', '変容', '溶解', '反応', '錬成', '転移'],
+  共鳴連携: ['共鳴', '和音', '呼応', '響き', '合唱', '律動', '交響', '調べ', '共振', '余韻'],
+  交互発動: ['交差', '双撃', '輪舞', '連舞', '往復', '双閃', '交響撃', '二重奏', '対舞', '双波'],
+  連鎖融合: ['連鎖', '連環', '融合', '連撃', '波及', '伝播', '連星', '鎖', '連結', '奔連'],
+};
+const RC_TEXT: Record<string, string> = {
+  複合領域: '二つの力を重ね、周囲を巻き込む。',
+  反応変換: '異なる力をひとつの属性に変えて解き放つ。',
+  共鳴連携: '二つの力が響き合い、続けて襲いかかる。',
+  交互発動: '二つの力を時間差で交互に放つ。',
+  連鎖融合: '融け合った力が敵から敵へ連なる。',
+};
+/** unique by construction: (no-1) % 25 picks the adjective, / 25 % 20 the flavor word, / 500 the noun */
+function rcName(no: number, cat: string, el: Element): string {
+  const i = no - 1;
+  const fl = RC_FLAVOR[el] ?? RC_FLAVOR._;
+  return `${RC_ADJ[i % 25]}${fl[Math.floor(i / 25) % 20]}の${(RC_NOUN[cat] ?? RC_NOUN.複合領域!)[Math.floor(i / 500) % 10]}`;
+}
+
 export const SP_ID = (no: number | string) => `sp20_${String(no).padStart(4, '0')}`;
 export const RC_ID = (no: number | string) => `rc20_${String(no).padStart(4, '0')}`;
 
@@ -50,7 +100,7 @@ export function expandSpRow(pack: SkillPackDef, row: (string | number)[]): Skill
   const id = SP_ID(no);
   const g = grade.replace(/[【】]/g, '');
   return {
-    skill_id: id, display_name: name, description: `${desc}（${cond}）`, category: `${pack.system ?? ''}・${cls}`, attribute: el,
+    skill_id: id, display_name: `${GRADE_PREFIX[g] ?? ''}${name.split('・')[0]}の${cls}`, description: spText(name.split('・')[0]!, cls, m, /周囲に対象がいる場合/.test(cond)), category: `${pack.system ?? ''}・${cls}`, attribute: el,
     mp_cost: Math.round(3 + value * 0.5 + sp * 0.5), cooldown_ms: ms(cd), range, area_shape: shape, cast_time_ms: 0, recovery_time_ms: 300, target_type: tt,
     effects, acquisition_methods: ['sp'], sp_cost: sp, min_level: MIN_LEVEL[g] ?? 1, species_restrictions: [], category_restrictions: [],
     inheritance_class: 'standard', animation_id: null, sfx_id: null, vfx_id: pickFx(el, CLASS_FORMS[cls] ?? ['burst'], id).id,
@@ -72,7 +122,7 @@ const RC_CONDITION: Record<string, RecipeDef['condition']> = { 対応属性の�
 
 /** one recipe row -> result skill, recipe and recipe item */
 export function expandRcRow(row: (string | number)[], sp: Map<string, SkillDef>): { skill: SkillDef; recipe: RecipeDef; item: ItemDef } | null {
-  const [no, name, cat, aNo, bNo, pa, pb, subR, cond, cost, _dur, cd, desc] = row as [number, string, string, number, number, number, number, number, string, number, number, number, string];
+  const [no, _name, cat, aNo, bNo, pa, pb, subR, cond, cost, _dur, cd, _desc] = row as [number, string, string, number, number, number, number, number, string, number, number, number, string];
   const A = sp.get(SP_ID(aNo)), B = sp.get(SP_ID(bNo));
   if (!A || !B) return null;
   const el = A.attribute;
@@ -86,7 +136,7 @@ export function expandRcRow(row: (string | number)[], sp: Map<string, SkillDef>)
   const id = RC_ID(no), rid = `rcp20_${String(no).padStart(4, '0')}`, iid = `item_rcp20_${String(no).padStart(4, '0')}`;
   const shape = A.area_shape ?? B.area_shape ?? { kind: 'circle', radius: sub, offset: 0 };
   const skill: SkillDef = {
-    skill_id: id, display_name: `${name}（${cat}・No.${no}）`, description: desc.replace(/「[^」]*」/g, ''), category: `合成・${cat}`, attribute: el,
+    skill_id: id, display_name: rcName(no, cat, el), description: `${RC_TEXT[cat] ?? '二つの力を合わせて放つ。'}環境が合うと周囲に追加の効果が出る。`, category: `合成・${cat}`, attribute: el,
     mp_cost: cost, cooldown_ms: Math.round(cd * 1000), range: A.area_shape ? A.range : B.range, area_shape: shape, cast_time_ms: 0, recovery_time_ms: 350,
     target_type: effects.some((e) => e.type === 'area_damage' && !e.mods?.env_only) ? 'area' : 'self', effects, acquisition_methods: ['synthesis'], sp_cost: null, min_level: 1,
     species_restrictions: [], category_restrictions: [], inheritance_class: 'standard', animation_id: null, sfx_id: null,

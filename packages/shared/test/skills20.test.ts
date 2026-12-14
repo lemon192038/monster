@@ -44,7 +44,10 @@ describe('資料20 content', () => {
     expect([...content.recipe.keys()].filter((k) => k.startsWith('rcp20_')).length).toBe(5000);
     expect([...content.item.keys()].filter((k) => k.startsWith('item_rcp20_')).length).toBe(5000);
     const a = content.skill.get(sp(1))!;
-    expect(a.display_name).toBe('火炎・脈動【初歩】');
+    expect(a.display_name).toBe('火炎の脈動');
+    expect(content.skill.get(sp(5))!.display_name).toBe('疾き火炎の脈動');
+    expect(a.description).toBe('周囲に火炎の波動を繰り返し放つ。弱った相手によく効く。');
+    expect(a.description).not.toMatch(/\d/);
     expect(a.sp_cost).toBe(4);
     expect(a.cooldown_ms).toBe(5000);
     expect(a.attribute).toBe('fire');
@@ -168,5 +171,11 @@ describe('資料20 names', () => {
   it('recipe skill names are unique', () => {
     const names = [...content.skill.values()].filter((s) => s.skill_id.startsWith('rc20_')).map((s) => s.display_name);
     expect(new Set(names).size).toBe(5000);
+    for (const n of names) expect(n).not.toMatch(/[×・（]|No\./);
+  });
+  it('SP skill names are unique and read naturally', () => {
+    const names = [...content.skill.values()].filter((s) => s.skill_id.startsWith('sp20_')).map((s) => s.display_name);
+    expect(new Set(names).size).toBe(5000);
+    for (const n of names) expect(n).not.toMatch(/[・【]/);
   });
 });
