@@ -113,3 +113,4 @@
 
 ## ダブルタップ拡大の防止（2026-12-14）
 - 全要素 touch-action: pan-x pan-y、viewport に maximum-scale=1、iOS Safari 向けに350ms以内の2回目の touchend を preventDefault（ボタン等は click を再発火、入力欄は除外）。E2E「double tap does not zoom the page」。
+- デプロイ直後の初回E2E失敗: 原因はコールドスタート時のコンテンツ読込（約1.8MB）を直列に取得していたこと（新しいサーバー1台目の応答 約3.5秒、ゲスト開始で複数重なり15秒超）。revision/config を並列、コンテンツを500行×4並列に変更し、米国から測って約2.0秒に短縮。デプロイ直後のE2E 17/17。
