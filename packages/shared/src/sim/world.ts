@@ -3,7 +3,7 @@
 import type { GameConfig } from '../config.ts';
 import { GameError } from '../errors.ts';
 import { generateMap, passable, TILE, exploreAround, maskTiles, type GeneratedMap } from '../mapgen.ts';
-import { MOVE_VEC, facingFor, isMoveDir, type MoveDir } from '../protocol.ts';
+import { facingFor, isMoveDir, moveVector, type MoveDir } from '../protocol.ts';
 import type { ClientMsg, Dir4, EnemySnap, Look, PlayerSnap, PoiSnap, SelfSnap, ServerMsg, TelegraphSnap } from '../protocol.ts';
 import { attackInterval, computeDamage, inShape, moveSpeed, type Defender } from '../rules/combat.ts';
 import {
@@ -67,6 +67,8 @@ export interface PlayerEnt {
   traits: MovementTrait[];
   dir: Dir4;
   moveDir: MoveDir | null;
+  /** unit movement vector (360-degree stick); null when not moving */
+  moveVec: { x: number; y: number } | null;
   /** last movement direction as a unit vector (attacks and dodges follow diagonals too) */
   faceVec: { x: number; y: number } | null;
   attackHeld: boolean;
@@ -234,7 +236,7 @@ export class World {
   addPlayer(st: CharacterState, account: AccountRecords, explored: Uint8Array, party: { id: string | null; members: string[] }): PlayerEnt {
     const p: PlayerEnt = {
       id: st.id, userId: st.owner_user_id, st, account, explored, exploredDirty: false, partyId: party.id, partyMembers: party.members,
-      stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, faceVec: null, attackHeld: false,
+      stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, moveVec: null, faceVec: null, attackHeld: false,
       lastAttackPressAt: -1e9, lastDodgePressAt: -1e9, comboStep: 0, comboResetAt: 0, nextAttackAt: 0, dodgeReadyAt: 0,
       iframesUntil: 0, dashUntil: 0, dashVel: { x: 0, y: 0 }, castUntil: 0, pendingCast: null, buffs: [], statuses: new Map(),
       lastCombatAt: -1e9, lastPvpAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', combatFlag: false, revealed: new Set(),
@@ -350,7 +352,8 @@ export class World {
     switch (msg.t) {
       case 'move':
         p.moveDir = isMoveDir(msg.dir) ? msg.dir : null;
-        if (p.moveDir) { p.dir = facingFor(p.moveDir, p.dir); p.faceVec = MOVE_VEC[p.moveDir]; }
+        p.moveVec = moveVector(msg.dir, msg.a);
+        if (p.moveDir) { p.dir = facingFor(p.moveDir, p.dir); p.faceVec = p.moveVec; }
         return;
       case 'attack':
         if (msg.down && !p.attackHeld) {
@@ -361,7 +364,7 @@ export class World {
         return;
       case 'dodge':
         p.lastDodgePressAt = this.now;
-        if (alive) this.tryDodge(p, isMoveDir(msg.dir) ? msg.dir : null);
+        if (alive) this.tryDodge(p, moveVector(msg.dir, msg.a));
         return;
       case 'skill':
         if (alive) this.trySkill(p, msg.slot);
@@ -463,10 +466,9 @@ export class World {
     p.selfDirty = true;
   }
 
-  private tryDodge(p: PlayerEnt, dir: MoveDir | null) {
+  private tryDodge(p: PlayerEnt, v: { x: number; y: number } | null) {
     if (!this.canAct(p) || this.now < p.dodgeReadyAt) return;
-    const m = isMoveDir(dir) ? dir : p.moveDir;
-    const d = m ? MOVE_VEC[m] : this.facing(p);
+    const d = v ?? p.moveVec ?? this.facing(p);
     const dur = 150;
     p.dashVel = { x: (d.x * this.cfg.combat.dodge_distance) / (dur / 1000), y: (d.y * this.cfg.combat.dodge_distance) / (dur / 1000) };
     p.dashUntil = this.now + dur;
@@ -773,7 +775,7 @@ export class World {
     o.statuses.clear();
     o.buffs = [];
     o.attackHeld = false;
-    o.moveDir = null;
+    o.moveDir = null; o.moveVec = null;
     for (const e of this.enemies.values()) if (e.target === o.id) { e.target = null; e.state = 'return'; }
     this.fxAll({ t: 'fx', kind: 'death', x: o.st.pos.x, y: o.st.pos.y, target: o.id });
     this.host.audit('death', o.id, { cause: src.kind, by: src.by, region: this.region.region_id, dungeon: this.dungeon?.dungeon_id ?? null });
@@ -1003,13 +1005,17 @@ export class World {
       }
     } else if (this.dungeon) {
       const f = this.dungeon.floors[this.floor - 1]!;
-      for (const c of f.chests) if (close(c)) return this.openChest(p, `dchest:${this.dungeon.dungeon_id}:${this.floor}:${c.id}`, c.items);
+      const ck = (c: { id: string }) => `dchest:${this.dungeon!.dungeon_id}:${this.floor}:${c.id}`;
+      // an opened chest never hides the stairs or the exit next to it
+      for (const c of f.chests) if (close(c) && !p.st.claimed.includes(ck(c))) return this.openChest(p, ck(c), c.items);
       if (this.stairs && close(this.stairs)) {
         // 資料15 §6: a floor guardian closes the way down until it falls
         if (f.boss_enemy_id && !this.bossDefeatedThisEntry) throw new GameError('CONFLICT', 'この階層の主を倒すと階段が開きます');
         return this.advanceFloor(p);
       }
+      for (const e of this.exitPoints) if (close(e)) return this.useFloorExit(p);
       if (f.special_exit && this.bossDefeatedThisEntry && close({ id: 'sx', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) + 2 })) return this.leaveDungeon(p, 'special_exit');
+      for (const c of f.chests) if (close(c)) throw new GameError('CONFLICT', 'すでに開封済みです');
     }
     throw new GameError('NOT_FOUND', '近くに調べられるものがありません');
   }
@@ -1496,12 +1502,12 @@ export class World {
       return;
     }
     if (p.pendingCast && this.now >= p.pendingCast.at) { const sid = p.pendingCast.skillId; p.pendingCast = null; this.resolveSkill(p, sid); }
-    // movement (4 directions + normalized diagonals, server authoritative)
+    // movement (360-degree unit vector, server authoritative)
     let vx = 0, vy = 0;
     const immobile = p.statuses.has('freeze') || p.statuses.has('petrify');
     if (this.now < p.dashUntil) { vx = p.dashVel.x; vy = p.dashVel.y; }
-    else if (p.moveDir && !immobile && this.now >= p.castUntil) {
-      const d = MOVE_VEC[p.moveDir];
+    else if (p.moveVec && !immobile && this.now >= p.castUntil) {
+      const d = p.moveVec;
       const sp = moveSpeed(p.stats.speed, this.cfg) * (p.statuses.has('paralysis') ? 0.5 : 1);
       vx = d.x * sp; vy = d.y * sp;
     }
@@ -1574,13 +1580,18 @@ export class World {
       }
       this.host.markDirty(p.id, true);
       this.host.transfer(p.id, { kind: 'field', region_id: ex.to_region_id, entrance_id: ex.to_entrance_id });
-    } else if (this.floor === 1) this.leaveDungeon(p, 'entrance');
-    else if (this.dungeon) {
-      // going back up a floor
-      p.st.dungeon = { dungeon_id: this.dungeon.dungeon_id, floor: this.floor - 1 };
-      this.host.markDirty(p.id, true);
-      this.host.transfer(p.id, { kind: 'dungeon', dungeon_id: this.dungeon.dungeon_id, floor: this.floor - 1 });
     }
+    // dungeon floor exits are used with the button only (see interact): it sits next to where you arrive,
+    // and walking onto it by accident sent players back up or out of the dungeon
+  }
+
+  /** floor exit: back to the entrance on floor 1, otherwise up one floor */
+  private useFloorExit(p: PlayerEnt) {
+    if (!this.dungeon) return;
+    if (this.floor === 1) return this.leaveDungeon(p, 'entrance');
+    p.st.dungeon = { dungeon_id: this.dungeon.dungeon_id, floor: this.floor - 1 };
+    this.host.markDirty(p.id, true);
+    this.host.transfer(p.id, { kind: 'dungeon', dungeon_id: this.dungeon.dungeon_id, floor: this.floor - 1 });
   }
 
   // ------------------------------------------------------------ outgoing

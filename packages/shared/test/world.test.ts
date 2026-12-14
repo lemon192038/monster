@@ -219,6 +219,31 @@ describe('world: movement', () => {
     t.step(300);
     expect(a.st.pos).toEqual(start);
   });
+  it('the stick angle moves in any direction at the same speed; a bad angle falls back to the 8-way direction', () => {
+    const t = setup();
+    const a = t.add('a');
+    const start = { x: 8.5, y: 37.5 };
+    a.st.pos = { ...start };
+    t.w.handle('a', { t: 'move', dir: 'right', seq: 1 });
+    t.step(300);
+    const straight = Math.hypot(a.st.pos.x - start.x, a.st.pos.y - start.y);
+    for (const deg of [20, -65, 160]) {
+      a.st.pos = { ...start };
+      const ang = (deg * Math.PI) / 180;
+      t.w.handle('a', { t: 'move', dir: 'right', a: ang, seq: 2 });
+      t.step(300);
+      const dx = a.st.pos.x - start.x, dy = a.st.pos.y - start.y;
+      expect(Math.hypot(dx, dy)).toBeCloseTo(straight, 1);
+      expect(Math.atan2(dy, dx)).toBeCloseTo(ang, 1);
+    }
+    for (const bad of [Number.NaN, 1e9]) {
+      a.st.pos = { ...start };
+      t.w.handle('a', { t: 'move', dir: 'right', a: bad, seq: 3 });
+      t.step(300);
+      expect(a.st.pos.y).toBeCloseTo(start.y, 5);
+      expect(a.st.pos.x).toBeGreaterThan(start.x);
+    }
+  });
 });
 
 describe('world: transitions', () => {

@@ -1,6 +1,6 @@
 // Canvas world renderer: tiles (explored only), POIs, drops, enemies, players, telegraphs, floating effects.
 // World layer is separate from the DOM UI layer; integer scaling with nearest-neighbor.
-import { MOVE_VEC, facingFor, passable, type MoveDir, type MovementTrait, type DropSnap, type EnemySnap, type PlayerSnap, type PoiSnap, type SelfSnap, type TelegraphSnap } from '@monster/shared';
+import { moveVector, facingFor, passable, type MoveDir, type MovementTrait, type DropSnap, type EnemySnap, type PlayerSnap, type PoiSnap, type SelfSnap, type TelegraphSnap } from '@monster/shared';
 import { FxEngine } from './fx.ts';
 import { S, assetImage, hasShape, shade, sprite, tileImage } from './sprites.ts';
 import { settings } from '../settings.ts';
@@ -27,6 +27,8 @@ export class Renderer {
   weather: string | null = null;
   /** Own character is predicted locally from the stick (§394: the server still decides the position; this is display only). */
   moveDir: MoveDir | null = null;
+  private moveVec: { x: number; y: number } | null = null;
+  setMove(d: MoveDir | null, a?: number) { this.moveDir = d; this.moveVec = moveVector(d, a); }
   rtt = 0;
   traits: MovementTrait[] = ['ground'];
   private pred: { x: number; y: number } | null = null;
@@ -120,8 +122,8 @@ export class Renderer {
     const P = this.pred;
     const serverNow = now + this.offset;
     const stuck = srv.dead || srv.statuses.includes('freeze') || srv.statuses.includes('petrify') || serverNow < srv.cast_until;
-    if (this.moveDir && !stuck && dt > 0) {
-      const d = MOVE_VEC[this.moveDir];
+    if (this.moveVec && !stuck && dt > 0) {
+      const d = this.moveVec;
       const nx = P.x + d.x * this.speedEst * dt, ny = P.y + d.y * this.speedEst * dt;
       if (this.open(nx, ny)) { P.x = nx; P.y = ny; } else if (this.open(nx, P.y)) P.x = nx; else if (this.open(P.x, ny)) P.y = ny;
     }

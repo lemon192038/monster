@@ -33,11 +33,12 @@ export interface GameState {
 
 export let G: GameState | null = null;
 
-function nearestPoi(pois: PoiSnap[], x: number, y: number): PoiSnap | null {
+function nearestPoi(pois: PoiSnap[], x: number, y: number, inDungeon: boolean): PoiSnap | null {
   let best: PoiSnap | null = null;
   let bd = INTERACT_RADIUS;
   for (const p of pois) {
     if (p.kind === 'boss') continue;
+    if (p.kind === 'exit' && !inDungeon) continue; // field exits are walked through; dungeon floor exits use the button
     const d = Math.hypot(p.x + 0.5 - x, p.y + 0.5 - y);
     if (d < bd) { bd = d; best = p; }
   }
@@ -253,16 +254,16 @@ export async function startGame(characterId: string) {
   // ---------- input ----------
   let seq = 0;
   const input = new Input(stick, knob, {
-    move: (d: MoveDir | null) => { renderer.moveDir = d; room.send({ t: 'move', dir: d, seq: ++seq }); },
+    move: (d: MoveDir | null, a?: number) => { renderer.setMove(d, a); room.send({ t: 'move', dir: d, ...(a !== undefined ? { a: Math.round(a * 1000) / 1000 } : {}), seq: ++seq }); },
     attack: (down) => { if (down) audio.sfx('attack'); room.send({ t: 'attack', down, seq: ++seq, at: state.serverNow() }); },
-    dodge: (d) => room.send({ t: 'dodge', dir: d, seq: ++seq, at: state.serverNow() }),
+    dodge: (d, a) => room.send({ t: 'dodge', dir: d, ...(a !== undefined ? { a } : {}), seq: ++seq, at: state.serverNow() }),
     skill: (slot) => useSkill(slot),
     interact: () => room.send({ t: 'interact' }),
     menu: () => (menuOpen() ? closeMenu() : openMenu()),
     chat: () => chat.focus(),
   }, stickZone);
   input.bindAction(attackBtn, () => { audio.unlock(); audio.sfx('attack'); room.send({ t: 'attack', down: true, seq: ++seq, at: state.serverNow() }); }, () => room.send({ t: 'attack', down: false, seq: ++seq }));
-  input.bindAction(dodgeBtn, () => { audio.sfx('dodge'); room.send({ t: 'dodge', dir: input.dir, seq: ++seq, at: state.serverNow() }); });
+  input.bindAction(dodgeBtn, () => { audio.sfx('dodge'); room.send({ t: 'dodge', dir: input.dir, ...(input.ang !== undefined ? { a: input.ang } : {}), seq: ++seq, at: state.serverNow() }); });
   skillBtns.forEach((b, i) => input.bindAction(b, () => useSkill(i)));
   interactBtn.onclick = () => room.send({ t: 'interact' });
   escapeBtn.onclick = () => room.send({ t: 'escape' });
@@ -341,9 +342,9 @@ export async function startGame(characterId: string) {
       b.classList.toggle('nomp', noMp);
       sub.textContent = !sk ? '' : sk.passive ? '常時' : left > 0 ? `${(left / 1000).toFixed(1)}秒` : noMp ? 'MP不足' : `MP${sk.mp_cost ?? 0}`;
     });
-    const poi = nearestPoi(renderer.pois, you.x, you.y);
+    const poi = nearestPoi(renderer.pois, you.x, you.y, state.region?.kind === 'dungeon');
     interactBtn.style.display = poi && !you.dead && poi.kind !== 'base' ? '' : 'none';
-    if (poi) interactBtn.textContent = poi.kind === 'dungeon' ? '入場' : poi.kind === 'stairs' ? '次の階層へ' : poi.kind === 'treasure' || poi.kind === 'hidden' ? '開ける' : poi.kind === 'special_exit' ? '特殊出口' : '調べる';
+    if (poi) interactBtn.textContent = poi.kind === 'dungeon' ? '入場' : poi.kind === 'stairs' ? '次の階層へ' : poi.kind === 'treasure' || poi.kind === 'hidden' ? '開ける' : poi.kind === 'special_exit' ? '特殊出口' : poi.kind === 'exit' ? poi.label : '調べる';
     escapeBtn.style.display = you.in_combat && !you.dead && !state.duel ? '' : 'none';
     restBtn.style.display = you.at_base && !you.dead && !you.in_combat ? '' : 'none';
     leaveBtn.style.display = state.region?.kind === 'dungeon' && !you.dead ? '' : 'none';

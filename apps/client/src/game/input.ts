@@ -1,11 +1,12 @@
-// Touch virtual stick (8 directions, floating inside a large touch zone), attack (hold = repeated input, server enforces interval), dodge (once per press),
+// Touch virtual stick (360 degrees, floating inside a large touch zone), attack (hold = repeated input, server enforces interval), dodge (once per press),
 // 4 skill slots. Keyboard for desktop. No parry button (§: パリィ専用ボタンなし).
-import type { MoveDir } from '@monster/shared';
+import { dirForAngle, type MoveDir } from '@monster/shared';
 
 export interface InputHandlers {
-  move(dir: MoveDir | null): void;
+  /** a: stick angle in radians (screen axes), undefined for keyboard 8-way input */
+  move(dir: MoveDir | null, a?: number): void;
   attack(down: boolean): void;
-  dodge(dir: MoveDir | null): void;
+  dodge(dir: MoveDir | null, a?: number): void;
   skill(slot: number): void;
   interact(): void;
   menu(): void;
@@ -14,6 +15,10 @@ export interface InputHandlers {
 
 export class Input {
   dir: MoveDir | null = null;
+  ang: number | undefined = undefined;
+  private sentAng: number | undefined = undefined;
+  private sentAt = 0;
+  private trail: ReturnType<typeof setTimeout> | null = null;
   private stickId: number | null = null;
   private origin = { x: 0, y: 0 };
   private keys = new Set<string>();
@@ -86,16 +91,31 @@ export class Input {
     const k = len > max ? max / len : 1;
     this.knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
     if (len < max * 0.2) return this.setDir(null);
-    // 8 sectors of 45 degrees
-    const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
-    const DIRS8: Record<string, MoveDir> = { '0': 'right', '1': 'down_right', '2': 'down', '3': 'down_left', '4': 'left', '-4': 'left', '-3': 'up_left', '-2': 'up', '-1': 'up_right' };
-    this.setDir(DIRS8[String(sector)] ?? null);
+    // any angle: the 8-way direction is sent alongside for facing and older servers
+    const a = Math.atan2(dy, dx);
+    this.setDir(dirForAngle(a), a);
   }
 
-  private setDir(d: MoveDir | null) {
-    if (d === this.dir) return;
+  private setDir(d: MoveDir | null, a?: number) {
+    this.ang = d ? a : undefined;
+    const turned = a !== undefined && this.sentAng !== undefined && Math.abs(Math.atan2(Math.sin(a - this.sentAng), Math.cos(a - this.sentAng))) > (3 * Math.PI) / 180;
+    if (d === this.dir && !turned && (a === undefined) === (this.sentAng === undefined)) return;
+    const changedDir = d !== this.dir;
     this.dir = d;
-    this.h.move(d);
+    // small turns are sent at most ~12 times a second (the server allows 60 inputs/s); starts, stops and sector changes at once
+    const now = performance.now();
+    if (!changedDir && now - this.sentAt < 80) {
+      if (!this.trail) this.trail = setTimeout(() => { this.trail = null; this.flush(); }, 80 - (now - this.sentAt));
+      return;
+    }
+    this.flush();
+  }
+
+  private flush() {
+    if (this.trail) { clearTimeout(this.trail); this.trail = null; }
+    this.sentAt = performance.now();
+    this.sentAng = this.ang;
+    this.h.move(this.dir, this.ang);
   }
 
   private key(e: KeyboardEvent, down: boolean) {
@@ -115,7 +135,7 @@ export class Input {
     if (e.repeat) return;
     if (k === 'j' || k === ' ') { e.preventDefault(); this.h.attack(down); return; }
     if (!down) return;
-    if (k === 'k' || k === 'shift') this.h.dodge(this.dir);
+    if (k === 'k' || k === 'shift') this.h.dodge(this.dir, this.ang);
     else if (['1', '2', '3', '4'].includes(k)) this.h.skill(Number(k) - 1);
     else if (k === 'e') this.h.interact();
     else if (k === 'm' || k === 'escape') this.h.menu();

@@ -10,6 +10,20 @@ export const MOVE_VEC: Record<MoveDir, { x: number; y: number }> = {
   up_left: { x: -D, y: -D }, up_right: { x: D, y: -D }, down_left: { x: -D, y: D }, down_right: { x: D, y: D },
 };
 export function isMoveDir(v: unknown): v is MoveDir { return typeof v === 'string' && Object.prototype.hasOwnProperty.call(MOVE_VEC, v); }
+/**
+ * 360-degree stick input: the angle (radians, screen axes: 0 = right, +π/2 = down) wins over the 8-way direction,
+ * which stays for older clients and for sprite facing. Always a unit vector, so no direction is faster (§394).
+ */
+export function moveVector(dir: unknown, a?: unknown): { x: number; y: number } | null {
+  if (!isMoveDir(dir)) return null;
+  if (typeof a === 'number' && Number.isFinite(a) && Math.abs(a) <= 7) return { x: Math.cos(a), y: Math.sin(a) };
+  return MOVE_VEC[dir];
+}
+const DIRS8: MoveDir[] = ['right', 'down_right', 'down', 'down_left', 'left', 'up_left', 'up', 'up_right'];
+/** nearest of the 8 directions for an angle */
+export function dirForAngle(a: number): MoveDir {
+  return DIRS8[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]!;
+}
 /** Sprite facing (4 directions) for a movement direction; a diagonal keeps the current facing when it is one of its parts. */
 export function facingFor(m: MoveDir, prev: Dir4): Dir4 {
   if (!m.includes('_')) return m as Dir4;
@@ -18,9 +32,9 @@ export function facingFor(m: MoveDir, prev: Dir4): Dir4 {
 }
 
 export type ClientMsg =
-  | { t: 'move'; dir: MoveDir | null; seq: number }
+  | { t: 'move'; dir: MoveDir | null; a?: number; seq: number }
   | { t: 'attack'; down: boolean; seq: number; at?: number }
-  | { t: 'dodge'; dir: MoveDir | null; seq: number; at?: number }
+  | { t: 'dodge'; dir: MoveDir | null; a?: number; seq: number; at?: number }
   | { t: 'skill'; slot: number; seq: number }
   | { t: 'item'; item_id: string; target?: string; command_id: string }
   | { t: 'interact' } // chest / hidden point / dungeon entrance / exit / stairs / base rest

@@ -111,6 +111,27 @@ try {
     if (dir !== 'down_right') throw new Error(`stick direction ${dir}`);
     if (!(after.x > before.x + 0.1 && after.y > before.y + 0.1)) throw new Error(`not diagonal: ${before.x},${before.y} -> ${after.x},${after.y}`);
   });
+  await step('the stick steers at any angle, not only 8 directions (server confirmed)', async () => {
+    const box = await page.locator('.stick').boundingBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const cdp = await ctx.newCDPSession(page);
+    const angles = [];
+    for (const deg of [160, -20]) {
+      const r = (deg * Math.PI) / 180;
+      const before = await page.evaluate(() => ({ ...window.__G.renderer.lastSelf }));
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 4 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx + Math.cos(r) * 60, y: cy + Math.sin(r) * 60, id: 4 }] });
+      await page.waitForTimeout(600);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(400);
+      const after = await page.evaluate(() => ({ ...window.__G.renderer.lastSelf }));
+      const moved = Math.hypot(after.x - before.x, after.y - before.y);
+      const got = (Math.atan2(after.y - before.y, after.x - before.x) * 180) / Math.PI;
+      angles.push(`${deg}->${got.toFixed(0)} (${moved.toFixed(2)})`);
+      if (moved > 0.4 && Math.abs(((got - deg + 540) % 360) - 180) < 8) return;
+    }
+    throw new Error(`no free-angle movement: ${angles.join(', ')}`);
+  });
   await step('attack and dodge buttons accept touch, attack shows its effect', async () => {
     await page.getByRole('button', { name: '通常攻撃' }).tap();
     // the server's attack event starts a normal-attack effect (display only)

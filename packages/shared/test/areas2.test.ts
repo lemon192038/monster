@@ -175,3 +175,31 @@ describe('gimmicks never cut a region in two', () => {
     });
   }
 });
+
+describe('dungeon floor exits', () => {
+  it('walking onto the floor exit does nothing; the button goes up a floor (or out on floor 1); an opened chest never blocks it', () => {
+    const d = content.dungeon.get('cave_1')!;
+    for (const floor of [1, 2]) {
+      const transfers: TransferDest[] = [];
+      const left: string[] = [];
+      const w = new World({
+        instanceId: `dungeon:cave_1:${floor}:g`, kind: 'dungeon', region: content.region.get('grassland')!, dungeon: d, floor, entryNonce: 1,
+        content, cfg, rng: mulberry32(1), now: 0,
+        host: { send() {}, markDirty() {}, markAccountDirty() {}, transfer: (_i, x) => transfers.push(x), audit: (a) => left.push(a) },
+      });
+      const st = newCharacter({ id: 'a', owner_user_id: 'u_a', name: 'a', color_id: 'color_moss' }, ctx(content));
+      st.dungeon = { dungeon_id: 'cave_1', floor };
+      const p = w.addPlayer(st, emptyAccountRecords(), newExplored(40, 32), { id: null, members: [] });
+      p.st.pos = { x: 3.5, y: 3.5 };
+      w.handle('a', { t: 'move', dir: 'left', seq: 1 });
+      let t = 0;
+      for (let k = 0; k < 20; k++) { t += 50; w.tick(t); }
+      expect(transfers).toHaveLength(0);
+      w.handle('a', { t: 'move', dir: null, seq: 2 });
+      p.st.pos = { x: 2.5, y: 3.5 };
+      w.handle('a', { t: 'interact' });
+      if (floor === 1) expect(transfers[0]?.kind).toBe('field');
+      else expect(transfers[0]).toEqual({ kind: 'dungeon', dungeon_id: 'cave_1', floor: 1 });
+    }
+  });
+});

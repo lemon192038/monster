@@ -7,7 +7,7 @@
 
 | 章 | 内容 | 主な実装箇所 | テスト | 状態 |
 |---|---|---|---|---|
-| §2, §60, §90 | iPad 横画面・タッチ、仮想スティック（8方向・広いタッチ領域）、キーボード、HUD/操作/文字サイズ | `apps/client/src/game/input.ts`, `game.ts`, `menu/settings.ts`, `settings.ts` | E（タッチ移動、斜め移動、スティック領域、予測移動の滑らかさ、回転、各タブ）, U（斜め速度の正規化 §394） | 済(画面) |
+| §2, §60, §90 | iPad 横画面・タッチ、仮想スティック（360度・広いタッチ領域）、キーボード、HUD/操作/文字サイズ | `apps/client/src/game/input.ts`, `game.ts`, `menu/settings.ts`, `settings.ts` | E（タッチ移動、斜め移動、任意角度の移動、スティック領域、予測移動の滑らかさ、回転、各タブ）, U（全方向の速度一定 §394、不正な角度は8方向へ） | 済(画面) |
 | §3, §19, §104–106 | 基本ループ、拠点（休息・手動セーブ・PvP切替）、オートセーブ | `sim/world.ts`（base_only_actions, save）, `do/AreaRoom.ts`（flush） | U（拠点限定操作）, I | 済 |
 | §4, §34, §58 | 全員同じ原始生命体から開始、名前と体色のみ選択 | `rules/character.ts` newCharacter, `routes/characters.ts` create | U, I（余分な項目を拒否、冪等作成）, E | 済 |
 | §5, §35, §36, §90 | Lv.100 上限、1 レベルごとにステータスポイント10・スキルポイント3、8 ステータス配分、再配分 | `rules/stats.ts`, `rules/character.ts`, `config.ts` FIXED_RULES | U, I（負数・巨大数・小数・未知キー・旧version・再送） | 済 |
