@@ -427,6 +427,8 @@ export class World {
     if (this.now > p.comboResetAt) p.comboStep = 0;
     const step = combo.steps[p.comboStep % combo.steps.length]!;
     const f = this.facing(p);
+    const last = p.comboStep % combo.steps.length === combo.steps.length - 1;
+    this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: f.x, fy: f.y, shape: step.shape, el: sp.primary_attribute, step: p.comboStep % combo.steps.length, last });
     this.hitArea(p, step.shape, p.st.pos.x, p.st.pos.y, f.x, f.y, { power: step.power, scaling: step.scaling, element: sp.primary_attribute }, null);
     let interval = attackInterval(step.recovery_ms, p.stats.speed, this.cfg);
     if (p.statuses.has('paralysis')) interval = Math.round(interval * 1.5);
@@ -480,6 +482,8 @@ export class World {
     const ox = p.st.pos.x + f.x * sk.range, oy = p.st.pos.y + f.y * sk.range;
     const hitTargets: string[] = [];
     this.fxAll({ t: 'fx', kind: 'skill', x: ox, y: oy, target: p.id, text: sk.display_name });
+    const dmg = sk.effects.find((e) => e.type === 'damage') as { power?: number } | undefined;
+    this.fxAll({ t: 'afx', kind: 'skill', src: p.id, x: ox, y: oy, fx: f.x, fy: f.y, shape: sk.area_shape, el: sk.attribute, range: sk.range, ref: sk.skill_id, vfx: sk.vfx_id, heavy: (dmg?.power ?? 0) >= 3 });
     for (const e of sk.effects) {
       switch (e.type) {
         case 'damage':
@@ -1258,6 +1262,7 @@ export class World {
     e.state = 'recover';
     const a = w.attack;
     const hitAt = this.now;
+    this.fxAll({ t: 'afx', kind: 'enemy', src: e.id, x: w.ox, y: w.oy, fx: w.fx, fy: w.fy, shape: a.shape, el: a.element, range: a.range, ref: a.attack_id, heavy: e.def.enemy_class !== 'normal' });
     for (const p of this.players.values()) {
       if (p.st.life_state !== 'alive') continue;
       if (!inShape(a.shape, w.ox, w.oy, w.fx, w.fy, p.st.pos.x, p.st.pos.y, 0.35)) continue;
@@ -1447,7 +1452,7 @@ export class World {
   }
 
   // ------------------------------------------------------------ outgoing
-  private fxAll(msg: ServerMsg & { t: 'fx' }) {
+  private fxAll(msg: ServerMsg & { t: 'fx' | 'afx' }) {
     for (const p of this.players.values()) if (this.near(p, msg.x, msg.y)) this.host.send(p.id, msg);
   }
 

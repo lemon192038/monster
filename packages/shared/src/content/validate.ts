@@ -1,4 +1,5 @@
 // Content schema + reference validation (§47, §86, §173.8). Publishing requires zero errors.
+import { getFx } from '../fx/catalog.ts';
 import {
   CONTENT_KINDS, ELEMENTS, EXISTENCE_RANKS, ID_FIELD, MOVEMENT_TRAITS, RARITIES, STAT_KEYS, STATUS_EFFECTS, TILE_NAMES,
   WEATHERS, DAY_PERIODS, type ContentBundle, type ContentKind, type ContentRecord, type ShapeDef,
@@ -114,6 +115,7 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
     c.num(d, 'mp_cost', 0, 100000, true); c.num(d, 'cooldown_ms', 0, 3_600_000, true); c.num(d, 'range', 0, 40);
     c.num(d, 'cast_time_ms', 0, 10000, true); c.num(d, 'recovery_time_ms', 0, 10000, true); c.num(d, 'min_level', 1, 100, true);
     c.enumv(d, 'target_type', ['enemy', 'self', 'ally', 'area', 'ally_dead']); c.enumv(d, 'inheritance_class', ['standard', 'species_bound']);
+    if (d.vfx_id != null && !getFx(String(d.vfx_id))) c.err('vfx_id', '攻撃エフェクト一覧(FX-001〜FX-500)にないIDです');
     if (d.area_shape !== null) c.shape(d.area_shape, 'area_shape');
     if (d.sp_cost !== null && (typeof d.sp_cost !== 'number' || d.sp_cost < 1 || d.sp_cost > 300)) c.err('sp_cost', '1〜300またはnullです');
     const methods = c.arr(d, 'acquisition_methods');

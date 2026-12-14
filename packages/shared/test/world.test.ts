@@ -126,6 +126,22 @@ describe('world: dodge, parry, death', () => {
     const { a, hp0 } = withEnemyAttack('dodge');
     expect(a.st.hp).toBe(hp0);
   });
+  it('attacks send display-only effect events; enemy events do not reveal which enemy it is', () => {
+    const { t } = withEnemyAttack('none');
+    const afx = msgs(t.sent, 'a', 'afx') as Extract<ServerMsg, { t: 'afx' }>[];
+    const enemy = afx.find((m) => m.kind === 'enemy')!;
+    expect(enemy).toBeTruthy();
+    expect(enemy.shape).toBeTruthy();
+    expect(JSON.stringify(enemy)).not.toContain('enemy_small_slime');
+    expect(JSON.stringify(enemy)).not.toContain('slime_05');
+    const t2 = setup();
+    const p = t2.add('a');
+    p.dir = 'right';
+    t2.w.handle('a', { t: 'attack', down: true, seq: 1 });
+    t2.w.handle('a', { t: 'attack', down: false, seq: 2 });
+    const combo = (msgs(t2.sent, 'a', 'afx') as Extract<ServerMsg, { t: 'afx' }>[]).find((m) => m.kind === 'combo')!;
+    expect(combo).toMatchObject({ kind: 'combo', src: 'a', step: 0, last: false, fx: 1, fy: 0 });
+  });
   it('pressing attack inside the parry window negates and counters', () => {
     const { a, hp0, e } = withEnemyAttack('parry');
     expect(a.st.hp).toBe(hp0);

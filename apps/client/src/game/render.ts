@@ -1,6 +1,7 @@
 // Canvas world renderer: tiles (explored only), POIs, drops, enemies, players, telegraphs, floating effects.
 // World layer is separate from the DOM UI layer; integer scaling with nearest-neighbor.
 import { MOVE_VEC, facingFor, passable, type MoveDir, type MovementTrait, type DropSnap, type EnemySnap, type PlayerSnap, type PoiSnap, type SelfSnap, type TelegraphSnap } from '@monster/shared';
+import { FxEngine } from './fx.ts';
 import { S, assetImage, hasShape, shade, sprite, tileImage } from './sprites.ts';
 import { settings } from '../settings.ts';
 
@@ -17,6 +18,8 @@ export class Renderer {
   snaps: Snap[] = [];
   offset = 0; // serverNow - performance.now()
   fx: Fx[] = [];
+  /** pixel-art attack effects (display only) */
+  fxe = new FxEngine();
   selfLook = { shape: 'blob', color: '#888' };
   cam = { x: 0, y: 0 };
   lastSelf: SelfSnap | null = null;
@@ -133,6 +136,35 @@ export class Renderer {
     st.you = { ...st.you, x: P.x, y: P.y, dir: this.moveDir && !stuck ? facingFor(this.moveDir, srv.dir) : srv.dir };
   }
 
+  private telegraphs(st: Snap, sx: (v: number) => number, sy: (v: number) => number, px: number, outlineOnly: boolean) {
+    const g = this.ctx;
+    for (const tg of st.tg) {
+      const prog = Math.max(0, Math.min(1, (st.now - tg.start) / Math.max(1, tg.hit_at - tg.start)));
+      g.save();
+      g.translate(sx(tg.x), sy(tg.y));
+      const ang = Math.atan2(tg.fy, tg.fx);
+      g.rotate(ang);
+      g.fillStyle = tg.dodgeable ? 'rgba(230,90,60,0.22)' : 'rgba(200,60,200,0.25)';
+      g.strokeStyle = tg.dodgeable ? 'rgba(255,120,80,0.9)' : 'rgba(230,100,230,0.9)';
+      g.lineWidth = Math.max(1, this.scale / 2);
+      const sh = tg.shape;
+      g.beginPath();
+      if (sh.kind === 'circle') g.arc((sh.offset ?? 0) * px, 0, sh.radius * px, 0, Math.PI * 2);
+      else if (sh.kind === 'cone') { g.moveTo(0, 0); g.arc(0, 0, sh.radius * px, (-sh.angle_deg / 2) * Math.PI / 180, (sh.angle_deg / 2) * Math.PI / 180); g.closePath(); }
+      else g.rect(0, (-sh.width / 2) * px, sh.length * px, sh.width * px);
+      if (!outlineOnly) g.fill();
+      g.stroke();
+      if (outlineOnly) { g.restore(); continue; }
+      g.globalAlpha = 0.35;
+      g.beginPath();
+      if (sh.kind === 'circle') g.arc((sh.offset ?? 0) * px, 0, sh.radius * px * prog, 0, Math.PI * 2);
+      else if (sh.kind === 'cone') { g.moveTo(0, 0); g.arc(0, 0, sh.radius * px * prog, (-sh.angle_deg / 2) * Math.PI / 180, (sh.angle_deg / 2) * Math.PI / 180); g.closePath(); }
+      else g.rect(0, (-sh.width / 2) * px, sh.length * px * prog, sh.width * px);
+      g.fill();
+      g.restore();
+    }
+  }
+
   /** Client-side collision for prediction only (unknown tiles are treated as open; the server corrects). */
   private open(x: number, y: number): boolean {
     const r = 0.3;
@@ -159,6 +191,8 @@ export class Renderer {
     let cx = st.you.x - viewW / 2, cy = st.you.y - viewH / 2;
     cx = this.mapW > viewW ? Math.max(0, Math.min(this.mapW - viewW, cx)) : (this.mapW - viewW) / 2;
     cy = this.mapH > viewH ? Math.max(0, Math.min(this.mapH - viewH, cy)) : (this.mapH - viewH) / 2;
+    const shake = this.fxe.shake(performance.now());
+    cx += shake.x / S; cy += shake.y / S;
     this.cam = { x: cx, y: cy };
     const sx = (wx: number) => Math.round((wx - cx) * px);
     const sy = (wy: number) => Math.round((wy - cy) * px);
@@ -187,30 +221,9 @@ export class Renderer {
       this.label(p.label, X + px / 2, Y - 2, '#e6e8ec');
     }
     // telegraphs (attack previews) drawn under units, clearly red/orange and fill as the hit approaches
-    for (const tg of st.tg) {
-      const prog = Math.max(0, Math.min(1, (st.now - tg.start) / Math.max(1, tg.hit_at - tg.start)));
-      g.save();
-      g.translate(sx(tg.x), sy(tg.y));
-      const ang = Math.atan2(tg.fy, tg.fx);
-      g.rotate(ang);
-      g.fillStyle = tg.dodgeable ? 'rgba(230,90,60,0.22)' : 'rgba(200,60,200,0.25)';
-      g.strokeStyle = tg.dodgeable ? 'rgba(255,120,80,0.9)' : 'rgba(230,100,230,0.9)';
-      g.lineWidth = Math.max(1, this.scale / 2);
-      const sh = tg.shape;
-      g.beginPath();
-      if (sh.kind === 'circle') g.arc((sh.offset ?? 0) * px, 0, sh.radius * px, 0, Math.PI * 2);
-      else if (sh.kind === 'cone') { g.moveTo(0, 0); g.arc(0, 0, sh.radius * px, (-sh.angle_deg / 2) * Math.PI / 180, (sh.angle_deg / 2) * Math.PI / 180); g.closePath(); }
-      else g.rect(0, (-sh.width / 2) * px, sh.length * px, sh.width * px);
-      g.fill();
-      g.stroke();
-      g.globalAlpha = 0.35;
-      g.beginPath();
-      if (sh.kind === 'circle') g.arc((sh.offset ?? 0) * px, 0, sh.radius * px * prog, 0, Math.PI * 2);
-      else if (sh.kind === 'cone') { g.moveTo(0, 0); g.arc(0, 0, sh.radius * px * prog, (-sh.angle_deg / 2) * Math.PI / 180, (sh.angle_deg / 2) * Math.PI / 180); g.closePath(); }
-      else g.rect(0, (-sh.width / 2) * px, sh.length * px * prog, sh.width * px);
-      g.fill();
-      g.restore();
-    }
+    this.telegraphs(st, sx, sy, px, false);
+    const view = { cx, cy, px, scale: this.scale, w: this.canvas.width, h: this.canvas.height };
+    this.fxe.drawGround(g, view);
     // drops
     for (const d of st.dr) {
       const X = sx(d.x), Y = sy(d.y);
@@ -231,6 +244,9 @@ export class Renderer {
     const you = st.you;
     const blink = you.iframes_until > st.now && Math.floor(performance.now() / 60) % 2 === 0;
     if (!blink) this.unit(you.x, you.y, this.selfLook.shape, this.selfLook.color, you.dir, frame, 0.4, sx, sy, px, '', -1, '#fff', false, you.dead);
+    // attack effects above units; attack previews are outlined again on top so effects never hide them (§103)
+    this.fxe.drawAbove(g, view);
+    this.telegraphs(st, sx, sy, px, true);
     // effects
     const now = performance.now();
     this.fx = this.fx.filter((f) => now - f.born < 900);

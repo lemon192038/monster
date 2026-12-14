@@ -111,8 +111,11 @@ try {
     if (dir !== 'down_right') throw new Error(`stick direction ${dir}`);
     if (!(after.x > before.x + 0.1 && after.y > before.y + 0.1)) throw new Error(`not diagonal: ${before.x},${before.y} -> ${after.x},${after.y}`);
   });
-  await step('attack and dodge buttons accept touch', async () => {
+  await step('attack and dodge buttons accept touch, attack shows its effect', async () => {
     await page.getByRole('button', { name: '通常攻撃' }).tap();
+    // the server's attack event starts a normal-attack effect (display only)
+    await page.waitForFunction(() => window.__G.renderer.fxe.active > 0, null, { timeout: 3000 });
+    await page.screenshot({ path: `${OUT}/e2e-attack-fx.png` });
     await page.getByRole('button', { name: '回避' }).tap();
   });
   await step('menu tabs open (status, skills, evolution, items, bestiary, map, achievements, friends, profile, settings)', async () => {

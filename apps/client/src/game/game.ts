@@ -147,8 +147,10 @@ export async function startGame(characterId: string) {
       case 'pois': renderer.pois = m.pois; break;
       case 'self': onCharacter(m.character); break;
       case 'clock': renderer.period = m.period; renderer.weather = m.weather; break;
+      case 'afx': renderer.fxe.attack(m, m.src === characterId); break;
       case 'fx':
         renderer.addFx(m.kind, m.x, m.y, m.value, m.text);
+        if (m.kind === 'hit' || m.kind === 'crit' || m.kind === 'parry' || m.kind === 'dodge' || m.kind === 'miss') renderer.fxe.result(m.kind, m.x, m.y);
         if (m.target === characterId || m.kind === 'parry' || m.kind === 'crit' || m.kind === 'hit') audio.sfx(m.kind === 'hit' ? 'hit' : m.kind);
         break;
       case 'notice': toast(m.text, m.level === 'error' ? 'error' : m.level === 'warn' ? 'warn' : 'info'); break;

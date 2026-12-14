@@ -74,6 +74,8 @@ export type ServerMsg =
   | { t: 'pois'; pois: PoiSnap[] }
   | { t: 'self'; character: unknown }
   | { t: 'clock'; period: string; weather: string | null }
+  /** Attack presentation (combo step, skill, enemy attack). Display only: hits and damage are already decided (§13-5). */
+  | { t: 'afx'; kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean }
   | { t: 'fx'; kind: 'hit' | 'crit' | 'parry' | 'heal' | 'dodge' | 'miss' | 'status' | 'levelup' | 'death' | 'evolve' | 'skill'; x: number; y: number; value?: number; target?: string; text?: string }
   | { t: 'notice'; level: 'info' | 'warn' | 'error'; text: string; code?: string }
   | { t: 'transfer'; reason: string; ticket_hint: string }
