@@ -80,7 +80,9 @@ export class Renderer {
       if (dt > 0.02 && dt < 0.5) {
         const vx = (s.you.x - prev.you.x) / dt, vy = (s.you.y - prev.you.y) / dt;
         const v = Math.hypot(vx, vy);
-        this.srvVel = v < 15 ? { x: vx, y: vy } : { x: 0, y: 0 };
+        // smoothed: one uneven snapshot interval must not throw the predicted position around (fast characters
+        // multiply the noise by the look-ahead below, which showed as stutter)
+        this.srvVel = v < 15 ? { x: this.srvVel.x * 0.5 + vx * 0.5, y: this.srvVel.y * 0.5 + vy * 0.5 } : { x: 0, y: 0 };
         // walking speed only (not dashes, not blocked steps): straight movement along one axis
         if (v > 0.5 && v < 12) this.speedEst = this.speedEst * 0.8 + v * 0.2;
       }
@@ -137,7 +139,8 @@ export class Renderer {
     const lead = Math.min(0.35, this.rtt / 2000 + 0.05);
     const tx = srv.x + this.srvVel.x * lead, ty = srv.y + this.srvVel.y * lead;
     const ex = tx - P.x, ey = ty - P.y, err = Math.hypot(ex, ey);
-    if (err > 3) { P.x = tx; P.y = ty; } else if (dt > 0) {
+    // while walking, a small gap is left to the prediction (it is the same movement, only measured at another time)
+    if (err > 3) { P.x = tx; P.y = ty; } else if (dt > 0 && !(this.moveDir && err < 0.3)) {
       const k = Math.min(1, dt * (this.moveDir ? 4 : 10) * (err > 1 ? 2 : 1));
       P.x += ex * k; P.y += ey * k;
     }

@@ -33,7 +33,23 @@ export interface GameState {
 
 export let G: GameState | null = null;
 
-function nearestPoi(pois: PoiSnap[], x: number, y: number, inDungeon: boolean): PoiSnap | null {
+// per-frame HUD writes only touch the DOM when the value changes: rewriting a button's text every frame
+// replaces the node under the finger and iPad Safari then drops the tap (調べる did nothing), and the
+// constant style/layout work made movement stutter
+const domCache = new WeakMap<HTMLElement, Map<string, string>>();
+function memo(el: HTMLElement, key: string, v: string): boolean {
+  let m = domCache.get(el);
+  if (!m) { m = new Map(); domCache.set(el, m); }
+  if (m.get(key) === v) return false;
+  m.set(key, v); return true;
+}
+function setText(el: HTMLElement, v: string) { if (memo(el, '#text', v)) el.textContent = v; }
+function setStyle(el: HTMLElement, prop: 'display' | 'width' | 'height', v: string) { if (memo(el, prop, v)) el.style[prop] = v; }
+
+function nearestPoi(pois: PoiSnap[], x: number, y: number, inDungeon: boolean, keep?: string | null): PoiSnap | null {
+  // the point already offered stays until the server's own reach (INTERACT_RADIUS + 0.4) is left: no flicker at the edge
+  const held = keep ? pois.find((p) => p.id === keep) : undefined;
+  if (held && Math.hypot(held.x + 0.5 - x, held.y + 0.5 - y) < INTERACT_RADIUS + 0.3) return held;
   let best: PoiSnap | null = null;
   let bd = INTERACT_RADIUS;
   for (const p of pois) {
@@ -275,7 +291,9 @@ export async function startGame(characterId: string) {
   input.bindAction(attackBtn, () => { audio.unlock(); audio.sfx('attack'); room.send({ t: 'attack', down: true, seq: ++seq, at: state.serverNow() }); }, () => room.send({ t: 'attack', down: false, seq: ++seq }));
   input.bindAction(dodgeBtn, () => { audio.sfx('dodge'); room.send({ t: 'dodge', dir: input.dir, ...(input.ang !== undefined ? { a: input.ang } : {}), seq: ++seq, at: state.serverNow() }); });
   skillBtns.forEach((b, i) => input.bindAction(b, () => useSkill(i)));
-  interactBtn.onclick = () => room.send({ t: 'interact' });
+  // sent on touch-down like 攻撃: never lost to a re-render or to the double-tap guard
+  interactBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); room.send({ t: 'interact' }); });
+  let shownPoi: string | null = null;
   escapeBtn.onclick = () => room.send({ t: 'escape' });
   restBtn.onclick = () => room.send({ t: 'base_rest' });
   leaveBtn.onclick = async () => { if (await confirmDialog('ダンジョンを出る', h('p', null, '入口へ戻ります。'), '出る')) room.send({ t: 'dungeon_leave' }); };
@@ -311,38 +329,38 @@ export async function startGame(characterId: string) {
     const st = renderer.frame();
     state.snap = st;
     if (!st) {
-      loading.style.display = '';
+      setStyle(loading, 'display', '');
       const waited = performance.now() - loadingStarted;
-      loadingMsg.textContent = waited > 12000 ? '接続に時間がかかっています' : 'ワールドに接続しています';
-      loadingActions.style.display = waited > 12000 ? 'flex' : 'none';
+      setText(loadingMsg, waited > 12000 ? '接続に時間がかかっています' : 'ワールドに接続しています');
+      setStyle(loadingActions, 'display', waited > 12000 ? 'flex' : 'none');
       return;
     }
-    if (loading.style.display !== 'none') loading.style.display = 'none';
+    setStyle(loading, 'display', 'none');
     const you = st.you;
     const c = state.character;
-    hp.style.width = `${(you.hp / Math.max(1, you.max_hp)) * 100}%`;
-    mp.style.width = `${(you.mp / Math.max(1, you.max_mp)) * 100}%`;
-    hpText.textContent = `HP ${Math.ceil(you.hp)}/${you.max_hp}  MP ${Math.floor(you.mp)}/${you.max_mp}`;
+    setStyle(hp, 'width', `${(you.hp / Math.max(1, you.max_hp)) * 100}%`);
+    setStyle(mp, 'width', `${(you.mp / Math.max(1, you.max_mp)) * 100}%`);
+    setText(hpText, `HP ${Math.ceil(you.hp)}/${you.max_hp}  MP ${Math.floor(you.mp)}/${you.max_mp}`);
     if (c) {
-      lvl.textContent = `${c.name}  Lv.${c.level}`;
-      ex.style.width = `${c.level >= app.boot!.rules.max_level ? 100 : (c.experience / Math.max(1, c.exp_to_next)) * 100}%`;
+      setText(lvl, `${c.name}  Lv.${c.level}`);
+      setStyle(ex, 'width', `${c.level >= app.boot!.rules.max_level ? 100 : (c.experience / Math.max(1, c.exp_to_next)) * 100}%`);
     }
-    statusLine.textContent = [you.in_combat ? '戦闘中' : '', you.at_base ? '拠点' : '', you.statuses.length ? you.statuses.map((s) => STATUS_LABELS[s] ?? s).join(' ') : '', state.duel ? `決闘中: ${state.duel.opponent_name}` : '', c?.pvp_enabled ? 'PvP ON' : ''].filter(Boolean).join(' / ');
+    setText(statusLine, [you.in_combat ? '戦闘中' : '', you.at_base ? '拠点' : '', you.statuses.length ? you.statuses.map((s) => STATUS_LABELS[s] ?? s).join(' ') : '', state.duel ? `決闘中: ${state.duel.opponent_name}` : '', c?.pvp_enabled ? 'PvP ON' : ''].filter(Boolean).join(' / '));
     const boss = you.boss ? st.e.find((e) => e.id === you.boss) : undefined;
-    bossBar.style.display = boss && !you.dead ? '' : 'none';
+    setStyle(bossBar, 'display', boss && !you.dead ? '' : 'none');
     document.body.classList.toggle('boss-on', !!boss && !you.dead);
     if (boss) {
-      bossName.textContent = `${boss.name ?? '未確認のボス'}  Lv.${boss.level}`;
+      setText(bossName, `${boss.name ?? '未確認のボス'}  Lv.${boss.level}`);
       const pct = Math.max(0, Math.min(100, boss.hp_pct * 100));
-      bossPct.textContent = `${Math.ceil(pct)}%`;
-      bossHp.style.width = `${pct}%`;
-      bossState.textContent = you.boss_state ? `状態: ${you.boss_state}${you.boss_state === '不滅' ? '（HP1で固定。覚醒条件を満たすまで倒せない）' : ''}` : '';
-      bossState.style.display = you.boss_state ? '' : 'none';
+      setText(bossPct, `${Math.ceil(pct)}%`);
+      setStyle(bossHp, 'width', `${pct}%`);
+      setText(bossState, you.boss_state ? `状態: ${you.boss_state}${you.boss_state === '不滅' ? '（HP1で固定。覚醒条件を満たすまで倒せない）' : ''}` : '');
+      setStyle(bossState, 'display', you.boss_state ? '' : 'none');
     }
     const dr = you.dream;
-    dreamLine.style.display = dr && !you.dead ? '' : 'none';
-    if (dr) dreamLine.textContent = `覚醒条件  残響 ${dr.echo ? '達成' : '未'} / 月 ${dr.moon ? '達成' : '未'} / 祭壇 ${dr.altar ? '達成' : '未'} / 現実の断片 ${dr.shards}/${dr.shards_needed}`;
     const rl = you.rlyeh;
+    setStyle(dreamLine, 'display', (dr || rl) && !you.dead ? '' : 'none');
+    if (dr) setText(dreamLine, `覚醒条件  残響 ${dr.echo ? '達成' : '未'} / 月 ${dr.moon ? '達成' : '未'} / 祭壇 ${dr.altar ? '達成' : '未'} / 現実の断片 ${dr.shards}/${dr.shards_needed}`);
     if (rl && !you.dead) {
       // 探索目的とギミック進行数（資料22 §10）: found things only; the tide is shown in words, never by colour alone
       const pr = rl.progress, ok = (b: boolean) => (b ? '済' : '未');
@@ -351,31 +369,31 @@ export async function startGame(characterId: string) {
       if (rl.tide) parts.push(`潮: ${rl.tide.phase}${rl.tide.next ? `（まもなく${rl.tide.next}）` : ''}`);
       if (rl.aligned !== null) parts.push(`光: ${rl.aligned ? '一直線' : 'ずれている'}`);
       if (rl.sealed) parts.push('封印柱: 未起動');
-      dreamLine.style.display = '';
-      dreamLine.textContent = parts.join('  /  ');
+      setText(dreamLine, parts.join('  /  '));
     }
     const now = st.now;
     skillBtns.forEach((b, i) => {
       const id = c?.equipped?.[i] as string | null | undefined;
       const sk = id ? state.skills.get(id) : undefined;
-      const nm = b.querySelector('.nm')!, sub = b.querySelector('.sub')!, cd = b.querySelector('.cd') as HTMLElement;
+      const nm = b.querySelector('.nm') as HTMLElement, sub = b.querySelector('.sub') as HTMLElement, cd = b.querySelector('.cd') as HTMLElement;
       b.classList.toggle('empty', !id);
-      nm.textContent = sk?.display_name ?? (id ? '…' : '空き');
+      setText(nm, sk?.display_name ?? (id ? '…' : '空き'));
       const ready = id ? (c?.cooldowns?.[id] ?? 0) : 0;
       const left = Math.max(0, ready - now);
       const cdTotal = sk?.cooldown_ms ?? 1;
-      cd.style.height = left > 0 ? `${Math.min(100, (left / cdTotal) * 100)}%` : '0';
+      setStyle(cd, 'height', left > 0 ? `${Math.min(100, (left / cdTotal) * 100)}%` : '0');
       const noMp = !!sk && (sk.mp_cost ?? 0) > you.mp;
       b.classList.toggle('nomp', noMp);
-      sub.textContent = !sk ? '' : sk.passive ? '常時' : left > 0 ? `${(left / 1000).toFixed(1)}秒` : noMp ? 'MP不足' : `MP${sk.mp_cost ?? 0}`;
+      setText(sub, !sk ? '' : sk.passive ? '常時' : left > 0 ? `${(left / 1000).toFixed(1)}秒` : noMp ? 'MP不足' : `MP${sk.mp_cost ?? 0}`);
     });
-    const poi = nearestPoi(renderer.pois, you.x, you.y, state.region?.kind === 'dungeon');
-    interactBtn.style.display = poi && !you.dead && poi.kind !== 'base' ? '' : 'none';
-    if (poi) interactBtn.textContent = poi.kind === 'dungeon' ? '入場' : poi.kind === 'stairs' ? '次の階層へ' : poi.kind === 'treasure' || poi.kind === 'hidden' ? '開ける' : poi.kind === 'special_exit' ? '特殊出口' : poi.kind === 'exit' ? poi.label : '調べる';
-    escapeBtn.style.display = you.in_combat && !you.dead && !state.duel ? '' : 'none';
-    restBtn.style.display = you.at_base && !you.dead && !you.in_combat ? '' : 'none';
-    leaveBtn.style.display = state.region?.kind === 'dungeon' && !you.dead ? '' : 'none';
-    surrenderBtn.style.display = state.duel ? '' : 'none';
+    const poi = nearestPoi(renderer.pois, you.x, you.y, state.region?.kind === 'dungeon', shownPoi);
+    shownPoi = poi && !you.dead && poi.kind !== 'base' ? poi.id : null;
+    setStyle(interactBtn, 'display', poi && !you.dead && poi.kind !== 'base' ? '' : 'none');
+    if (poi) setText(interactBtn, poi.kind === 'dungeon' ? '入場' : poi.kind === 'stairs' ? '次の階層へ' : poi.kind === 'treasure' || poi.kind === 'hidden' ? '開ける' : poi.kind === 'special_exit' ? '特殊出口' : poi.kind === 'exit' ? poi.label : '調べる');
+    setStyle(escapeBtn, 'display', you.in_combat && !you.dead && !state.duel ? '' : 'none');
+    setStyle(restBtn, 'display', you.at_base && !you.dead && !you.in_combat ? '' : 'none');
+    setStyle(leaveBtn, 'display', state.region?.kind === 'dungeon' && !you.dead ? '' : 'none');
+    setStyle(surrenderBtn, 'display', state.duel ? '' : 'none');
     const bossNear = st.e.some((e) => e.boss && Math.hypot(e.x - you.x, e.y - you.y) < 12);
     audio.playBgm(state.region ? (state.region.dungeon?.dungeon_id ?? state.region.id) : null, bossNear);
   };
