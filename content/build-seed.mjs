@@ -337,5 +337,13 @@ const ANY = {
 for (const r of out.starter) if (r.kind === 'species' && ANY[r.id]) {
   r.data.evolve_from_any = { condition_group_id: `any_${r.id}`, condition_mode: 'AND', conditions: [], minimum_level: 50, required_items: ANY[r.id] };
 }
+// owner decision 2026-12-15: every enemy of 潮騒の海岸 drops 潜水の泡 at 5%
+{
+  const coast = out.starter.find((x) => x.kind === 'region' && x.id === 'region_coast');
+  const ids = new Set([...coast.data.spawn_rules.map((s) => s.enemy_id), ...coast.data.boss_points.map((b) => b.enemy_id).filter(Boolean)]);
+  for (const r of out.starter) if (r.kind === 'enemy' && ids.has(r.id) && !r.data.drops.some((d) => d.item_id === 'item_dive_bubble')) {
+    r.data.drops.push({ item_id: 'item_dive_bubble', type: 'chance', chance: 0.05, min: 1, max: 1 });
+  }
+}
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');
 console.log(`candidates=${out.candidates.length} starter=${out.starter.length}`);
