@@ -173,3 +173,5 @@
 - 共通ルール `packages/shared/src/rules/admin-grant.ts`。プレイ中はAreaRoom経由で即時反映し本人に通知、オフラインは character_commit で保存。すべて監査ログ（action=admin_grant）。
 - プレイヤー側コマンド経路からは admin_grant を拒否（FORBIDDEN）。
 - テスト: 単体 admin-grant.test.ts、統合 "admin players"（一般ユーザー拒否・オフライン付与・ライブ付与と通知）、ローカルでの画面操作確認。
+- 起動高速化（2026-12-15）: 公開コンテンツ一式を Cloudflare のキャッシュに「revision＋最新 updated_at」単位で保存（`apps/worker/src/game.ts` cachedRecords）。本番 /boot は約3.5秒→約1.1〜1.8秒（米国からの計測）。
+- 本番デプロイ 3f48ce52、本番E2E 17/17。
