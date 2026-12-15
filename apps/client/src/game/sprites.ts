@@ -37,7 +37,38 @@ const SHAPES: Record<string, Mask> = {
   plant: (x, y) => (x >= 7 && x <= 8 && y >= 6) || ell(8, 5, 4.5, 3.5)(x, y) || ell(4.5, 10, 2.5, 1.5)(x, y) || ell(11.5, 10, 2.5, 1.5)(x, y),
 };
 
-export function hasShape(shape: string) { return shape in SHAPES || !!parseCreatureShape(shape); }
+
+// Hand-drawn 24x24 looks (owner-supplied reference art). O outline, B/L/D body, T tentacle, W wing membrane, w wing bone, E eye, C claw/horn.
+const PIXEL_ART: Record<string, string[]> = {
+  cthulhu: [
+  'OCCO.....OOOOOO.....OCCO',
+  '.OwO....OLLLLLDO....OwO.',
+  'OWwwO..OLBBBBBBDO..OwwWO',
+  'OWwWwO.OLDDBBDDDO.OwWwWO',
+  'WWwWwwOOLEEBBEEDOOwwWwWW',
+  'WwWWWwwOLBBBBBBDOwwWWWwW',
+  'WwWWwwwODBBBBBBDOwwwWWwW',
+  'WwWWwWwwOTBTTBTOwwWwWWwW',
+  'WwWWwWwBLTBTTBTLBwWwWWwW',
+  'WwWwwWBBBTBTTBTBBBWwwWwW',
+  'WwWwWwBBBTBTTBTBBBwWwWwW',
+  'WwWwWBWDTBBTTBBTDWBWwWwW',
+  'OOwwOLDODBBTTBBDOLDOwwOO',
+  '.OwOOLDOOLTBBTDOOLDOOwO.',
+  '..OOLBDOOLBBBBDOOLBDOO..',
+  '...ODBDOOLBDDBDOODBDO...',
+  '..OCOCO.OLDOODDOOOCOCO..',
+  '...OCO.OLDO..OLLTOOCO...',
+  '....O..OLDO..OLDOTTO....',
+  '.......OLDO..ODBTOOTO...',
+  '......OLDO....OLDOOTOO..',
+  '......OLDO....OLBTOOTTO.',
+  '.....OCBCO....OCBCTOOO..',
+  '....OCOCOCO..OCOCOCO....',
+  ],
+};
+
+export function hasShape(shape: string) { return shape in SHAPES || shape in PIXEL_ART || !!parseCreatureShape(shape); }
 
 const cache = new Map<string, HTMLCanvasElement>();
 
@@ -57,6 +88,20 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number): H
   let c = cache.get(key);
   if (c) return c;
   c = document.createElement('canvas');
+  const art = PIXEL_ART[shape];
+  if (art) {
+    c.width = art[0]!.length; c.height = art.length;
+    const g = c.getContext('2d')!;
+    const pal: Record<string, string> = { O: shade(color, -0.75), B: color, L: shade(color, 0.3), D: shade(color, -0.35), T: shade(color, -0.45), w: shade(color, -0.35), W: '#463456', E: '#c8fa46', C: '#cec4a0' };
+    art.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
+      const ch = row[x]!, col = pal[ch];
+      if (!col) continue;
+      const wing = frame && (x <= 7 || x >= row.length - 8) && y <= 14 && (ch === 'W' || ch === 'w' || ch === 'C' || ch === 'O'); // wing flap
+      g.fillStyle = col; g.fillRect(dir === 'left' ? row.length - 1 - x : x, wing ? y - 1 : y, 1, 1);
+    } });
+    cache.set(key, c);
+    return c;
+  }
   const spec = parseCreatureShape(shape);
   if (spec) {
     // composable species look (24x24)

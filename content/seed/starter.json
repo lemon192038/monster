@@ -298997,7 +298997,7 @@
    "discovery_policy": "on_encounter",
    "grade_down_species_id": null,
    "data_version": 1,
-   "asset_set_id": "proc:humanoid:#2e5a5a:#f0d060:au.hn.rn:0",
+   "asset_set_id": "proc:cthulhu:#4a823e",
    "evolve_from_any": {
     "condition_group_id": "any_sp_cthulhu_oldgod",
     "condition_mode": "AND",
@@ -299518,7 +299518,7 @@
    "parry_resistance": 0.5,
    "exp_reward": 5000,
    "respawn_sec": 600,
-   "asset_set_id": "proc:humanoid:#2e5a5a:#f0d060:au.hn.rn:0",
+   "asset_set_id": "proc:cthulhu:#4a823e",
    "drops": [
     {
      "item_id": "item_rlyeh_fragment",
@@ -299594,7 +299594,7 @@
    "parry_resistance": 0,
    "exp_reward": 0,
    "respawn_sec": 3600,
-   "asset_set_id": "proc:humanoid:#2e5a5a:#f0d060:au.hn.rn:0",
+   "asset_set_id": "proc:cthulhu:#4a823e",
    "drops": [],
    "no_extra_rewards": true
   }

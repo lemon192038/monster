@@ -217,7 +217,15 @@ describe('資料17 for characters that were already that species', () => {
 });
 
 describe('species looks', () => {
-  const species = [...content.species.values()];
+  // hand-drawn looks from owner reference art are drawn by the client, not composed
+  const HAND_DRAWN: Record<string, string> = { sp_cthulhu_oldgod: 'proc:cthulhu:#4a823e' };
+  const species = [...content.species.values()].filter((s) => !HAND_DRAWN[s.species_id]);
+  it('hand-drawn looks are kept for the species and its enemies', () => {
+    for (const [id, asset] of Object.entries(HAND_DRAWN)) {
+      expect(content.species.get(id)!.asset_set_id).toBe(asset);
+      expect(content.enemy.get('enemy_cthulhu')!.asset_set_id).toBe(asset);
+    }
+  });
   it('every species has its own composable look, and every enemy shows its species\' look', () => {
     const seen = new Map<string, string>();
     for (const sp of species) {

@@ -326,6 +326,8 @@ out.starter.push(...CTHULHU_RECORDS);
 const attackCounts = applyAttacks(out.starter);
 console.log('attacks', JSON.stringify(attackCounts));
 applyLooks(out.starter);
+// owner-supplied reference art 2026-12-15: クトゥルフ (旧神) uses its hand-drawn sprite
+for (const r of out.starter) if ((r.kind === 'species' && r.id === 'sp_cthulhu_oldgod') || (r.kind === 'enemy' && r.data.species_id === 'sp_cthulhu_oldgod')) r.data.asset_set_id = 'proc:cthulhu:#4a823e';
 
 writeFileSync(join(here, 'seed/candidates.json'), JSON.stringify(out.candidates, null, 1) + '\n');
 // owner decision 2026-12-15: 原始生命体・夢界神・旧神 are evolution targets from every lineage (Lv.50; the two gods need their core)
