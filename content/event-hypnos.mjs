@@ -65,9 +65,9 @@ const dreamgodSkills = [
 
 const dreamgod = {
   kind: 'species', id: DREAMGOD_ID, status: 'review', data: {
-    species_id: DREAMGOD_ID, display_name: '夢界神', category_id: 'demon', candidate_type: 'special', rarity_tier: 'UR', existence_rank: 'Divine',
+    species_id: DREAMGOD_ID, display_name: '夢界神', category_id: 'demon', candidate_type: 'special', rarity_tier: 'EX', existence_rank: 'Divine', // TIER5 (owner 2026-12-15): every stat above the TIER4 maximum of 資料16
     description: '眠り・夢・意識を司る神格種族。ヒュプノスはこの種族の個体。夢・幻影の影響を受けにくく、精神を乱す状態異常に強い。',
-    base_stats: S(360, 170, 64, 62, 76, 70, 37, 26), growth_profile: S(29, 14, 5.4, 5.2, 6.2, 5.8, 3.1, 2.1), body_size: 0.8,
+    base_stats: S(720, 340, 128, 124, 152, 140, 74, 52), growth_profile: S(58, 28, 10.8, 10.4, 12.4, 11.6, 6.2, 4.2), body_size: 0.8,
     primary_attribute: 'chaos', secondary_attributes: ['time', 'curse'], resistances: { chaos: 0.3, curse: 0.2 },
     status_resistances: { fear: 0.5, paralysis: 0.3, curse: 0.3, silence: 0.3 }, weaknesses: ['light'],
     movement_traits: ['ground', 'water_walk'], combo_definition_id: 'combo_basic_2', exclusive_skill_ids: dreamgodSkills.map((s) => s.id),

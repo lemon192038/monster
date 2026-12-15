@@ -80,9 +80,9 @@ const oldgodSkills = [
 
 const oldgod = {
   kind: 'species', id: OLDGOD_ID, status: 'review', data: {
-    species_id: OLDGOD_ID, display_name: '旧神', category_id: 'demon', candidate_type: 'special', rarity_tier: 'UR', existence_rank: 'Divine',
+    species_id: OLDGOD_ID, display_name: '旧神', category_id: 'demon', candidate_type: 'special', rarity_tier: 'EX', existence_rank: 'Divine', // TIER5 (owner 2026-12-15): every stat above the TIER4 maximum of 資料16
     description: '海底都市ルルイエの最深部に眠る旧き神の種族。クトゥルフはこの種族の個体。巨大な人型の上半身、翼状の外套、複数の触腕を持つ。',
-    base_stats: S(390, 160, 72, 66, 70, 64, 33, 22), growth_profile: S(31, 13, 6, 5.4, 5.8, 5.2, 2.8, 1.9), body_size: 0.85,
+    base_stats: S(780, 320, 144, 132, 140, 128, 66, 44), growth_profile: S(62, 26, 12, 10.8, 11.6, 10.4, 5.6, 3.8), body_size: 0.85,
     primary_attribute: 'water', secondary_attributes: ['dark', 'chaos'], resistances: { water: 0.3, dark: 0.2 },
     status_resistances: { fear: 0.5, freeze: 0.3, curse: 0.2 }, weaknesses: ['thunder'],
     movement_traits: ['ground', 'swim'], combo_definition_id: 'combo_basic_2', exclusive_skill_ids: oldgodSkills.map((s) => s.id),
