@@ -2249,11 +2249,17 @@ export class World {
 
   private updateSpawns() {
     const clock = worldClock(this.region.region_id, this.content, this.now, this.cfg);
-    for (const rule of this.spawnRules()) {
+    const rules = this.spawnRules();
+    for (const rule of rules) {
       if (rule.periods?.length && !rule.periods.includes(clock.period)) continue;
       if (rule.weather?.length && (!clock.weather || !rule.weather.includes(clock.weather))) continue;
       const count = [...this.enemies.values()].filter((e) => e.sourceKey === rule.key).length;
       if (count >= rule.max) continue;
+      if (rule.pool) {
+        const keys = new Set(rules.filter((r) => r.pool?.id === rule.pool!.id).map((r) => r.key));
+        if ([...this.enemies.values()].filter((e) => keys.has(e.sourceKey)).length >= rule.pool.max) continue;
+      }
+      if (rule.chance !== undefined && rule.chance < 1 && this.rng() >= rule.chance) continue;
       const def = this.content.enemy.get(rule.enemy_id);
       const traits = def ? (this.content.species.get(def.species_id)?.movement_traits ?? ['ground']) : ['ground'];
       const pos = this.randomFloor(['ground', ...traits] as MovementTrait[]);

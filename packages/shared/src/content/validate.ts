@@ -527,7 +527,11 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
     asset('enemy', id, 'asset_set_id', d.asset_set_id);
   }
   for (const [id, d] of byKind.get('region')!) {
-    for (const s of (d.spawn_rules as Obj[]) ?? []) ref('region', id, 'spawn_rules', 'enemy', s.enemy_id);
+    for (const [i, s] of ((d.spawn_rules as Obj[]) ?? []).entries()) {
+      ref('region', id, 'spawn_rules', 'enemy', s.enemy_id);
+      if (s.chance !== undefined && !(typeof s.chance === 'number' && s.chance > 0 && s.chance <= 1)) errors.push({ kind: 'region', id, path: `spawn_rules[${i}].chance`, message: '0より大きく1以下の数値が必要です' });
+      if (s.pool !== undefined && !(isObj(s.pool) && typeof s.pool.id === 'string' && s.pool.id !== '' && Number.isInteger(s.pool.max) && (s.pool.max as number) >= 1)) errors.push({ kind: 'region', id, path: `spawn_rules[${i}].pool`, message: 'id と 1以上の整数 max が必要です' });
+    }
     for (const b of (d.boss_points as Obj[]) ?? []) ref('region', id, 'boss_points', 'enemy', b.enemy_id);
     for (const e of (d.exits as Obj[]) ?? []) {
       ref('region', id, 'exits', 'region', e.to_region_id);

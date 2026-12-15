@@ -2250,27 +2250,52 @@
     },
     {
      "enemy_id": "enemy_e16_055",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_058",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_063",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_064",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_067",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_072",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -8763,75 +8788,150 @@
     },
     {
      "enemy_id": "enemy_e16_039",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_043",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_044",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_048",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_052",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_053",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_056",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_059",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_060",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_065",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_068",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_069",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_163",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_166",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_171",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_172",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_175",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_180",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -9012,27 +9112,52 @@
     },
     {
      "enemy_id": "enemy_e16_021",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_025",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_026",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_030",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_034",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_035",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -9227,27 +9352,52 @@
     },
     {
      "enemy_id": "enemy_e16_037",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_040",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_045",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_046",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_049",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_054",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -9472,99 +9622,199 @@
     },
     {
      "enemy_id": "enemy_e16_003",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_007",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_008",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_012",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_016",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_017",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_019",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_022",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_027",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_028",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_031",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_036",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_110",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_113",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_114",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_119",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_122",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_123",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_127",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_130",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_135",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_136",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_139",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_144",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -9778,99 +10028,199 @@
     },
     {
      "enemy_id": "enemy_e16_002",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_005",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_006",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_011",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_014",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_015",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_057",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_061",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_062",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_066",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_070",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_071",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_128",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_131",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_132",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_137",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_140",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_141",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_164",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_167",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_168",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_173",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_176",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_177",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -23615,27 +23965,52 @@
     },
     {
      "enemy_id": "enemy_e16_038",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_041",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_042",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_047",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_050",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_051",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -23809,75 +24184,150 @@
     },
     {
      "enemy_id": "enemy_e16_020",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_023",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_024",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_029",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_032",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_033",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_129",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_133",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_134",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_138",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_142",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_143",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_182",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_185",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_186",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_191",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_194",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_195",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -24277,51 +24727,101 @@
     },
     {
      "enemy_id": "enemy_e16_075",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_079",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_080",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_084",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_088",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_089",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_109",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_112",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_117",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_118",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_121",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_126",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -24497,51 +24997,101 @@
     },
     {
      "enemy_id": "enemy_e16_001",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_004",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_009",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_010",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_013",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_018",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_199",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_202",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_207",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_208",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_211",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_216",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -24787,99 +25337,199 @@
     },
     {
      "enemy_id": "enemy_e16_074",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_077",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_078",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_083",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_086",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_087",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_145",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_146",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_148",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_149",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_150",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_153",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_154",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_155",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_157",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_158",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_159",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_162",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_181",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_184",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_189",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_190",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_193",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_198",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -25050,75 +25700,150 @@
     },
     {
      "enemy_id": "enemy_e16_092",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_095",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_096",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_101",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_104",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_105",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_111",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_115",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_116",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_120",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_124",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_125",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_183",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_187",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_188",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_192",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_196",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_197",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -25347,51 +26072,101 @@
     },
     {
      "enemy_id": "enemy_e16_091",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_093",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_094",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_097",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_098",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_099",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_100",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_102",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_103",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_106",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_107",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_108",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -25593,75 +26368,150 @@
     },
     {
      "enemy_id": "enemy_e16_073",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_076",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_081",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_082",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_085",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_090",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_147",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_151",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_152",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_156",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_160",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_161",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_165",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_169",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_170",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_174",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_178",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_179",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -25888,27 +26738,52 @@
     },
     {
      "enemy_id": "enemy_e16_200",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_203",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_204",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_209",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_212",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_213",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [
@@ -26118,27 +26993,52 @@
     },
     {
      "enemy_id": "enemy_e16_201",
-     "max": 1
+     "max": 2
     },
     {
      "enemy_id": "enemy_e16_205",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_206",
-     "max": 1
+     "max": 1,
+     "chance": 0.05,
+     "pool": {
+      "id": "upper16",
+      "max": 3
+     }
     },
     {
      "enemy_id": "enemy_e16_210",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_214",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     },
     {
      "enemy_id": "enemy_e16_215",
-     "max": 1
+     "max": 1,
+     "chance": 0.01,
+     "pool": {
+      "id": "rare16",
+      "max": 1
+     }
     }
    ],
    "entrances": [

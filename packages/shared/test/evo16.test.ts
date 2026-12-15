@@ -145,3 +145,34 @@ describe('evolution overview (owner exception 2026-12-14)', () => {
     expect(r2.requirements.find((q) => q.label.startsWith(withCore.required_items[0]!.name))!.met).toBe(true);
   });
 });
+
+describe('資料16 spawn mix (owner request 2026-12-15: 通常種・上位種・希少種 in natural proportions)', () => {
+  it('希少種 are rare and at most one per area; 上位種 occasional; ordinary carriers common', () => {
+    const region = content.region.get('region_cliff')!;
+    let t = Date.parse('2026-12-15T03:00:00Z');
+    const w = new World({
+      instanceId: 'field:region_cliff', kind: 'field', region, floor: 0, entryNonce: 0, content, cfg, rng: mulberry32(11), now: t,
+      host: { send() {}, markDirty() {}, markAccountDirty() {}, transfer() {}, audit() {} },
+    });
+    const en = () => [...(w as unknown as { enemies: Map<string, { def: { display_name: string; enemy_id: string; description: string } }> }).enemies.values()];
+    const pool = new Map(region.spawn_rules.map((r) => [r.enemy_id, r.pool?.id]));
+    const kind = (e: ReturnType<typeof en>[number]) => !e.def.enemy_id.startsWith('enemy_e16') ? 'other' : pool.get(e.def.enemy_id) === 'rare16' ? 'rare' : pool.get(e.def.enemy_id) === 'upper16' ? 'upper' : 'normal';
+    // the pools follow the names in 資料16: every 希少種 is in the rare pool
+    for (const r of region.spawn_rules) if (content.enemy.get(r.enemy_id)!.display_name.startsWith('希少種・')) expect(r.pool?.id).toBe('rare16');
+    const samples = { rare: 0, upper: 0, normal: 0, other: 0 };
+    let maxRare = 0, maxUpper = 0;
+    for (let k = 0; k < 20 * 60 * 30; k++) { // 30 minutes of 50 ms ticks
+      t += 50; w.tick(t);
+      if (k % 200 === 0) {
+        const c = { rare: 0, upper: 0, normal: 0, other: 0 };
+        for (const e of en()) c[kind(e)]++;
+        maxRare = Math.max(maxRare, c.rare); maxUpper = Math.max(maxUpper, c.upper);
+        for (const key of Object.keys(c) as (keyof typeof c)[]) samples[key] += c[key];
+      }
+    }
+    expect(maxRare).toBe(1);
+    expect(maxUpper).toBeLessThanOrEqual(3);
+    expect(samples.normal).toBeGreaterThan(samples.upper * 2);
+    expect(samples.upper).toBeGreaterThan(samples.rare);
+  });
+});

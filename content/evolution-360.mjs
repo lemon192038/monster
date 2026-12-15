@@ -147,4 +147,10 @@ for (const r of enemyRows.values()) {
 export const EVO16_RECORDS = [...species, ...cores, ...evolutions, ...enemySets.flatMap((s) => [...s.species, ...s.enemies])];
 /** spawn rules to add to existing regions: ordinary targets 1 each, deep variants 1, rare variants 1 (provisional) */
 export const EVO16_SPAWNS = {};
-for (const s of enemySets) (EVO16_SPAWNS[s.region] ??= []).push({ enemy_id: s.enemies[0].id, max: 1 });
+// natural mix (owner request 2026-12-15): ordinary core carriers are common (2 each, refilled at once),
+// 上位 (deep) variants appear now and then (about 40 s on average per free place, at most 3 per area),
+// 希少種 are rare (about 200 s on average, never more than one in an area at a time)
+for (const s of enemySets) (EVO16_SPAWNS[s.region] ??= []).push(
+  s.rare ? { enemy_id: s.enemies[0].id, max: 1, chance: 0.01, pool: { id: 'rare16', max: 1 } }
+    : s.deep ? { enemy_id: s.enemies[0].id, max: 1, chance: 0.05, pool: { id: 'upper16', max: 3 } }
+      : { enemy_id: s.enemies[0].id, max: 2 });

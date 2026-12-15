@@ -444,6 +444,10 @@ export interface SpawnRule {
   max: number;
   periods?: DayPeriod[];
   weather?: WeatherId[];
+  /** chance (0–1) that a free place is filled at one spawn update (default 1: refilled at once) */
+  chance?: number;
+  /** rules sharing a pool id never have more than pool.max enemies alive together (e.g. one 希少種 per area) */
+  pool?: { id: string; max: number };
 }
 
 export interface RegionDef {
