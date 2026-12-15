@@ -2990,6 +2990,20 @@ export class World {
         for (const [i, m] of (dr.moons ?? []).entries()) add(m, MOON_NAMES[i] ?? '月');
         for (const al of dr.altar ?? []) add(al, ALTAR_LABELS[al.slot], this.altarPlaced.has(al.slot) || p.st.claimed.includes(DREAM_KEYS.altar));
       }
+      const rf = this.rlyehFloor();
+      if (rf) { // クトゥルフの試練: every point rlyehInteract answers must be reachable from the 調べる button
+        const ms = this.memberStates();
+        const add = (pt: PointDef, label: string, opened?: boolean) => { if (seen(pt)) out.push({ id: `rlyeh_${pt.id}`, kind: 'dream', x: pt.x, y: pt.y, label, ...(opened !== undefined ? { opened } : {}) }); };
+        for (const sg of rf.signs) add(sg, sg.label, sg.flag ? p.st.claimed.includes(sg.flag) : undefined);
+        for (const r of rf.records ?? []) add(r, r.label, p.st.claimed.includes(r.flag));
+        for (const [i, v] of (rf.valves ?? []).entries()) add(v, `第${i + 1}の弁`, rlyehHas(ms, RLYEH_KEYS.tide));
+        for (const [i, m] of (rf.mirrors ?? []).entries()) add(m, `第${i + 1}の反射盤`, rlyehHas(ms, RLYEH_KEYS.star));
+        for (const [i, d] of (rf.doors ?? []).entries()) add(d, i === 0 ? '左の扉' : '右の扉', rlyehHas(ms, RLYEH_KEYS.perception));
+        for (const an of rf.anchors ?? []) add(an, ANCHOR_LABELS[an.anchor], rlyehHas(ms, an.anchor === 'tide' ? RLYEH_KEYS.anchorTide : an.anchor === 'star' ? RLYEH_KEYS.anchorStar : RLYEH_KEYS.anchorMemory));
+        for (const pl of rf.pillars ?? []) add(pl, '封印柱', this.sealBroken || this.pillarsLit.has(pl.id));
+        for (const stn of rf.stones ?? []) add(stn, `共鳴石（${stn.mark}）`);
+        if (rf.bonus) add(rf.bonus, '封じられた扉', p.st.claimed.includes(`rbonus:${this.dungeon.dungeon_id}:${this.floor}`));
+      }
       if (this.stairs && seen(this.stairs)) out.push({ id: 'stairs', kind: 'stairs', x: this.stairs.x, y: this.stairs.y, label: '次の階層' });
       for (const c of f.chests) if (seen(c)) out.push({ id: c.id, kind: 'treasure', x: c.x, y: c.y, label: '宝箱', opened: p.st.claimed.includes(`dchest:${this.dungeon.dungeon_id}:${this.floor}:${c.id}`) });
       if (f.special_exit && this.bossDefeatedThisEntry) out.push({ id: 'special_exit', kind: 'special_exit', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) + 2, label: '特殊出口' });

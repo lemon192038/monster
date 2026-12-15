@@ -455,3 +455,17 @@ describe('クトゥルフの試練: SAN値 (2026-12-15)', () => {
     expect(a.st.trial_san).toBe(SD.tablet);
   });
 });
+
+describe('クトゥルフの試練: 調べる targets are on the map (2026-12-15 report)', () => {
+  it('every sign, record, valve, mirror, door, anchor, pillar, stone and bonus door is a POI once explored', () => {
+    for (let f = 1; f <= 7; f++) {
+      const r = room(f, { noSpawns: true });
+      const p = r.add(`p${f}`);
+      p.explored.fill(0xff);
+      const ids = new Set((r.w.poisFor(p) as { id: string }[]).map((x) => x.id));
+      const fl = rf(f);
+      const pts = [...fl.signs, ...(fl.records ?? []), ...(fl.valves ?? []), ...(fl.mirrors ?? []), ...(fl.doors ?? []), ...(fl.anchors ?? []), ...(fl.pillars ?? []), ...(fl.stones ?? []), ...(fl.bonus ? [fl.bonus] : [])];
+      for (const pt of pts) expect(ids.has(`rlyeh_${pt.id}`), `floor ${f} ${pt.id}`).toBe(true);
+    }
+  });
+});
