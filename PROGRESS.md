@@ -236,3 +236,6 @@
 
 ## トール: 魔防未振りで即死（2026-12-16）
 - EnemyDef.lethal_unless_mdef_alloc（1〜990）。enemy_thor=300。魔防への配分ポイントが300未満なら、トールの全攻撃（通常・槌の戻り・残像・予測落雷含む）が即死ダメージ。本番 enemy_thor v4 公開済み。
+
+## エリアボス 忘却の水 10%（2026-12-16）
+- item_respec（忘却の水）を published。region_boss 全17体に chance 0.1 のドロップ追加（build-seed 後処理）。本番反映済み。

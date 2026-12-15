@@ -381,5 +381,13 @@ for (const r of out.starter) if (r.kind === 'species' && ANY[r.id]) {
     r.data.drops.push({ item_id: 'item_dive_bubble', type: 'chance', chance: 0.05, min: 1, max: 1 });
   }
 }
+// owner decision 2026-12-16: every area boss (region_boss) drops 忘却の水 at 10%; the item is published
+{
+  const w = out.starter.find((x) => x.kind === 'item' && x.id === 'item_respec');
+  w.status = 'published';
+  for (const r of out.starter) if (r.kind === 'enemy' && r.data.enemy_class === 'region_boss' && !r.data.drops.some((d) => d.item_id === 'item_respec')) {
+    r.data.drops.push({ item_id: 'item_respec', type: 'chance', chance: 0.1, min: 1, max: 1 });
+  }
+}
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');
 console.log(`candidates=${out.candidates.length} starter=${out.starter.length}`);

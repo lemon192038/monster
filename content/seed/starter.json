@@ -1432,7 +1432,7 @@
  {
   "kind": "item",
   "id": "item_respec",
-  "status": "review",
+  "status": "published",
   "data": {
    "item_id": "item_respec",
    "description": "割り振った能力ポイントをすべて未使用に戻す。拠点で使用する。",
@@ -1842,6 +1842,13 @@
      "chance": 0.5,
      "min": 1,
      "max": 2
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
     }
    ],
    "species_id": "slime_21",
@@ -3977,6 +3984,13 @@
      "chance": 0.03,
      "min": 1,
      "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
     }
    ]
   }
@@ -5166,6 +5180,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.04,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
@@ -6399,6 +6420,13 @@
      "chance": 0.05,
      "min": 1,
      "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
     }
    ]
   }
@@ -7596,6 +7624,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.05,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
@@ -8805,6 +8840,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.05,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
@@ -11689,6 +11731,13 @@
      "chance": 0.05,
      "min": 1,
      "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
     }
    ]
   }
@@ -12863,6 +12912,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.05,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
@@ -14045,6 +14101,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.05,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
@@ -15267,6 +15330,13 @@
      "chance": 0.06,
      "min": 1,
      "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
     }
    ]
   }
@@ -16455,6 +16525,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.06,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
@@ -17650,6 +17727,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.08,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
@@ -18852,6 +18936,13 @@
      "chance": 0.08,
      "min": 1,
      "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
     }
    ]
   }
@@ -20041,6 +20132,13 @@
      "chance": 0.1,
      "min": 1,
      "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
     }
    ]
   }
@@ -21223,6 +21321,13 @@
      "chance": 0.1,
      "min": 1,
      "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
+     "min": 1,
+     "max": 1
     }
    ]
   }
@@ -22395,6 +22500,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.12,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
@@ -23602,6 +23714,13 @@
      "item_id": "item_revive_full",
      "type": "rare",
      "chance": 0.15,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item_id": "item_respec",
+     "type": "chance",
+     "chance": 0.1,
      "min": 1,
      "max": 1
     }
