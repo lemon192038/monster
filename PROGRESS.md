@@ -228,3 +228,8 @@
 - エンジン(world.ts): attack_loop/loopChoice、returns/afterimage/spokes を impacts（形状付き）で処理、self_buff、instant_kill、cooldown_by_hp、transition_ms、predict_strike、
   雷電支力 dungeon.charge（trial_charge, 帯電過多で回避放電, 避雷柱 rods, 試練外でリセット）、floor time_limit_ms。HUD は rlyeh.kind/storm。
 - テスト packages/shared/test/thor.test.ts（13件）。プレイヤー側の雷電支力消費は未実装。通貨報酬は禁止機能のため除外。
+
+## iPad かくつき対策（2026-12-15）
+- 画面録画解析: 描画が約30fps、ときどき50〜66msの停止。原因はRetina解像度(2388x1668)での全タイル毎フレーム描画＋霧晴れごとのミニマップ全再生成。
+- render.ts: 描画解像度を1x（CSSのpixelatedで拡大）、タイルをキャッシュ済みレイヤーから1回のdrawImageで描画、tiles更新は差分ピクセルのみ。
+- 計測（iPad Pro 11相当・CPU 6倍低速）: 旧 平均75ms/フレーム → 新 16.7ms（60fps）。本番E2E 17/17。実機未確認。低電力モードではSafariが30fpsに制限される。

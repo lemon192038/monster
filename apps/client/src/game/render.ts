@@ -9,6 +9,7 @@ export interface Snap { now: number; you: SelfSnap; p: PlayerSnap[]; e: EnemySna
 interface Fx { kind: string; x: number; y: number; text: string; color: string; born: number }
 
 const UNKNOWN = 255;
+const MINI_COLS = ['#4f7a3a', '#77706a', '#3a6ea8', '#25507e', '#2f5a2a', '#c8502a', '#8a847a', '#e0c070', '#f0f0c0'];
 
 export class Renderer {
   ctx: CanvasRenderingContext2D;
@@ -42,7 +43,9 @@ export class Renderer {
   }
 
   resize() {
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // pixel art does not need the device's full resolution: drawing at 1x and letting CSS scale the canvas up
+    // (image-rendering: pixelated) keeps the pixels sharp and cuts the fill work about 4x on retina iPads
+    this.dpr = 1;
     this.w = this.canvas.clientWidth;
     this.h = this.canvas.clientHeight;
     this.canvas.width = Math.round(this.w * this.dpr);
@@ -61,11 +64,34 @@ export class Renderer {
     this.snaps = [];
     this.pred = null;
     this.drawMinimapFull();
+    this.buildLayer();
   }
 
   setTiles(list: [number, number][]) {
     for (const [i, t] of list) this.tiles[i] = t;
-    this.drawMinimapFull();
+    // only the revealed tiles change: patch the cached layers instead of rebuilding them
+    const mg = this.mini?.getContext('2d'), lg = this.layer?.getContext('2d');
+    for (const [i] of list) {
+      const x = i % this.mapW, y = Math.floor(i / this.mapW), t = this.tiles[i]!;
+      if (mg) { mg.fillStyle = t === UNKNOWN ? '#000000' : MINI_COLS[t] ?? '#000000'; mg.fillRect(x, y, 1, 1); }
+      if (lg) { if (t === UNKNOWN) { lg.fillStyle = '#000'; lg.fillRect(x * S, y * S, S, S); } else lg.drawImage(tileImage(this.tileSet, t), x * S, y * S); }
+    }
+    if (!mg) this.drawMinimapFull();
+  }
+
+  /** the whole map at 1 art pixel per pixel; the frame copies the visible part in one draw */
+  private layer: HTMLCanvasElement | null = null;
+  private buildLayer() {
+    const c = this.layer ?? document.createElement('canvas');
+    this.layer = c;
+    c.width = this.mapW * S; c.height = this.mapH * S;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, c.width, c.height);
+    for (let y = 0; y < this.mapH; y++) for (let x = 0; x < this.mapW; x++) {
+      const t = this.tiles[y * this.mapW + x]!;
+      if (t !== UNKNOWN) g.drawImage(tileImage(this.tileSet, t), x * S, y * S);
+    }
   }
 
   pushSnap(s: Snap) {
@@ -268,10 +294,9 @@ export class Renderer {
     // tiles
     const x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy));
     const x1 = Math.min(this.mapW - 1, Math.ceil(cx + viewW)), y1 = Math.min(this.mapH - 1, Math.ceil(cy + viewH));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const t = this.tiles[y * this.mapW + x]!;
-      if (t === UNKNOWN) continue;
-      g.drawImage(tileImage(this.tileSet, t), sx(x), sy(y), px, px);
+    if (this.layer && x1 >= x0 && y1 >= y0) {
+      // one copy of the visible tiles from the cached map layer (whole tiles, so every pixel lands on the grid)
+      g.drawImage(this.layer, x0 * S, y0 * S, (x1 - x0 + 1) * S, (y1 - y0 + 1) * S, sx(x0), sy(y0), (x1 - x0 + 1) * px, (y1 - y0 + 1) * px);
     }
     // POIs (labels, never on unexplored tiles: the server only sends explored ones)
     g.font = `${Math.max(11, 4 * this.scale)}px sans-serif`;
@@ -401,7 +426,7 @@ export class Renderer {
     c.width = this.mapW; c.height = this.mapH;
     const g = c.getContext('2d')!;
     const img = g.createImageData(this.mapW, this.mapH);
-    const cols = ['#4f7a3a', '#77706a', '#3a6ea8', '#25507e', '#2f5a2a', '#c8502a', '#8a847a', '#e0c070', '#f0f0c0'];
+    const cols = MINI_COLS;
     for (let i = 0; i < this.tiles.length; i++) {
       const t = this.tiles[i]!;
       const hex = t === UNKNOWN ? '#000000' : cols[t] ?? '#000000';
