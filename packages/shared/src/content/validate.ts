@@ -237,8 +237,19 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
       c.str(a, 'attack_id'); c.num(a, 'windup_ms', 150, 10000); c.num(a, 'active_ms', 0, 3000); c.num(a, 'cooldown_ms', 0, 60000);
       c.num(a, 'power', 0, 100); c.num(a, 'range', 0.3, 40); c.enumv(a, 'scaling', ['attack', 'magic_attack']); c.enumv(a, 'element', ELEMENTS);
       c.shape(a.shape, `attacks[${i}].shape`);
+      if (a.devour_heal_percent !== undefined) c.num(a, 'devour_heal_percent', 0, 50);
+      if (isObj(a.status) && a.status.immune_ms !== undefined) c.num(a.status, 'immune_ms', 0, 60000);
     });
     const ids = new Set(attacks.filter(isObj).map((a) => a.attack_id));
+    if (d.awakening !== undefined) {
+      const aw = d.awakening;
+      if (!isObj(aw) || !isObj(aw.phase) || !isObj(aw.state_labels)) c.err('awakening', '不正です');
+      else {
+        c.str(aw, 'immortal_text'); c.str(aw, 'awaken_text');
+        for (const k of ['sleeping', 'immortal', 'awakened']) c.str(aw.state_labels as Obj, k);
+        for (const a of ((aw.phase as Obj).attack_ids as unknown[]) ?? []) if (!ids.has(a)) c.err('awakening.phase.attack_ids', `未定義の攻撃: ${String(a)}`);
+      }
+    }
     for (const [i, p] of c.arr(d, 'phases').entries()) {
       if (!isObj(p)) { c.err(`phases[${i}]`, '不正です'); continue; }
       c.num(p, 'hp_below_percent', 1, 99);
@@ -297,6 +308,26 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
       if (f.floor !== i + 1) c.err(`floors[${i}].floor`, '階層番号は1から連番です');
       c.num(f, 'width', 16, 256, true); c.num(f, 'height', 16, 256, true);
       c.points(f, 'chests', Number(f.width), Number(f.height));
+      if (f.dream !== undefined) {
+        const dr = f.dream, w = Number(f.width), h = Number(f.height);
+        const inside = (pt: unknown, path: string) => { if (!isObj(pt) || typeof pt.x !== 'number' || typeof pt.y !== 'number' || pt.x < 1 || pt.y < 1 || pt.x >= w - 1 || pt.y >= h - 1) c.err(path, '座標が範囲外です'); };
+        if (!isObj(dr)) { c.err(`floors[${i}].dream`, '不正です'); return; }
+        c.num(dr, 'layer', 1, 5, true); c.str(dr, 'title'); c.str(dr, 'intro');
+        if (dr.shard !== undefined) inside(dr.shard, `floors[${i}].dream.shard`);
+        for (const [j, sg] of c.arr(dr, 'signs').entries()) inside(sg, `floors[${i}].dream.signs[${j}]`);
+        if (isObj(dr.echo)) {
+          inside(dr.echo.point, `floors[${i}].dream.echo.point`);
+          const gl = (dr.echo.glyphs as Obj[]) ?? [];
+          if (gl.length !== 4) c.err(`floors[${i}].dream.echo.glyphs`, '紋様は4つです');
+          gl.forEach((g, j) => inside(g, `floors[${i}].dream.echo.glyphs[${j}]`));
+        }
+        if (dr.moons !== undefined) { const ms = dr.moons as unknown[]; if (!Array.isArray(ms) || ms.length !== 4) c.err(`floors[${i}].dream.moons`, '月は4つです'); else ms.forEach((m, j) => inside(m, `floors[${i}].dream.moons[${j}]`)); }
+        if (dr.altar !== undefined) {
+          const al = dr.altar as Obj[];
+          if (!Array.isArray(al) || al.length !== 4 || new Set(al.map((x) => x.slot)).size !== 4) c.err(`floors[${i}].dream.altar`, '台座は記憶・時間・影・現実の4つです');
+          else al.forEach((x, j) => { inside(x, `floors[${i}].dream.altar[${j}]`); c.enumv(x, 'slot', ['memory', 'time', 'shadow', 'reality']); });
+        }
+      }
     });
   },
   achievement: (c, d) => {
@@ -471,7 +502,10 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
       const target = byKind.get('region')!.get(String(e.to_region_id));
       if (target && !((target.entrances as Obj[]) ?? []).some((en) => en.id === e.to_entrance_id)) errors.push({ kind: 'region', id, path: 'exits', message: `遷移先入口がありません: ${String(e.to_entrance_id)}` });
     }
-    for (const de of (d.dungeon_entrances as Obj[]) ?? []) ref('region', id, 'dungeon_entrances', 'dungeon', de.dungeon_id);
+    for (const de of (d.dungeon_entrances as Obj[]) ?? []) {
+      ref('region', id, 'dungeon_entrances', 'dungeon', de.dungeon_id);
+      if (de.event_id !== undefined) ref('region', id, 'dungeon_entrances.event_id', 'event', de.event_id);
+    }
     for (const e of [...((d.exits as Obj[]) ?? []), ...((d.dungeon_entrances as Obj[]) ?? [])]) {
       const rq1 = e.requires as Obj | undefined;
       if (!rq1) continue;

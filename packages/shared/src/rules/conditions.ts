@@ -1,5 +1,6 @@
 import type { CharacterState, CompareOp, ConditionGroup, ContentBundle, DayPeriod, Element, RecipeDef, RegionDef, Stats, WeatherId } from '../types.ts';
 import { dayPeriodAt, type GameConfig } from '../config.ts';
+import { isActive } from '../types.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 
 export interface ConditionContext {
@@ -95,4 +96,13 @@ export function recipeConditionError(recipe: RecipeDef, state: CharacterState, c
   if (c === 'element_env') return el && clock.weather && WEATHER_ELEMENTS[clock.weather]?.includes(el) ? null : '対応属性の天候のときにのみ合成できます';
   const ts = content.region.get(state.region_id)?.tile_set_id;
   return el && ts && TILESET_ELEMENTS[ts]?.includes(el) ? null : '対応する地形の地域でのみ合成できます';
+}
+
+/** an event (§50) is running: published, within its UTC period, and (when listed) in this region */
+export function eventRunning(content: ContentBundle, eventId: string, now: number, regionId?: string): boolean {
+  const ev = content.event.get(eventId);
+  if (!ev || !isActive(content, 'event', eventId)) return false;
+  const s = Date.parse(ev.start_at), e = Date.parse(ev.end_at);
+  if (!(now >= s && now < e)) return false;
+  return !regionId || ev.region_ids.length === 0 || ev.region_ids.includes(regionId);
 }

@@ -1,7 +1,7 @@
 // Game screen: world canvas + HUD + input + room/hub connections + background/rotation/reconnect handling.
 import { maybeShowFirstHelp } from '../ui/help.ts';
 import type { MoveDir, HubServerMsg, PoiSnap, ServerMsg } from '@monster/shared';
-import { INTERACT_RADIUS, shapeFromAsset } from '@monster/shared';
+import { INTERACT_RADIUS, STATUS_LABELS, shapeFromAsset } from '@monster/shared';
 import { api } from '../api.ts';
 import { app } from '../main.ts';
 import { settings, onSettings } from '../settings.ts';
@@ -62,7 +62,10 @@ export async function startGame(characterId: string) {
   const bossName = h('span');
   const bossPct = h('span', { class: 'right muted' });
   const bossHp = h('i', { style: 'background:var(--hp);width:0' });
-  const bossBar = h('div', { class: 'boss-bar', role: 'status', 'aria-label': 'ボスHP', style: 'display:none' }, h('div', { class: 'row' }, bossName, bossPct), h('div', { class: 'bar' }, bossHp));
+  const bossState = h('div', { class: 'muted boss-state' });
+  const bossBar = h('div', { class: 'boss-bar', role: 'status', 'aria-label': 'ボスHP', style: 'display:none' }, h('div', { class: 'row' }, bossName, bossPct), h('div', { class: 'bar' }, bossHp), bossState);
+  // 夢界: the four awakening conditions (achieved / not yet; answers are never shown here)
+  const dreamLine = h('div', { class: 'dream-line', role: 'status', 'aria-label': '覚醒条件', style: 'display:none' });
   const connBadge = h('span', { class: 'warnc' });
   const menuBtn = h('button', { class: 'small', on: { click: () => { audio.ui(); openMenu(); } } }, 'メニュー');
   const chatBtn = h('button', { class: 'small', on: { click: () => chat.toggle() } }, 'チャット');
@@ -81,7 +84,7 @@ export async function startGame(characterId: string) {
   const surrenderBtn = h('button', { class: 'danger', style: 'display:none' }, '降参');
   const ctxBtns = h('div', { class: 'ctx-btns' }, interactBtn, restBtn, escapeBtn, leaveBtn, surrenderBtn);
   const chat = new ChatBox();
-  const hud = h('div', { class: 'hud' }, hudStatus, areaName, bossBar, h('div', { class: 'hud-menu' }, connBadge, chatBtn, menuBtn), minimap, stickZone, actions, ctxBtns, chat.el);
+  const hud = h('div', { class: 'hud' }, hudStatus, areaName, dreamLine, bossBar, h('div', { class: 'hud-menu' }, connBadge, chatBtn, menuBtn), minimap, stickZone, actions, ctxBtns, chat.el);
   // shown until the first world snapshot arrives (connection, room transfer, reconnect)
   const loadingMsg = h('p', null, 'ワールドに接続しています');
   const loadingSub = h('p', { class: 'muted' }, '');
@@ -177,6 +180,7 @@ export async function startGame(characterId: string) {
         if (!m.ok) toast(m.message ?? '使用できませんでした', 'warn'); else audio.sfx('heal');
         break;
       case 'dungeon_prompt': void dungeonPrompt(m); break;
+      case 'puzzle': void puzzlePrompt(m); break;
       case 'kicked': toast(m.reason, 'warn', 6000); break;
       case 'pong': break;
     }
@@ -241,6 +245,12 @@ export async function startGame(characterId: string) {
       await api('POST', `/parties/${m.party_id}/${v === 'yes' ? 'accept' : 'decline'}`, {});
       if (v === 'yes') toast('パーティに参加しました');
     } catch (e) { toast(e instanceof Error ? e.message : String(e), 'error'); }
+  }
+
+  async function puzzlePrompt(m: Extract<ServerMsg, { t: 'puzzle' }>) {
+    const body = h('div', null, m.lines.map((l) => h('p', null, l)));
+    const v = await dialog(m.title, body, m.options.map((o) => ({ label: o.label, value: o.id, kind: o.id ? 'primary' : undefined })));
+    if (m.key && v) room.send({ t: 'puzzle_answer', key: m.key, choice: v });
   }
 
   async function dungeonPrompt(m: Extract<ServerMsg, { t: 'dungeon_prompt' }>) {
@@ -317,7 +327,7 @@ export async function startGame(characterId: string) {
       lvl.textContent = `${c.name}  Lv.${c.level}`;
       ex.style.width = `${c.level >= app.boot!.rules.max_level ? 100 : (c.experience / Math.max(1, c.exp_to_next)) * 100}%`;
     }
-    statusLine.textContent = [you.in_combat ? '戦闘中' : '', you.at_base ? '拠点' : '', you.statuses.length ? you.statuses.join(' ') : '', state.duel ? `決闘中: ${state.duel.opponent_name}` : '', c?.pvp_enabled ? 'PvP ON' : ''].filter(Boolean).join(' / ');
+    statusLine.textContent = [you.in_combat ? '戦闘中' : '', you.at_base ? '拠点' : '', you.statuses.length ? you.statuses.map((s) => STATUS_LABELS[s] ?? s).join(' ') : '', state.duel ? `決闘中: ${state.duel.opponent_name}` : '', c?.pvp_enabled ? 'PvP ON' : ''].filter(Boolean).join(' / ');
     const boss = you.boss ? st.e.find((e) => e.id === you.boss) : undefined;
     bossBar.style.display = boss && !you.dead ? '' : 'none';
     document.body.classList.toggle('boss-on', !!boss && !you.dead);
@@ -326,7 +336,12 @@ export async function startGame(characterId: string) {
       const pct = Math.max(0, Math.min(100, boss.hp_pct * 100));
       bossPct.textContent = `${Math.ceil(pct)}%`;
       bossHp.style.width = `${pct}%`;
+      bossState.textContent = you.boss_state ? `状態: ${you.boss_state}${you.boss_state === '不滅' ? '（HP1で固定。覚醒条件を満たすまで倒せない）' : ''}` : '';
+      bossState.style.display = you.boss_state ? '' : 'none';
     }
+    const dr = you.dream;
+    dreamLine.style.display = dr && !you.dead ? '' : 'none';
+    if (dr) dreamLine.textContent = `覚醒条件  残響 ${dr.echo ? '達成' : '未'} / 月 ${dr.moon ? '達成' : '未'} / 祭壇 ${dr.altar ? '達成' : '未'} / 現実の断片 ${dr.shards}/${dr.shards_needed}`;
     const now = st.now;
     skillBtns.forEach((b, i) => {
       const id = c?.equipped?.[i] as string | null | undefined;

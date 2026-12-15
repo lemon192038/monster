@@ -9,6 +9,7 @@ import { applyLooks } from './looks.mjs';
 import { applyAttacks } from './attacks-24.mjs';
 import { buildSkillPacks } from './skills-10000.mjs';
 import { PHASE2_RECORDS, PHASE2_REGIONS, PHASE2_EXISTING, PHASE2_DUNGEONS, PHASE2_ITEMS } from './areas-phase2.mjs';
+import { HYPNOS_RECORDS, HYPNOS_RIFT } from './event-hypnos.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -304,6 +305,14 @@ for (const [rid, rules] of Object.entries(EVO16_SPAWNS)) {
 
 // 資料20: SP skills and recipe skills as compact packs
 out.starter.push(...buildSkillPacks('review'));
+
+// イベント「ヒュプノスの試練」 (docs/spec/21): review until the owner approves; the rift exists only while the event runs
+out.starter.push(...HYPNOS_RECORDS);
+{
+  const reg = out.starter.find((x) => x.kind === 'region' && x.id === HYPNOS_RIFT.region_id);
+  if (!reg) throw new Error('ヒュプノスの試練: region missing');
+  reg.data.dungeon_entrances.push(HYPNOS_RIFT.entrance);
+}
 
 // species looks from their names; enemies show their species' look
 const attackCounts = applyAttacks(out.starter);

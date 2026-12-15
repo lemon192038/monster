@@ -13,12 +13,13 @@ import {
 } from '../rules/character.ts';
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
+import { ALTAR_LABELS, DREAM_KEYS, ECHO_SOUNDS, MOON_NAMES, dreamAnswers, dreamAwakeningReady, dreamClues, dreamProgress, grantDreamFlag, moonObservation } from '../rules/dream.ts';
 import { worldClock, WEATHER_ELEMENTS } from '../rules/conditions.ts';
 import { characterView, itemLabel, movementTraits } from '../rules/views.ts';
 import {
   STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
   type AccessRequirement, type EventDef, type MovementTrait, type PointDef, type RegionGimmick, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
-  type Element, type DamageMods, type TriggerDef,
+  type Element, type DamageMods, type TriggerDef, type DreamFloorDef, type DreamAltarSlot,
 } from '../types.ts';
 
 export type TransferDest =
@@ -158,6 +159,10 @@ export interface PlayerEnt {
   revealed: Set<string>;
   lastSelfSentAt: number;
   u: UniqueRt;
+  /** 夢の残響: glyphs stepped on correctly so far */
+  dreamEcho: number;
+  /** enemy statuses that cannot be applied again until (ms) */
+  statusImmune: Map<StatusEffectId, number>;
 }
 
 interface EnemyEnt {
@@ -193,6 +198,8 @@ interface EnemyEnt {
   debuffs: EnemyDebuff[];
   /** 資料18 build-up meters (0..threshold) */
   build?: Map<BuildKind, number>;
+  /** ヒュプノス: 深層睡眠 → 不滅 (HP 1) → 覚醒 */
+  awake?: 'sleeping' | 'immortal' | 'awakened';
 }
 
 interface DropEnt { id: string; item_id: string; qty: number; x: number; y: number; expiresAt: number; claimedBy: string | null }
@@ -294,7 +301,7 @@ export class World {
       this.map = generateMap({
         width: f.width, height: f.height, seed, generator: f.generator, landmarks: [],
         keyPoints: [entry, ...(this.stairs ? [this.stairs] : []), { id: 'boss', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) }],
-        clearPoints: f.chests, stairs: this.stairs, exitTiles: this.exitPoints,
+        clearPoints: [...f.chests, ...dreamPoints(f.dream)], stairs: this.stairs, exitTiles: this.exitPoints,
       });
     } else {
       const r = this.region;
@@ -327,7 +334,7 @@ export class World {
       lastAttackPressAt: -1e9, lastDodgePressAt: -1e9, comboStep: 0, comboResetAt: 0, nextAttackAt: 0, dodgeReadyAt: 0,
       iframesUntil: 0, dashUntil: 0, dashVel: { x: 0, y: 0 }, castUntil: 0, pendingCast: null, buffs: [], statuses: new Map(),
       lastCombatAt: -1e9, lastPvpAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', combatFlag: false, revealed: new Set(),
-      lastSelfSentAt: 0, u: newUniqueRt(),
+      lastSelfSentAt: 0, u: newUniqueRt(), dreamEcho: 0, statusImmune: new Map(),
     };
     const learned = grantMissingSpeciesSkills(st, this.content, this.now);
     this.refreshDerived(p);
@@ -346,6 +353,8 @@ export class World {
       this.host.markDirty(p.id, true);
       this.host.send(p.id, { t: 'notice', level: 'info', text: `固有スキル${learned.map((id) => `「${this.content.skill.get(id)!.display_name}」`).join('')}を習得しました` });
     }
+    const dr = this.dungeon?.floors[this.floor - 1]?.dream;
+    if (dr) this.host.send(p.id, { t: 'notice', level: 'info', text: `${dr.title}: ${dr.intro}` });
     this.sendSelf(p);
     this.sendClock(p);
     if (st.life_state === 'dead') this.sendDeath(p);
@@ -485,6 +494,9 @@ export class World {
         return this.resolveDeath(p, msg.item_id);
       case 'dungeon_enter':
         return this.enterDungeon(p, msg.dungeon_id, msg.floor);
+      case 'puzzle_answer':
+        if (alive && typeof msg.key === 'string' && typeof msg.choice === 'string') this.dreamAnswer(p, msg.key.slice(0, 32), msg.choice.slice(0, 32));
+        return;
       case 'dungeon_leave':
         if (this.kind !== 'dungeon') return;
         if (this.inCombat(p)) throw new GameError('CONFLICT', '戦闘中は離脱できません。入口へ戻るか脱出手段を使ってください');
@@ -985,7 +997,7 @@ export class World {
     if (!p.u.engage || p.u.engage.target !== e.id) p.u.engage = { target: e.id, since: this.now, ticks: 0 };
     if (!this.enemies.has(e.id) || e.hp <= 0) return;
     const hw = this.trig(p, 'hits_weaken');
-    if (hw && p.u.hits % hw.n === 0) this.debuffEnemy(e, 'attack', this.isBoss(e) ? hw.percent / 2 : hw.percent, hw.duration_ms);
+    if (hw && p.u.hits % hw.n === 0) this.debuffEnemy(e, hw.stat ?? 'attack', this.isBoss(e) ? hw.percent / 2 : hw.percent, hw.duration_ms);
     const eh = this.trig(p, 'every_hits');
     if (eh && p.u.hits % eh.n === 0) this.bonusHit(p, e, eh.power, 'attack');
   }
@@ -1134,7 +1146,9 @@ export class World {
 
   private damageEnemy(e: EnemyEnt, dmg: number, by: PlayerEnt, crit: boolean) {
     if (!e.scaled) this.scaleEnemy(e, by);
-    e.hp = Math.max(0, e.hp - dmg);
+    // 不滅: no damage of any kind takes the HP below 1 before the awakening; excess is not kept (資料 §7-2)
+    e.hp = Math.max(this.hpFloor(e), e.hp - dmg);
+    this.checkImmortal(e);
     e.contributors.set(by.id, (e.contributors.get(by.id) ?? 0) + dmg);
     this.fxAll({ t: 'fx', kind: crit ? 'crit' : 'hit', x: e.x, y: e.y, value: dmg, target: e.id });
     if (e.state === 'idle' || e.state === 'wander' || e.state === 'rest' || e.state === 'return') {
@@ -1168,6 +1182,178 @@ export class World {
     }
   }
 
+  // ------------------------------------------------------------ ヒュプノスの試練 (不滅と覚醒)
+  private hpFloor(e: EnemyEnt): number {
+    return e.def.awakening && e.awake !== 'awakened' ? 1 : 0;
+  }
+
+  private checkImmortal(e: EnemyEnt) {
+    if (!e.def.awakening || e.awake !== 'sleeping' || e.hp > 1) return;
+    e.awake = 'immortal';
+    for (const p of this.players.values()) this.host.send(p.id, { t: 'notice', level: 'warn', text: e.def.awakening.immortal_text });
+    this.checkAwakening();
+  }
+
+  /** members present in this instance */
+  private dreamMembers(): PlayerEnt[] {
+    return [...this.players.values()];
+  }
+
+  /** 4 conditions verified on the server; any present member's progress counts for the instance (資料 §9) */
+  checkAwakening() {
+    const ready = dreamAwakeningReady(dreamProgress(this.dreamMembers().map((m) => m.st)));
+    if (!ready) return;
+    for (const e of this.enemies.values()) {
+      if (!e.def.awakening || e.awake !== 'immortal') continue;
+      e.awake = 'awakened';
+      const ph = e.def.awakening.phase;
+      const restore = e.def.awakening.awaken_hp_percent ?? 0;
+      if (restore > 0) e.hp = Math.max(1, Math.floor((e.maxHp * restore) / 100));
+      for (const p of this.players.values()) this.host.send(p.id, { t: 'notice', level: 'warn', text: e.def.awakening.awaken_text });
+      if (ph.summon) for (let i = 0; i < ph.summon.count; i++) this.spawnEnemy(ph.summon.enemy_id, e.x + (this.rng() - 0.5) * 4, e.y + (this.rng() - 0.5) * 4, `summon:${e.id}`, null);
+    }
+  }
+
+  /** 夢界転移: reappear two tiles from the target on a walkable tile */
+  private blinkNear(e: EnemyEnt, t: PlayerEnt) {
+    const start = this.rng() * Math.PI * 2;
+    for (let i = 0; i < 8; i++) {
+      const a = start + (i * Math.PI) / 4;
+      const x = t.st.pos.x + Math.cos(a) * 2, y = t.st.pos.y + Math.sin(a) * 2;
+      if (x < 1 || y < 1 || x >= this.map.width - 1 || y >= this.map.height - 1) continue;
+      if (!this.walkable(null, x, y)) continue;
+      this.fxAll({ t: 'fx', kind: 'skill', x: e.x, y: e.y, target: e.id, text: '夢界転移' });
+      e.x = x; e.y = y;
+      this.fxAll({ t: 'fx', kind: 'skill', x, y, target: e.id, text: '夢界転移' });
+      return;
+    }
+  }
+
+  // ------------------------------------------------------------ 夢界のギミック
+  private altarPlaced = new Set<string>();
+
+  private dreamFloor() {
+    return this.kind === 'dungeon' && this.dungeon ? this.dungeon.floors[this.floor - 1]?.dream ?? null : null;
+  }
+
+  private toFloorEntry(p: PlayerEnt, text: string) {
+    const e = this.entrances[0]!;
+    p.st.pos = { x: e.x + 0.5, y: e.y + 0.5 };
+    p.selfDirty = true;
+    this.host.send(p.id, { t: 'notice', level: 'warn', text });
+  }
+
+  private shareDreamFlag(key: string, text: string) {
+    const fresh = grantDreamFlag(this.dreamMembers().map((m) => m.st), key);
+    for (const m of this.dreamMembers()) {
+      if (!fresh.includes(m.st)) continue;
+      m.selfDirty = true;
+      this.host.markDirty(m.id, true);
+      this.host.send(m.id, { t: 'notice', level: 'info', text });
+      this.host.send(m.id, { t: 'pois', pois: this.poisFor(m) });
+    }
+    this.host.audit('dream_flag', this.dreamMembers()[0]?.id ?? '', { key, floor: this.floor });
+    this.checkAwakening();
+  }
+
+  private puzzle(p: PlayerEnt, key: string, title: string, lines: string[], options: { id: string; label: string }[]) {
+    this.host.send(p.id, { t: 'puzzle', key, title, lines, options });
+  }
+
+  /** returns true when the player was at a dream point */
+  private dreamInteract(p: PlayerEnt, close: (pt: PointDef, r?: number) => boolean): boolean {
+    const dr = this.dreamFloor();
+    if (!dr) return false;
+    const a = dreamAnswers(p.st.id);
+    if (dr.shard && close(dr.shard)) {
+      if (p.st.claimed.includes(DREAM_KEYS.shard(dr.layer))) { this.puzzle(p, '', dr.shard.label, [dr.shard.text, '現実の断片として登録済みです。'], [{ id: '', label: '閉じる' }]); return true; }
+      this.puzzle(p, '', dr.shard.label, [dr.shard.text], [{ id: '', label: '閉じる' }]);
+      this.shareDreamFlag(DREAM_KEYS.shard(dr.layer), `現実の断片を登録しました（${dr.layer}層）`);
+      return true;
+    }
+    for (const sg of dr.signs) if (close(sg)) {
+      const lines = [sg.text];
+      if (sg.clue === 'clock') {
+        lines.push(`針は${a.clock}を指したまま止まっている。`);
+        if (!p.st.claimed.includes(DREAM_KEYS.clock)) {
+          p.st.claimed.push(DREAM_KEYS.clock);
+          p.selfDirty = true;
+          this.host.markDirty(p.id, true);
+          lines.push('この時刻を手掛かりとして記憶した。');
+        }
+      }
+      this.puzzle(p, '', sg.label, lines, [{ id: '', label: '閉じる' }]);
+      return true;
+    }
+    if (dr.echo) {
+      if (close(dr.echo.point)) {
+        p.dreamEcho = 0;
+        this.puzzle(p, '', '夢の残響', ['過去に通った者の音が順番に響く（字幕）。', a.echo.map((x) => `「${x}」`).join(' → '), 'この順番で床の紋様を踏むと通路が開く。'], [{ id: '', label: '閉じる' }]);
+        return true;
+      }
+      for (const g of dr.echo.glyphs) if (close(g)) {
+        if (p.st.claimed.includes(DREAM_KEYS.echo)) { this.host.send(p.id, { t: 'notice', level: 'info', text: '紋様はもう静まっている' }); return true; }
+        if (g.sound === a.echo[p.dreamEcho]) {
+          p.dreamEcho += 1;
+          this.host.send(p.id, { t: 'notice', level: 'info', text: `「${g.sound}」の紋様が淡く光った（${p.dreamEcho}/${a.echo.length}）` });
+          if (p.dreamEcho >= a.echo.length) { p.dreamEcho = 0; this.shareDreamFlag(DREAM_KEYS.echo, '夢の残響を解き明かした（覚醒条件 1/4）'); }
+        } else {
+          p.dreamEcho = 0;
+          this.toFloorEntry(p, '紋様が濁り、入口へ引き戻された。残響を聞き直そう');
+        }
+        return true;
+      }
+    }
+    if (dr.moons) for (const [i, m] of dr.moons.entries()) if (close(m)) {
+      const done = p.st.claimed.includes(DREAM_KEYS.moon);
+      this.puzzle(p, `moon:${i}`, MOON_NAMES[i] ?? '月', moonObservation(a, i), done ? [{ id: '', label: '閉じる' }] : [{ id: '', label: '立ち去る' }, { id: 'choose', label: 'この月の紋章を選ぶ' }]);
+      return true;
+    }
+    if (dr.altar) for (const al of dr.altar) if (close(al)) {
+      const label = ALTAR_LABELS[al.slot];
+      if (this.altarPlaced.has(al.slot) || p.st.claimed.includes(DREAM_KEYS.altar)) { this.puzzle(p, '', label, ['手掛かりが置かれ、静かに光っている。'], [{ id: '', label: '閉じる' }]); return true; }
+      const clues = dreamClues(p.st);
+      const need = { memory: 'echo', time: 'clock', shadow: 'moon', reality: 'shards' }[al.slot];
+      if (!clues.has(need)) { this.puzzle(p, '', label, [ALTAR_NEED[al.slot]], [{ id: '', label: '閉じる' }]); return true; }
+      const q = altarQuestion(al.slot);
+      this.puzzle(p, `altar:${al.slot}`, label, [q.question], [{ id: '', label: '立ち去る' }, ...q.options.map((o) => ({ id: o, label: o }))]);
+      return true;
+    }
+    return false;
+  }
+
+  private dreamAnswer(p: PlayerEnt, key: string, choice: string) {
+    const dr = this.dreamFloor();
+    if (!dr || !choice) return;
+    const close = (pt: PointDef) => Math.hypot(pt.x + 0.5 - p.st.pos.x, pt.y + 0.5 - p.st.pos.y) <= INTERACT_RADIUS + 0.4;
+    const a = dreamAnswers(p.st.id);
+    const [kind, arg] = key.split(':');
+    if (kind === 'moon' && dr.moons) {
+      const i = Number(arg);
+      const m = dr.moons[i];
+      if (!m || !Number.isInteger(i) || !close(m) || choice !== 'choose') throw new GameError('CONFLICT', '月から離れています');
+      if (p.st.claimed.includes(DREAM_KEYS.moon)) return;
+      if (i === a.moon) this.shareDreamFlag(DREAM_KEYS.moon, '本物の月の紋章を手にした。月宮の封印が解けた（覚醒条件 2/4）');
+      else this.toFloorEntry(p, '月光が弱まり、入口へ押し戻された。矛盾のない月を探そう');
+      return;
+    }
+    if (kind === 'altar' && dr.altar) {
+      const al = dr.altar.find((x) => x.slot === arg);
+      if (!al || !close(al)) throw new GameError('CONFLICT', '台座から離れています');
+      if (this.altarPlaced.has(al.slot) || p.st.claimed.includes(DREAM_KEYS.altar)) return;
+      const need = { memory: 'echo', time: 'clock', shadow: 'moon', reality: 'shards' }[al.slot];
+      if (!dreamClues(p.st).has(need)) throw new GameError('CONFLICT', ALTAR_NEED[al.slot]);
+      const correct = al.slot === 'memory' ? a.echo[0] : al.slot === 'time' ? a.clock : al.slot === 'shadow' ? MOON_NAMES[a.moon] : REALITY_ANSWER;
+      if (choice !== correct) { this.toFloorEntry(p, '台座が手掛かりを拒んだ。祭壇の外へ押し戻された'); return; }
+      this.altarPlaced.add(al.slot);
+      for (const m of this.dreamMembers()) this.host.send(m.id, { t: 'pois', pois: this.poisFor(m) });
+      this.host.send(p.id, { t: 'notice', level: 'info', text: `${ALTAR_LABELS[al.slot]}に手掛かりを置いた（${this.altarPlaced.size}/4）` });
+      if (this.altarPlaced.size >= dr.altar.length) this.shareDreamFlag(DREAM_KEYS.altar, '眠りの祭壇が満ちた（覚醒条件 3/4）');
+      return;
+    }
+    throw new GameError('VALIDATION_ERROR');
+  }
+
   private groupAggro(e: EnemyEnt, target: string) {
     if (!e.def.ai_profile.group) return;
     for (const o of this.enemies.values()) {
@@ -1186,7 +1372,7 @@ export class World {
       : [killer]
     ).filter((o) => o.st.life_state === 'alive' && Math.hypot(o.st.pos.x - e.x, o.st.pos.y - e.y) <= this.cfg.party.exp_share_radius).sort((a, b) => a.id.localeCompare(b.id));
     if (!eligible.includes(killer) && killer.st.life_state === 'alive') eligible.push(killer);
-    const total = e.def.exp_reward;
+    const total = e.def.no_extra_rewards ? 0 : e.def.exp_reward;
     const share = eligible.length ? Math.floor(total / eligible.length) : 0;
     let rem = eligible.length ? total - share * eligible.length : 0;
     for (const o of eligible) {
@@ -1207,7 +1393,7 @@ export class World {
     // drops are rolled once on the server and appear in the world (§15, §78)
     const firstKill = (killer.st.records.defeats[e.def.enemy_id] ?? 0) <= 1;
     const clock = worldClock(this.region.region_id, this.content, this.now, this.cfg);
-    for (const d of e.def.drops) {
+    for (const d of e.def.no_extra_rewards ? [] : e.def.drops) {
       if (d.type === 'first_kill' && !firstKill) continue;
       if (d.type === 'conditional' && d.condition) {
         if (d.condition.weather?.length && (!clock.weather || !d.condition.weather.includes(clock.weather))) continue;
@@ -1221,7 +1407,7 @@ export class World {
     }
     // 資料20: recipes are found as drops — a small chance per kill (bosses more), a recipe of the enemy's element when there is one
     const pool = this.content.recipe_pool;
-    if (pool && pool.get('*')!.length) {
+    if (pool && pool.get('*')!.length && !e.def.no_extra_rewards) {
       const boss = this.isBoss(e);
       if (this.rng() < (boss ? this.cfg.world.recipe_drop_chance_boss : this.cfg.world.recipe_drop_chance)) {
         const own = e.def.attributes.flatMap((a) => pool.get(a) ?? []);
@@ -1432,7 +1618,7 @@ export class World {
   }
 
   // ------------------------------------------------------------ status effects
-  applyStatus(targetId: string, status: StatusEffectId, chance: number, durationMs: number) {
+  applyStatus(targetId: string, status: StatusEffectId, chance: number, durationMs: number, immuneMs?: number) {
     const e = this.enemies.get(targetId);
     const p = this.players.get(targetId);
     if (this.rng() >= chance) return;
@@ -1441,9 +1627,11 @@ export class World {
       if (this.rng() < res) return;
       e.statuses.set(status, { until: this.now + durationMs, nextTick: this.now + this.cfg.recovery.status_tick_ms });
     } else if (p && p.st.life_state === 'alive') {
+      if ((p.statusImmune.get(status) ?? 0) > this.now) return;
       const res = this.content.species.get(p.st.species_id)?.status_resistances[status] ?? 0;
       if (this.rng() < res) return;
       p.statuses.set(status, { until: this.now + durationMs, nextTick: this.now + this.cfg.recovery.status_tick_ms });
+      if (immuneMs) p.statusImmune.set(status, this.now + durationMs + immuneMs);
       p.stats = this.effectiveStats(p);
       p.selfDirty = true;
     }
@@ -1471,7 +1659,8 @@ export class World {
         if (inst.nextTick <= this.now && (s === 'poison' || s === 'burn' || s === 'bleed')) {
           inst.nextTick += tickMs;
           const pct = s === 'poison' ? this.cfg.recovery.poison_percent_per_tick : s === 'bleed' ? this.cfg.recovery.bleed_percent_per_tick : this.cfg.recovery.burn_percent_per_tick;
-          e.hp = Math.max(0, e.hp - Math.max(1, Math.floor((e.maxHp * pct) / 100)));
+          e.hp = Math.max(this.hpFloor(e), e.hp - Math.max(1, Math.floor((e.maxHp * pct) / 100)));
+          this.checkImmortal(e);
           if (e.hp <= 0) {
             const killer = [...e.contributors.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
             const kp = killer ? this.players.get(killer) : undefined;
@@ -1524,7 +1713,7 @@ export class World {
     if (this.kind === 'field') {
       for (const t of this.region.treasure_points) if (close(t)) return this.openChest(p, `chest:${this.region.region_id}:${t.id}`, t.items);
       for (const h of this.region.hidden_points) if (close(h) && p.revealed.has(h.id)) return this.openChest(p, `hidden:${this.region.region_id}:${h.id}`, h.items);
-      for (const d of this.region.dungeon_entrances) if (close(d)) {
+      for (const d of this.region.dungeon_entrances) if (close(d) && this.entranceOpen(d)) {
         const dd = this.content.dungeon.get(d.dungeon_id);
         if (!dd) throw new GameError('NOT_FOUND', 'ダンジョンは公開されていません');
         const miss = this.unmet(p, d.requires);
@@ -1538,15 +1727,18 @@ export class World {
       }
     } else if (this.dungeon) {
       const f = this.dungeon.floors[this.floor - 1]!;
+      if (this.dreamInteract(p, close)) return;
       const ck = (c: { id: string }) => `dchest:${this.dungeon!.dungeon_id}:${this.floor}:${c.id}`;
       // an opened chest never hides the stairs or the exit next to it
       for (const c of f.chests) if (close(c) && !p.st.claimed.includes(ck(c))) return this.openChest(p, ck(c), c.items);
       if (this.stairs && close(this.stairs)) {
         // 資料15 §6: a floor guardian closes the way down until it falls
         if (f.boss_enemy_id && !this.bossDefeatedThisEntry) throw new GameError('CONFLICT', 'この階層の主を倒すと階段が開きます');
+        const sr = f.dream?.stairs_requires;
+        if (sr && !p.st.claimed.includes(sr === 'echo' ? DREAM_KEYS.echo : DREAM_KEYS.moon)) throw new GameError('CONFLICT', f.dream?.stairs_hint ?? '道が閉ざされています');
         return this.advanceFloor(p);
       }
-      for (const e of this.exitPoints) if (close(e)) return this.useFloorExit(p);
+      if (!f.dream?.hide_exits) for (const e of this.exitPoints) if (close(e)) return this.useFloorExit(p);
       if (f.special_exit && this.bossDefeatedThisEntry && close({ id: 'sx', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) + 2 })) return this.leaveDungeon(p, 'special_exit');
       for (const c of f.chests) if (close(c)) throw new GameError('CONFLICT', 'すでに開封済みです');
     }
@@ -1579,7 +1771,7 @@ export class World {
     if (this.kind !== 'field') throw new GameError('CONFLICT');
     const ent = this.region.dungeon_entrances.find((d) => d.dungeon_id === dungeonId);
     const dd = this.content.dungeon.get(dungeonId);
-    if (!ent || !dd) throw new GameError('NOT_FOUND');
+    if (!ent || !dd || !this.entranceOpen(ent)) throw new GameError('NOT_FOUND');
     if (Math.hypot(ent.x + 0.5 - p.st.pos.x, ent.y + 0.5 - p.st.pos.y) > 2) throw new GameError('CONFLICT', '入口から離れています');
     const miss = this.unmet(p, ent.requires);
     if (miss) throw new GameError('CONFLICT', miss);
@@ -1632,7 +1824,7 @@ export class World {
       id, def, level: lvl, stats, maxHp: Math.max(1, stats.hp), hp: Math.max(1, stats.hp), x, y, spawnX: x, spawnY: y, dir: 'down',
       state: def.ai_profile.tendency === 'ambush' ? 'idle' : 'wander', target: null, targetSince: 0, wanderUntil: 0, wanderDir: { x: 0, y: 0 },
       attackReady: {}, windup: null, recoverUntil: 0, phase: 0, statuses: new Map(), stuckSince: 0, lastX: x, lastY: y,
-      contributors: new Map(), scaled: false, sourceKey, nextThinkAt: 0, eventId, debuffs: [],
+      contributors: new Map(), scaled: false, sourceKey, nextThinkAt: 0, eventId, debuffs: [], ...(def.awakening ? { awake: 'sleeping' as const } : {}),
     };
     this.enemies.set(id, e);
     return e;
@@ -1711,7 +1903,7 @@ export class World {
 
   private thinkEnemy(e: EnemyEnt, dt: number) {
     const ai = e.def.ai_profile;
-    const phaseSpeed = e.phase > 0 ? e.def.phases[e.phase - 1]!.speed_multiplier : 1;
+    const phaseSpeed = e.awake === 'awakened' && e.def.awakening ? e.def.awakening.phase.speed_multiplier : e.phase > 0 ? e.def.phases[e.phase - 1]!.speed_multiplier : 1;
     const frozen = e.statuses.has('freeze') || e.statuses.has('petrify');
     let speed = e.def.move_speed * phaseSpeed * (e.statuses.has('paralysis') ? 0.5 : 1);
     if (frozen) speed = 0;
@@ -1758,9 +1950,10 @@ export class World {
         const d = Math.hypot(t.st.pos.x - e.x, t.st.pos.y - e.y);
         if (ai.tendency === 'territorial' && Math.hypot(e.x - e.spawnX, e.y - e.spawnY) > ai.pursuit_range * 0.6) { e.target = null; e.state = 'return'; break; }
         const attacks = this.enemyAttacks(e);
-        const usable = attacks.filter((a) => (e.attackReady[a.attack_id] ?? 0) <= this.now && d <= a.range + 0.3);
+        const usable = attacks.filter((a) => (e.attackReady[a.attack_id] ?? 0) <= this.now && (d <= a.range + 0.3 || (a.teleport && d > a.range)));
         if (usable.length && this.now >= e.recoverUntil) {
           const a = usable[Math.floor(this.rng() * usable.length)]!;
+          if (a.teleport) this.blinkNear(e, t);
           const fx = t.st.pos.x - e.x, fy = t.st.pos.y - e.y;
           e.dir = snap4(fx, fy);
           e.windup = { attack: a, hitAt: this.now + a.windup_ms, fx, fy, ox: e.x, oy: e.y, tgId: uid('tg') };
@@ -1777,7 +1970,7 @@ export class World {
         if (this.now >= e.recoverUntil) e.state = e.target ? 'chase' : 'return';
         break;
       case 'return':
-        if (Math.hypot(e.x - e.spawnX, e.y - e.spawnY) < 0.5) { e.state = 'rest'; e.recoverUntil = this.now + 2000; e.hp = e.maxHp; e.contributors.clear(); break; }
+        if (Math.hypot(e.x - e.spawnX, e.y - e.spawnY) < 0.5) { e.state = 'rest'; e.recoverUntil = this.now + 2000; e.hp = e.maxHp; e.contributors.clear(); if (e.awake === 'immortal') e.awake = 'sleeping'; break; }
         this.moveEnemy(e, e.spawnX, e.spawnY, speed, dt);
         break;
       case 'rest':
@@ -1812,6 +2005,11 @@ export class World {
   }
 
   private enemyAttacks(e: EnemyEnt): EnemyAttackDef[] {
+    if (e.awake === 'awakened' && e.def.awakening) {
+      const ids = e.def.awakening.phase.attack_ids;
+      const list = e.def.attacks.filter((a) => ids.includes(a.attack_id));
+      if (list.length) return list;
+    }
     if (e.phase > 0) {
       const ids = e.def.phases[e.phase - 1]!.attack_ids;
       const list = e.def.attacks.filter((a) => ids.includes(a.attack_id));
@@ -1841,6 +2039,16 @@ export class World {
     const a = w.attack;
     const hitAt = this.now;
     this.fxAll({ t: 'afx', kind: 'enemy', src: e.id, x: w.ox, y: w.oy, fx: w.fx, fy: w.fy, shape: a.shape, el: a.element, range: a.range, ref: a.attack_id, heavy: e.def.enemy_class !== 'normal' });
+    if (a.devour_heal_percent) {
+      // 夢喰い: absorbs its own phantoms still standing (destroying them first stops the heal)
+      const mine = [...this.enemies.values()].filter((o) => o.sourceKey === `summon:${e.id}`);
+      for (const o of mine) this.enemies.delete(o.id);
+      if (mine.length) {
+        const heal = Math.floor((e.maxHp * a.devour_heal_percent * mine.length) / 100);
+        e.hp = Math.min(e.maxHp, e.hp + heal);
+        this.fxAll({ t: 'fx', kind: 'heal', x: e.x, y: e.y, target: e.id, value: heal });
+      }
+    }
     for (const p of this.players.values()) {
       if (p.st.life_state !== 'alive') continue;
       if (!inShape(a.shape, w.ox, w.oy, w.fx, w.fy, p.st.pos.x, p.st.pos.y, 0.35)) continue;
@@ -1858,7 +2066,7 @@ export class World {
       const atkStats = weak > 0 ? { ...e.stats, attack: Math.floor(e.stats.attack * (1 - weak / 100)), magic_attack: Math.floor(e.stats.magic_attack * (1 - weak / 100)) } : e.stats;
       const { damage, crit } = computeDamage({ power: a.power, scaling: a.scaling, element: a.element, attacker: atkStats }, def, this.cfg, this.rng);
       this.damagePlayer(p, damage, crit, { kind: 'enemy', by: e.def.enemy_id }, { element: a.element, ranged: a.range >= 2, melee: a.range < 2 });
-      if (a.status && p.st.life_state === 'alive') this.applyStatus(p.id, a.status.status, a.status.chance, a.status.duration_ms);
+      if (a.status && p.st.life_state === 'alive') this.applyStatus(p.id, a.status.status, a.status.chance, a.status.duration_ms, a.status.immune_ms);
     }
   }
 
@@ -1958,7 +2166,7 @@ export class World {
 
   applyEvents(force = false, gimmicksChanged = false) {
     const active = new Set<string>();
-    for (const ev of this.content.event.values()) if (this.eventActive(ev)) active.add(ev.event_id);
+    for (const ev of this.content.event.values()) if (isActive(this.content, 'event', ev.event_id) && this.eventActive(ev)) active.add(ev.event_id);
     const eventsChanged = active.size !== this.activeEvents.size || [...active].some((x) => !this.activeEvents.has(x));
     const changed = force || gimmicksChanged || eventsChanged;
     if (!changed) return;
@@ -1996,6 +2204,13 @@ export class World {
         }
       }
     }
+  }
+
+  /** an event entrance (微睡みの裂け目) exists only while its event runs */
+  entranceOpen(d: { event_id?: string }): boolean {
+    if (!d.event_id) return true;
+    const ev = this.content.event.get(d.event_id);
+    return !!ev && isActive(this.content, 'event', ev.event_id) && this.eventActive(ev);
   }
 
   eventActive(ev: EventDef): boolean {
@@ -2217,13 +2432,22 @@ export class World {
       for (const b of r.bases) if (seen(b)) out.push({ id: b.id, kind: 'base', x: b.x, y: b.y, label: '拠点' });
       // unvisited regions are never named (未探索マップを含めない)
       for (const e of r.exits) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: p.st.visited_regions.includes(e.to_region_id) ? this.content.region.get(e.to_region_id)?.name ?? '未踏の地' : '未踏の地' });
-      for (const d of r.dungeon_entrances) if (seen(d)) out.push({ id: d.id, kind: 'dungeon', x: d.x, y: d.y, label: this.content.dungeon.get(d.dungeon_id)?.name ?? 'ダンジョン' });
+      for (const d of r.dungeon_entrances) if (seen(d) && this.entranceOpen(d)) out.push({ id: d.id, kind: 'dungeon', x: d.x, y: d.y, label: this.content.dungeon.get(d.dungeon_id)?.name ?? 'ダンジョン' });
       for (const t of r.treasure_points) if (seen(t)) out.push({ id: t.id, kind: 'treasure', x: t.x, y: t.y, label: '宝箱', opened: p.st.claimed.includes(`chest:${r.region_id}:${t.id}`) });
       for (const h of r.hidden_points) if (p.revealed.has(h.id) && seen(h)) out.push({ id: h.id, kind: 'hidden', x: h.x, y: h.y, label: h.label, opened: p.st.claimed.includes(`hidden:${r.region_id}:${h.id}`) });
       for (const b of r.boss_points) if (seen(b)) out.push({ id: b.id, kind: 'boss', x: b.x, y: b.y, label: 'ボス' });
     } else if (this.dungeon) {
       const f = this.dungeon.floors[this.floor - 1]!;
-      for (const e of this.exitPoints) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: this.floor === 1 ? '入口へ戻る' : '上の階へ' });
+      if (!f.dream?.hide_exits) for (const e of this.exitPoints) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: this.floor === 1 ? '入口へ戻る' : '上の階へ' });
+      const dr = f.dream;
+      if (dr) {
+        const add = (pt: PointDef, label: string, opened?: boolean) => { if (seen(pt)) out.push({ id: `dream_${pt.id}`, kind: 'dream', x: pt.x, y: pt.y, label, ...(opened !== undefined ? { opened } : {}) }); };
+        if (dr.shard) add(dr.shard, dr.shard.label, p.st.claimed.includes(DREAM_KEYS.shard(dr.layer)));
+        for (const sg of dr.signs) add(sg, sg.label);
+        if (dr.echo) { add(dr.echo.point, '夢の残響'); for (const g of dr.echo.glyphs) add(g, `${g.sound}の紋様`, p.st.claimed.includes(DREAM_KEYS.echo)); }
+        for (const [i, m] of (dr.moons ?? []).entries()) add(m, MOON_NAMES[i] ?? '月');
+        for (const al of dr.altar ?? []) add(al, ALTAR_LABELS[al.slot], this.altarPlaced.has(al.slot) || p.st.claimed.includes(DREAM_KEYS.altar));
+      }
       if (this.stairs && seen(this.stairs)) out.push({ id: 'stairs', kind: 'stairs', x: this.stairs.x, y: this.stairs.y, label: '次の階層' });
       for (const c of f.chests) if (seen(c)) out.push({ id: c.id, kind: 'treasure', x: c.x, y: c.y, label: '宝箱', opened: p.st.claimed.includes(`dchest:${this.dungeon.dungeon_id}:${this.floor}:${c.id}`) });
       if (f.special_exit && this.bossDefeatedThisEntry) out.push({ id: 'special_exit', kind: 'special_exit', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) + 2, label: '特殊出口' });
@@ -2253,6 +2477,8 @@ export class World {
     };
     const boss = this.hostileBoss(p);
     if (boss) you.boss = boss.id;
+    if (boss?.def.awakening) you.boss_state = boss.def.awakening.state_labels[boss.awake ?? 'sleeping'];
+    if (this.dreamFloor()) you.dream = dreamProgress(this.dreamMembers().map((m) => m.st));
     if (p.chargeSince !== null) {
       you.charge_since = p.chargeSince;
       const ch = this.comboOf(p)?.charge;
@@ -2317,3 +2543,24 @@ export class World {
   }
 }
 
+
+function dreamPoints(dr: DreamFloorDef | undefined): PointDef[] {
+  if (!dr) return [];
+  return [...(dr.shard ? [dr.shard] : []), ...dr.signs, ...(dr.echo ? [dr.echo.point, ...dr.echo.glyphs] : []), ...(dr.moons ?? []), ...(dr.altar ?? [])];
+}
+
+const ALTAR_NEED: Record<DreamAltarSlot, string> = {
+  memory: '記憶の手掛かりが足りない。忘却の回廊で夢の残響を解き明かそう',
+  time: '時間の手掛かりが足りない。逆さ時計の湖で止まった時計を調べよう',
+  shadow: '影の手掛かりが足りない。偽りの月宮で本物の月を見つけよう',
+  reality: '現実の手掛かりが足りない。各層の現実の断片を4つ集めよう',
+};
+const REALITY_ANSWER = '落ち続ける石';
+function altarQuestion(slot: DreamAltarSlot): { question: string; options: string[] } {
+  switch (slot) {
+    case 'memory': return { question: '記憶の台座: 残響が最初に響かせた音は？', options: [...ECHO_SOUNDS] };
+    case 'time': return { question: '時間の台座: 逆さ時計が指していた時刻は？', options: ['三時', '五時', '七時', '十時'] };
+    case 'shadow': return { question: '影の台座: 影を落とした本物の月は？', options: [...MOON_NAMES] };
+    case 'reality': return { question: '現実の台座: 微睡みの庭園で見つけた、変わらないものは？', options: ['逆さに咲く花', REALITY_ANSWER, '形を変える霧', '同じ部屋へ戻る扉'] };
+  }
+}

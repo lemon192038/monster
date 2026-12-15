@@ -138,6 +138,8 @@ export const TILE_COLORS: Record<string, string[]> = {
   abyss: ['#2a2434', '#14101c', '#3a2a5a', '#1e1438', '#2a3a2a', '#c8502a', '#3a3446', '#8a70b0', '#b0a0d0'],
   timerift: ['#5a5470', '#302c40', '#4a6a90', '#2a4068', '#4a5a4a', '#c8502a', '#6a6480', '#c0a0d0', '#d8c8e0'],
   unborn: ['#e0e0e0', '#9a9aa0', '#b0c8e0', '#7890b0', '#a0b0a0', '#c8502a', '#c0c0c4', '#d0c090', '#f8f8f8'],
+  // 夢界（ヒュプノスの試練）: night-blue ground, pale water, starlit floor
+  dream: ['#3a3f66', '#1c1f38', '#8fa0d8', '#5a6aa8', '#4a5a88', '#c8502a', '#2a2e50', '#e0d8a0', '#c8c8f0'],
   forest: ['#3f6a30', '#4a463f', '#33648f', '#214a70', '#24481f', '#c8502a', '#6a665c', '#c8b070', '#d0d0a0'],
 };
 

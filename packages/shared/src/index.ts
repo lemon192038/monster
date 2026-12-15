@@ -13,6 +13,7 @@ export * from './rules/views.ts';
 export * from './rules/evolution-view.ts';
 export * from './rules/admin-grant.ts';
 export * from './rules/atlas.ts';
+export * from './rules/dream.ts';
 export * from './content/validate.ts';
 export * from './sim/world.ts';
 export * from './release.ts';

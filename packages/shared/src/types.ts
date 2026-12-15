@@ -215,7 +215,7 @@ export type TriggerDef =
   | { kind: 'emergency_heal'; uses: number; heal_percent: number; speed_percent: number; duration_ms: number }
   | { kind: 'every_hits'; n: number; power: number }
   | { kind: 'skill_uses_restore'; n: number; percent: number }
-  | { kind: 'hits_weaken'; n: number; percent: number; duration_ms: number }
+  | { kind: 'hits_weaken'; n: number; percent: number; duration_ms: number; /** default attack; move_speed = 行動遅延 */ stat?: 'attack' | 'move_speed' }
   | { kind: 'after_dodge'; window_ms: number; attack_percent: number; heal_percent: number }
   | { kind: 'auto_guard'; percent: number; next_element_percent: number; cooldown_ms: number }
   | { kind: 'melee_guard'; percent: number; next_attack_percent: number }
@@ -349,7 +349,11 @@ export interface EnemyAttackDef {
   range: number;
   dodgeable: boolean;
   parryable: boolean;
-  status?: { status: StatusEffectId; chance: number; duration_ms: number };
+  status?: { status: StatusEffectId; chance: number; duration_ms: number; /** after it ends the same status cannot be applied again for this long */ immune_ms?: number };
+  /** イベント「ヒュプノスの試練」: the attacker reappears beside its target before the wind-up (夢界転移) */
+  teleport?: boolean;
+  /** absorbs its own summons when the hit lands and heals this % of max HP per summon (夢喰い; kill them first to stop it) */
+  devour_heal_percent?: number;
 }
 
 export interface DropEntry {
@@ -399,6 +403,14 @@ export interface EnemyDef {
   drops: DropEntry[];
   respawn_sec: number;
   asset_set_id: string;
+  /** イベント「ヒュプノスの試練」: HP stops at 1 (不滅) until the dream awakening is complete, then this phase starts */
+  awakening?: {
+    immortal_text: string; awaken_text: string; phase: BossPhaseDef; state_labels: { sleeping: string; immortal: string; awakened: string };
+    /** HP restored on awakening, % of max (資料 §7-2 says damage resumes from HP 1: default 0) */
+    awaken_hp_percent?: number;
+  };
+  /** no experience, drops or recipe drops: the only reward comes from the floor's first-clear reward */
+  no_extra_rewards?: boolean;
 }
 
 export interface PointDef { id: string; x: number; y: number }
@@ -430,7 +442,8 @@ export interface RegionDef {
   boss_points: (PointDef & { enemy_id: string })[];
   treasure_points: (PointDef & { items: { item_id: string; qty: number }[] })[];
   hidden_points: (PointDef & { reveal_radius: number; label: string; items: { item_id: string; qty: number }[] })[];
-  dungeon_entrances: (PointDef & { dungeon_id: string; requires?: AccessRequirement })[];
+  /** event_id: the entrance exists only while that event is active (hidden and closed otherwise) */
+  dungeon_entrances: (PointDef & { dungeon_id: string; requires?: AccessRequirement; event_id?: string })[];
   terrain_damage: Partial<Record<TileName, number>>; // percent max HP per second
   /** timed terrain changes (tide, lava waves, time phases …): announced warn_sec before, never block a key point permanently */
   gimmicks?: RegionGimmick[];
@@ -486,7 +499,28 @@ export interface DungeonFloorDef {
   chests: (PointDef & { items: { item_id: string; qty: number }[] })[];
   first_clear_reward: { item_id: string; qty: number }[];
   special_exit: boolean;
+  /** イベント「ヒュプノスの試練」 夢界の層 */
+  dream?: DreamFloorDef;
 }
+
+/** 夢界の層（資料: ヒュプノスの試練 §5, §6）. Answers come from rules/dream.ts, never from the client. */
+export interface DreamFloorDef {
+  layer: number; // 1..5
+  title: string;
+  intro: string;
+  /** floor exits are not shown (leave with the dungeon leave button) */
+  hide_exits: boolean;
+  /** the stairs stay closed until this condition is achieved (通路が開く / 月宮の封印) */
+  stairs_requires?: 'echo' | 'moon';
+  stairs_hint?: string;
+  shard?: PointDef & { label: string; text: string };
+  signs: (PointDef & { label: string; text: string; clue?: 'clock' })[];
+  echo?: { point: PointDef; glyphs: (PointDef & { sound: string })[] };
+  moons?: PointDef[];
+  altar?: (PointDef & { slot: DreamAltarSlot })[];
+}
+export const DREAM_ALTAR_SLOTS = ['memory', 'time', 'shadow', 'reality'] as const;
+export type DreamAltarSlot = (typeof DREAM_ALTAR_SLOTS)[number];
 
 export interface DungeonDef {
   dungeon_id: string;

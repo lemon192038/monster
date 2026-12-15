@@ -42,6 +42,8 @@ export type ClientMsg =
   | { t: 'revive'; item_id: string | null } // null => start new individual
   | { t: 'dungeon_enter'; dungeon_id: string; floor: number }
   | { t: 'dungeon_leave' }
+  /** answer to a puzzle prompt (夢界のギミック); validated against the point the player stands at */
+  | { t: 'puzzle_answer'; key: string; choice: string }
   | { t: 'base_rest' }
   | { t: 'save' }
   | { t: 'duel_challenge'; target: string }
@@ -76,6 +78,10 @@ export interface SelfSnap {
   boss?: string;
   /** server time the current charge attack started (資料18 ため攻撃) */
   charge_since?: number;
+  /** label of the hostile boss's state (ヒュプノス: 深層睡眠 / 不滅 / 覚醒) */
+  boss_state?: string;
+  /** 夢界: awakening conditions shared by the instance */
+  dream?: { echo: boolean; moon: boolean; altar: boolean; shards: number; shards_needed: number };
   /** charge level reached so far (0 = none; it keeps rising while held) */
   charge_level?: number;
   /** progress toward the next charge level, 0..1 */
@@ -87,7 +93,7 @@ export interface PlayerSnap { id: string; x: number; y: number; dir: Dir4; look:
 export interface EnemySnap { id: string; x: number; y: number; dir: Dir4; look: Look; name?: string; species_id?: string; hp_pct: number; boss: boolean; level: number; statuses: StatusEffectId[]; state: string }
 export interface DropSnap { id: string; x: number; y: number; item_id: string; name: string; qty: number }
 export interface TelegraphSnap { id: string; src: string; shape: ShapeDef; x: number; y: number; fx: number; fy: number; start: number; hit_at: number; dodgeable: boolean }
-export interface PoiSnap { id: string; kind: 'entrance' | 'exit' | 'base' | 'boss' | 'treasure' | 'hidden' | 'dungeon' | 'stairs' | 'special_exit'; x: number; y: number; label: string; opened?: boolean }
+export interface PoiSnap { id: string; kind: 'entrance' | 'exit' | 'base' | 'boss' | 'treasure' | 'hidden' | 'dungeon' | 'stairs' | 'special_exit' | 'dream'; x: number; y: number; label: string; opened?: boolean }
 
 export type ServerMsg =
   | { t: 'welcome'; instance_id: string; kind: 'field' | 'dungeon'; region_id: string; region_name: string; dungeon: { dungeon_id: string; name: string; floor: number; floor_count: number; highest_floor: number } | null; width: number; height: number; tiles: string; tile_set: string; bgm: string | null; server_now: number; tick_hz: number; pois: PoiSnap[] }
@@ -107,7 +113,9 @@ export type ServerMsg =
   | { t: 'item_result'; command_id: string; ok: boolean; code?: string; message?: string; result?: unknown }
   | { t: 'pong'; at: number; server_now: number }
   | { t: 'dungeon_prompt'; dungeon_id: string; name: string; floor_count: number; highest_floor: number; can_start_from_highest: boolean }
-  | { t: 'kicked'; reason: string };
+  | { t: 'kicked'; reason: string }
+  /** a choice at a dream gimmick; answer with puzzle_answer (empty choice = walk away) */
+  | { t: 'puzzle'; key: string; title: string; lines: string[]; options: { id: string; label: string }[] };
 
 // SocialHub
 export type HubClientMsg = { t: 'ping'; at: number } | { t: 'status'; away: boolean };

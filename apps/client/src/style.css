@@ -127,3 +127,5 @@ body.boss-on .toast-wrap { top: calc(104px + var(--safe-t)); }
 .loading-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); z-index: 40; }
 .loading-overlay .panel { text-align: center; min-width: 18em; }
 .stick.active { border-color: rgba(230, 232, 236, 0.45); }
+.boss-state { margin-top: 3px; }
+.dream-line { position: absolute; left: calc(12px + var(--safe-l, 0px)); top: calc(112px + var(--safe-t)); background: rgba(20, 22, 26, 0.82); border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; font-size: 0.8em; white-space: nowrap; }
