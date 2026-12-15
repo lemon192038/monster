@@ -273,7 +273,7 @@ export async function startGame(characterId: string) {
     const maxStart = m.can_start_from_highest ? Math.max(1, Math.min(m.highest_floor, m.floor_count)) : 1;
     const floors = Array.from({ length: maxStart }, (_, i) => i + 1);
     const body = h('div', null, h('p', null, `全${m.floor_count}階 / 最高到達 ${m.highest_floor}階`), h('p', { class: 'muted' }, 'ダンジョン内に回復地点はありません。脱出は入口へ戻る・脱出アイテム・能力転移・特殊出口のいずれかです。'));
-    const v = await dialog(m.name, body, [{ label: 'やめる', value: '' }, ...floors.slice(-3).map((f) => ({ label: `${f}階から入る`, value: String(f), kind: 'primary' }))]);
+    const v = await dialog(m.name, body, [{ label: 'やめる', value: '' }, ...floors.map((f) => ({ label: `${f}階から入る`, value: String(f), kind: 'primary' }))]);
     if (v) room.send({ t: 'dungeon_enter', dungeon_id: m.dungeon_id, floor: Number(v) });
   }
 
