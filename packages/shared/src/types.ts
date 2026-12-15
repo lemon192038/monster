@@ -538,6 +538,8 @@ export interface DungeonFloorDef {
   chests: (PointDef & { items: { item_id: string; qty: number }[] })[];
   first_clear_reward: { item_id: string; qty: number }[];
   special_exit: boolean;
+  /** enemies allowed on this floor at once (default: world.max_enemies_per_instance) — モンスターハウス */
+  max_enemies?: number;
   /** イベント「ヒュプノスの試練」 夢界の層 */
   dream?: DreamFloorDef;
   rlyeh?: RlyehFloorDef;

@@ -2316,7 +2316,8 @@ export class World {
   private spawnEnemy(enemyId: string, x: number, y: number, sourceKey: string, eventId: string | null): EnemyEnt | null {
     const def = this.content.enemy.get(enemyId);
     if (!def || !isActive(this.content, 'enemy', enemyId)) return null;
-    if (this.enemies.size >= this.cfg.world.max_enemies_per_instance && !sourceKey.startsWith('boss')) return null;
+    const cap = (this.kind === 'dungeon' && this.dungeon?.floors[this.floor - 1]?.max_enemies) || this.cfg.world.max_enemies_per_instance;
+    if (this.enemies.size >= cap && !sourceKey.startsWith('boss')) return null;
     const lvl = def.level_range[0] + Math.floor(this.rng() * (def.level_range[1] - def.level_range[0] + 1));
     const mul = 1 + ((lvl - def.level_range[0]) * def.stat_growth_percent) / 100;
     const stats = { ...def.base_stats };
@@ -2373,8 +2374,12 @@ export class World {
       if (rule.chance !== undefined && rule.chance < 1 && this.rng() >= rule.chance) continue;
       const def = this.content.enemy.get(rule.enemy_id);
       const traits = def ? (this.content.species.get(def.species_id)?.movement_traits ?? ['ground']) : ['ground'];
-      const pos = this.randomFloor(['ground', ...traits] as MovementTrait[]);
-      if (pos) this.spawnEnemy(rule.enemy_id, pos.x, pos.y, rule.key, rule.eventId);
+      // モンスターハウス (floors with their own cap) fill every free place at once; elsewhere one at a time
+      const burst = this.kind === 'dungeon' && this.dungeon?.floors[this.floor - 1]?.max_enemies ? rule.max - count : 1;
+      for (let i = 0; i < burst; i++) {
+        const pos = this.randomFloor(['ground', ...traits] as MovementTrait[]);
+        if (pos) this.spawnEnemy(rule.enemy_id, pos.x, pos.y, rule.key, rule.eventId);
+      }
     }
     if (this.kind === 'field') {
       for (const b of this.region.boss_points) {

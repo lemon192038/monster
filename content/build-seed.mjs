@@ -11,6 +11,7 @@ import { buildSkillPacks } from './skills-10000.mjs';
 import { PHASE2_RECORDS, PHASE2_REGIONS, PHASE2_EXISTING, PHASE2_DUNGEONS, PHASE2_ITEMS } from './areas-phase2.mjs';
 import { HYPNOS_RECORDS, HYPNOS_RIFT } from './event-hypnos.mjs';
 import { CTHULHU_RECORDS, CTHULHU_ENTRANCE } from './event-cthulhu.mjs';
+import { buildMonsterHouse, MH_ENTRANCE } from './monster-house.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -320,6 +321,13 @@ out.starter.push(...CTHULHU_RECORDS);
   const reg = out.starter.find((x) => x.kind === 'region' && x.id === CTHULHU_ENTRANCE.region_id);
   if (!reg) throw new Error('クトゥルフの試練: region missing');
   reg.data.dungeon_entrances.push(CTHULHU_ENTRANCE.entrance);
+}
+
+// ダンジョン「モンスターハウス」 (owner request 2026-12-15)
+{
+  out.starter.push(buildMonsterHouse(out.starter));
+  const reg = out.starter.find((x) => x.kind === 'region' && x.id === MH_ENTRANCE.region_id);
+  reg.data.dungeon_entrances.push(MH_ENTRANCE.entrance);
 }
 
 // species looks from their names; enemies show their species' look

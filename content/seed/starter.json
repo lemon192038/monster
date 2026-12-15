@@ -2195,6 +2195,12 @@
      "x": 52,
      "y": 40,
      "dungeon_id": "cave_1"
+    },
+    {
+     "id": "monster_house_gate",
+     "x": 30,
+     "y": 24,
+     "dungeon_id": "dungeon_monster_house"
     }
    ],
    "movement_requirements": {},
@@ -301106,6 +301112,3723 @@
      }
     ]
    }
+  }
+ },
+ {
+  "kind": "dungeon",
+  "id": "dungeon_monster_house",
+  "status": "review",
+  "data": {
+   "dungeon_id": "dungeon_monster_house",
+   "name": "モンスターハウス",
+   "region_id": "grassland",
+   "structure": "random",
+   "floor_count": 100,
+   "tile_set_id": "cave",
+   "bgm_id": "bgm_cave",
+   "death_item_loss_percent": 20,
+   "floors": [
+    {
+     "floor": 1,
+     "width": 37,
+     "height": 37,
+     "seed": 7001,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_small_slime",
+       "max": 2
+      },
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 1
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 1
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 1
+      }
+     ],
+     "max_enemies": 5,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 2,
+     "width": 38,
+     "height": 38,
+     "seed": 7002,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_small_slime",
+       "max": 3
+      },
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 3
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 2
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 2
+      }
+     ],
+     "max_enemies": 10,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 3,
+     "width": 39,
+     "height": 39,
+     "seed": 7003,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_small_slime",
+       "max": 4
+      },
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 4
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 4
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 3
+      }
+     ],
+     "max_enemies": 15,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 4,
+     "width": 40,
+     "height": 40,
+     "seed": 7004,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_small_slime",
+       "max": 5
+      },
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 5
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 5
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 5
+      }
+     ],
+     "max_enemies": 20,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 5,
+     "width": 41,
+     "height": 41,
+     "seed": 7005,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_small_slime",
+       "max": 7
+      },
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 6
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 6
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 6
+      }
+     ],
+     "max_enemies": 25,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 6,
+     "width": 41,
+     "height": 41,
+     "seed": 7006,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 8
+      },
+      {
+       "enemy_id": "enemy_small_slime",
+       "max": 8
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 7
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 7
+      }
+     ],
+     "max_enemies": 30,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 7,
+     "width": 42,
+     "height": 42,
+     "seed": 7007,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 9
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 9
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 9
+      },
+      {
+       "enemy_id": "enemy_earth_spirit",
+       "max": 8
+      }
+     ],
+     "max_enemies": 35,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 8,
+     "width": 43,
+     "height": 43,
+     "seed": 7008,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 10
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 10
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 10
+      },
+      {
+       "enemy_id": "enemy_earth_spirit",
+       "max": 10
+      }
+     ],
+     "max_enemies": 40,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 9,
+     "width": 44,
+     "height": 44,
+     "seed": 7009,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 12
+      },
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 11
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 11
+      },
+      {
+       "enemy_id": "enemy_earth_spirit",
+       "max": 11
+      }
+     ],
+     "max_enemies": 45,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 10,
+     "width": 45,
+     "height": 45,
+     "seed": 7010,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_mist_firefly",
+       "max": 13
+      },
+      {
+       "enemy_id": "enemy_mud_slime",
+       "max": 13
+      },
+      {
+       "enemy_id": "enemy_earth_spirit",
+       "max": 12
+      },
+      {
+       "enemy_id": "enemy_fire_slime",
+       "max": 12
+      }
+     ],
+     "max_enemies": 50,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 11,
+     "width": 46,
+     "height": 46,
+     "seed": 7011,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_earth_spirit",
+       "max": 14
+      },
+      {
+       "enemy_id": "enemy_marsh_lizard",
+       "max": 14
+      },
+      {
+       "enemy_id": "enemy_venom_nymph",
+       "max": 14
+      },
+      {
+       "enemy_id": "enemy_foam_slime",
+       "max": 13
+      }
+     ],
+     "max_enemies": 55,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 12,
+     "width": 47,
+     "height": 47,
+     "seed": 7012,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_foam_slime",
+       "max": 15
+      },
+      {
+       "enemy_id": "enemy_marsh_beetle",
+       "max": 15
+      },
+      {
+       "enemy_id": "enemy_venom_nymph",
+       "max": 15
+      },
+      {
+       "enemy_id": "enemy_earth_spirit",
+       "max": 15
+      }
+     ],
+     "max_enemies": 60,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 13,
+     "width": 48,
+     "height": 48,
+     "seed": 7013,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_reef_crab",
+       "max": 17
+      },
+      {
+       "enemy_id": "enemy_wave_fish",
+       "max": 16
+      },
+      {
+       "enemy_id": "enemy_foam_slime",
+       "max": 16
+      },
+      {
+       "enemy_id": "enemy_marsh_beetle",
+       "max": 16
+      }
+     ],
+     "max_enemies": 65,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 14,
+     "width": 49,
+     "height": 49,
+     "seed": 7014,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_sea_birdbeast",
+       "max": 18
+      },
+      {
+       "enemy_id": "enemy_tentacle_shell",
+       "max": 18
+      },
+      {
+       "enemy_id": "enemy_wave_fish",
+       "max": 17
+      },
+      {
+       "enemy_id": "enemy_reef_crab",
+       "max": 17
+      }
+     ],
+     "max_enemies": 70,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 15,
+     "width": 50,
+     "height": 50,
+     "seed": 7015,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_tentacle_shell",
+       "max": 19
+      },
+      {
+       "enemy_id": "enemy_sea_birdbeast",
+       "max": 19
+      },
+      {
+       "enemy_id": "enemy_wave_fish",
+       "max": 19
+      },
+      {
+       "enemy_id": "enemy_reef_crab",
+       "max": 18
+      }
+     ],
+     "max_enemies": 75,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 16,
+     "width": 50,
+     "height": 50,
+     "seed": 7016,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_tentacle_shell",
+       "max": 20
+      },
+      {
+       "enemy_id": "enemy_sea_birdbeast",
+       "max": 20
+      },
+      {
+       "enemy_id": "enemy_wave_fish",
+       "max": 20
+      },
+      {
+       "enemy_id": "enemy_reef_crab",
+       "max": 20
+      }
+     ],
+     "max_enemies": 80,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 17,
+     "width": 51,
+     "height": 51,
+     "seed": 7017,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_sand_worm",
+       "max": 22
+      },
+      {
+       "enemy_id": "enemy_sandrock_gecko",
+       "max": 21
+      },
+      {
+       "enemy_id": "enemy_tentacle_shell",
+       "max": 21
+      },
+      {
+       "enemy_id": "enemy_sea_birdbeast",
+       "max": 21
+      }
+     ],
+     "max_enemies": 85,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 18,
+     "width": 52,
+     "height": 52,
+     "seed": 7018,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_sand_worm",
+       "max": 23
+      },
+      {
+       "enemy_id": "enemy_sandrock_gecko",
+       "max": 23
+      },
+      {
+       "enemy_id": "enemy_gale_vulture",
+       "max": 22
+      },
+      {
+       "enemy_id": "enemy_sandshell_scorpion",
+       "max": 22
+      }
+     ],
+     "max_enemies": 90,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 19,
+     "width": 53,
+     "height": 53,
+     "seed": 7019,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_sand_worm",
+       "max": 24
+      },
+      {
+       "enemy_id": "enemy_sandrock_gecko",
+       "max": 24
+      },
+      {
+       "enemy_id": "enemy_gale_vulture",
+       "max": 24
+      },
+      {
+       "enemy_id": "enemy_sandshell_scorpion",
+       "max": 23
+      }
+     ],
+     "max_enemies": 95,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 20,
+     "width": 54,
+     "height": 54,
+     "seed": 7020,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_gale_vulture",
+       "max": 25
+      },
+      {
+       "enemy_id": "enemy_sandrock_gecko",
+       "max": 25
+      },
+      {
+       "enemy_id": "enemy_sand_worm",
+       "max": 25
+      },
+      {
+       "enemy_id": "enemy_sandshell_scorpion",
+       "max": 25
+      }
+     ],
+     "max_enemies": 100,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 21,
+     "width": 55,
+     "height": 55,
+     "seed": 7021,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_sandshell_scorpion",
+       "max": 27
+      },
+      {
+       "enemy_id": "enemy_gale_vulture",
+       "max": 26
+      },
+      {
+       "enemy_id": "enemy_sandrock_gecko",
+       "max": 26
+      },
+      {
+       "enemy_id": "enemy_dust_golem",
+       "max": 26
+      }
+     ],
+     "max_enemies": 105,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 22,
+     "width": 56,
+     "height": 56,
+     "seed": 7022,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_dust_golem",
+       "max": 28
+      },
+      {
+       "enemy_id": "enemy_sandshell_scorpion",
+       "max": 28
+      },
+      {
+       "enemy_id": "enemy_gale_vulture",
+       "max": 27
+      },
+      {
+       "enemy_id": "enemy_sandrock_gecko",
+       "max": 27
+      }
+     ],
+     "max_enemies": 110,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 23,
+     "width": 57,
+     "height": 57,
+     "seed": 7023,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_dust_golem",
+       "max": 29
+      },
+      {
+       "enemy_id": "enemy_sandshell_scorpion",
+       "max": 29
+      },
+      {
+       "enemy_id": "enemy_gale_vulture",
+       "max": 29
+      },
+      {
+       "enemy_id": "enemy_howl_bat",
+       "max": 28
+      }
+     ],
+     "max_enemies": 115,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 24,
+     "width": 58,
+     "height": 58,
+     "seed": 7024,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_dust_golem",
+       "max": 30
+      },
+      {
+       "enemy_id": "enemy_howl_bat",
+       "max": 30
+      },
+      {
+       "enemy_id": "enemy_horn_goat",
+       "max": 30
+      },
+      {
+       "enemy_id": "enemy_sandshell_scorpion",
+       "max": 30
+      }
+     ],
+     "max_enemies": 120,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 25,
+     "width": 59,
+     "height": 59,
+     "seed": 7025,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_howl_bat",
+       "max": 32
+      },
+      {
+       "enemy_id": "enemy_dust_golem",
+       "max": 31
+      },
+      {
+       "enemy_id": "enemy_horn_goat",
+       "max": 31
+      },
+      {
+       "enemy_id": "enemy_cliff_spider",
+       "max": 31
+      }
+     ],
+     "max_enemies": 125,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 26,
+     "width": 59,
+     "height": 59,
+     "seed": 7026,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_howl_bat",
+       "max": 33
+      },
+      {
+       "enemy_id": "enemy_horn_goat",
+       "max": 33
+      },
+      {
+       "enemy_id": "enemy_cliff_spider",
+       "max": 32
+      },
+      {
+       "enemy_id": "enemy_cave_millipede",
+       "max": 32
+      }
+     ],
+     "max_enemies": 130,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 27,
+     "width": 60,
+     "height": 60,
+     "seed": 7027,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_horn_goat",
+       "max": 34
+      },
+      {
+       "enemy_id": "enemy_howl_bat",
+       "max": 34
+      },
+      {
+       "enemy_id": "enemy_cliff_spider",
+       "max": 34
+      },
+      {
+       "enemy_id": "enemy_cave_millipede",
+       "max": 33
+      }
+     ],
+     "max_enemies": 135,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 28,
+     "width": 61,
+     "height": 61,
+     "seed": 7028,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_cliff_spider",
+       "max": 35
+      },
+      {
+       "enemy_id": "enemy_cave_millipede",
+       "max": 35
+      },
+      {
+       "enemy_id": "enemy_crystal_bat",
+       "max": 35
+      },
+      {
+       "enemy_id": "enemy_horn_goat",
+       "max": 35
+      }
+     ],
+     "max_enemies": 140,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 29,
+     "width": 62,
+     "height": 62,
+     "seed": 7029,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_crystal_bat",
+       "max": 37
+      },
+      {
+       "enemy_id": "enemy_rubble_lizard",
+       "max": 36
+      },
+      {
+       "enemy_id": "enemy_cave_millipede",
+       "max": 36
+      },
+      {
+       "enemy_id": "enemy_cliff_spider",
+       "max": 36
+      }
+     ],
+     "max_enemies": 145,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 30,
+     "width": 63,
+     "height": 63,
+     "seed": 7030,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_rockshell_centipede",
+       "max": 38
+      },
+      {
+       "enemy_id": "enemy_thunder_eagle",
+       "max": 38
+      },
+      {
+       "enemy_id": "enemy_crystal_bat",
+       "max": 37
+      },
+      {
+       "enemy_id": "enemy_leyline_slime",
+       "max": 37
+      }
+     ],
+     "max_enemies": 150,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 31,
+     "width": 64,
+     "height": 64,
+     "seed": 7031,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_leyline_slime",
+       "max": 39
+      },
+      {
+       "enemy_id": "enemy_rockshell_centipede",
+       "max": 39
+      },
+      {
+       "enemy_id": "enemy_thunder_eagle",
+       "max": 39
+      },
+      {
+       "enemy_id": "enemy_snowball_slime",
+       "max": 38
+      }
+     ],
+     "max_enemies": 155,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 32,
+     "width": 65,
+     "height": 65,
+     "seed": 7032,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_snowball_slime",
+       "max": 40
+      },
+      {
+       "enemy_id": "enemy_leyline_slime",
+       "max": 40
+      },
+      {
+       "enemy_id": "enemy_icefang_fox",
+       "max": 40
+      },
+      {
+       "enemy_id": "enemy_rockshell_centipede",
+       "max": 40
+      }
+     ],
+     "max_enemies": 160,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 33,
+     "width": 66,
+     "height": 66,
+     "seed": 7033,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_icefang_fox",
+       "max": 42
+      },
+      {
+       "enemy_id": "enemy_snowball_slime",
+       "max": 41
+      },
+      {
+       "enemy_id": "enemy_snowwing_owl",
+       "max": 41
+      },
+      {
+       "enemy_id": "enemy_leyline_slime",
+       "max": 41
+      }
+     ],
+     "max_enemies": 165,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 34,
+     "width": 67,
+     "height": 67,
+     "seed": 7034,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_icefang_fox",
+       "max": 43
+      },
+      {
+       "enemy_id": "enemy_snowwing_owl",
+       "max": 43
+      },
+      {
+       "enemy_id": "enemy_snowball_slime",
+       "max": 42
+      },
+      {
+       "enemy_id": "enemy_whitefur_mammoth",
+       "max": 42
+      }
+     ],
+     "max_enemies": 170,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 35,
+     "width": 68,
+     "height": 68,
+     "seed": 7035,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_snowwing_owl",
+       "max": 44
+      },
+      {
+       "enemy_id": "enemy_whitefur_mammoth",
+       "max": 44
+      },
+      {
+       "enemy_id": "enemy_icefang_fox",
+       "max": 44
+      },
+      {
+       "enemy_id": "enemy_frost_golem",
+       "max": 43
+      }
+     ],
+     "max_enemies": 175,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 36,
+     "width": 68,
+     "height": 68,
+     "seed": 7036,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_whitefur_mammoth",
+       "max": 45
+      },
+      {
+       "enemy_id": "enemy_frost_golem",
+       "max": 45
+      },
+      {
+       "enemy_id": "enemy_snowwing_owl",
+       "max": 45
+      },
+      {
+       "enemy_id": "enemy_icefang_fox",
+       "max": 45
+      }
+     ],
+     "max_enemies": 180,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 37,
+     "width": 69,
+     "height": 69,
+     "seed": 7037,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_frost_golem",
+       "max": 47
+      },
+      {
+       "enemy_id": "enemy_whitefur_mammoth",
+       "max": 46
+      },
+      {
+       "enemy_id": "enemy_snowwing_owl",
+       "max": 46
+      },
+      {
+       "enemy_id": "enemy_icefang_fox",
+       "max": 46
+      }
+     ],
+     "max_enemies": 185,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 38,
+     "width": 70,
+     "height": 70,
+     "seed": 7038,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_frost_golem",
+       "max": 48
+      },
+      {
+       "enemy_id": "enemy_whitefur_mammoth",
+       "max": 48
+      },
+      {
+       "enemy_id": "enemy_snowwing_owl",
+       "max": 47
+      },
+      {
+       "enemy_id": "enemy_icefang_fox",
+       "max": 47
+      }
+     ],
+     "max_enemies": 190,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 39,
+     "width": 71,
+     "height": 71,
+     "seed": 7039,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_frost_golem",
+       "max": 49
+      },
+      {
+       "enemy_id": "enemy_whitefur_mammoth",
+       "max": 49
+      },
+      {
+       "enemy_id": "enemy_snowwing_owl",
+       "max": 49
+      },
+      {
+       "enemy_id": "enemy_icefang_fox",
+       "max": 48
+      }
+     ],
+     "max_enemies": 195,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 40,
+     "width": 72,
+     "height": 72,
+     "seed": 7040,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_frost_golem",
+       "max": 50
+      },
+      {
+       "enemy_id": "enemy_whitefur_mammoth",
+       "max": 50
+      },
+      {
+       "enemy_id": "enemy_snowwing_owl",
+       "max": 50
+      },
+      {
+       "enemy_id": "enemy_glow_squid",
+       "max": 50
+      }
+     ],
+     "max_enemies": 200,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 41,
+     "width": 73,
+     "height": 73,
+     "seed": 7041,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_frost_golem",
+       "max": 52
+      },
+      {
+       "enemy_id": "enemy_glow_squid",
+       "max": 51
+      },
+      {
+       "enemy_id": "enemy_whitefur_mammoth",
+       "max": 51
+      },
+      {
+       "enemy_id": "enemy_armored_eel",
+       "max": 51
+      }
+     ],
+     "max_enemies": 205,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 42,
+     "width": 74,
+     "height": 74,
+     "seed": 7042,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_glow_squid",
+       "max": 53
+      },
+      {
+       "enemy_id": "enemy_armored_eel",
+       "max": 53
+      },
+      {
+       "enemy_id": "enemy_frost_golem",
+       "max": 52
+      },
+      {
+       "enemy_id": "enemy_ice_crystal_bug",
+       "max": 52
+      }
+     ],
+     "max_enemies": 210,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 43,
+     "width": 75,
+     "height": 75,
+     "seed": 7043,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_glow_squid",
+       "max": 54
+      },
+      {
+       "enemy_id": "enemy_armored_eel",
+       "max": 54
+      },
+      {
+       "enemy_id": "enemy_ice_crystal_bug",
+       "max": 54
+      },
+      {
+       "enemy_id": "enemy_wreck_hermit",
+       "max": 53
+      }
+     ],
+     "max_enemies": 215,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 44,
+     "width": 76,
+     "height": 76,
+     "seed": 7044,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_glow_squid",
+       "max": 55
+      },
+      {
+       "enemy_id": "enemy_armored_eel",
+       "max": 55
+      },
+      {
+       "enemy_id": "enemy_ice_crystal_bug",
+       "max": 55
+      },
+      {
+       "enemy_id": "enemy_wreck_hermit",
+       "max": 55
+      }
+     ],
+     "max_enemies": 220,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 45,
+     "width": 77,
+     "height": 77,
+     "seed": 7045,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_glow_squid",
+       "max": 57
+      },
+      {
+       "enemy_id": "enemy_armored_eel",
+       "max": 56
+      },
+      {
+       "enemy_id": "enemy_ice_crystal_bug",
+       "max": 56
+      },
+      {
+       "enemy_id": "enemy_wreck_hermit",
+       "max": 56
+      }
+     ],
+     "max_enemies": 225,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 46,
+     "width": 77,
+     "height": 77,
+     "seed": 7046,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_glow_squid",
+       "max": 58
+      },
+      {
+       "enemy_id": "enemy_armored_eel",
+       "max": 58
+      },
+      {
+       "enemy_id": "enemy_ice_crystal_bug",
+       "max": 57
+      },
+      {
+       "enemy_id": "enemy_wreck_hermit",
+       "max": 57
+      }
+     ],
+     "max_enemies": 230,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 47,
+     "width": 78,
+     "height": 78,
+     "seed": 7047,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_armored_eel",
+       "max": 59
+      },
+      {
+       "enemy_id": "enemy_ice_crystal_bug",
+       "max": 59
+      },
+      {
+       "enemy_id": "enemy_glow_squid",
+       "max": 59
+      },
+      {
+       "enemy_id": "enemy_wreck_hermit",
+       "max": 58
+      }
+     ],
+     "max_enemies": 235,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 48,
+     "width": 79,
+     "height": 79,
+     "seed": 7048,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_wreck_hermit",
+       "max": 60
+      },
+      {
+       "enemy_id": "enemy_ancient_ice_lizard",
+       "max": 60
+      },
+      {
+       "enemy_id": "enemy_ice_crystal_bug",
+       "max": 60
+      },
+      {
+       "enemy_id": "enemy_volcano_lizard",
+       "max": 60
+      }
+     ],
+     "max_enemies": 240,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 49,
+     "width": 80,
+     "height": 80,
+     "seed": 7049,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_ashwing_bat",
+       "max": 62
+      },
+      {
+       "enemy_id": "enemy_trench_hunter",
+       "max": 61
+      },
+      {
+       "enemy_id": "enemy_ancient_ice_lizard",
+       "max": 61
+      },
+      {
+       "enemy_id": "enemy_iceshell_crab",
+       "max": 61
+      }
+     ],
+     "max_enemies": 245,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 50,
+     "width": 81,
+     "height": 81,
+     "seed": 7050,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_lava_slime",
+       "max": 63
+      },
+      {
+       "enemy_id": "enemy_frostmist_spirit",
+       "max": 63
+      },
+      {
+       "enemy_id": "enemy_guard_orb",
+       "max": 62
+      },
+      {
+       "enemy_id": "enemy_iceshell_crab",
+       "max": 62
+      }
+     ],
+     "max_enemies": 250,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 51,
+     "width": 82,
+     "height": 82,
+     "seed": 7051,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_blackiron_scorpion",
+       "max": 64
+      },
+      {
+       "enemy_id": "enemy_frozen_giant",
+       "max": 64
+      },
+      {
+       "enemy_id": "enemy_frostmist_spirit",
+       "max": 64
+      },
+      {
+       "enemy_id": "enemy_guard_orb",
+       "max": 63
+      }
+     ],
+     "max_enemies": 255,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 52,
+     "width": 83,
+     "height": 83,
+     "seed": 7052,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_crater_golem",
+       "max": 65
+      },
+      {
+       "enemy_id": "enemy_old_infantry",
+       "max": 65
+      },
+      {
+       "enemy_id": "enemy_sky_drone",
+       "max": 65
+      },
+      {
+       "enemy_id": "enemy_wisp",
+       "max": 65
+      }
+     ],
+     "max_enemies": 260,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 53,
+     "width": 84,
+     "height": 84,
+     "seed": 7053,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_ruin_parasite",
+       "max": 67
+      },
+      {
+       "enemy_id": "enemy_grave_skeleton",
+       "max": 66
+      },
+      {
+       "enemy_id": "enemy_sky_drone",
+       "max": 66
+      },
+      {
+       "enemy_id": "enemy_wisp",
+       "max": 66
+      }
+     ],
+     "max_enemies": 265,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 54,
+     "width": 85,
+     "height": 85,
+     "seed": 7054,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_sentinel_statue",
+       "max": 68
+      },
+      {
+       "enemy_id": "enemy_cloudwing_bird",
+       "max": 68
+      },
+      {
+       "enemy_id": "enemy_grave_skeleton",
+       "max": 67
+      },
+      {
+       "enemy_id": "enemy_shadow_hound",
+       "max": 67
+      }
+     ],
+     "max_enemies": 270,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 55,
+     "width": 86,
+     "height": 86,
+     "seed": 7055,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_curse_moth",
+       "max": 69
+      },
+      {
+       "enemy_id": "enemy_cloudwing_bird",
+       "max": 69
+      },
+      {
+       "enemy_id": "enemy_float_jelly",
+       "max": 69
+      },
+      {
+       "enemy_id": "enemy_shadow_hound",
+       "max": 68
+      }
+     ],
+     "max_enemies": 275,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 56,
+     "width": 86,
+     "height": 86,
+     "seed": 7056,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_spirit_armor",
+       "max": 70
+      },
+      {
+       "enemy_id": "enemy_float_jelly",
+       "max": 70
+      },
+      {
+       "enemy_id": "enemy_windshell_turtle",
+       "max": 70
+      },
+      {
+       "enemy_id": "enemy_curse_moth",
+       "max": 70
+      }
+     ],
+     "max_enemies": 280,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 57,
+     "width": 87,
+     "height": 87,
+     "seed": 7057,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_thundertail_lizard",
+       "max": 72
+      },
+      {
+       "enemy_id": "enemy_windshell_turtle",
+       "max": 71
+      },
+      {
+       "enemy_id": "enemy_spirit_armor",
+       "max": 71
+      },
+      {
+       "enemy_id": "enemy_float_jelly",
+       "max": 71
+      }
+     ],
+     "max_enemies": 285,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 58,
+     "width": 88,
+     "height": 88,
+     "seed": 7058,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_thundertail_lizard",
+       "max": 73
+      },
+      {
+       "enemy_id": "enemy_skyrock_golem",
+       "max": 73
+      },
+      {
+       "enemy_id": "enemy_windshell_turtle",
+       "max": 72
+      },
+      {
+       "enemy_id": "enemy_spirit_armor",
+       "max": 72
+      }
+     ],
+     "max_enemies": 290,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 59,
+     "width": 89,
+     "height": 89,
+     "seed": 7059,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_skyrock_golem",
+       "max": 74
+      },
+      {
+       "enemy_id": "enemy_thundertail_lizard",
+       "max": 74
+      },
+      {
+       "enemy_id": "enemy_windshell_turtle",
+       "max": 74
+      },
+      {
+       "enemy_id": "enemy_spirit_armor",
+       "max": 73
+      }
+     ],
+     "max_enemies": 295,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 60,
+     "width": 90,
+     "height": 90,
+     "seed": 7060,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_skyrock_golem",
+       "max": 75
+      },
+      {
+       "enemy_id": "enemy_thundertail_lizard",
+       "max": 75
+      },
+      {
+       "enemy_id": "enemy_halo_warden",
+       "max": 75
+      },
+      {
+       "enemy_id": "enemy_windshell_turtle",
+       "max": 75
+      }
+     ],
+     "max_enemies": 300,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 61,
+     "width": 91,
+     "height": 91,
+     "seed": 7061,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_halo_warden",
+       "max": 77
+      },
+      {
+       "enemy_id": "enemy_skyrock_golem",
+       "max": 76
+      },
+      {
+       "enemy_id": "enemy_canopy_gargoyle",
+       "max": 76
+      },
+      {
+       "enemy_id": "enemy_thundertail_lizard",
+       "max": 76
+      }
+     ],
+     "max_enemies": 305,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 62,
+     "width": 92,
+     "height": 92,
+     "seed": 7062,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_halo_warden",
+       "max": 78
+      },
+      {
+       "enemy_id": "enemy_canopy_gargoyle",
+       "max": 78
+      },
+      {
+       "enemy_id": "enemy_holy_lancer",
+       "max": 77
+      },
+      {
+       "enemy_id": "enemy_skyrock_golem",
+       "max": 77
+      }
+     ],
+     "max_enemies": 310,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 63,
+     "width": 93,
+     "height": 93,
+     "seed": 7063,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_halo_warden",
+       "max": 79
+      },
+      {
+       "enemy_id": "enemy_canopy_gargoyle",
+       "max": 79
+      },
+      {
+       "enemy_id": "enemy_holy_lancer",
+       "max": 79
+      },
+      {
+       "enemy_id": "enemy_prayer_jelly",
+       "max": 78
+      }
+     ],
+     "max_enemies": 315,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 64,
+     "width": 94,
+     "height": 94,
+     "seed": 7064,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_canopy_gargoyle",
+       "max": 80
+      },
+      {
+       "enemy_id": "enemy_halo_warden",
+       "max": 80
+      },
+      {
+       "enemy_id": "enemy_holy_lancer",
+       "max": 80
+      },
+      {
+       "enemy_id": "enemy_prayer_jelly",
+       "max": 80
+      }
+     ],
+     "max_enemies": 320,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 65,
+     "width": 95,
+     "height": 95,
+     "seed": 7065,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_holy_lancer",
+       "max": 82
+      },
+      {
+       "enemy_id": "enemy_prayer_jelly",
+       "max": 81
+      },
+      {
+       "enemy_id": "enemy_canopy_gargoyle",
+       "max": 81
+      },
+      {
+       "enemy_id": "enemy_halo_warden",
+       "max": 81
+      }
+     ],
+     "max_enemies": 325,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 66,
+     "width": 95,
+     "height": 95,
+     "seed": 7066,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_prayer_jelly",
+       "max": 83
+      },
+      {
+       "enemy_id": "enemy_holy_lancer",
+       "max": 83
+      },
+      {
+       "enemy_id": "enemy_silver_hound",
+       "max": 82
+      },
+      {
+       "enemy_id": "enemy_canopy_gargoyle",
+       "max": 82
+      }
+     ],
+     "max_enemies": 330,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 67,
+     "width": 96,
+     "height": 96,
+     "seed": 7067,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_silver_hound",
+       "max": 84
+      },
+      {
+       "enemy_id": "enemy_prayer_jelly",
+       "max": 84
+      },
+      {
+       "enemy_id": "enemy_holy_lancer",
+       "max": 84
+      },
+      {
+       "enemy_id": "enemy_canopy_gargoyle",
+       "max": 83
+      }
+     ],
+     "max_enemies": 335,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 68,
+     "width": 97,
+     "height": 97,
+     "seed": 7068,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_silver_hound",
+       "max": 85
+      },
+      {
+       "enemy_id": "enemy_prayer_jelly",
+       "max": 85
+      },
+      {
+       "enemy_id": "enemy_holy_lancer",
+       "max": 85
+      },
+      {
+       "enemy_id": "enemy_canopy_gargoyle",
+       "max": 85
+      }
+     ],
+     "max_enemies": 340,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 69,
+     "width": 98,
+     "height": 98,
+     "seed": 7069,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_silver_hound",
+       "max": 87
+      },
+      {
+       "enemy_id": "enemy_prayer_jelly",
+       "max": 86
+      },
+      {
+       "enemy_id": "enemy_holy_lancer",
+       "max": 86
+      },
+      {
+       "enemy_id": "enemy_inverse_beast",
+       "max": 86
+      }
+     ],
+     "max_enemies": 345,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 70,
+     "width": 99,
+     "height": 99,
+     "seed": 7070,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_inverse_beast",
+       "max": 88
+      },
+      {
+       "enemy_id": "enemy_silver_hound",
+       "max": 88
+      },
+      {
+       "enemy_id": "enemy_hollow_tentacle",
+       "max": 87
+      },
+      {
+       "enemy_id": "enemy_prayer_jelly",
+       "max": 87
+      }
+     ],
+     "max_enemies": 350,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 71,
+     "width": 100,
+     "height": 100,
+     "seed": 7071,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_inverse_beast",
+       "max": 89
+      },
+      {
+       "enemy_id": "enemy_hollow_tentacle",
+       "max": 89
+      },
+      {
+       "enemy_id": "enemy_black_crystal_float",
+       "max": 89
+      },
+      {
+       "enemy_id": "enemy_silver_hound",
+       "max": 88
+      }
+     ],
+     "max_enemies": 355,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 72,
+     "width": 101,
+     "height": 101,
+     "seed": 7072,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_inverse_beast",
+       "max": 90
+      },
+      {
+       "enemy_id": "enemy_hollow_tentacle",
+       "max": 90
+      },
+      {
+       "enemy_id": "enemy_black_crystal_float",
+       "max": 90
+      },
+      {
+       "enemy_id": "enemy_otherworld_walker",
+       "max": 90
+      }
+     ],
+     "max_enemies": 360,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 73,
+     "width": 102,
+     "height": 102,
+     "seed": 7073,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_inverse_beast",
+       "max": 92
+      },
+      {
+       "enemy_id": "enemy_hollow_tentacle",
+       "max": 91
+      },
+      {
+       "enemy_id": "enemy_black_crystal_float",
+       "max": 91
+      },
+      {
+       "enemy_id": "enemy_otherworld_walker",
+       "max": 91
+      }
+     ],
+     "max_enemies": 365,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 74,
+     "width": 103,
+     "height": 103,
+     "seed": 7074,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_hollow_tentacle",
+       "max": 93
+      },
+      {
+       "enemy_id": "enemy_black_crystal_float",
+       "max": 93
+      },
+      {
+       "enemy_id": "enemy_inverse_beast",
+       "max": 92
+      },
+      {
+       "enemy_id": "enemy_otherworld_walker",
+       "max": 92
+      }
+     ],
+     "max_enemies": 370,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 75,
+     "width": 104,
+     "height": 104,
+     "seed": 7075,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_black_crystal_float",
+       "max": 94
+      },
+      {
+       "enemy_id": "enemy_hollow_tentacle",
+       "max": 94
+      },
+      {
+       "enemy_id": "enemy_otherworld_walker",
+       "max": 94
+      },
+      {
+       "enemy_id": "enemy_blank_slime",
+       "max": 93
+      }
+     ],
+     "max_enemies": 375,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 76,
+     "width": 104,
+     "height": 104,
+     "seed": 7076,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_otherworld_walker",
+       "max": 95
+      },
+      {
+       "enemy_id": "enemy_black_crystal_float",
+       "max": 95
+      },
+      {
+       "enemy_id": "enemy_blank_slime",
+       "max": 95
+      },
+      {
+       "enemy_id": "enemy_remnant_shadow",
+       "max": 95
+      }
+     ],
+     "max_enemies": 380,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 77,
+     "width": 105,
+     "height": 105,
+     "seed": 7077,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_blank_slime",
+       "max": 97
+      },
+      {
+       "enemy_id": "enemy_remnant_shadow",
+       "max": 96
+      },
+      {
+       "enemy_id": "enemy_otherworld_walker",
+       "max": 96
+      },
+      {
+       "enemy_id": "enemy_rewind_lizard",
+       "max": 96
+      }
+     ],
+     "max_enemies": 385,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 78,
+     "width": 106,
+     "height": 106,
+     "seed": 7078,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_rewind_lizard",
+       "max": 98
+      },
+      {
+       "enemy_id": "enemy_blank_slime",
+       "max": 98
+      },
+      {
+       "enemy_id": "enemy_clockshell_bug",
+       "max": 97
+      },
+      {
+       "enemy_id": "enemy_remnant_shadow",
+       "max": 97
+      }
+     ],
+     "max_enemies": 390,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 79,
+     "width": 107,
+     "height": 107,
+     "seed": 7079,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_clockshell_bug",
+       "max": 99
+      },
+      {
+       "enemy_id": "enemy_rewind_lizard",
+       "max": 99
+      },
+      {
+       "enemy_id": "enemy_time_eater_bird",
+       "max": 99
+      },
+      {
+       "enemy_id": "enemy_blank_slime",
+       "max": 98
+      }
+     ],
+     "max_enemies": 395,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 80,
+     "width": 108,
+     "height": 108,
+     "seed": 7080,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_time_eater_bird",
+       "max": 100
+      },
+      {
+       "enemy_id": "enemy_clockshell_bug",
+       "max": 100
+      },
+      {
+       "enemy_id": "enemy_seer_warden",
+       "max": 100
+      },
+      {
+       "enemy_id": "enemy_rewind_lizard",
+       "max": 100
+      }
+     ],
+     "max_enemies": 400,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 81,
+     "width": 109,
+     "height": 109,
+     "seed": 7081,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_seer_warden",
+       "max": 102
+      },
+      {
+       "enemy_id": "enemy_time_eater_bird",
+       "max": 101
+      },
+      {
+       "enemy_id": "enemy_clockshell_bug",
+       "max": 101
+      },
+      {
+       "enemy_id": "enemy_rewind_lizard",
+       "max": 101
+      }
+     ],
+     "max_enemies": 405,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 82,
+     "width": 110,
+     "height": 110,
+     "seed": 7082,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_seer_warden",
+       "max": 103
+      },
+      {
+       "enemy_id": "enemy_time_eater_bird",
+       "max": 103
+      },
+      {
+       "enemy_id": "enemy_clockshell_bug",
+       "max": 102
+      },
+      {
+       "enemy_id": "enemy_oblivion_shade",
+       "max": 102
+      }
+     ],
+     "max_enemies": 410,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 83,
+     "width": 111,
+     "height": 111,
+     "seed": 7083,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_seer_warden",
+       "max": 104
+      },
+      {
+       "enemy_id": "enemy_oblivion_shade",
+       "max": 104
+      },
+      {
+       "enemy_id": "enemy_time_eater_bird",
+       "max": 104
+      },
+      {
+       "enemy_id": "enemy_clockshell_bug",
+       "max": 103
+      }
+     ],
+     "max_enemies": 415,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 84,
+     "width": 112,
+     "height": 112,
+     "seed": 7084,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_oblivion_shade",
+       "max": 105
+      },
+      {
+       "enemy_id": "enemy_seer_warden",
+       "max": 105
+      },
+      {
+       "enemy_id": "enemy_unfinished",
+       "max": 105
+      },
+      {
+       "enemy_id": "enemy_time_eater_bird",
+       "max": 105
+      }
+     ],
+     "max_enemies": 420,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 85,
+     "width": 113,
+     "height": 113,
+     "seed": 7085,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_oblivion_shade",
+       "max": 107
+      },
+      {
+       "enemy_id": "enemy_unfinished",
+       "max": 106
+      },
+      {
+       "enemy_id": "enemy_blank_beast",
+       "max": 106
+      },
+      {
+       "enemy_id": "enemy_seer_warden",
+       "max": 106
+      }
+     ],
+     "max_enemies": 425,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 86,
+     "width": 113,
+     "height": 113,
+     "seed": 7086,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_oblivion_shade",
+       "max": 108
+      },
+      {
+       "enemy_id": "enemy_unfinished",
+       "max": 108
+      },
+      {
+       "enemy_id": "enemy_blank_beast",
+       "max": 107
+      },
+      {
+       "enemy_id": "enemy_forming_core",
+       "max": 107
+      }
+     ],
+     "max_enemies": 430,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 87,
+     "width": 114,
+     "height": 114,
+     "seed": 7087,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_unfinished",
+       "max": 109
+      },
+      {
+       "enemy_id": "enemy_oblivion_shade",
+       "max": 109
+      },
+      {
+       "enemy_id": "enemy_blank_beast",
+       "max": 109
+      },
+      {
+       "enemy_id": "enemy_forming_core",
+       "max": 108
+      }
+     ],
+     "max_enemies": 435,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 88,
+     "width": 115,
+     "height": 115,
+     "seed": 7088,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_blank_beast",
+       "max": 110
+      },
+      {
+       "enemy_id": "enemy_unfinished",
+       "max": 110
+      },
+      {
+       "enemy_id": "enemy_forming_core",
+       "max": 110
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 110
+      }
+     ],
+     "max_enemies": 440,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 89,
+     "width": 116,
+     "height": 116,
+     "seed": 7089,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_blank_beast",
+       "max": 112
+      },
+      {
+       "enemy_id": "enemy_forming_core",
+       "max": 111
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 111
+      },
+      {
+       "enemy_id": "enemy_unfinished",
+       "max": 111
+      }
+     ],
+     "max_enemies": 445,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 90,
+     "width": 117,
+     "height": 117,
+     "seed": 7090,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 113
+      },
+      {
+       "enemy_id": "enemy_forming_core",
+       "max": 113
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 112
+      },
+      {
+       "enemy_id": "enemy_blank_beast",
+       "max": 112
+      }
+     ],
+     "max_enemies": 450,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 91,
+     "width": 118,
+     "height": 118,
+     "seed": 7091,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 114
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 114
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 114
+      },
+      {
+       "enemy_id": "enemy_forming_core",
+       "max": 113
+      }
+     ],
+     "max_enemies": 455,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 92,
+     "width": 119,
+     "height": 119,
+     "seed": 7092,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 115
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 115
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 115
+      },
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 115
+      }
+     ],
+     "max_enemies": 460,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 93,
+     "width": 120,
+     "height": 120,
+     "seed": 7093,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 117
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 116
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 116
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 116
+      }
+     ],
+     "max_enemies": 465,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 94,
+     "width": 121,
+     "height": 121,
+     "seed": 7094,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 118
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 118
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 117
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 117
+      }
+     ],
+     "max_enemies": 470,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 95,
+     "width": 122,
+     "height": 122,
+     "seed": 7095,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 119
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 119
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 119
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 118
+      }
+     ],
+     "max_enemies": 475,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 96,
+     "width": 122,
+     "height": 122,
+     "seed": 7096,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 120
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 120
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 120
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 120
+      }
+     ],
+     "max_enemies": 480,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 97,
+     "width": 123,
+     "height": 123,
+     "seed": 7097,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 122
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 121
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 121
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 121
+      }
+     ],
+     "max_enemies": 485,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 98,
+     "width": 124,
+     "height": 124,
+     "seed": 7098,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 123
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 123
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 122
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 122
+      }
+     ],
+     "max_enemies": 490,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 99,
+     "width": 125,
+     "height": 125,
+     "seed": 7099,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 124
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 124
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 124
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 123
+      }
+     ],
+     "max_enemies": 495,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false
+    },
+    {
+     "floor": 100,
+     "width": 126,
+     "height": 126,
+     "seed": 7100,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0,
+      "tree": 0.03,
+      "lava": 0
+     },
+     "randomize_each_entry": true,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_moon_sentinel",
+       "max": 125
+      },
+      {
+       "enemy_id": "enemy_primal_keeper",
+       "max": 125
+      },
+      {
+       "enemy_id": "enemy_vanishing_fish",
+       "max": 125
+      },
+      {
+       "enemy_id": "enemy_clockhand_fish",
+       "max": 125
+      }
+     ],
+     "max_enemies": 500,
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": true
+    }
+   ]
   }
  },
  {

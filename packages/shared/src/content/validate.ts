@@ -315,7 +315,7 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
     floors.forEach((f, i) => {
       if (!isObj(f)) return c.err(`floors[${i}]`, '不正です');
       if (f.floor !== i + 1) c.err(`floors[${i}].floor`, '階層番号は1から連番です');
-      c.num(f, 'width', 16, 256, true); c.num(f, 'height', 16, 256, true);
+      c.num(f, 'width', 16, 256, true); c.num(f, 'height', 16, 256, true); if (f.max_enemies !== undefined) c.num(f, 'max_enemies', 1, 600, true);
       c.points(f, 'chests', Number(f.width), Number(f.height));
       if (f.dream !== undefined) {
         const dr = f.dream, w = Number(f.width), h = Number(f.height);
