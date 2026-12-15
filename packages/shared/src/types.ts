@@ -482,7 +482,7 @@ export interface RegionDef {
   /** event_id: the entrance exists only while that event is active (hidden and closed otherwise) */
   dungeon_entrances: (PointDef & { dungeon_id: string; requires?: AccessRequirement; event_id?: string;
     /** hidden until found (深海からの脈動): rolled once a minute while exploring the region after visiting requires_visited */
-    discover?: { flag: string; chance_per_min: number; requires_visited: string[]; text: string } })[];
+    discover?: { flag: string; chance_per_min: number; interval_ms?: number; requires_visited: string[]; text: string } })[];
   terrain_damage: Partial<Record<TileName, number>>; // percent max HP per second
   /** timed terrain changes (tide, lava waves, time phases …): announced warn_sec before, never block a key point permanently */
   gimmicks?: RegionGimmick[];

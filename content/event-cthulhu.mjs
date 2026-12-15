@@ -272,7 +272,7 @@ export const CTHULHU_ENTRANCE = {
   entrance: {
     id: 'silent_depths', x: 26, y: 72, dungeon_id: CTHULHU_DUNGEON_ID, event_id: CTHULHU_EVENT_ID,
     requires: { traits_any: ['swim'], hint: '沈黙の底へ潜るには、水中を進む能力か潜水の泡の効果が必要です' },
-    discover: { flag: 'cthulhu_trial_discovered', chance_per_min: 0.2, requires_visited: ['region_coast', 'region_deepsea'], text: '海域の音が一瞬弱まり、遠くに巨大な輪郭が見えた。泡と光点が海溝の奥へ流れていく。海底に、まだ終わっていない都市がある。（地図に「沈黙の底」が追加された）' },
+    discover: { flag: 'cthulhu_trial_discovered', chance_per_min: 1, interval_ms: 10000, requires_visited: ['region_coast', 'region_deepsea'], text: '海域の音が一瞬弱まり、遠くに巨大な輪郭が見えた。泡と光点が海溝の奥へ流れていく。海底に、まだ終わっていない都市がある。（地図に「沈黙の底」が追加された）' },
   },
 };
 

@@ -24111,7 +24111,8 @@
      },
      "discover": {
       "flag": "cthulhu_trial_discovered",
-      "chance_per_min": 0.2,
+      "chance_per_min": 1,
+      "interval_ms": 10000,
       "requires_visited": [
        "region_coast",
        "region_deepsea"

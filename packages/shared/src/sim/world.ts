@@ -1794,7 +1794,7 @@ export class World {
       for (const p of this.players.values()) {
         if (p.st.life_state !== 'alive' || p.st.claimed.includes(dv.flag) || !dv.requires_visited.every((r) => p.st.visited_regions.includes(r))) continue;
         if (!p.lastDiscoverRoll) { p.lastDiscoverRoll = this.now; continue; }
-        if (this.now - p.lastDiscoverRoll < 60000) continue;
+        if (this.now - p.lastDiscoverRoll < (dv.interval_ms ?? 60000)) continue;
         p.lastDiscoverRoll = this.now;
         if (this.rng() >= dv.chance_per_min) continue;
         p.st.claimed.push(dv.flag);
