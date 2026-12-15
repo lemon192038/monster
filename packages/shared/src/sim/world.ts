@@ -13,14 +13,14 @@ import {
 } from '../rules/character.ts';
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
-import { RLYEH_KEYS, FLOW_EFFECT, FLOW_WAVEFORMS, MIRROR_DIRS, CRESTS, TIDE_LABELS, ANCHOR_LABELS, ANCHOR_RECORD, rlyehAnswers, rlyehClueLines, rlyehProgress, rlyehHas, tideAt, tideFlow, starsAligned, grantFlag, type FlowKind } from '../rules/rlyeh.ts';
+import { RLYEH_KEYS, FLOW_EFFECT, FLOW_WAVEFORMS, MIRROR_DIRS, CRESTS, TIDE_LABELS, ANCHOR_LABELS, ANCHOR_RECORD, rlyehAnswers, rlyehClueLines, rlyehProgress, rlyehHas, tideAt, tideFlow, starsAligned, grantFlag, SAN_LABELS, sanBand, sanEffectLevel, type FlowKind } from '../rules/rlyeh.ts';
 import { ALTAR_LABELS, DREAM_KEYS, ECHO_SOUNDS, MOON_NAMES, dreamAnswers, dreamAwakeningReady, dreamClues, dreamProgress, grantDreamFlag, moonObservation } from '../rules/dream.ts';
 import { worldClock, WEATHER_ELEMENTS, eventWindowOpen } from '../rules/conditions.ts';
 import { characterView, itemLabel, movementTraits } from '../rules/views.ts';
 import {
   STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
   type AccessRequirement, type EventDef, type MovementTrait, type PointDef, type RegionGimmick, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
-  type Element, type DamageMods, type TriggerDef, type DreamFloorDef, type DreamAltarSlot, type RlyehFloorDef,
+  type Element, type DamageMods, type TriggerDef, type DreamFloorDef, type DreamAltarSlot, type RlyehFloorDef, type SanityDef,
 } from '../types.ts';
 
 export type TransferDest =
@@ -167,6 +167,11 @@ export interface PlayerEnt {
   rlyehStone: number;
   lastDiscoverRoll: number;
   poiSig?: string;
+  /** クトゥルフの試練: boss seen once on this floor, tablets read this entry, last SAN for attacking, SAN band told */
+  sanSawBoss?: boolean;
+  sanTablets?: Set<string>;
+  sanAttackAt?: number;
+  sanBand?: number;
   /** enemy statuses that cannot be applied again until (ms) */
   statusImmune: Map<StatusEffectId, number>;
 }
@@ -174,6 +179,9 @@ export interface PlayerEnt {
 interface EnemyEnt {
   /** クトゥルフの偽像: removed at this time */
   expireAt?: number;
+  /** 永劫再生: last time a player hit it, and the fractional HP regained */
+  lastHitAt?: number;
+  regenCarry?: number;
   id: string;
   def: EnemyDef;
   level: number;
@@ -311,6 +319,11 @@ export class World {
         keyPoints: [entry, ...(this.stairs ? [this.stairs] : []), { id: 'boss', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) }],
         clearPoints: [...f.chests, ...dreamPoints(f.dream), ...rlyehPoints(f.rlyeh)], stairs: this.stairs, exitTiles: this.exitPoints,
       });
+      // 視線を遮る石柱 (2x2 rock)
+      for (const b of f.rlyeh?.gaze_blockers ?? []) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+        const x = b.x + dx, y = b.y + dy;
+        if (x > 0 && y > 0 && x < f.width - 1 && y < f.height - 1) this.map.tiles[y * f.width + x] = TILE.rock;
+      }
     } else {
       const r = this.region;
       this.entrances = r.entrances;
@@ -336,6 +349,8 @@ export class World {
 
   // ------------------------------------------------------------ players
   addPlayer(st: CharacterState, account: AccountRecords, explored: Uint8Array, party: { id: string | null; members: string[] }): PlayerEnt {
+    // SAN値 belongs to one trial: gone once the character is outside the dungeon
+    if (st.trial_san !== undefined && (this.kind !== 'dungeon' || !this.dungeon?.sanity || st.dungeon?.dungeon_id !== this.dungeon.dungeon_id)) delete st.trial_san;
     const p: PlayerEnt = {
       id: st.id, userId: st.owner_user_id, st, account, explored, exploredDirty: false, partyId: party.id, partyMembers: party.members,
       stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, moveVec: null, faceVec: null, attackHeld: false, chargeSince: null,
@@ -1160,6 +1175,10 @@ export class World {
 
   private damageEnemy(e: EnemyEnt, dmg: number, by: PlayerEnt, crit: boolean) {
     if (!e.scaled) this.scaleEnemy(e, by);
+    e.lastHitAt = this.now;
+    const sd = this.sanity();
+    // 神に謁見せしもの がなければ、クトゥルフへの攻撃のたびに SAN 値が増える (one rise per second of hits)
+    if (sd && e.def.enemy_id === sd.boss_enemy_id && this.now - (by.sanAttackAt ?? -1e9) >= 1000) { by.sanAttackAt = this.now; this.addSan(by, sd.attack, 'attack'); }
     if (e.def.guard) {
       // 正面防御 / 背面の弱点: judged from where the attacker stands against the facing (or right after its attack)
       const f = DIRS[e.dir], dx = by.st.pos.x - e.x, dy = by.st.pos.y - e.y, d = Math.hypot(dx, dy) || 1;
@@ -1455,12 +1474,14 @@ export class World {
     const ms = this.memberStates();
     for (const sg of rf.signs) if (close(sg)) {
       this.info(p, sg.label, [sg.text, ...(sg.clue ? rlyehClueLines(a, sg.clue) : [])]);
+      this.tabletSan(p, `sign:${sg.id}`);
       if (sg.flag && !p.st.claimed.includes(sg.flag)) this.shareFlag(sg.flag, `${sg.label}を調査した`);
       return true;
     }
     for (const r of rf.records ?? []) if (close(r)) {
       const had = p.st.claimed.includes(r.flag);
       this.info(p, r.label, [r.text, ...(had ? ['記録済みです。'] : [])]);
+      this.tabletSan(p, `record:${r.id}`);
       if (!had) this.shareFlag(r.flag, `${r.label}を記録した（都市の記録片 ${Math.min(3, rlyehProgress(ms).records + 1)}/3）`);
       return true;
     }
@@ -1637,6 +1658,8 @@ export class World {
         const d = this.spawnEnemy(a.decoys.enemy_id, t.st.pos.x + Math.cos(ang) * 4, t.st.pos.y + Math.sin(ang) * 4, `decoy:${e.id}`, null);
         if (d) { d.expireAt = this.now + a.decoys.life_ms; d.target = t.id; d.state = 'chase'; }
       }
+      const sd = this.sanity();
+      if (sd) for (const p of this.players.values()) if (Math.hypot(p.st.pos.x - e.x, p.st.pos.y - e.y) <= sd.gaze_range) this.addSan(p, sd.phantom, 'phantom');
       this.blinkNear(e, t);
       w.ox = e.x; w.oy = e.y; w.fx = t.st.pos.x - e.x; w.fy = t.st.pos.y - e.y;
     }
@@ -1648,10 +1671,96 @@ export class World {
     }
   }
 
+  // ------------------------------------------------------------ SAN値（クトゥルフの試練）
+  /** the trial's SAN settings when this room is one of its floors */
+  private sanity(): SanityDef | null {
+    return this.kind === 'dungeon' && this.dungeon?.sanity ? this.dungeon.sanity : null;
+  }
+
+  private hasAudience(p: PlayerEnt, sd: SanityDef): boolean { return !!p.st.skills[sd.required_skill_id]; }
+
+  /** SAN rises. kind: attack (none with 神に謁見せしもの), ability / phantom (運 may shrug it off), aura / gaze / domain (continuous), sight, tablet */
+  private addSan(p: PlayerEnt, amount: number, kind: 'attack' | 'ability' | 'phantom' | 'aura' | 'gaze' | 'domain' | 'sight' | 'tablet') {
+    const sd = this.sanity();
+    if (!sd || amount <= 0 || p.st.life_state !== 'alive' || p.st.dungeon?.dungeon_id !== this.dungeon!.dungeon_id) return;
+    const skill = this.hasAudience(p, sd);
+    if (kind === 'attack' && skill) return;
+    let mult = 1;
+    const mdef = p.stats.magic_defense;
+    // 魔法防御 = 精神干渉への抵抗: below the threshold every rise is multiplied, above it the continuous ones shrink
+    if (mdef < sd.mdef_threshold) mult *= sd.low_mdef_multiplier;
+    else if (kind === 'aura' || kind === 'gaze' || kind === 'domain') mult *= Math.max(0.4, sd.mdef_threshold / Math.max(1, mdef));
+    if (skill && kind !== 'tablet' && kind !== 'sight') mult *= 1 - sd.skill_resist_percent / 100;
+    if ((kind === 'ability' || kind === 'phantom') && this.rng() * 100 < Math.min(sd.luck_resist_cap_percent, p.stats.luck * sd.luck_resist_percent_per_point)) {
+      this.host.send(p.id, { t: 'notice', level: 'info', text: '精神干渉を振り払った' });
+      return;
+    }
+    const before = p.st.trial_san ?? 0;
+    const after = Math.min(100, before + amount * mult);
+    p.st.trial_san = after;
+    p.selfDirty = true;
+    const band = sanBand(after);
+    if (band > (p.sanBand ?? sanBand(before)) && after < 100) this.host.send(p.id, { t: 'notice', level: 'warn', text: `SAN値 ${Math.floor(after)}：${SAN_LABELS[band]}` });
+    p.sanBand = band;
+    if (after >= 100) {
+      // 発狂・試練失敗
+      this.host.send(p.id, { t: 'notice', level: 'error', text: '神の存在を認識しきれず発狂した。試練失敗' });
+      this.playerDies(p, { kind: 'madness', by: sd.boss_enemy_id });
+      p.st.trial_san = 0;
+      p.sanBand = 0;
+    }
+  }
+
+  private abilitySan(e: EnemyEnt, a: EnemyAttackDef, p: PlayerEnt) {
+    const sd = this.sanity();
+    if (!sd || e.def.enemy_id !== sd.boss_enemy_id || p.st.life_state !== 'alive') return;
+    this.addSan(p, a.san ?? sd.ability_default, 'ability');
+  }
+
+  private tabletSan(p: PlayerEnt, key: string) {
+    const sd = this.sanity();
+    if (!sd) return;
+    p.sanTablets ??= new Set();
+    if (p.sanTablets.has(key)) return;
+    p.sanTablets.add(key);
+    this.addSan(p, sd.tablet, 'tablet');
+  }
+
+  private tickSanity(dt: number) {
+    // 永劫再生: any enemy with idle_regen heals while no player hits it
+    for (const e of this.enemies.values()) {
+      const r = e.def.idle_regen;
+      if (!r || e.hp <= 0 || e.hp >= e.maxHp || this.now - (e.lastHitAt ?? -1e12) < r.after_ms) continue;
+      e.regenCarry = (e.regenCarry ?? 0) + (e.maxHp * r.percent_per_sec * dt) / 100;
+      const n = Math.floor(e.regenCarry);
+      if (n > 0) { e.regenCarry -= n; e.hp = Math.min(e.maxHp, e.hp + n); }
+    }
+    const sd = this.sanity();
+    if (!sd || dt <= 0) return;
+    const boss = [...this.enemies.values()].find((e) => e.def.enemy_id === sd.boss_enemy_id && e.hp > 0);
+    for (const p of this.players.values()) {
+      if (p.st.life_state !== 'alive') continue;
+      if (this.floor === sd.domain_floor) this.addSan(p, (sd.domain_per_min * dt) / 60, 'domain');
+      if (!boss || p.st.life_state !== 'alive') continue;
+      const d = Math.hypot(boss.x - p.st.pos.x, boss.y - p.st.pos.y);
+      const seen = d <= sd.gaze_range && this.lineOfSight(boss.x, boss.y, p.st.pos.x, p.st.pos.y);
+      if (seen && !p.sanSawBoss) {
+        p.sanSawBoss = true;
+        this.host.send(p.id, { t: 'notice', level: 'warn', text: 'クトゥルフの姿を視認した。理解しようとするほど精神が削られる' });
+        this.addSan(p, sd.first_sight, 'sight');
+      }
+      // 深淵の視線: while the god looks at this player; stone pillars and walls block it
+      if (seen && boss.target === p.id) this.addSan(p, sd.gaze_per_sec * dt, 'gaze');
+      // 精神汚染: stronger the closer
+      if (d < sd.aura_radius) this.addSan(p, sd.aura_per_sec * (1 - d / sd.aura_radius) * dt, 'aura');
+    }
+  }
+
   private lastRlyehAt = 0;
   private tickRlyeh() {
     const prevAt = this.lastRlyehAt || this.now;
     this.lastRlyehAt = this.now;
+    this.tickSanity(Math.min(0.25, (this.now - prevAt) / 1000));
     if (this.barriers.length) this.barriers = this.barriers.filter((b) => b.until > this.now);
     if (this.engineFlowUntil && this.now >= this.engineFlowUntil) { this.engineFlowUntil = 0; this.engineFlow = { x: 0, y: 0 }; }
     for (const e of this.enemies.values()) if (e.expireAt && this.now >= e.expireAt) this.enemies.delete(e.id);
@@ -1666,6 +1775,8 @@ export class World {
         const def: Defender = { stats: p.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
         const { damage, crit } = computeDamage({ power: im.attack.power, scaling: im.attack.scaling, element: im.attack.element, attacker: im.stats }, def, this.cfg, this.rng);
         this.damagePlayer(p, damage, crit, { kind: 'enemy', by: im.src }, { element: im.attack.element, ranged: true, melee: false });
+        const src = this.enemies.get(im.src);
+        if (src) this.abilitySan(src, im.attack, p);
       }
     }
     if (this.safeZones?.drift) {
@@ -2441,6 +2552,13 @@ export class World {
     const a = w.attack;
     const hitAt = this.now;
     if (a.fake) return; // 偽の攻撃予兆: nothing lands
+    if (a.self_heal_percent) {
+      // 神性再生: no hit, a large heal (stopped only by defeating it first)
+      const heal = Math.floor((e.maxHp * a.self_heal_percent) / 100);
+      e.hp = Math.min(e.maxHp, e.hp + heal);
+      this.fxAll({ t: 'fx', kind: 'heal', x: e.x, y: e.y, target: e.id, value: heal });
+      return;
+    }
     this.fxAll({ t: 'afx', kind: 'enemy', src: e.id, x: w.ox, y: w.oy, fx: w.fx, fy: w.fy, shape: a.shape, el: a.element, range: a.range, ref: a.attack_id, heavy: e.def.enemy_class !== 'normal' });
     if (a.volley) { this.afterEnemyHit(e, a, w, false); return; } // 星辰照準: the impacts land on their own timers
     let evaded = false;
@@ -2477,6 +2595,7 @@ export class World {
       // 最終大技は即死させない: at most a share of max HP and never the last point, then a short stagger
       if (a.nonlethal_percent) damage = Math.max(0, Math.min(damage, Math.floor((maxHpMp(p.st, this.ctx(p)).hp * a.nonlethal_percent) / 100), p.st.hp - 1));
       this.damagePlayer(p, damage, crit, { kind: 'enemy', by: e.def.enemy_id }, { element: a.element, ranged: a.range >= 2, melee: a.range < 2 });
+      this.abilitySan(e, a, p);
       if (a.nonlethal_percent && p.st.life_state === 'alive') this.applyStatus(p.id, 'paralysis', 1, 800);
       if (a.status && p.st.life_state === 'alive') this.applyStatus(p.id, a.status.status, a.status.chance, a.status.duration_ms, a.status.immune_ms);
       if (a.pull && p.st.life_state === 'alive') this.pullPlayer(p, e, a.pull);
@@ -2919,6 +3038,11 @@ export class World {
         safe: this.safeZones ? this.safeZones.zones.map((z) => ({ x: r2(z.x), y: r2(z.y), r: z.r, fake: z.fake })) : [],
         sealed: !!(rf.pillars && !this.sealBroken && !rlyehHas(ms, RLYEH_KEYS.gatekeeper)),
       };
+      const sd = this.sanity();
+      if (sd) {
+        const v = p.st.trial_san ?? 0, skill = this.hasAudience(p, sd);
+        you.rlyeh.san = { value: Math.floor(v), label: SAN_LABELS[sanBand(v)] ?? '', effect: sanEffectLevel(v, skill ? sd.skill_threshold_delay : 0), skill, low_mdef: p.stats.magic_defense < sd.mdef_threshold };
+      }
     }
     if (p.chargeSince !== null) {
       you.charge_since = p.chargeSince;
@@ -2973,7 +3097,8 @@ export class World {
         hp_pct: r2(e.hp / e.maxHp), boss: !['normal', 'strong', 'rare'].includes(e.def.enemy_class), level: e.level, statuses: [...e.statuses.keys()], state: e.state,
         // 認識汚染: only the real god pushes ripples outward; the 認識補正片 makes the lookalikes' outline faint
         ...(this.rlyehFloor()?.tide_arena && e.sourceKey === 'dungeon_boss' ? { ripple: true } : {}),
-        ...(e.sourceKey.startsWith('decoy:') && p.st.claimed.includes(RLYEH_KEYS.perception) ? { faint: true } : {}),
+        // 神に謁見せしもの also tells phantoms from the real god
+        ...(e.sourceKey.startsWith('decoy:') && (p.st.claimed.includes(RLYEH_KEYS.perception) || (this.sanity() && this.hasAudience(p, this.sanity()!))) ? { faint: true } : {}),
       });
       if (e.windup && !(e.windup.attack.fake && this.now - (e.windup.hitAt - e.windup.attack.windup_ms) > 350)) tgs.push({ id: e.windup.tgId, src: e.id, shape: e.windup.attack.shape, x: e.windup.ox, y: e.windup.oy, fx: e.windup.fx, fy: e.windup.fy, start: e.windup.hitAt - e.windup.attack.windup_ms, hit_at: e.windup.hitAt, dodgeable: e.windup.attack.dodgeable });
     }

@@ -299063,6 +299063,42 @@
   }
  },
  {
+  "kind": "skill",
+  "id": "skill_god_audience",
+  "status": "review",
+  "data": {
+   "skill_id": "skill_god_audience",
+   "display_name": "神に謁見せしもの",
+   "category": "passive",
+   "attribute": "chaos",
+   "mp_cost": 0,
+   "cooldown_ms": 0,
+   "description": "神格存在の本質を認識しながらも、自我を維持するための特殊な精神能力。神を認識することへの恐怖を克服した者だけが獲得できる。習得しているだけで効果がある：クトゥルフを攻撃してもSAN値が増えない／神格存在による精神干渉のSAN値増加を30%軽減／幻影と実体を見分けられる／SAN値による認識異常の発生が15遅れる。クトゥルフの特殊能力や神格領域によるSAN値の増加は完全には防げない。",
+   "effects": [
+    {
+     "type": "passive",
+     "bonus_percent": {}
+    }
+   ],
+   "range": 0,
+   "area_shape": null,
+   "target_type": "self",
+   "cast_time_ms": 0,
+   "recovery_time_ms": 0,
+   "acquisition_methods": [
+    "sp"
+   ],
+   "sp_cost": 30,
+   "min_level": 50,
+   "species_restrictions": [],
+   "category_restrictions": [],
+   "inheritance_class": "standard",
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null
+  }
+ },
+ {
   "kind": "enemy",
   "id": "enemy_cthulhu",
   "status": "review",
@@ -299112,6 +299148,7 @@
      "dodgeable": true,
      "parryable": true,
      "attack_id": "tentacle",
+     "san": 5,
      "windup_ms": 1100,
      "power": 1.4,
      "scaling": "attack",
@@ -299130,6 +299167,7 @@
      "dodgeable": true,
      "parryable": false,
      "attack_id": "crush",
+     "san": 8,
      "windup_ms": 1500,
      "power": 1.1,
      "scaling": "magic_attack",
@@ -299147,6 +299185,7 @@
      "dodgeable": true,
      "parryable": false,
      "attack_id": "upheaval",
+     "san": 6,
      "windup_ms": 1300,
      "power": 1.6,
      "scaling": "attack",
@@ -299164,6 +299203,7 @@
      "dodgeable": true,
      "parryable": true,
      "attack_id": "star_aim",
+     "san": 4,
      "windup_ms": 1200,
      "power": 1.5,
      "scaling": "magic_attack",
@@ -299186,6 +299226,7 @@
      "dodgeable": true,
      "parryable": true,
      "attack_id": "rift",
+     "san": 10,
      "windup_ms": 1300,
      "power": 1.6,
      "scaling": "magic_attack",
@@ -299207,6 +299248,7 @@
      "dodgeable": true,
      "parryable": false,
      "attack_id": "roar",
+     "san": 8,
      "windup_ms": 1200,
      "power": 1.5,
      "scaling": "magic_attack",
@@ -299224,6 +299266,7 @@
      "dodgeable": false,
      "parryable": false,
      "attack_id": "cage",
+     "san": 12,
      "windup_ms": 3500,
      "power": 1.6,
      "scaling": "magic_attack",
@@ -299247,6 +299290,7 @@
      "dodgeable": true,
      "parryable": false,
      "attack_id": "gaze",
+     "san": 15,
      "windup_ms": 1800,
      "power": 2.4,
      "scaling": "magic_attack",
@@ -299269,6 +299313,7 @@
      "dodgeable": false,
      "parryable": false,
      "attack_id": "authority",
+     "san": 15,
      "windup_ms": 4000,
      "power": 3,
      "scaling": "magic_attack",
@@ -299286,60 +299331,91 @@
       "radius": 2.4,
       "fakes": 2
      }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 9000,
+     "dodgeable": true,
+     "parryable": false,
+     "attack_id": "madness_wave",
+     "san": 10,
+     "windup_ms": 1200,
+     "power": 0.6,
+     "scaling": "magic_attack",
+     "element": "chaos",
+     "range": 7,
+     "shape": {
+      "kind": "circle",
+      "radius": 7
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 30000,
+     "dodgeable": false,
+     "parryable": false,
+     "attack_id": "divine_regen",
+     "windup_ms": 2600,
+     "power": 0,
+     "scaling": "magic_attack",
+     "element": "chaos",
+     "range": 20,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.5
+     },
+     "self_heal_percent": 8
     }
    ],
    "opening_attack_ids": [
     "tentacle",
     "crush",
-    "upheaval"
+    "upheaval",
+    "gaze",
+    "madness_wave"
    ],
    "phase_names": [
-    "フェーズ1：深海の主",
-    "フェーズ2：歪む認識",
-    "フェーズ3：ルルイエの覚醒",
-    "フェーズ4：旧き神の権能"
+    "第1形態：深淵の眠り手",
+    "第2形態：目覚めし旧神",
+    "第3形態：深淵の顕現"
    ],
    "phases": [
     {
-     "hp_below_percent": 75,
+     "hp_below_percent": 66,
      "attack_ids": [
+      "tentacle",
       "star_aim",
       "rift",
       "roar",
-      "tentacle"
-     ],
-     "speed_multiplier": 1.05,
-     "summon": null,
-     "announce": "遺跡が反応し、祭壇の紋様が歪んだ。本体だけが足元の水紋を外側へ押し出している（フェーズ2：歪む認識）"
-    },
-    {
-     "hp_below_percent": 50,
-     "attack_ids": [
-      "tentacle",
-      "crush",
-      "upheaval",
       "cage",
-      "star_aim"
+      "madness_wave",
+      "divine_regen"
      ],
-     "speed_multiplier": 1.1,
+     "speed_multiplier": 1.08,
      "summon": null,
-     "announce": "水流の向きが変わり、外周に触腕が現れた（フェーズ3：ルルイエの覚醒）"
+     "announce": "神性が再構築され、クトゥルフが目覚めた。異界の攻撃と幻影が現れる（第2形態：目覚めし旧神）"
     },
     {
-     "hp_below_percent": 25,
+     "hp_below_percent": 33,
      "attack_ids": [
       "tentacle",
       "crush",
       "roar",
       "rift",
       "gaze",
-      "authority"
+      "authority",
+      "madness_wave",
+      "divine_regen"
      ],
      "speed_multiplier": 1.15,
      "summon": null,
-     "announce": "旧き神が権能を解き放とうとしている。閉じた円環の水紋だけが本物の安全地帯だ（フェーズ4：旧き神の権能）"
+     "announce": "深淵そのものが顕現した。閉じた円環の水紋だけが本物の安全地帯だ（第3形態：深淵の顕現）"
     }
    ],
+   "idle_regen": {
+    "after_ms": 5000,
+    "percent_per_sec": 0.6
+   },
    "parry_resistance": 0.5,
    "exp_reward": 5000,
    "respawn_sec": 600,
@@ -300203,6 +300279,27 @@
    "tile_set_id": "rlyeh",
    "bgm_id": "bgm_rlyeh",
    "death_item_loss_percent": 0,
+   "sanity": {
+    "required_skill_id": "skill_god_audience",
+    "skill_resist_percent": 30,
+    "skill_threshold_delay": 15,
+    "mdef_threshold": 400,
+    "low_mdef_multiplier": 2.5,
+    "luck_resist_percent_per_point": 0.05,
+    "luck_resist_cap_percent": 25,
+    "boss_enemy_id": "enemy_cthulhu",
+    "first_sight": 15,
+    "attack": 8,
+    "ability_default": 10,
+    "phantom": 7,
+    "tablet": 4,
+    "domain_floor": 7,
+    "domain_per_min": 3,
+    "aura_radius": 7,
+    "aura_per_sec": 0.4,
+    "gaze_per_sec": 0.25,
+    "gaze_range": 14
+   },
    "floors": [
     {
      "floor": 1,
@@ -300711,8 +300808,34 @@
        "strength": 1.1,
        "phase_ms": 5000
       },
-      "intro": "円形の祭壇を外周の潮汐レーンが巡る。中央でクトゥルフが待っている。潮の位相は画面上部に表示される。",
-      "stairs_hint": "最下層です"
+      "intro": "円形の祭壇を外周の潮汐レーンが巡る。中央でクトゥルフが待っている。潮の位相とSAN値は画面上部に表示される。石柱の陰では深淵の視線が届かない。",
+      "stairs_hint": "最下層です",
+      "gaze_blockers": [
+       {
+        "x": 11,
+        "y": 8
+       },
+       {
+        "x": 27,
+        "y": 8
+       },
+       {
+        "x": 11,
+        "y": 22
+       },
+       {
+        "x": 27,
+        "y": 22
+       },
+       {
+        "x": 19,
+        "y": 4
+       },
+       {
+        "x": 19,
+        "y": 26
+       }
+      ]
      }
     }
    ]

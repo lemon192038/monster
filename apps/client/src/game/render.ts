@@ -251,6 +251,9 @@ export class Renderer {
     cy = this.mapH > viewH ? Math.max(0, Math.min(this.mapH - viewH, cy)) : (this.mapH - viewH) / 2;
     const shake = this.fxe.shake(performance.now());
     cx += shake.x / S; cy += shake.y / S;
+    // SAN値による認識異常（資料22 SAN）: kept small so the field stays readable
+    const sanFx = st.you.rlyeh?.san?.effect ?? 0, tNow = performance.now() / 1000;
+    if (sanFx >= 1) { cx += Math.sin(tNow * 1.7) * 0.06; cy += Math.cos(tNow * 1.3) * 0.04; }
     this.cam = { x: cx, y: cy };
     const sx = (wx: number) => Math.round((wx - cx) * px);
     const sy = (wy: number) => Math.round((wy - cy) * px);
@@ -294,7 +297,16 @@ export class Renderer {
     const frame = Math.floor(performance.now() / 400) % 2;
     // enemies
     for (const e of st.e) if (e.ripple) this.ripple(sx(e.x), sy(e.y), px);
-    for (const e of st.e) { if (e.faint) this.ctx.globalAlpha = 0.4; this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${e.name} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup'); this.ctx.globalAlpha = 1; }
+    if (sanFx >= 2) for (const e of st.e) { // 幻影: drawn only on this screen, faint and offset
+      const k = (e.id.length * 7) % 5;
+      this.ctx.globalAlpha = 0.18;
+      this.unit(e.x + Math.sin(tNow * 0.8 + k) * 1.6, e.y + Math.cos(tNow * 0.6 + k) * 1.2, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, '', -1, '#c8a050', false);
+      this.ctx.globalAlpha = 1;
+    }
+    for (const e0 of st.e) {
+      const e = sanFx >= 3 ? { ...e0, x: e0.x + Math.sin(tNow * 3.1 + e0.x) * 0.25, y: e0.y + Math.cos(tNow * 2.7 + e0.y) * 0.25 } : e0;
+      if (e.faint) this.ctx.globalAlpha = 0.4; this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${e.name} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup'); this.ctx.globalAlpha = 1;
+    }
     // other players (nameplates only nearby: the server omits names otherwise)
     for (const p of st.p) {
       this.unit(p.x, p.y, p.look.shape, p.look.color, p.dir, frame, p.look.size, sx, sy, px, settings.showNames ? (p.name ?? '') : '', p.hp_pct, p.party ? '#6cbf7a' : '#6aa7d8', false, p.dead);

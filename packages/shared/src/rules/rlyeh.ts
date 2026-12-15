@@ -148,3 +148,13 @@ export function grantFlag<T extends Pick<CharacterState, 'claimed'>>(members: T[
   for (const m of members) if (!m.claimed.includes(key)) { m.claimed.push(key); fresh.push(m); }
   return fresh;
 }
+
+// ---------------------------------------------------------------- SAN値（クトゥルフの試練）
+/** 0 正常 / 1 違和感 / 2 精神侵食 / 3 深刻な狂気 / 4 精神崩壊寸前 / 5 発狂 */
+export const SAN_LABELS = ['正常', '違和感', '精神侵食', '深刻な狂気', '精神崩壊寸前', '発狂'] as const;
+export function sanBand(v: number): number { return v >= 100 ? 5 : Math.max(0, Math.min(4, Math.floor(v / 20))); }
+/** strength of the perception effects (0 none … 3 strong); 神に謁見せしもの delays them by `delay` points */
+export function sanEffectLevel(v: number, delay: number): number {
+  const x = v - delay;
+  return x >= 60 ? 3 : x >= 40 ? 2 : x >= 20 ? 1 : 0;
+}

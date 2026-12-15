@@ -92,6 +92,8 @@ export interface SelfSnap {
     barriers: { x0: number; y0: number; x1: number; y1: number; w: number }[];
     safe: { x: number; y: number; r: number; fake: boolean }[];
     sealed: boolean;
+    /** SAN値: value 0–100, its state, how strongly perception is disturbed (0–3), 神に謁見せしもの held, 魔法防御 under the threshold */
+    san?: { value: number; label: string; effect: number; skill: boolean; low_mdef: boolean };
   };
   /** charge level reached so far (0 = none; it keeps rising while held) */
   charge_level?: number;

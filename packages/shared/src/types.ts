@@ -373,6 +373,10 @@ export interface EnemyAttackDef {
   nonlethal_percent?: number;
   /** after a successful evade of this attack the attacker stays open for this long (大きく隙を見せる) */
   opening_ms?: number;
+  /** クトゥルフの試練: SAN gained by a player caught in (or, for a 0-power call, within reach of) this attack */
+  san?: number;
+  /** 神性再生: the attacker heals this share of its max HP instead of hitting */
+  self_heal_percent?: number;
 }
 
 export interface DropEntry {
@@ -405,6 +409,8 @@ export interface EnemyDef {
   opening_attack_ids?: string[];
   /** names shown as the boss state for phase 0..n (フェーズ1：深海の主 …) */
   phase_names?: string[];
+  /** 永劫再生: after this long without being hit by a player, HP comes back by percent_per_sec of max HP */
+  idle_regen?: { after_ms: number; percent_per_sec: number };
   enemy_id: string;
   species_id: string;
   display_name: string;
@@ -562,6 +568,8 @@ export interface RlyehFloorDef {
   /** flags (RLYEH_KEYS values) needed before the stairs open */
   stairs_requires: string[];
   stairs_hint: string;
+  /** stone pillars (2x2 rock) that block the abyssal gaze */
+  gaze_blockers?: { x: number; y: number }[];
   /** flag granted to everyone present when they take the stairs (区画突破) */
   clear_flag?: string;
   /** steady water flow in tiles per second (沈黙の海溝の弱い横流れ) */
@@ -594,6 +602,36 @@ export interface DungeonDef {
   bgm_id: string | null;
   death_item_loss_percent: number; // §12 per-dungeon setting
   floors: DungeonFloorDef[];
+  /** クトゥルフの試練 SAN値 (0 = 正常 … 100 = 発狂・試練失敗); every number here is an initial balance value */
+  sanity?: SanityDef;
+}
+
+export interface SanityDef {
+  /** SP skill 「神に謁見せしもの」: no SAN for attacking, resistance, tells phantoms apart, later perception effects */
+  required_skill_id: string;
+  skill_resist_percent: number;
+  skill_threshold_delay: number;
+  /** effective 魔法防御 below this: every SAN gain is multiplied; above it, aura / gaze / domain shrink with the ratio */
+  mdef_threshold: number;
+  low_mdef_multiplier: number;
+  /** 運: chance (percent per point of luck, capped) to shrug off one ability's SAN */
+  luck_resist_percent_per_point: number;
+  luck_resist_cap_percent: number;
+  boss_enemy_id: string;
+  first_sight: number;
+  attack: number;
+  ability_default: number;
+  phantom: number;
+  tablet: number;
+  /** 神格領域: the boss floor */
+  domain_floor: number;
+  domain_per_min: number;
+  /** 精神汚染: per second at the boss, falling to 0 at the radius */
+  aura_radius: number;
+  aura_per_sec: number;
+  /** 深淵の視線: per second while the boss sees the player (walls and stone pillars block it) */
+  gaze_per_sec: number;
+  gaze_range: number;
 }
 
 export type AchievementCondition =
@@ -702,6 +740,8 @@ export interface CharacterState {
   region_id: string;
   pos: { x: number; y: number };
   dungeon: { dungeon_id: string; floor: number } | null;
+  /** クトゥルフの試練: SAN値 of the current trial (kept across its floors, cleared when the dungeon is left) */
+  trial_san?: number;
   hp: number;
   mp: number;
   life_state: LifeState;

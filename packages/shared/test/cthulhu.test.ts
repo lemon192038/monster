@@ -45,10 +45,10 @@ const rf = (n: number) => D.floors[n - 1]!.rlyeh!;
 const stairs = { x: 36, y: 28 };
 
 describe('クトゥルフの試練: data', () => {
-  it('seven areas, gatekeeper, Lv100 Cthulhu with four phases, the core as the first-defeat reward, hidden entrance in the deep sea', () => {
+  it('seven areas, gatekeeper, Lv100 Cthulhu with three forms, the core as the first-defeat reward, hidden entrance in the deep sea', () => {
     expect(D.floors.map((f) => f.rlyeh?.title)).toEqual(['沈黙の海溝', '沈没都市ネメア', '潮汐機関区', '星辰観測殿', '深淵の門', 'ルルイエ外縁', '旧き神の祭壇']);
     const boss = content.enemy.get(D.floors[6]!.boss_enemy_id!)!;
-    expect([boss.display_name, boss.level_range[0], boss.phase_names?.length]).toEqual(['クトゥルフ', 100, 4]);
+    expect([boss.display_name, boss.level_range[0], boss.phase_names?.length]).toEqual(['クトゥルフ', 100, 3]);
     expect(boss.awakening).toBeUndefined(); // no HP-1 / dream rules (§0)
     expect(D.floors.flatMap((f) => f.first_clear_reward)).toEqual([{ item_id: 'item_core_cthulhu', qty: 1 }]);
     expect(content.enemy.get(D.floors[4]!.boss_enemy_id!)!.display_name).toBe('深淵の門番');
@@ -229,10 +229,10 @@ describe('クトゥルフの試練: gatekeeper and Cthulhu', () => {
     r.step(5200);
     expect(priv(r.w).barriers.length).toBe(0);
     // phases
-    priv(r.w).damageEnemy(c, Math.ceil(c.maxHp * 0.3), p, false);
+    priv(r.w).damageEnemy(c, Math.ceil(c.maxHp * 0.4), p, false);
     const snap = r.w.snapshotFor(p) as { you: { boss_state?: string } };
     c.target = p.id;
-    expect((r.w.snapshotFor(p) as { you: { boss_state?: string } }).you.boss_state).toBe('フェーズ2：歪む認識');
+    expect((r.w.snapshotFor(p) as { you: { boss_state?: string } }).you.boss_state).toBe('第2形態：目覚めし旧神');
     expect(snap).toBeTruthy();
   });
 
@@ -337,5 +337,121 @@ describe('クトゥルフの試練: discovery', () => {
     expect(w.poisFor(p).some((x) => x.id === ent.id)).toBe(true);
     w.handle('a', { t: 'dungeon_enter', dungeon_id: D.dungeon_id, floor: 1 });
     expect(transfers.length).toBe(1);
+  });
+});
+
+describe('クトゥルフの試練: SAN値 (2026-12-15)', () => {
+  const SD = D.sanity!;
+  const sanRoom = () => {
+    const r = room(7, { noSpawns: true });
+    r.step(100); // the god appears at the centre of the altar
+    const c = [...priv(r.w).enemies.values()].find((e) => e.def.enemy_id === 'enemy_cthulhu') as Ent & { lastHitAt?: number };
+    const add = (id: string, mdef = 0) => {
+      const p = r.add(id);
+      p.st.alloc = { ...p.st.alloc, magic_defense: mdef };
+      (r.w as unknown as { refreshDerived: (p: PlayerEnt) => void }).refreshDerived(p);
+      return p;
+    };
+    const tick = (dt: number) => (r.w as unknown as { tickSanity: (dt: number) => void }).tickSanity(dt);
+    return { ...r, c, addP: add, tick };
+  };
+  const san = (p: PlayerEnt) => p.st.trial_san ?? 0;
+
+  it('first sight, attacks without 神に謁見せしもの, low 魔法防御 multiplies; the skill stops attack SAN', () => {
+    const r = sanRoom();
+    const weak = r.addP('weak'), strong = r.addP('strong', 400);
+    expect(weak.stats.magic_defense).toBeLessThan(SD.mdef_threshold);
+    expect(strong.stats.magic_defense).toBeGreaterThanOrEqual(SD.mdef_threshold);
+    r.at(weak, { x: 20, y: 6 }); r.at(strong, { x: 6, y: 16 }); // seen, outside the aura
+    r.tick(0.01);
+    expect(san(weak)).toBeGreaterThanOrEqual(SD.first_sight * SD.low_mdef_multiplier);
+    expect(san(strong)).toBeGreaterThanOrEqual(SD.first_sight);
+    expect(san(strong)).toBeLessThan(SD.first_sight + 0.5);
+    const before = san(strong);
+    priv(r.w).damageEnemy(r.c, 1, strong, false);
+    expect(san(strong) - before).toBeCloseTo(SD.attack, 5);
+    priv(r.w).damageEnemy(r.c, 1, strong, false); // within the same second: one rise only
+    expect(san(strong) - before).toBeCloseTo(SD.attack, 5);
+    strong.st.skills[SD.required_skill_id] = { method: 'sp', source_id: null, at: new Date(r.now()).toISOString() };
+    r.step(1100);
+    const b2 = san(strong);
+    priv(r.w).damageEnemy(r.c, 1, strong, false);
+    expect(san(strong)).toBeCloseTo(b2, 1);
+  });
+
+  it('SAN 100: 発狂 — the character dies, the trial fails, SAN is cleared', () => {
+    const r = sanRoom();
+    const p = r.addP('p');
+    r.at(p, { x: 20, y: 6 }); r.tick(0.01);
+    p.st.trial_san = 95;
+    r.step(1100);
+    priv(r.w).damageEnemy(r.c, 1, p, false);
+    expect(p.st.life_state).toBe('dead');
+    expect(san(p)).toBe(0);
+    expect(r.notices('p').some((t) => t.includes('発狂'))).toBe(true);
+  });
+
+  it('深淵の視線 is blocked by the stone pillars; 精神汚染 grows near the god; SAN is gone outside the trial', () => {
+    const r = sanRoom();
+    const open = r.addP('open', 400), hid = r.addP('hid', 400);
+    r.at(open, { x: 30, y: 16 }); r.at(hid, { x: 10, y: 7 }); // behind the pillar at (11,8)
+    r.tick(0.01);
+    expect(open.sanSawBoss).toBe(true);
+    expect(hid.sanSawBoss).toBeFalsy();
+    const g = (p: PlayerEnt) => { r.c.target = p.id; const b = san(p); r.tick(1); return san(p) - b; };
+    expect(g(open)).toBeGreaterThan(g(hid));
+    const near = r.addP('near', 400);
+    r.at(near, { x: 20, y: 18 }); r.tick(0.01);
+    r.c.target = null;
+    const bn = san(near), bo = san(open);
+    r.tick(1);
+    expect(san(near) - bn).toBeGreaterThan(san(open) - bo);
+    // a field room drops the trial's SAN
+    const st = { ...near.st, dungeon: null, trial_san: 40 };
+    const fw = new World({ instanceId: 'field:x', kind: 'field', region: content.region.get('region_deepsea')!, content, cfg, rng: mulberry32(1), now: r.now(),
+      host: { send() {}, markDirty() {}, markAccountDirty() {}, transfer() {}, audit() {} } });
+    expect(fw.addPlayer(st, emptyAccountRecords(), newExplored(80, 80), { id: null, members: [] }).st.trial_san).toBeUndefined();
+  });
+
+  it('永劫再生: HP comes back after a while without attacks and stops when attacked', () => {
+    const r = sanRoom();
+    const p = r.addP('p', 400);
+    r.c.hp = Math.floor(r.c.maxHp / 2);
+    r.c.lastHitAt = r.now() - 6000;
+    const h0 = r.c.hp;
+    r.tick(1);
+    expect(r.c.hp - h0).toBe(Math.floor((r.c.maxHp * 0.6) / 100));
+    priv(r.w).damageEnemy(r.c, 1, p, false);
+    const h1 = r.c.hp;
+    r.tick(1);
+    expect(r.c.hp).toBe(h1);
+  });
+
+  it('snapshot shows SAN and its state; the skill delays perception effects and reveals phantoms; tablets add SAN once', () => {
+    const r = sanRoom();
+    const p = r.addP('p', 400), q = r.addP('q', 400);
+    q.st.skills[SD.required_skill_id] = { method: 'sp', source_id: null, at: new Date(r.now()).toISOString() };
+    p.st.trial_san = 45; q.st.trial_san = 45;
+    const sn = (x: PlayerEnt) => (r.w.snapshotFor(x) as { you: { rlyeh: { san: { value: number; label: string; effect: number; skill: boolean } } } }).you.rlyeh.san;
+    expect(sn(p)).toMatchObject({ value: 45, label: '精神侵食', effect: 2, skill: false });
+    expect(sn(q)).toMatchObject({ value: 45, label: '精神侵食', effect: 1, skill: true });
+    const rift = (r.c.def as unknown as { attacks: EnemyAttackDef[] }).attacks.find((a) => a.attack_id === 'rift')!;
+    r.at(p, { x: 20, y: 12 }); r.at(q, { x: 20, y: 20 });
+    (r.c as unknown as { windup: unknown }).windup = { attack: rift, hitAt: r.now() + 1300, fx: -1, fy: 0, ox: r.c.x, oy: r.c.y, tgId: 'p' };
+    priv(r.w).onWindupStart(r.c, rift, p);
+    const es = (x: PlayerEnt) => (r.w.snapshotFor(x) as { e: { faint?: boolean }[] }).e;
+    expect(es(q).filter((e) => e.faint).length).toBe(2);
+    expect(es(p).filter((e) => e.faint).length).toBe(0);
+    // learnable with SP at Lv.50
+    expect(content.skill.get(SD.required_skill_id)).toMatchObject({ display_name: '神に謁見せしもの', sp_cost: 30, min_level: 50 });
+    // 狂気の石碑: reading a sign raises SAN once per entry
+    const t = room(1, { noSpawns: true });
+    const a = t.add('a');
+    a.st.alloc = { ...a.st.alloc, magic_defense: 400 };
+    (t.w as unknown as { refreshDerived: (p: PlayerEnt) => void }).refreshDerived(a);
+    t.use(a, rf(1).signs[0]!);
+    expect(a.st.trial_san).toBe(SD.tablet);
+    t.use(a, rf(1).signs[0]!);
+    expect(a.st.trial_san).toBe(SD.tablet);
   });
 });

@@ -567,6 +567,10 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
     warnings.push({ kind: 'region', id: '-', path: 'is_start_region', message: '公開済みの開始地域がありません' });
   }
   for (const [id, d] of byKind.get('dungeon')!) {
+    if (isObj(d.sanity)) {
+      ref('dungeon', id, 'sanity.required_skill_id', 'skill', d.sanity.required_skill_id);
+      ref('dungeon', id, 'sanity.boss_enemy_id', 'enemy', d.sanity.boss_enemy_id);
+    }
     ref('dungeon', id, 'region_id', 'region', d.region_id);
     for (const f of (d.floors as Obj[]) ?? []) {
       for (const s of (f.spawn_rules as Obj[]) ?? []) ref('dungeon', id, 'floors.spawn_rules', 'enemy', s.enemy_id);

@@ -11,6 +11,7 @@ const fill = (a) => ({ active_ms: 150, cooldown_ms: 1600, dodgeable: true, parry
 export const CTHULHU_EVENT_ID = 'event_cthulhu_trial';
 export const CTHULHU_DUNGEON_ID = 'dungeon_cthulhu_rlyeh';
 export const CTHULHU_CORE_ID = 'item_core_cthulhu';
+export const AUDIENCE_SKILL_ID = 'skill_god_audience';
 export const RLYEH_FRAGMENT_ID = 'item_rlyeh_fragment';
 export const OLDGOD_ID = 'sp_cthulhu_oldgod';
 const K = {
@@ -92,18 +93,21 @@ const oldgod = {
 
 const cthulhuAttacks = [
   // フェーズ1
-  { attack_id: 'tentacle', windup_ms: 1100, power: 1.4, scaling: 'attack', element: 'water', range: 8, shape: { kind: 'line', length: 9, width: 1 }, cooldown_ms: 3500, barrier_ms: 5000 },
-  { attack_id: 'crush', windup_ms: 1500, power: 1.1, scaling: 'magic_attack', element: 'water', range: 6, shape: { kind: 'circle', radius: 6 }, cooldown_ms: 8000, parryable: false, pull: 2.5 },
-  { attack_id: 'upheaval', windup_ms: 1300, power: 1.6, scaling: 'attack', element: 'rock', range: 12, shape: { kind: 'line', length: 14, width: 1.2 }, cooldown_ms: 6000, parryable: false },
+  { attack_id: 'tentacle', san: 5, windup_ms: 1100, power: 1.4, scaling: 'attack', element: 'water', range: 8, shape: { kind: 'line', length: 9, width: 1 }, cooldown_ms: 3500, barrier_ms: 5000 },
+  { attack_id: 'crush', san: 8, windup_ms: 1500, power: 1.1, scaling: 'magic_attack', element: 'water', range: 6, shape: { kind: 'circle', radius: 6 }, cooldown_ms: 8000, parryable: false, pull: 2.5 },
+  { attack_id: 'upheaval', san: 6, windup_ms: 1300, power: 1.6, scaling: 'attack', element: 'rock', range: 12, shape: { kind: 'line', length: 14, width: 1.2 }, cooldown_ms: 6000, parryable: false },
   // フェーズ2
-  { attack_id: 'star_aim', windup_ms: 1200, power: 1.5, scaling: 'magic_attack', element: 'light', range: 14, shape: { kind: 'circle', radius: 0.5 }, cooldown_ms: 7000, volley: { count: 3, interval_ms: 600, radius: 1.6, spread: 3 } },
-  { attack_id: 'rift', windup_ms: 1300, power: 1.6, scaling: 'magic_attack', element: 'dark', range: 14, shape: { kind: 'circle', radius: 1.8 }, cooldown_ms: 14000, decoys: { enemy_id: 'enemy_cthulhu_image', count: 2, life_ms: 9000 } },
-  { attack_id: 'roar', windup_ms: 1200, power: 1.5, scaling: 'magic_attack', element: 'water', range: 5, shape: { kind: 'cone', radius: 6, angle_deg: 80 }, cooldown_ms: 5000, parryable: false },
+  { attack_id: 'star_aim', san: 4, windup_ms: 1200, power: 1.5, scaling: 'magic_attack', element: 'light', range: 14, shape: { kind: 'circle', radius: 0.5 }, cooldown_ms: 7000, volley: { count: 3, interval_ms: 600, radius: 1.6, spread: 3 } },
+  { attack_id: 'rift', san: 10, windup_ms: 1300, power: 1.6, scaling: 'magic_attack', element: 'dark', range: 14, shape: { kind: 'circle', radius: 1.8 }, cooldown_ms: 14000, decoys: { enemy_id: 'enemy_cthulhu_image', count: 2, life_ms: 9000 } },
+  { attack_id: 'roar', san: 8, windup_ms: 1200, power: 1.5, scaling: 'magic_attack', element: 'water', range: 5, shape: { kind: 'cone', radius: 6, angle_deg: 80 }, cooldown_ms: 5000, parryable: false },
   // フェーズ3
-  { attack_id: 'cage', windup_ms: 3500, power: 1.6, scaling: 'magic_attack', element: 'water', range: 20, shape: { kind: 'circle', radius: 20 }, cooldown_ms: 16000, parryable: false, dodgeable: false, safe_spots: { count: 2, distance: 9, radius: 2.4, fakes: 0, drift: true } },
+  { attack_id: 'cage', san: 12, windup_ms: 3500, power: 1.6, scaling: 'magic_attack', element: 'water', range: 20, shape: { kind: 'circle', radius: 20 }, cooldown_ms: 16000, parryable: false, dodgeable: false, safe_spots: { count: 2, distance: 9, radius: 2.4, fakes: 0, drift: true } },
   // フェーズ4
-  { attack_id: 'gaze', windup_ms: 1800, power: 2.4, scaling: 'magic_attack', element: 'chaos', range: 14, shape: { kind: 'circle', radius: 0.5 }, cooldown_ms: 9000, parryable: false, volley: { count: 1, interval_ms: 100, radius: 3, spread: 0 } },
-  { attack_id: 'authority', windup_ms: 4000, power: 3.0, scaling: 'magic_attack', element: 'chaos', range: 20, shape: { kind: 'circle', radius: 20 }, cooldown_ms: 25000, parryable: false, dodgeable: false, nonlethal_percent: 60, opening_ms: 4500, safe_spots: { count: 3, distance: 11, radius: 2.4, fakes: 2 } },
+  { attack_id: 'gaze', san: 15, windup_ms: 1800, power: 2.4, scaling: 'magic_attack', element: 'chaos', range: 14, shape: { kind: 'circle', radius: 0.5 }, cooldown_ms: 9000, parryable: false, volley: { count: 1, interval_ms: 100, radius: 3, spread: 0 } },
+  { attack_id: 'authority', san: 15, windup_ms: 4000, power: 3.0, scaling: 'magic_attack', element: 'chaos', range: 20, shape: { kind: 'circle', radius: 20 }, cooldown_ms: 25000, parryable: false, dodgeable: false, nonlethal_percent: 60, opening_ms: 4500, safe_spots: { count: 3, distance: 11, radius: 2.4, fakes: 2 } },
+  // SAN値の仕様（2026-12-15）: 狂気の波動・神性再生
+  { attack_id: 'madness_wave', san: 10, windup_ms: 1200, power: 0.6, scaling: 'magic_attack', element: 'chaos', range: 7, shape: { kind: 'circle', radius: 7 }, cooldown_ms: 9000, parryable: false },
+  { attack_id: 'divine_regen', windup_ms: 2600, power: 0, scaling: 'magic_attack', element: 'chaos', range: 20, shape: { kind: 'circle', radius: 0.5 }, cooldown_ms: 30000, parryable: false, dodgeable: false, self_heal_percent: 8 },
 ].map(fill);
 
 const cthulhu = {
@@ -112,13 +116,15 @@ const cthulhu = {
     base_stats: S(16000, 500, 230, 190, 240, 190, 10, 12), stat_growth_percent: 0, attributes: ['water', 'dark', 'chaos'], resistances: { water: 0.3 }, weaknesses: ['thunder'],
     ai_profile: { tendency: 'territorial', sight_range: 14, pursuit_range: 40, flee_hp_percent: 0, group: false },
     move_speed: 1.6, attacks: cthulhuAttacks,
-    opening_attack_ids: ['tentacle', 'crush', 'upheaval'],
-    phase_names: ['フェーズ1：深海の主', 'フェーズ2：歪む認識', 'フェーズ3：ルルイエの覚醒', 'フェーズ4：旧き神の権能'],
+    // 戦闘形態 3段階（2026-12-15 仕様）: 深淵の眠り手 → 目覚めし旧神 → 深淵の顕現
+    opening_attack_ids: ['tentacle', 'crush', 'upheaval', 'gaze', 'madness_wave'],
+    phase_names: ['第1形態：深淵の眠り手', '第2形態：目覚めし旧神', '第3形態：深淵の顕現'],
     phases: [
-      { hp_below_percent: 75, attack_ids: ['star_aim', 'rift', 'roar', 'tentacle'], speed_multiplier: 1.05, summon: null, announce: '遺跡が反応し、祭壇の紋様が歪んだ。本体だけが足元の水紋を外側へ押し出している（フェーズ2：歪む認識）' },
-      { hp_below_percent: 50, attack_ids: ['tentacle', 'crush', 'upheaval', 'cage', 'star_aim'], speed_multiplier: 1.1, summon: null, announce: '水流の向きが変わり、外周に触腕が現れた（フェーズ3：ルルイエの覚醒）' },
-      { hp_below_percent: 25, attack_ids: ['tentacle', 'crush', 'roar', 'rift', 'gaze', 'authority'], speed_multiplier: 1.15, summon: null, announce: '旧き神が権能を解き放とうとしている。閉じた円環の水紋だけが本物の安全地帯だ（フェーズ4：旧き神の権能）' },
+      { hp_below_percent: 66, attack_ids: ['tentacle', 'star_aim', 'rift', 'roar', 'cage', 'madness_wave', 'divine_regen'], speed_multiplier: 1.08, summon: null, announce: '神性が再構築され、クトゥルフが目覚めた。異界の攻撃と幻影が現れる（第2形態：目覚めし旧神）' },
+      { hp_below_percent: 33, attack_ids: ['tentacle', 'crush', 'roar', 'rift', 'gaze', 'authority', 'madness_wave', 'divine_regen'], speed_multiplier: 1.15, summon: null, announce: '深淵そのものが顕現した。閉じた円環の水紋だけが本物の安全地帯だ（第3形態：深淵の顕現）' },
     ],
+    // 永劫再生: 5秒間攻撃されないと毎秒最大HPの0.6%回復（攻撃を再開すると止まる）
+    idle_regen: { after_ms: 5000, percent_per_sec: 0.6 },
     parry_resistance: 0.5, exp_reward: 5000, respawn_sec: 600, asset_set_id: oldgod.data.asset_set_id, drops: [fragment(0.5)],
   },
 };
@@ -168,6 +174,13 @@ const dungeon = {
   kind: 'dungeon', id: CTHULHU_DUNGEON_ID, status: 'review', data: {
     dungeon_id: CTHULHU_DUNGEON_ID, name: '沈黙の底', region_id: 'region_deepsea', structure: 'special', floor_count: 7, tile_set_id: 'rlyeh', bgm_id: 'bgm_rlyeh',
     death_item_loss_percent: 0,
+    // SAN値（2026-12-15 仕様, 数値は初期バランス案）
+    sanity: {
+      required_skill_id: AUDIENCE_SKILL_ID, skill_resist_percent: 30, skill_threshold_delay: 15,
+      mdef_threshold: 400, low_mdef_multiplier: 2.5, luck_resist_percent_per_point: 0.05, luck_resist_cap_percent: 25,
+      boss_enemy_id: 'enemy_cthulhu', first_sight: 15, attack: 8, ability_default: 10, phantom: 7, tablet: 4,
+      domain_floor: 7, domain_per_min: 3, aura_radius: 7, aura_per_sec: 0.4, gaze_per_sec: 0.25, gaze_range: 14,
+    },
     floors: [
       floor(1, [{ enemy_id: 'enemy_deep_patroller', max: 4 }], {
         area: 'trench', title: '沈黙の海溝', clear_flag: K.trench, flow: { x: 0.5, y: 0 },
@@ -234,9 +247,10 @@ const dungeon = {
       }),
       floor(7, [], {
         area: 'altar', title: '旧き神の祭壇', tide_arena: { strength: 1.1, phase_ms: 5000 },
-        intro: '円形の祭壇を外周の潮汐レーンが巡る。中央でクトゥルフが待っている。潮の位相は画面上部に表示される。',
+        intro: '円形の祭壇を外周の潮汐レーンが巡る。中央でクトゥルフが待っている。潮の位相とSAN値は画面上部に表示される。石柱の陰では深淵の視線が届かない。',
         stairs_requires: [], stairs_hint: '最下層です',
         signs: [],
+        gaze_blockers: [{ x: 11, y: 8 }, { x: 27, y: 8 }, { x: 11, y: 22 }, { x: 27, y: 22 }, { x: 19, y: 4 }, { x: 19, y: 26 }],
       }, { boss_enemy_id: 'enemy_cthulhu', first_clear_reward: [{ item_id: CTHULHU_CORE_ID, qty: 1 }], special_exit: true }),
     ],
   },
@@ -262,7 +276,21 @@ export const CTHULHU_ENTRANCE = {
   },
 };
 
-export const CTHULHU_RECORDS = [core, fragmentItem, oldgod, ...oldgodSkills, cthulhu, image, ...mobs.species, ...mobs.enemies, ...gk.species, ...gk.enemies, dungeon, event, ...evolutions];
+// SPスキル「神に謁見せしもの」（2026-12-15 仕様）: 効果は SAN 値の処理（world.ts）が習得の有無で判定する（装備不要）
+const audience = {
+  kind: 'skill', id: AUDIENCE_SKILL_ID, status: 'review', data: {
+    skill_id: AUDIENCE_SKILL_ID, display_name: '神に謁見せしもの', category: 'passive', attribute: 'chaos', mp_cost: 0, cooldown_ms: 0,
+    description: '神格存在の本質を認識しながらも、自我を維持するための特殊な精神能力。神を認識することへの恐怖を克服した者だけが獲得できる。'
+      + '習得しているだけで効果がある：クトゥルフを攻撃してもSAN値が増えない／神格存在による精神干渉のSAN値増加を30%軽減／幻影と実体を見分けられる／SAN値による認識異常の発生が15遅れる。'
+      + 'クトゥルフの特殊能力や神格領域によるSAN値の増加は完全には防げない。',
+    // no stat bonus: the effect is the SAN handling itself (an empty passive keeps the skill list consistent)
+    effects: [{ type: 'passive', bonus_percent: {} }], range: 0, area_shape: null, target_type: 'self', cast_time_ms: 0, recovery_time_ms: 0,
+    acquisition_methods: ['sp'], sp_cost: 30, min_level: 50, species_restrictions: [], category_restrictions: [], inheritance_class: 'standard',
+    animation_id: null, sfx_id: null, vfx_id: null,
+  },
+};
+
+export const CTHULHU_RECORDS = [core, fragmentItem, oldgod, ...oldgodSkills, audience, cthulhu, image, ...mobs.species, ...mobs.enemies, ...gk.species, ...gk.enemies, dungeon, event, ...evolutions];
 for (const sp of [...mobs.species, ...gk.species]) sp.data.habitat_ids = [];
 // 封印柱（§6-1 フェーズ3）と正面防御（石殻の守護像・門番）
 Object.assign(gk.enemies[0].data, {
