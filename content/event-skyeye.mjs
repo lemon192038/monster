@@ -13,7 +13,7 @@ export const SKYEYE_EVENT_ID = 'event_skyeye_trial';
 export const SKYEYE_DUNGEON_ID = 'dungeon_skyeye_trial';
 export const SKYEYE_CORE_ID = 'item_core_skyeye';
 export const SKYEYE_SPECIES_ID = 'sp_skyeye_god';
-export const SKYEYE_LOOK = 'proc:skyeye:#d8cce8';
+export const SKYEYE_LOOK = 'proc:skyeye:#e8dcf0';
 const AUDIENCE_SKILL_ID = 'skill_god_audience';
 
 // ---------------------------------------------------------------- 試練の敵

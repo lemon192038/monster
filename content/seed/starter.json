@@ -304936,7 +304936,7 @@
    "discovery_policy": "on_encounter",
    "grade_down_species_id": null,
    "data_version": 1,
-   "asset_set_id": "proc:skyeye:#d8cce8",
+   "asset_set_id": "proc:skyeye:#e8dcf0",
    "evolve_from_any": {
     "condition_group_id": "any_sp_skyeye_god",
     "condition_mode": "AND",
@@ -305425,7 +305425,7 @@
    "parry_resistance": 0.5,
    "exp_reward": 5000,
    "respawn_sec": 600,
-   "asset_set_id": "proc:skyeye:#d8cce8",
+   "asset_set_id": "proc:skyeye:#e8dcf0",
    "drops": []
   }
  },
@@ -305492,7 +305492,7 @@
    "parry_resistance": 0,
    "exp_reward": 0,
    "respawn_sec": 3600,
-   "asset_set_id": "proc:skyeye:#d8cce8",
+   "asset_set_id": "proc:skyeye:#e8dcf0",
    "drops": [],
    "no_extra_rewards": true
   }
