@@ -31,8 +31,8 @@ function loginView(err = '') {
 
 type Tab = [string, string, (el: HTMLElement) => Promise<void>];
 function shell() {
-  const tabs: Tab[] = [['content', 'コンテンツ', contentTab], ['import', 'インポート', importTab], ['config', '設定値', configTab], ['audit', '監査ログ', auditTab], ['assets', 'アセット', assetsTab], ['images', 'プロフィール画像', imagesTab], ['roles', '権限', rolesTab], ['recovery', '復旧', recoveryTab], ['stats', '稼働状況', statsTab]];
-  const visible = tabs.filter(([id]) => (id === 'audit' ? can('audit.read') : id === 'images' ? can('moderation') : id === 'roles' ? can('roles') : id === 'recovery' ? can('recovery') : id === 'import' ? can('content.write') : true));
+  const tabs: Tab[] = [['content', 'コンテンツ', contentTab], ['import', 'インポート', importTab], ['config', '設定値', configTab], ['audit', '監査ログ', auditTab], ['assets', 'アセット', assetsTab], ['images', 'プロフィール画像', imagesTab], ['players', 'プレイヤー', playersTab], ['roles', '権限', rolesTab], ['recovery', '復旧', recoveryTab], ['stats', '稼働状況', statsTab]];
+  const visible = tabs.filter(([id]) => (id === 'audit' ? can('audit.read') : id === 'images' ? can('moderation') : id === 'roles' ? can('roles') : id === 'players' ? can('players') : id === 'recovery' ? can('recovery') : id === 'import' ? can('content.write') : true));
   let cur = visible[0]![0];
   const bar = h('div', { class: 'tabs grow' });
   const body = h('div', { class: 'admin-body' });
@@ -266,6 +266,100 @@ async function recoveryTab(el: HTMLElement) {
     h('div', { class: 'admin-cols' },
       h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, '名前'), h('th', null, '種族'), h('th', null, 'Lv'), h('th', null, '状態'), h('th', null, '更新'), h('th', null, ''))), found)),
       h('div', { class: 'scroll' }, snaps)));
+}
+
+
+// ---------------- players (list, detail, grants) ----------------
+const GRANT_PICK: Record<string, { kind: string; field: string } | undefined> = {
+  item: { kind: 'item', field: 'item_id' }, skill: { kind: 'skill', field: 'skill_id' }, title: { kind: 'title', field: 'title_id' },
+  decoration: { kind: 'decoration', field: 'decoration_id' }, discover_species: { kind: 'species', field: 'species_id' },
+};
+const GRANT_NUM: Record<string, { field: string; label: string; def: string } | undefined> = {
+  item: { field: 'qty', label: '個数', def: '1' }, level: { field: 'level', label: '目標レベル', def: '50' }, experience: { field: 'amount', label: '経験値', def: '1000' },
+  stat_points: { field: 'amount', label: 'ポイント', def: '10' }, skill_points: { field: 'amount', label: 'ポイント', def: '3' },
+};
+async function playersTab(el: HTMLElement) {
+  const term = h('input', { placeholder: '名前またはキャラクターIDで絞り込み' });
+  const list = h('tbody');
+  const pager = h('div', { class: 'row' });
+  const detail = h('div', { class: 'panel' }, h('p', { class: 'muted' }, 'プレイヤーを選ぶと詳細と付与メニューを表示します'));
+  let offset = 0;
+  const load = async () => {
+    const r = await api<{ items: any[]; has_more: boolean; offset: number }>('GET', `/admin/players?q=${encodeURIComponent(term.value.trim())}&offset=${offset}`);
+    mount(list, r.items.length ? r.items.map((p) => h('tr', { class: 'click', on: { click: () => void show(p.character_id) } },
+      h('td', null, p.name), h('td', null, p.species_name), h('td', { class: 'num' }, String(p.level)), h('td', null, p.region_name),
+      h('td', null, p.life_state === 'alive' ? (p.online ? 'プレイ中' : 'オフライン') : '死亡中'), h('td', null, fmtTime(p.updated_at))))
+      : h('tr', null, h('td', { colspan: '6' }, '該当するプレイヤーはいません')));
+    const prev = h('button', { class: 'small', disabled: offset === 0 }, '前へ');
+    const next = h('button', { class: 'small', disabled: !r.has_more }, '次へ');
+    prev.onclick = () => { offset = Math.max(0, offset - 50); void load(); };
+    next.onclick = () => { offset += 50; void load(); };
+    mount(pager, prev, h('span', { class: 'muted' }, `${offset + 1}〜${offset + r.items.length}件目`), next);
+  };
+  const show = async (id: string) => {
+    const d = await api<any>('GET', `/admin/players/${id}`);
+    const ch = d.character;
+    const type = h('select', null, d.grant_types.map((t: any) => h('option', { value: t.type }, t.label)));
+    const pickQ = h('input', { placeholder: '名前またはIDで検索' });
+    const pickSel = h('select');
+    const num = h('input', { type: 'number', min: '1' });
+    const numLabel = h('label');
+    const pickWrap = h('div', null, h('label', null, '対象'), h('div', { class: 'row' }, pickQ), pickSel);
+    const numWrap = h('div', null, numLabel, num);
+    const searchOpts = async () => {
+      const pk = GRANT_PICK[type.value];
+      if (!pk) return;
+      const r = await api<{ items: { id: string; name: string }[] }>('GET', `/admin/grant-options?kind=${pk.kind}&q=${encodeURIComponent(pickQ.value.trim())}`);
+      mount(pickSel, r.items.length ? r.items.map((o) => h('option', { value: o.id }, `${o.name}（${o.id}）`)) : h('option', { value: '' }, '該当なし'));
+    };
+    const sync = () => {
+      const pk = GRANT_PICK[type.value], nm = GRANT_NUM[type.value];
+      pickWrap.style.display = pk ? '' : 'none';
+      numWrap.style.display = nm ? '' : 'none';
+      if (nm) { numLabel.textContent = nm.label; num.value = type.value === 'level' ? String(Math.min(100, ch.level + 1)) : nm.def; }
+      pickQ.value = '';
+      if (pk) void searchOpts();
+    };
+    let t = 0;
+    pickQ.oninput = () => { clearTimeout(t); t = window.setTimeout(() => void searchOpts(), 300); };
+    type.onchange = sync;
+    const go = h('button', { class: 'primary' }, '付与する');
+    go.onclick = busy(go, async () => {
+      const body: Record<string, unknown> = { type: type.value };
+      const pk = GRANT_PICK[type.value], nm = GRANT_NUM[type.value];
+      if (pk) { if (!pickSel.value) { toast('対象を選んでください', 'warn'); return; } body[pk.field] = pickSel.value; }
+      if (nm) body[nm.field] = Number(num.value);
+      const label = (type.selectedOptions[0]?.textContent ?? '') + (pk ? `: ${pickSel.selectedOptions[0]?.textContent ?? ''}` : '') + (nm ? ` ${num.value}` : '');
+      if (!(await confirmDialog('付与の確認', h('div', null, h('p', null, `${ch.name} に付与します。`), h('p', null, label), h('p', { class: 'muted' }, '監査ログに記録されます。プレイ中の場合はすぐに反映されます。')), '付与する'))) return;
+      const r = await api<{ result: { summary: string }; applied: string }>('POST', `/admin/players/${id}/grant`, body);
+      toast(`付与しました: ${r.result.summary}`);
+      await show(id);
+      await load();
+    });
+    const kv = (k: string, v: string) => [h('span', null, k), h('span', null, v)];
+    mount(detail,
+      h('h3', null, ch.name, h('span', { class: 'muted', style: 'margin-left:0.6em;font-size:0.8em' }, d.online ? 'プレイ中' : 'オフライン')),
+      h('div', { class: 'kv' }, ...kv('キャラクターID', ch.id ?? id), ...kv('アカウント', d.account.is_guest ? 'ゲスト' : '登録済み'), ...kv('種族', ch.species_name ?? ch.species_id ?? ''), ...kv('地域', ch.region_name ?? ''),
+        ...kv('レベル', `Lv.${ch.level}`), ...kv('経験値', String(ch.experience ?? 0)), ...kv('HP / MP', `${ch.hp}/${d.max.hp} ・ ${ch.mp}/${d.max.mp}`),
+        ...kv('未使用ステータスポイント', String(ch.unspent_stat_points)), ...kv('未使用スキルポイント', String(ch.unspent_skill_points)), ...kv('状態', ch.life_state === 'alive' ? '生存' : '死亡中'),
+        ...kv('図鑑登録数', String(d.discovered_species))),
+      h('h3', null, '付与'),
+      h('label', null, '種類'), type, pickWrap, numWrap, h('div', { class: 'row', style: 'margin-top:0.6em' }, go),
+      h('h3', null, `所持アイテム（${d.inventory.length}）`),
+      d.inventory.length ? h('table', null, h('tbody', null, d.inventory.map((i: any) => h('tr', null, h('td', null, i.name), h('td', { class: 'num' }, String(i.qty)))))) : h('p', { class: 'muted' }, 'なし'),
+      h('h3', null, `称号（${d.titles.length}）・装飾（${d.decorations.length}）`),
+      h('p', null, [...d.titles.map((x: any) => x.name), ...d.decorations.map((x: any) => x.name)].join('、') || 'なし'),
+      h('h3', null, `スキル（${d.skills.length}）`),
+      h('p', null, d.skills.map((x: any) => x.name).join('、') || 'なし'));
+    sync();
+  };
+  let tt = 0;
+  term.oninput = () => { clearTimeout(tt); tt = window.setTimeout(() => { offset = 0; void load(); }, 300); };
+  mount(el, h('div', { class: 'row' }, term),
+    h('div', { class: 'admin-cols' },
+      h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, '名前'), h('th', null, '種族'), h('th', { class: 'num' }, 'Lv'), h('th', null, '地域'), h('th', null, '状態'), h('th', null, '更新'))), list), pager),
+      h('div', { class: 'scroll' }, detail)));
+  await load();
 }
 
 // ---------------- assets ----------------

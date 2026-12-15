@@ -30,6 +30,7 @@
 | §22, §29 | TypeScript、iPad Safari、Cloudflare Workers + Durable Objects、Supabase Auth / Postgres / RLS | リポジトリ全体 | typecheck, build | 済 |
 | §23, §32, 通信レート制限 | サーバー権威、command_id 冪等、expected_version、レート制限、WebSocket 接続券（60 秒・用途別・HMAC） | `ctx.ts`, `repo.ts`, `commands.ts`, `rate_hit()`, `auth.ts` | I（偽造・用途違いの接続券、同時送信、旧version） | 済 |
 | §24, §31, §47, §86, §110–112 | DB テーブル・RLS、管理コンソール（コンテンツ CRUD、検証、レビュー・公開・停止・終了・アーカイブ、履歴・復元、一括インポート、設定値の版管理、監査ログ、ロール） | `supabase/migrations`, `routes/admin.ts`, `apps/client/src/admin/main.ts` | I（一般ユーザー拒否、固定値変更拒否、draft 直接公開拒否） | 済 |
+| オーナー依頼 2026-12-15 | 管理コンソールのプレイヤー一覧・詳細、アイテム・レベル・経験値・各ポイント・スキル・称号・装飾・図鑑登録・全回復の付与（プレイ中は即時反映と通知、監査ログ） | `rules/admin-grant.ts`, `routes/admin.ts` players, `do/AreaRoom.ts` | U（admin-grant.test.ts）, I（一般ユーザー拒否・オフライン/ライブ付与） | 済 |
 | §25, §46, §69, §98, 秘匿各節 | 図鑑（アカウント共有）、発見条件、未発見種族・隠し進化・未探索マップを API/WS に含めない、実績・称号 | `rules/views.ts`, `routes/account.ts` bestiary, `sim/world.ts` welcome | U（未探索マスク、敵名は発見後のみ）, I（図鑑非漏洩）, E（画面に未発見種族なし） | 済 |
 | §26, §52 | 品質・受け入れ条件（型検査、lint、全テスト、build、migration dry-run） | `package.json` scripts | 全コマンド | 済 |
 | §27 | 禁止機能（クエスト、ストーリー、通貨、ショップ、装備品、捕食、空腹、採集、ギルド、トレード、掲示板、PvP ランキング、通報、個体ランダム変異）を実装しない | — | コードレビュー | 済（いずれも未実装） |

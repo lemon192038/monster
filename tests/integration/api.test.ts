@@ -521,3 +521,46 @@ describe('additional areas', () => {
     ws2.close();
   });
 });
+
+describe('admin players (owner request 2026-12-15)', () => {
+  it('lists players and grants items / level / title / skill offline and live; players cannot', async () => {
+    const adm = await player('監督');
+    await service('admins', { method: 'POST', body: JSON.stringify([{ user_id: adm.id, role: 'admin' }]) });
+    const target = await player('受取');
+    const id = target.character.id;
+    // general users are refused
+    expect((await api('GET', '/api/v1/admin/players', target.token)).error?.code).toBe('FORBIDDEN');
+    expect((await api('POST', `/api/v1/admin/players/${id}/grant`, target.token, { type: 'level', level: 99 })).error?.code).toBe('FORBIDDEN');
+    // the player command route never accepts admin_grant
+    const list = await api('GET', `/api/v1/admin/players?q=${encodeURIComponent('受取')}`, adm.token);
+    expect(list.ok, list.raw).toBe(true);
+    expect(list.data.items.some((x: any) => x.character_id === id)).toBe(true);
+    // offline grants
+    const g1 = await api('POST', `/api/v1/admin/players/${id}/grant`, adm.token, { type: 'item', item_id: 'item_herb_small', qty: 5 });
+    expect(g1.ok, g1.raw).toBe(true);
+    expect(g1.data.applied).toBe('saved');
+    const g2 = await api('POST', `/api/v1/admin/players/${id}/grant`, adm.token, { type: 'level', level: 50 });
+    expect(g2.ok, g2.raw).toBe(true);
+    const g3 = await api('POST', `/api/v1/admin/players/${id}/grant`, adm.token, { type: 'title', title_id: 'title_evolver' });
+    expect(g3.ok, g3.raw).toBe(true);
+    expect((await api('POST', `/api/v1/admin/players/${id}/grant`, adm.token, { type: 'level', level: 10 })).error?.code).toBe('VALIDATION_ERROR');
+    expect((await api('POST', `/api/v1/admin/players/${id}/grant`, adm.token, { type: 'item', item_id: 'nope', qty: 1 })).error?.code).toBe('NOT_FOUND');
+    expect((await api('POST', `/api/v1/admin/players/${id}/grant`, adm.token, { type: 'item', item_id: 'item_herb_small', qty: -3 })).error?.code).toBe('VALIDATION_ERROR');
+    const d = await api('GET', `/api/v1/admin/players/${id}`, adm.token);
+    expect(d.data.character.level).toBe(50);
+    expect(d.data.character.unspent_stat_points).toBe(490);
+    expect(d.data.inventory.find((x: any) => x.item_id === 'item_herb_small').qty).toBeGreaterThanOrEqual(5);
+    expect(d.data.titles.some((x: any) => x.title_id === 'title_evolver')).toBe(true);
+    // live: the room applies it and tells the player
+    const ws = await connectRoom(target.token, id);
+    await ws.wait((m) => m.t === 's');
+    const g4 = await api('POST', `/api/v1/admin/players/${id}/grant`, adm.token, { type: 'skill_points', amount: 7 });
+    expect(g4.ok, g4.raw).toBe(true);
+    expect(g4.data.applied).toBe('live');
+    await ws.wait((m) => m.t === 'notice' && /運営から付与されました/.test(m.text));
+    ws.close();
+    await sleep(500);
+    const me = await api('GET', `/api/v1/characters/${id}`, target.token);
+    expect(me.data.character?.unspent_skill_points ?? me.data.unspent_skill_points).toBe(147 + 7);
+  });
+});

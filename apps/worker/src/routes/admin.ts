@@ -2,21 +2,23 @@
 // bulk import (dry-run + hash-checked apply), tunable config with history, audit logs, roles, stats (§47, §86, §112, §173).
 import { areaStub } from '../do-stubs.ts';
 import {
+  ADMIN_GRANT_TYPES, ADMIN_GRANT_LABELS, characterView, runCommand, isAtBase, maxHpMp,
   CONTENT_KINDS, ID_FIELD, DEFAULT_TUNABLES, FIXED_RULES, mergeTunables, buildConfig, validateContent, GameError,
   type ContentKind, type ContentRecord, type ContentStatus,
 } from '@monster/shared';
 import { q } from '../db.ts';
 import { loadGame } from '../game.ts';
-import { audit } from '../repo.ts';
-import { hubCall, liveRoomOf, type Ctx, type Router } from '../ctx.ts';
+import { audit, commitCharacter, loadAccount, loadCharacter, mutateAccount, mergeAccountProgress, normalizeAccount } from '../repo.ts';
+import { applyCharacterCommand } from '../commands.ts';
+import { hubCall, liveRoomOf, roomCall, roomResult, type Ctx, type RoomReply, type Router } from '../ctx.ts';
 import { uuid } from '../http.ts';
 
-export type Permission = 'content.read' | 'content.write' | 'content.publish' | 'config.write' | 'assets.write' | 'moderation' | 'audit.read' | 'roles' | 'recovery';
+export type Permission = 'content.read' | 'content.write' | 'content.publish' | 'config.write' | 'assets.write' | 'moderation' | 'audit.read' | 'roles' | 'recovery' | 'players';
 const ROLE_PERMS: Record<string, Permission[]> = {
   editor: ['content.read', 'content.write', 'assets.write'],
   reviewer: ['content.read', 'content.publish', 'moderation', 'audit.read'],
-  admin: ['content.read', 'content.write', 'content.publish', 'config.write', 'assets.write', 'moderation', 'audit.read', 'recovery'],
-  owner: ['content.read', 'content.write', 'content.publish', 'config.write', 'assets.write', 'moderation', 'audit.read', 'roles', 'recovery'],
+  admin: ['content.read', 'content.write', 'content.publish', 'config.write', 'assets.write', 'moderation', 'audit.read', 'recovery', 'players'],
+  owner: ['content.read', 'content.write', 'content.publish', 'config.write', 'assets.write', 'moderation', 'audit.read', 'roles', 'recovery', 'players'],
 };
 
 export async function adminRole(c: Ctx): Promise<{ id: string; role: string } | null> {
@@ -353,6 +355,101 @@ export function registerAdminRoutes(r: Router) {
     const counts: Record<string, number> = {};
     for (const k of CONTENT_KINDS) counts[k] = (game.content[k] as Map<string, unknown>).size;
     return { live, content_revision: game.revision, config_version: game.configVersion, published_counts: counts };
+  });
+
+
+  // ---- players (owner request 2026-12-15): list, detail and grants of items / level / titles / ... ----
+  r.add('GET', '/api/v1/admin/players', async (c) => {
+    await requireRole(c, 'players');
+    const term = String(c.url.searchParams.get('q') ?? '').trim().slice(0, 40).replace(/[*%,()\\]/g, '');
+    const offset = Math.max(0, Math.min(1_000_000, Number(c.url.searchParams.get('offset')) | 0));
+    const filter = /^[0-9a-f-]{36}$/i.test(term) ? `character_id=eq.${q(term)}&` : term ? `name=ilike.${q(`*${term}*`)}&` : '';
+    const rows = await c.db.select<{ character_id: string; owner_user_id: string; name: string; species_id: string; level: number; life_state: string; updated_at: string; room_seen_at: string | null; region_id: string | null }>(
+      'characters', `${filter}deleted_at=is.null&select=character_id,owner_user_id,name,species_id,level,life_state,updated_at,room_seen_at,region_id:state->>region_id&order=updated_at.desc&limit=51&offset=${offset}`);
+    const game = await loadGame(c.db);
+    const now = Date.now();
+    return {
+      offset, has_more: rows.length > 50,
+      items: rows.slice(0, 50).map((r) => ({
+        character_id: r.character_id, owner_user_id: r.owner_user_id, name: r.name, level: r.level, life_state: r.life_state, updated_at: r.updated_at,
+        species_name: game.content.species.get(r.species_id)?.display_name ?? r.species_id,
+        region_name: (r.region_id && game.content.region.get(r.region_id)?.name) || r.region_id || '',
+        online: !!r.room_seen_at && now - Date.parse(r.room_seen_at) < 45000,
+      })),
+    };
+  });
+
+  r.add('GET', '/api/v1/admin/players/:id', async (c) => {
+    await requireRole(c, 'players');
+    const row = await loadCharacter(c.db, uuid(c.params.id, 'キャラクター'));
+    if (!row) throw new GameError('NOT_FOUND');
+    const game = await loadGame(c.db);
+    const acc = await loadAccount(c.db, row.owner_user_id);
+    const records = normalizeAccount(acc?.records);
+    const st = row.state;
+    const name = (m: Map<string, { display_name?: string; name?: string }>, id: string) => m.get(id)?.display_name ?? m.get(id)?.name ?? id;
+    return {
+      character: characterView(st, game.content, game.cfg),
+      max: maxHpMp(st, { content: game.content, cfg: game.cfg }),
+      online: !!(await liveRoomOf(c.db, row.character_id)),
+      account: { is_guest: acc?.is_guest ?? null, account_status: acc?.account_status ?? null },
+      inventory: Object.entries(st.inventory).map(([id, n]) => ({ item_id: id, name: name(game.content.item as never, id), qty: n })),
+      skills: Object.entries(st.skills).map(([id, s]) => ({ skill_id: id, name: name(game.content.skill as never, id), method: s.method })),
+      titles: records.titles.map((id) => ({ title_id: id, name: name(game.content.title as never, id) })),
+      decorations: records.decorations.map((id) => ({ decoration_id: id, name: name(game.content.decoration as never, id) })),
+      discovered_species: records.discovered_species.length,
+      grant_types: ADMIN_GRANT_TYPES.map((t) => ({ type: t, label: ADMIN_GRANT_LABELS[t] })),
+    };
+  });
+
+  /** searchable choices for a grant (items, skills, titles, decorations, species), at most 50 */
+  r.add('GET', '/api/v1/admin/grant-options', async (c) => {
+    await requireRole(c, 'players');
+    const kind = String(c.url.searchParams.get('kind') ?? '');
+    const term = String(c.url.searchParams.get('q') ?? '').trim().slice(0, 40);
+    const game = await loadGame(c.db);
+    const maps: Record<string, Map<string, { display_name?: string }>> = { item: game.content.item as never, skill: game.content.skill as never, title: game.content.title as never, decoration: game.content.decoration as never, species: game.content.species as never };
+    const m = maps[kind];
+    if (!m) throw new GameError('VALIDATION_ERROR');
+    const out: { id: string; name: string }[] = [];
+    for (const [id, v] of m) {
+      const n = v.display_name ?? id;
+      if (!term || n.includes(term) || id.includes(term)) out.push({ id, name: n });
+      if (out.length >= 50) break;
+    }
+    return { items: out };
+  });
+
+  r.add('POST', '/api/v1/admin/players/:id/grant', async (c) => {
+    const actor = await requireRole(c, 'players');
+    const id = uuid(c.params.id, 'キャラクター');
+    const b = await c.body();
+    if (!ADMIN_GRANT_TYPES.includes(b.type as never)) throw new GameError('VALIDATION_ERROR', '付与の種類が不正です');
+    const first = await loadCharacter(c.db, id);
+    if (!first) throw new GameError('NOT_FOUND');
+    const body: Record<string, unknown> = { ...b, command_id: crypto.randomUUID(), actor };
+    const room = await liveRoomOf(c.db, id);
+    if (room) {
+      const data = roomResult(await roomCall<RoomReply<{ result: { summary: string } }>>(c.env, room, '/command', { character_id: id, user_id: first.owner_user_id, name: 'admin_grant', body }));
+      if (data !== null) return { result: data.result, applied: 'live' };
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const row = (await loadCharacter(c.db, id))!;
+      const game = await loadGame(c.db);
+      const acc = normalizeAccount((await loadAccount(c.db, row.owner_user_id))?.records);
+      const accCopy = structuredClone(acc);
+      const ctx = { content: game.content, cfg: game.cfg, nowMs: Date.now(), rng: Math.random, atBase: isAtBase(row.state, game.content), inCombat: false };
+      const { state, outcome } = runCommand(row.state, body.command_id, row.state.version, (d) => applyCharacterCommand('admin_grant', body, d, accCopy, ctx));
+      try {
+        await commitCharacter(c.db, id, row.row_version, state, [{ actor, action: 'admin_grant', target: id, command_id: body.command_id, detail: { grant: outcome.result } }]);
+      } catch (e) {
+        if (e instanceof GameError && e.code === 'VERSION_CONFLICT' && attempt < 2) continue;
+        throw e;
+      }
+      await mutateAccount(c.db, row.owner_user_id, (r) => mergeAccountProgress(r, accCopy));
+      return { result: outcome.result, applied: 'saved' };
+    }
+    throw new GameError('VERSION_CONFLICT');
   });
 
   // ---- save snapshots (recovery / investigation; never used to undo a confirmed death) ----

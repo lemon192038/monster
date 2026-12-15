@@ -24,6 +24,7 @@ async function owned(c: Ctx): Promise<{ row: CharacterRow; game: Game }> {
 
 /** While connected the AreaRoom is the single authority; otherwise apply with compare-and-set on the row. */
 export async function characterCommand(c: Ctx, name: CharacterCommand, body: Record<string, unknown>) {
+  if (name === 'admin_grant') throw new GameError('FORBIDDEN'); // only via the admin route
   const user = await c.user();
   await c.account();
   const id = uuid(c.params.id, 'キャラクター');

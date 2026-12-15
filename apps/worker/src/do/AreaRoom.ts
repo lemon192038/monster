@@ -342,6 +342,7 @@ export class AreaRoom implements DurableObject {
       return Response.json({ ok: true, data: { result, character: w.characterView(p) } });
     }
     const ctx = { content: game.content, cfg: game.cfg, nowMs: Date.now(), rng: Math.random, atBase: w.atBase(p), inCombat: w.inCombat(p) };
+    if (b.name === 'admin_grant') b.body.expected_version = p.st.version; // the admin acts on the live state
     const account = structuredClone(p.account);
     const { state, outcome } = runCommand(p.st, b.body.command_id, b.body.expected_version, (d) => applyCharacterCommand(b.name, b.body, d, account, ctx));
     if (!outcome.replayed) {
@@ -352,9 +353,12 @@ export class AreaRoom implements DurableObject {
       c.dirty = true;
       c.important = true;
       c.accountDirty = true;
-      c.audits.push({ actor: c.userId, action: `character_${b.name}`, command_id: b.body.command_id, detail: {} });
+      c.audits.push(b.name === 'admin_grant'
+        ? { actor: String(b.body.actor ?? ''), action: 'admin_grant', command_id: b.body.command_id, detail: { grant: outcome.result } }
+        : { actor: c.userId, action: `character_${b.name}`, command_id: b.body.command_id, detail: {} });
       await this.flush(c.charId);
       w.sendSelf(p);
+      if (b.name === 'admin_grant') this.send(c.charId, { t: 'notice', level: 'info', text: `運営から付与されました: ${(outcome.result as { summary?: string }).summary ?? ''}` });
     }
     return Response.json({ ok: true, data: { result: outcome.result, replayed: outcome.replayed, character: characterView(p.st, game.content, game.cfg, { atBase: w.atBase(p), inCombat: w.inCombat(p), inDungeon: w.kind === 'dungeon' }) } });
   }

@@ -1,10 +1,10 @@
 // One dispatcher for character commands, used by the Worker (offline path) and AreaRoom (live path).
 import {
   allocateStats, equipSkills, evolve, gradeDown, learnSkill, respec, synthesize, useItem, validateName, setTitles, setDecorations,
-  evaluateAchievements, discoverHiddenEvolutions, isoNow, GameError, type AccountRecords, type CharacterState, type RuleCtx,
+  evaluateAchievements, discoverHiddenEvolutions, isoNow, adminGrant, GameError, type AccountRecords, type CharacterState, type RuleCtx,
 } from '@monster/shared';
 
-export const CHARACTER_COMMANDS = ['allocate', 'respec', 'evolve', 'grade_down', 'learn', 'equip', 'synthesize', 'use_item', 'set_color', 'set_name', 'set_pvp'] as const;
+export const CHARACTER_COMMANDS = ['allocate', 'respec', 'evolve', 'grade_down', 'learn', 'equip', 'synthesize', 'use_item', 'set_color', 'set_name', 'set_pvp', 'admin_grant'] as const;
 export type CharacterCommand = (typeof CHARACTER_COMMANDS)[number];
 
 export function applyCharacterCommand(name: CharacterCommand, body: Record<string, unknown>, st: CharacterState, account: AccountRecords, ctx: RuleCtx): unknown {
@@ -27,6 +27,7 @@ export function applyCharacterCommand(name: CharacterCommand, body: Record<strin
       st.name = validateName(body.name);
       result = { name: st.name };
       break;
+    case 'admin_grant': result = adminGrant(st, account, body, ctx); break;
     case 'set_pvp':
       if (typeof body.enabled !== 'boolean') throw new GameError('VALIDATION_ERROR');
       if (ctx.inCombat) throw new GameError('CONFLICT', '戦闘中はPvP設定を変更できません'); // §44
