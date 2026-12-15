@@ -166,6 +166,7 @@ export interface PlayerEnt {
   rlyehStep: number;
   rlyehStone: number;
   lastDiscoverRoll: number;
+  poiSig?: string;
   /** enemy statuses that cannot be applied again until (ms) */
   statusImmune: Map<StatusEffectId, number>;
 }
@@ -2700,7 +2701,14 @@ export class World {
       else if (this.walkable(p, nx, st.pos.y)) st.pos = { x: nx, y: st.pos.y };
       else if (this.walkable(p, st.pos.x, ny)) st.pos = { x: st.pos.x, y: ny };
       const fresh = exploreAround(p.explored, this.map.width, this.map.height, st.pos.x, st.pos.y, this.cfg.world.interest_radius);
-      if (fresh.length) { p.exploredDirty = true; this.sendTiles(p, fresh); }
+      if (fresh.length) {
+        p.exploredDirty = true; this.sendTiles(p, fresh);
+        // a point of interest comes into view only once its tile is explored: resend the list then,
+        // or 調べる / 開ける / 階段 never appear for points beyond the entry view (dream signs, far stairs)
+        const pois = this.poisFor(p);
+        const sig = pois.map((x) => x.id).join('|');
+        if (sig !== p.poiSig) { p.poiSig = sig; this.host.send(p.id, { t: 'pois', pois }); }
+      }
       this.checkTransitions(p);
       if (this.kind === 'field') {
         for (const h of this.region.hidden_points) if (!p.revealed.has(h.id) && Math.hypot(h.x - st.pos.x, h.y - st.pos.y) <= h.reveal_radius) {

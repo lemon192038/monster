@@ -60,6 +60,21 @@ describe('ヒュプノスの試練: data', () => {
     }
   });
 
+  it('調べる: a dream point outside the entry view joins the POI list once walked into view (owner bug 2026-12-15)', () => {
+    const { w, sent, add, at, step } = room(1, { noSpawns: true });
+    const p = add('a');
+    const shard = D.floors[0]!.dream!.shard!;
+    const ids = () => ([...sent].reverse().find((s) => s.to === 'a' && s.m.t === 'pois')?.m as Extract<ServerMsg, { t: 'pois' }> | undefined)?.pois.map((x) => x.id) ?? [];
+    expect(w.poisFor(p).map((x) => x.id)).not.toContain('dream_shard');
+    at(p, { x: shard.x - 2, y: shard.y });
+    w.handle('a', { t: 'move', dir: 'right', seq: 1 });
+    step(300);
+    w.handle('a', { t: 'move', dir: null, seq: 2 });
+    expect(ids()).toContain('dream_shard');
+    w.handle('a', { t: 'interact' });
+    expect(sent.some((s) => s.to === 'a' && s.m.t === 'puzzle' && s.m.title === shard.label)).toBe(true);
+  });
+
   it('answers differ between characters but never change for one character', () => {
     expect(dreamAnswers('a')).toEqual(dreamAnswers('a'));
     const many = new Set(Array.from({ length: 30 }, (_, i) => JSON.stringify(dreamAnswers(`c${i}`))));
