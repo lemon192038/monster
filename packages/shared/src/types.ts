@@ -438,6 +438,8 @@ export interface EnemyDef {
   attack_loop?: string[];
   /** 雷の残像 from the start (雷影の戦士) */
   afterimage?: AfterimageDef;
+  /** トール: every hit (normal attacks included) is lethal unless the target allocated at least this many points to 魔法防御 */
+  lethal_unless_mdef_alloc?: number;
   enemy_id: string;
   species_id: string;
   display_name: string;

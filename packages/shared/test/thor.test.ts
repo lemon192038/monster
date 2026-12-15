@@ -255,6 +255,28 @@ describe('トール: boss', () => {
     expect(cdLow).toBeGreaterThanOrEqual(el.cooldown_by_hp!.min_ms);
   });
 
+  it('every Thor hit (normal swing included) is lethal without enough points in 魔法防御; with them it is an ordinary hit', () => {
+    const need = thor.lethal_unless_mdef_alloc!;
+    expect(need).toBeGreaterThan(0);
+    const r = bossRoom();
+    r.c.phase = 0;
+    r.p.st.pos = { x: r.c.x, y: r.c.y + 1 };
+    r.p.iframesUntil = 0;
+    r.p.st.alloc.magic_defense = need - 1;
+    fire(r, atk('thor_swing'));
+    expect(r.p.st.life_state).not.toBe('alive');
+    const r2 = bossRoom();
+    r2.c.phase = 0;
+    r2.p.st.pos = { x: r2.c.x, y: r2.c.y + 1 };
+    r2.p.iframesUntil = 0;
+    r2.p.st.alloc.magic_defense = need;
+    priv(r2.w).refreshDerived(r2.p);
+    r2.p.st.hp = 1_000_000;
+    fire(r2, atk('thor_swing'));
+    expect(r2.p.st.life_state).toBe('alive');
+    expect(r2.p.st.hp).toBeGreaterThan(1_000_000 - 50_000);
+  });
+
   it('defeat gives 王雷の核 once and the title 嵐を越えし者; past the time limit the trial fails', () => {
     const r = bossRoom();
     priv(r.w).damageEnemy(r.c, r.c.hp + 10, r.p, false);

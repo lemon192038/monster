@@ -266,6 +266,7 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
         for (const a of ((aw.phase as Obj).attack_ids as unknown[]) ?? []) if (!ids.has(a)) c.err('awakening.phase.attack_ids', `未定義の攻撃: ${String(a)}`);
       }
     }
+    if (d.lethal_unless_mdef_alloc !== undefined && (!Number.isInteger(d.lethal_unless_mdef_alloc) || (d.lethal_unless_mdef_alloc as number) < 1 || (d.lethal_unless_mdef_alloc as number) > 990)) c.err('lethal_unless_mdef_alloc', '1〜990 の整数にしてください');
     if (d.attack_loop !== undefined) {
       const loop = c.arr(d, 'attack_loop');
       if (!loop.length) c.err('attack_loop', '空です');

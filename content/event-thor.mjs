@@ -160,6 +160,7 @@ const boss = {
     base_stats: S(30000, 500, 340, 220, 280, 190, 12, 12), stat_growth_percent: 0, attributes: [THUNDER, 'wind'], resistances: { thunder: 0.5 }, weaknesses: ['water'],
     ai_profile: { tendency: 'territorial', sight_range: 16, pursuit_range: 40, flee_hp_percent: 0, group: false },
     move_speed: 2.2, attacks: bossAttacks,
+    lethal_unless_mdef_alloc: 300,
     attack_loop: ['thor_swing', 'thor_swing', 'thor_throw', 'thor_bolts'],
     phase_names: ['第1形態：雷槌の戦神', '第2形態：雷影の戦神', '第3形態：嵐の戦神', '第4形態：王雷の戦神'],
     phases: [

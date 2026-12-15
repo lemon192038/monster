@@ -307329,6 +307329,7 @@
      }
     }
    ],
+   "lethal_unless_mdef_alloc": 300,
    "attack_loop": [
     "thor_swing",
     "thor_swing",

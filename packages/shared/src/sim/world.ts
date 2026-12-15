@@ -2004,7 +2004,9 @@ export class World {
         if (this.now < p.iframesUntil) { this.fxAll({ t: 'fx', kind: 'miss', x: p.st.pos.x, y: p.st.pos.y, target: p.id }); continue; }
         const sp = this.content.species.get(p.st.species_id);
         const def: Defender = { stats: p.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
-        const { damage, crit } = computeDamage({ power: im.power ?? im.attack.power, scaling: im.attack.scaling, element: im.attack.element, attacker: im.stats }, def, this.cfg, this.rng);
+        const dc0 = computeDamage({ power: im.power ?? im.attack.power, scaling: im.attack.scaling, element: im.attack.element, attacker: im.stats }, def, this.cfg, this.rng);
+        const crit = dc0.crit;
+        const damage = this.mdefLethal(this.enemies.get(im.src)?.def, p, dc0.damage);
         this.damagePlayer(p, damage, crit, { kind: 'enemy', by: im.src }, { element: im.attack.element, ranged: true, melee: false });
         const src = this.enemies.get(im.src);
         if (src) this.abilitySan(src, im.attack, p);
@@ -2193,6 +2195,13 @@ export class World {
   }
 
   // ------------------------------------------------------------ player damage, death, duels
+  /** トール: a hit is lethal when the target has too few points in 魔法防御 */
+  private mdefLethal(def: EnemyDef | undefined, p: PlayerEnt, damage: number): number {
+    const need = def?.lethal_unless_mdef_alloc;
+    if (!need || (p.st.alloc.magic_defense ?? 0) >= need) return damage;
+    return Math.max(damage, maxHpMp(p.st, this.ctx(p)).hp * 100);
+  }
+
   private damagePlayer(o: PlayerEnt, dmg: number, crit: boolean, src: { kind: 'enemy' | 'pvp' | 'duel' | 'terrain' | 'status'; by: string }, meta: { element?: Element; ranged?: boolean; melee?: boolean } = {}) {
     if (o.st.life_state !== 'alive') return;
     if (o.statuses.has('petrify')) dmg = Math.max(1, Math.floor(dmg * 0.5));
@@ -2896,6 +2905,7 @@ export class World {
       const crit = dc.crit;
       let damage = dc.damage;
       if (a.instant_kill) damage = Math.max(damage, maxHpMp(p.st, this.ctx(p)).hp * 100); // エル・トール: 被弾は即死
+      damage = this.mdefLethal(e.def, p, damage);
       // 最終大技は即死させない: at most a share of max HP and never the last point, then a short stagger
       if (a.nonlethal_percent) damage = Math.max(0, Math.min(damage, Math.floor((maxHpMp(p.st, this.ctx(p)).hp * a.nonlethal_percent) / 100), p.st.hp - 1));
       this.damagePlayer(p, damage, crit, { kind: 'enemy', by: e.def.enemy_id }, { element: a.element, ranged: a.range >= 2, melee: a.range < 2 });
