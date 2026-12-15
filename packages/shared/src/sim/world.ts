@@ -2861,7 +2861,8 @@ export class World {
       this.fxAll({ t: 'fx', kind: 'heal', x: e.x, y: e.y, target: e.id, value: heal });
       return;
     }
-    this.fxAll({ t: 'afx', kind: 'enemy', src: e.id, x: w.ox, y: w.oy, fx: w.fx, fy: w.fy, shape: a.shape, el: a.element, range: a.range, ref: a.attack_id, heavy: e.def.enemy_class !== 'normal' });
+    this.fxAll({ t: 'afx', kind: 'enemy', src: e.id, x: w.ox, y: w.oy, fx: w.fx, fy: w.fy, shape: a.shape, el: a.element, range: a.range, ref: a.attack_id, heavy: e.def.enemy_class !== 'normal',
+      ...(a.returns && a.shape.kind === 'line' ? { boomerang: { ms: a.returns.delay_ms, offset: a.returns.offset, len: a.shape.length } } : {}) });
     if (a.volley) { this.afterEnemyHit(e, a, w, false); return; } // 星辰照準: the impacts land on their own timers
     let evaded = false;
     if (a.devour_heal_percent) {

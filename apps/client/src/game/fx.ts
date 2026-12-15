@@ -75,14 +75,18 @@ const PHYSICAL = new Set(['通常斬撃', '重斬撃', '刺突・突進', '打�
 
 export class FxEngine {
   private list: Inst[] = [];
+  private hammers: { x: number; y: number; ang: number; len: number; offset: number; born: number; dur: number }[] = [];
   private recent = new Map<string, number>();
   shakeUntil = 0;
 
   get active(): number { return this.list.length; }
 
   /** Attack event from the server. Returns the chosen ledger effect (for tests / diagnostics). */
-  attack(m: { kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean; style?: string; level?: number; motif?: string; tier?: number; bs?: number; el2?: string; vs?: number }, isSelf: boolean): FxDef | null {
+  attack(m: { kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean; style?: string; level?: number; motif?: string; tier?: number; bs?: number; el2?: string; vs?: number; boomerang?: { ms: number; offset: number; len: number } }, isSelf: boolean): FxDef | null {
     const ang = Math.atan2(m.fy || 0, m.fx || 1);
+    // トール: the thrown hammer flies out and comes back on a slightly outer path, like a boomerang
+    const bm = m.boomerang ?? (m.ref && HAMMER_SKILLS[m.ref] ? { ...HAMMER_SKILLS[m.ref]!, len: m.shape?.kind === 'line' ? m.shape.length : 7 } : undefined);
+    if (bm) this.hammers.push({ x: m.x, y: m.y, ang, len: bm.len, offset: bm.offset, born: performance.now(), dur: bm.ms });
     const size = m.shape ? (m.shape.kind === 'line' ? m.shape.length : m.shape.radius) : 1.2;
     if (m.kind === 'combo') {
       const tint = tintOf(m.el);
@@ -141,6 +145,31 @@ export class FxEngine {
     }
   }
 
+  private drawHammers(g: CanvasRenderingContext2D, v: View, now: number) {
+    this.hammers = this.hammers.filter((h) => now - h.born < h.dur);
+    const ap = v.scale;
+    for (const h of this.hammers) {
+      const t = (now - h.born) / h.dur;
+      const at = hammerPos(h, t);
+      const rot = Math.round(t * 8) * (Math.PI / 4); // stepped spin
+      const rc = Math.cos(rot), rs = Math.sin(rot);
+      // a short streak of light behind it
+      for (let k = 1; k <= 3; k++) {
+        const tr = hammerPos(h, Math.max(0, t - k * 0.04));
+        g.fillStyle = k === 1 ? '#80e8f8' : '#4a7890';
+        g.fillRect(Math.round((tr.x - v.cx) * S) * ap, Math.round((tr.y - v.cy) * S) * ap, ap, ap);
+      }
+      HAMMER_ART.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
+        const col = HAMMER_PAL[row[x]!];
+        if (!col) continue;
+        const lx = x - 3, ly = y - 3;
+        const wx = at.x + (lx * rc - ly * rs) / S, wy = at.y + (lx * rs + ly * rc) / S;
+        g.fillStyle = col;
+        g.fillRect(Math.round((wx - v.cx) * S) * ap, Math.round((wy - v.cy) * S) * ap, ap, ap);
+      } });
+    }
+  }
+
   /** Camera shake offset in art pixels (1 px, short): never enough to hide anything. */
   shake(now: number): { x: number; y: number } {
     if (now >= this.shakeUntil) return { x: 0, y: 0 };
@@ -155,6 +184,7 @@ export class FxEngine {
 
   private draw(g: CanvasRenderingContext2D, v: View, ground: boolean) {
     const now = performance.now();
+    if (!ground) this.drawHammers(g, v, now);
     this.list = this.list.filter((i) => now - i.born < i.dur);
     for (const i of this.list) {
       if (i.ground !== ground) continue;
@@ -166,6 +196,28 @@ export class FxEngine {
       new Painter(g, v, i, t).run();
     }
   }
+}
+
+/** 雷槌: 7x7 pixel hammer (iron head, gold band, white-cyan core, wrapped handle) */
+const HAMMER_ART = [
+  'nNNNNNn',
+  'NNAZANN',
+  'nNNNNNn',
+  '...r...',
+  '...n...',
+  '...r...',
+  '...n...',
+];
+const HAMMER_PAL: Record<string, string> = { N: '#7a8088', n: '#4a5058', A: '#e0b040', Z: '#e8ffff', r: '#4a5868' };
+/** player skills that throw the hammer: flight time and sideways offset of the way back */
+const HAMMER_SKILLS: Record<string, { ms: number; offset: number }> = { us_thor_2: { ms: 700, offset: 0.8 }, sk_thor_return: { ms: 900, offset: 0.8 } };
+
+export function hammerPos(h: { x: number; y: number; ang: number; len: number; offset: number }, t: number): { x: number; y: number } {
+  // out along the line, swing to the side at the far end, back on the outer path
+  const c = Math.cos(h.ang), s = Math.sin(h.ang);
+  const fwd = t < 0.5 ? h.len * ease(t * 2) : h.len * (1 - ease((t - 0.5) * 2) * 1);
+  const side = Math.sin(Math.PI * t) * h.offset * (t < 0.5 ? 0.3 : 1);
+  return { x: h.x + fwd * c - side * s, y: h.y + fwd * s + side * c };
 }
 
 /** Draws one effect instance at one frame. Local coordinates: x forward along the facing, y to the right; units are tiles. */

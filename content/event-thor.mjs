@@ -44,7 +44,9 @@ const mobs = build([
 for (const sp of mobs.species) sp.data.habitat_ids = [];
 for (const e of mobs.enemies) {
   // the stage guardians are bosses of the trial, not of the field: no extra drops, fixed HP
-  if (e.data.enemy_class === 'dungeon_boss') { e.data.base_stats.hp = { enemy_storm_sigil: 6000, enemy_hammer_wraith: 7000, enemy_thunder_shade: 7500 }[e.id]; e.data.stat_growth_percent = 0; e.data.exp_reward = 3000; }
+  if (e.data.enemy_class === 'dungeon_boss') { e.data.base_stats.hp = { enemy_storm_sigil: 10000, enemy_hammer_wraith: 11500, enemy_thunder_shade: 12500 }[e.id];
+    // owner request 2026-12-15: the trial's bosses hit harder
+    e.data.base_stats.attack = Math.round(e.data.base_stats.attack * 1.3); e.data.base_stats.magic_attack = Math.round(e.data.base_stats.magic_attack * 1.3); e.data.stat_growth_percent = 0; e.data.exp_reward = 3000; }
   if (e.id === 'enemy_thunder_shade') e.data.afterimage = { delay_ms: 500, power_percent: 45 };
 }
 const SPIRIT_ID = 'enemy_storm_spirit';
@@ -155,7 +157,7 @@ const bossAttacks = [
 const boss = {
   kind: 'enemy', id: 'enemy_thor', status: 'review', data: {
     enemy_id: 'enemy_thor', species_id: THOR_SPECIES_ID, display_name: 'トール', enemy_class: 'divine', level_range: [100, 100],
-    base_stats: S(18000, 500, 260, 200, 210, 170, 12, 12), stat_growth_percent: 0, attributes: [THUNDER, 'wind'], resistances: { thunder: 0.5 }, weaknesses: ['water'],
+    base_stats: S(30000, 500, 340, 220, 280, 190, 12, 12), stat_growth_percent: 0, attributes: [THUNDER, 'wind'], resistances: { thunder: 0.5 }, weaknesses: ['water'],
     ai_profile: { tendency: 'territorial', sight_range: 16, pursuit_range: 40, flee_hp_percent: 0, group: false },
     move_speed: 2.2, attacks: bossAttacks,
     attack_loop: ['thor_swing', 'thor_swing', 'thor_throw', 'thor_bolts'],

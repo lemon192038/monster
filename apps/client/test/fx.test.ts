@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FX_CATALOG } from '@monster/shared';
 import { FxEngine } from '../src/game/fx.ts';
+import { hammerPos } from '../src/game/fx.ts';
 
 function fakeCtx() {
   const rects: [number, number, number, number][] = [];
@@ -57,5 +58,26 @@ describe('fx engine', () => {
     e.drawAbove(c.g, { ...view, cx: 400, cy: 400 });
     e.drawGround(c.g, { ...view, cx: 400, cy: 400 });
     expect(c.rects.length).toBe(0);
+  });
+});
+
+describe('トールの雷槌（ブーメラン）', () => {
+  it('flies out to the far end and comes back to the thrower on a path a little to the side', () => {
+    const h = { x: 10, y: 10, ang: 0, len: 12, offset: 1.3 };
+    const p0 = hammerPos(h, 0), mid = hammerPos(h, 0.5), back = hammerPos(h, 0.75), end = hammerPos(h, 1);
+    expect([p0.x, p0.y]).toEqual([10, 10]);
+    expect(mid.x).toBeCloseTo(22, 5);
+    expect(Math.abs(back.y - 10)).toBeGreaterThan(0.5); // the outer return path
+    expect(Math.hypot(end.x - 10, end.y - 10)).toBeLessThan(0.01);
+  });
+});
+
+describe('トールの雷槌の描画', () => {
+  it('a boomerang attack draws the hammer (iron, gold band, white-cyan core)', () => {
+    const fx = new FxEngine();
+    const { g, colors } = fakeCtx();
+    fx.attack({ kind: 'enemy', src: 'e', x: 5, y: 5, fx: 1, fy: 0, shape: { kind: 'line', length: 12, width: 1.2 }, el: 'thunder', ref: 'thor_throw', boomerang: { ms: 1400, offset: 1.3, len: 12 } }, false);
+    fx.drawAbove(g, view);
+    for (const c of ['#7a8088', '#e0b040', '#e8ffff']) expect(colors.has(c)).toBe(true);
   });
 });
