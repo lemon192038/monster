@@ -19,7 +19,7 @@ import { ALTAR_LABELS, DREAM_KEYS, ECHO_SOUNDS, MOON_NAMES, dreamAnswers, dreamA
 import { worldClock, WEATHER_ELEMENTS, eventWindowOpen } from '../rules/conditions.ts';
 import { characterView, itemLabel, movementTraits } from '../rules/views.ts';
 import {
-  STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
+  STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type AfterimageDef, type ChargeDef, type EnemyDef,
   type AccessRequirement, type EventDef, type MovementTrait, type PointDef, type RegionGimmick, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
   type Element, type DamageMods, type TriggerDef, type DreamFloorDef, type DreamAltarSlot, type RlyehFloorDef, type SanityDef,
 } from '../types.ts';
@@ -167,6 +167,10 @@ export interface PlayerEnt {
   rlyehStep: number;
   rlyehStone: number;
   lastDiscoverRoll: number;
+  /** トールの試練: 帯電過多 until, 避雷柱 cooldowns, the time this floor was entered */
+  overloadUntil?: number;
+  rodReady?: Map<string, number>;
+  floorSince?: number;
   poiSig?: string;
   /** クトゥルフの試練: boss seen once on this floor, tablets read this entry, last SAN for attacking, SAN band told */
   sanSawBoss?: boolean;
@@ -192,6 +196,13 @@ interface EnemyEnt {
   regenCarry?: number;
   /** 無数の手の庭: phase offset of this hand's watch cycle */
   watchOffset?: number;
+  /** トール: position in attack_loop, a loop attack just ended (a skill may follow), buffs, 形態移行 and 位置予測落雷 */
+  loopIdx?: number;
+  afterLoop?: boolean;
+  afterimageUntil?: number;
+  hasteUntil?: number;
+  transitionUntil?: number;
+  nextPredictAt?: number;
   id: string;
   def: EnemyDef;
   level: number;
@@ -361,13 +372,15 @@ export class World {
   addPlayer(st: CharacterState, account: AccountRecords, explored: Uint8Array, party: { id: string | null; members: string[] }): PlayerEnt {
     // SAN値 belongs to one trial: gone once the character is outside the dungeon
     if (st.trial_san !== undefined && (this.kind !== 'dungeon' || !this.dungeon?.sanity || st.dungeon?.dungeon_id !== this.dungeon.dungeon_id)) delete st.trial_san;
+    // 雷電支力 likewise resets on leaving the trial (資料24)
+    if (st.trial_charge !== undefined && (this.kind !== 'dungeon' || !this.dungeon?.charge || st.dungeon?.dungeon_id !== this.dungeon.dungeon_id)) delete st.trial_charge;
     const p: PlayerEnt = {
       id: st.id, userId: st.owner_user_id, st, account, explored, exploredDirty: false, partyId: party.id, partyMembers: party.members,
       stats: characterStats(st, this.content, this.cfg), traits: [], dir: 'down', moveDir: null, moveVec: null, faceVec: null, attackHeld: false, chargeSince: null,
       lastAttackPressAt: -1e9, lastDodgePressAt: -1e9, comboStep: 0, comboResetAt: 0, nextAttackAt: 0, dodgeReadyAt: 0,
       iframesUntil: 0, dashUntil: 0, dashVel: { x: 0, y: 0 }, castUntil: 0, pendingCast: null, buffs: [], statuses: new Map(),
       lastCombatAt: -1e9, lastPvpAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', combatFlag: false, revealed: new Set(),
-      lastSelfSentAt: 0, u: newUniqueRt(), dreamEcho: 0, rlyehStep: 0, rlyehStone: 0, lastDiscoverRoll: 0, statusImmune: new Map(),
+      lastSelfSentAt: 0, u: newUniqueRt(), dreamEcho: 0, rlyehStep: 0, rlyehStone: 0, lastDiscoverRoll: 0, floorSince: this.now, statusImmune: new Map(),
     };
     const learned = grantMissingSpeciesSkills(st, this.content, this.now);
     this.refreshDerived(p);
@@ -767,6 +780,12 @@ export class World {
     p.dodgeReadyAt = this.now + this.cfg.combat.dodge_cooldown_ms;
     p.selfDirty = true;
     this.fxAll({ t: 'fx', kind: 'dodge', x: p.st.pos.x, y: p.st.pos.y, target: p.id });
+    const cg = this.kind === 'dungeon' ? this.dungeon?.charge : undefined;
+    if (cg && (p.overloadUntil ?? 0) > this.now) {
+      // 帯電過多: every dodge releases a small discharge around the player
+      this.fxAll({ t: 'afx', kind: 'enemy', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: 1, fy: 0, shape: { kind: 'circle', radius: cg.overload_radius }, el: cg.element, range: 0, ref: 'overload', heavy: false });
+      for (const e of [...this.enemies.values()]) if (Math.hypot(e.x - p.st.pos.x, e.y - p.st.pos.y) <= cg.overload_radius + 0.5) this.bonusHit(p, e, cg.overload_power, 'magic_attack');
+    }
   }
 
   private trySkill(p: PlayerEnt, slot: number) {
@@ -1184,6 +1203,7 @@ export class World {
   }
 
   private damageEnemy(e: EnemyEnt, dmg: number, by: PlayerEnt, crit: boolean) {
+    if ((e.transitionUntil ?? 0) > this.now) { this.fxAll({ t: 'fx', kind: 'miss', x: e.x, y: e.y, target: e.id }); return; }
     if (!e.scaled) this.scaleEnemy(e, by);
     e.lastHitAt = this.now;
     const sd = this.sanity();
@@ -1229,6 +1249,14 @@ export class World {
     while (e.phase < e.def.phases.length && pct <= e.def.phases[e.phase]!.hp_below_percent) {
       const ph = e.def.phases[e.phase]!;
       e.phase += 1;
+      if (ph.transition_ms) {
+        // 形態移行: no attacks and no damage while the form changes
+        e.transitionUntil = this.now + ph.transition_ms;
+        e.windup = null;
+        e.state = 'recover';
+        e.recoverUntil = e.transitionUntil;
+        e.afterLoop = false;
+      }
       if (ph.announce) for (const p of this.players.values()) if (this.near(p, e.x, e.y)) this.host.send(p.id, { t: 'notice', level: 'warn', text: ph.announce });
       if (ph.summon) for (let i = 0; i < ph.summon.count; i++) this.spawnEnemy(ph.summon.enemy_id, e.x + (this.rng() - 0.5) * 4, e.y + (this.rng() - 0.5) * 4, `summon:${e.id}`, null);
     }
@@ -1414,7 +1442,9 @@ export class World {
 
   // ------------------------------------------------------------ クトゥルフの試練（資料22）
   private barriers: { x0: number; y0: number; x1: number; y1: number; w: number; until: number }[] = [];
-  private impacts: { id: string; src: string; x: number; y: number; r: number; start: number; hitAt: number; attack: EnemyAttackDef; stats: Stats }[] = [];
+  private impacts: { id: string; src: string; x: number; y: number; r: number; start: number; hitAt: number; attack: EnemyAttackDef; stats: Stats;
+    /** トール: echoes keep the attack's own shape (帰還する槌, 雷の残像, 雷槍放射) and may hit weaker; early = telegraph from the start */
+    shape?: ShapeDef; fx?: number; fy?: number; power?: number; early?: boolean }[] = [];
   private safeZones: { src: string; zones: { x: number; y: number; r: number; fake: boolean }[]; drift: boolean } | null = null;
   private mirrorSet = new Map<number, string>();
   private pillarsLit = new Set<string>();
@@ -1489,6 +1519,21 @@ export class World {
       this.info(p, sg.label, [sg.text, ...(sg.clue === 'stars' ? ['投影された星の並び:', this.skyAnswers(p).stars.join(' → '), '並びは挑戦のたびに変わる。'] : sg.clue ? rlyehClueLines(a, sg.clue) : [])]);
       this.tabletSan(p, `sign:${sg.id}`);
       if (sg.flag && !p.st.claimed.includes(sg.flag)) this.shareFlag(sg.flag, `${sg.label}を調査した`);
+      return true;
+    }
+    const cg = this.dungeon?.charge;
+    for (const rod of rf.rods ?? []) if (close(rod)) {
+      // 避雷柱: discharges 雷電支力 (each rod has its own wait)
+      if (!cg) return true;
+      p.rodReady ??= new Map();
+      const ready = p.rodReady.get(rod.id) ?? 0;
+      if (ready > this.now) { this.info(p, '避雷柱', [`雷がまだ柱にまとわりついている。あと${Math.ceil((ready - this.now) / 1000)}秒で使える。`]); return true; }
+      const before = p.st.trial_charge ?? 0;
+      p.st.trial_charge = Math.max(0, before - cg.rod_amount);
+      p.overloadUntil = 0;
+      p.rodReady.set(rod.id, this.now + cg.rod_cooldown_ms);
+      p.selfDirty = true;
+      this.host.send(p.id, { t: 'notice', level: 'info', text: `避雷柱に雷を逃がした（${cg.label} ${Math.floor(before)} → ${Math.floor(p.st.trial_charge)}）` });
       return true;
     }
     for (const r of rf.records ?? []) if (close(r)) {
@@ -1804,6 +1849,14 @@ export class World {
       this.blinkNear(e, t);
       w.ox = e.x; w.oy = e.y; w.fx = t.st.pos.x - e.x; w.fy = t.st.pos.y - e.y;
     }
+    if (a.spokes && a.spokes.count > 1) {
+      // 雷槍放射: the same line in several directions at once, with gaps between the spokes
+      const base = Math.atan2(w.fy, w.fx);
+      for (let k = 1; k < a.spokes.count; k++) {
+        const ang = base + (k * Math.PI * 2) / a.spokes.count;
+        this.impacts.push({ id: uid('im'), src: e.id, x: e.x, y: e.y, r: 0, start: this.now, hitAt: w.hitAt, attack: { ...a, spokes: undefined }, stats: e.stats, shape: a.shape, fx: Math.cos(ang), fy: Math.sin(ang), early: true });
+      }
+    }
     if (a.volley) {
       for (let k = 0; k < a.volley.count; k++) {
         const ang = this.rng() * Math.PI * 2, rr = k === 0 ? 0 : a.volley.spread * (0.5 + this.rng() * 0.5);
@@ -1944,18 +1997,20 @@ export class World {
     for (const im of [...this.impacts]) {
       if (this.now < im.hitAt) continue;
       this.impacts.splice(this.impacts.indexOf(im), 1);
-      this.fxAll({ t: 'afx', kind: 'enemy', src: im.src, x: im.x, y: im.y, fx: 1, fy: 0, shape: { kind: 'circle', radius: im.r }, el: im.attack.element, range: 0, ref: im.attack.attack_id, heavy: true });
+      const ish: ShapeDef = im.shape ?? { kind: 'circle', radius: im.r };
+      this.fxAll({ t: 'afx', kind: 'enemy', src: im.src, x: im.x, y: im.y, fx: im.fx ?? 1, fy: im.fy ?? 0, shape: ish, el: im.attack.element, range: im.shape ? im.attack.range : 0, ref: im.attack.attack_id, heavy: true });
       for (const p of this.players.values()) {
-        if (p.st.life_state !== 'alive' || Math.hypot(p.st.pos.x - im.x, p.st.pos.y - im.y) > im.r + 0.35) continue;
+        if (p.st.life_state !== 'alive' || !inShape(ish, im.x, im.y, im.fx ?? 1, im.fy ?? 0, p.st.pos.x, p.st.pos.y, 0.35)) continue;
         if (this.now < p.iframesUntil) { this.fxAll({ t: 'fx', kind: 'miss', x: p.st.pos.x, y: p.st.pos.y, target: p.id }); continue; }
         const sp = this.content.species.get(p.st.species_id);
         const def: Defender = { stats: p.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
-        const { damage, crit } = computeDamage({ power: im.attack.power, scaling: im.attack.scaling, element: im.attack.element, attacker: im.stats }, def, this.cfg, this.rng);
+        const { damage, crit } = computeDamage({ power: im.power ?? im.attack.power, scaling: im.attack.scaling, element: im.attack.element, attacker: im.stats }, def, this.cfg, this.rng);
         this.damagePlayer(p, damage, crit, { kind: 'enemy', by: im.src }, { element: im.attack.element, ranged: true, melee: false });
         const src = this.enemies.get(im.src);
         if (src) this.abilitySan(src, im.attack, p);
       }
     }
+    this.tickStorm(Math.min(0.25, (this.now - prevAt) / 1000));
     if (this.safeZones?.drift) {
       // 逆潮の檻: the safe spots move slowly around the altar
       const cx = this.map.width / 2, cy = this.map.height / 2, da = 0.35 * Math.min(0.25, (this.now - prevAt) / 1000);
@@ -2145,6 +2200,8 @@ export class World {
       dmg = this.mitigate(o, dmg, meta);
       o.u.lastHurtAt = this.now;
     }
+    const cg = this.dungeon?.charge;
+    if (cg && src.kind === 'enemy' && meta.element === cg.element && this.kind === 'dungeon') dmg = this.chargeHit(o, cg, dmg);
     if (src.kind !== 'terrain' && src.kind !== 'status') o.lastCombatAt = this.now;
     if (src.kind === 'pvp' || src.kind === 'duel') o.lastPvpAt = this.now;
     if (src.kind === 'duel' && o.st.hp - dmg <= 0) {
@@ -2661,13 +2718,18 @@ export class World {
         const d = Math.hypot(t.st.pos.x - e.x, t.st.pos.y - e.y);
         if (ai.tendency === 'territorial' && Math.hypot(e.x - e.spawnX, e.y - e.spawnY) > ai.pursuit_range * 0.6) { e.target = null; e.state = 'return'; break; }
         const attacks = this.enemyAttacks(e);
-        const usable = attacks.filter((a) => (e.attackReady[a.attack_id] ?? 0) <= this.now && (d <= a.range + 0.3 || (a.teleport && d > a.range)));
+        if ((e.transitionUntil ?? 0) > this.now) break; // 形態移行中は攻撃しない
+        const usable = e.def.attack_loop ? this.loopChoice(e, attacks, d) : attacks.filter((a) => (e.attackReady[a.attack_id] ?? 0) <= this.now && (d <= a.range + 0.3 || (a.teleport && d > a.range)));
         if (usable.length && this.now >= e.recoverUntil) {
           const a = usable[Math.floor(this.rng() * usable.length)]!;
+          if (e.def.attack_loop) {
+            if (e.def.attack_loop.includes(a.attack_id) && a.skill_priority === undefined) { e.loopIdx = (e.loopIdx ?? 0) + 1; e.afterLoop = true; } else e.afterLoop = false;
+          }
           if (a.teleport) this.blinkNear(e, t);
           const fx = t.st.pos.x - e.x, fy = t.st.pos.y - e.y;
           e.dir = snap4(fx, fy);
-          e.windup = { attack: a, hitAt: this.now + a.windup_ms, fx, fy, ox: e.x, oy: e.y, tgId: uid('tg') };
+          const haste = (e.hasteUntil ?? 0) > this.now ? 0.5 : 1; // 神速の連打
+          e.windup = { attack: a, hitAt: this.now + Math.round(a.windup_ms * haste), fx, fy, ox: e.x, oy: e.y, tgId: uid('tg') };
           e.state = 'windup';
           this.onWindupStart(e, a, t);
           break;
@@ -2716,6 +2778,28 @@ export class World {
     e.lastY = e.y;
   }
 
+  /** トール (資料24 §6): the base attacks run in a fixed loop; right after a loop attack, the highest-priority ready skill
+   *  of the current form comes first. Returns the one attack to use now (in reach), or nothing (keep closing in). */
+  private loopChoice(e: EnemyEnt, attacks: EnemyAttackDef[], d: number): EnemyAttackDef[] {
+    const ready = (a: EnemyAttackDef) => (e.attackReady[a.attack_id] ?? 0) <= this.now;
+    const reach = (a: EnemyAttackDef) => d <= a.range + 0.3 || (!!a.teleport && d > a.range);
+    if (e.afterLoop) {
+      const skills = attacks.filter((a) => a.skill_priority !== undefined && ready(a) && reach(a)).sort((x, y) => y.skill_priority! - x.skill_priority!);
+      if (skills.length) return [skills[0]!];
+    }
+    const loop = e.def.attack_loop!;
+    const next = e.def.attacks.find((a) => a.attack_id === loop[(e.loopIdx ?? 0) % loop.length]);
+    return next && ready(next) && reach(next) ? [next] : [];
+  }
+
+  /** 雷の残像 in effect now (boosted while 雷影の加速 lasts) */
+  private afterimageOf(e: EnemyEnt): AfterimageDef | null {
+    let ai: AfterimageDef | null = e.def.afterimage ?? null;
+    for (let i = 0; i < e.phase; i++) if (e.def.phases[i]!.afterimage) ai = e.def.phases[i]!.afterimage!;
+    if ((e.afterimageUntil ?? 0) > this.now) ai = { delay_ms: Math.round((ai?.delay_ms ?? 500) * 0.6), power_percent: Math.min(100, Math.round((ai?.power_percent ?? 40) * 1.5)) };
+    return ai;
+  }
+
   private enemyAttacks(e: EnemyEnt): EnemyAttackDef[] {
     if (e.awake === 'awakened' && e.def.awakening) {
       const ids = e.def.awakening.phase.attack_ids;
@@ -2749,12 +2833,27 @@ export class World {
   private resolveEnemyAttack(e: EnemyEnt) {
     const w = e.windup!;
     e.windup = null;
-    e.attackReady[w.attack.attack_id] = this.now + w.attack.cooldown_ms;
-    e.recoverUntil = this.now + w.attack.active_ms + 200;
+    const haste = (e.hasteUntil ?? 0) > this.now ? 0.5 : 1;
+    let cd = w.attack.cooldown_ms;
+    const cbh = w.attack.cooldown_by_hp;
+    if (cbh) {
+      // エル・トール: the lower the HP, the shorter the wait (never under min_ms)
+      const pct = Math.max(0, Math.min(1, (e.hp / e.maxHp) / (cbh.from_percent / 100)));
+      cd = Math.round(cbh.min_ms + (cbh.max_ms - cbh.min_ms) * pct);
+    }
+    e.attackReady[w.attack.attack_id] = this.now + Math.round(cd * (cbh ? 1 : haste));
+    e.recoverUntil = this.now + Math.round((w.attack.active_ms + 200) * haste);
     e.state = 'recover';
     const a = w.attack;
     const hitAt = this.now;
     if (a.fake) return; // 偽の攻撃予兆: nothing lands
+    if (a.self_buff) {
+      // 雷影の加速 / 神速の連打
+      if (a.self_buff.kind === 'afterimage') e.afterimageUntil = this.now + a.self_buff.duration_ms;
+      else e.hasteUntil = this.now + a.self_buff.duration_ms;
+      for (const p of this.players.values()) if (this.near(p, e.x, e.y)) this.host.send(p.id, { t: 'notice', level: 'warn', text: `${e.def.display_name}の${a.self_buff.name}` });
+      return;
+    }
     if (a.self_heal_percent) {
       // 神性再生: no hit, a large heal (stopped only by defeating it first)
       const heal = Math.floor((e.maxHp * a.self_heal_percent) / 100);
@@ -2795,6 +2894,7 @@ export class World {
       const dc = computeDamage({ power: a.power, scaling: a.scaling, element: a.element, attacker: atkStats }, def, this.cfg, this.rng);
       const crit = dc.crit;
       let damage = dc.damage;
+      if (a.instant_kill) damage = Math.max(damage, maxHpMp(p.st, this.ctx(p)).hp * 100); // エル・トール: 被弾は即死
       // 最終大技は即死させない: at most a share of max HP and never the last point, then a short stagger
       if (a.nonlethal_percent) damage = Math.max(0, Math.min(damage, Math.floor((maxHpMp(p.st, this.ctx(p)).hp * a.nonlethal_percent) / 100), p.st.hp - 1));
       this.damagePlayer(p, damage, crit, { kind: 'enemy', by: e.def.enemy_id }, { element: a.element, ranged: a.range >= 2, melee: a.range < 2 });
@@ -2804,6 +2904,72 @@ export class World {
       if (a.pull && p.st.life_state === 'alive') this.pullPlayer(p, e, a.pull);
     }
     this.afterEnemyHit(e, a, w, evaded);
+    this.echoes(e, a, w);
+  }
+
+  /** 雷電支力 (資料24 §3): the trial's element raises it, high charge makes those hits hurt more, max = 帯電過多 */
+  private chargeHit(o: PlayerEnt, cg: ChargeDef, dmg: number): number {
+    const before = o.st.trial_charge ?? 0;
+    if (before >= cg.high) dmg = Math.floor(dmg * (1 + cg.high_damage_percent / 100));
+    o.st.trial_charge = Math.min(100, before + cg.per_hit);
+    if (o.st.trial_charge >= 100 && (o.overloadUntil ?? 0) <= this.now) {
+      o.overloadUntil = this.now + cg.overload_ms;
+      this.host.send(o.id, { t: 'notice', level: 'warn', text: `${cg.label}が限界に達した（帯電過多）。回避するたびに周囲へ放電する。避雷柱で放電できる` });
+    }
+    o.selfDirty = true;
+    return dmg;
+  }
+
+  /** 雷電支力の減衰・位置予測落雷・制限時間 */
+  private tickStorm(dt: number) {
+    if (this.kind !== 'dungeon' || !this.dungeon) return;
+    const cg = this.dungeon.charge;
+    if (cg) for (const p of this.players.values()) {
+      const v = p.st.trial_charge ?? 0;
+      if (v <= 0 || (p.overloadUntil ?? 0) > this.now) continue;
+      p.st.trial_charge = Math.max(0, v - cg.decay_per_sec * dt);
+      if (Math.floor(v) !== Math.floor(p.st.trial_charge)) p.selfDirty = true;
+    }
+    for (const e of this.enemies.values()) {
+      let ps: NonNullable<import('../types.js').BossPhaseDef['predict_strike']> | null = null;
+      for (let i = 0; i < e.phase; i++) if (e.def.phases[i]!.predict_strike) ps = e.def.phases[i]!.predict_strike!;
+      if (!ps || !e.target || (e.transitionUntil ?? 0) > this.now) continue;
+      if ((e.nextPredictAt ?? 0) > this.now) continue;
+      e.nextPredictAt = this.now + ps.every_ms;
+      // 位置予測落雷: the spot each player stands on now is struck a moment later (it does not follow)
+      const base = e.def.attacks[0];
+      if (!base) continue;
+      const atk: EnemyAttackDef = { ...base, attack_id: 'predict_strike', power: ps.power, shape: { kind: 'circle', radius: ps.radius }, untraceable: true, returns: undefined, spokes: undefined, instant_kill: undefined };
+      for (const p of this.players.values()) {
+        if (p.st.life_state !== 'alive' || Math.hypot(p.st.pos.x - e.x, p.st.pos.y - e.y) > 16) continue;
+        this.impacts.push({ id: uid('im'), src: e.id, x: p.st.pos.x, y: p.st.pos.y, r: ps.radius, start: this.now, hitAt: this.now + ps.delay_ms, attack: atk, stats: e.stats, early: true });
+      }
+    }
+    const rf = this.rlyehFloor();
+    if (rf?.time_limit_ms) for (const p of [...this.players.values()]) {
+      if (this.now - (p.floorSince ?? this.now) < rf.time_limit_ms) continue;
+      this.host.send(p.id, { t: 'notice', level: 'warn', text: '嵐が収まらないまま時間が尽きた。試練失敗' });
+      this.leaveDungeon(p, 'time_limit');
+    }
+  }
+
+  /** トール: 帰還する槌 and 雷の残像 — later hits of the same attack, telegraphed from now */
+  private echoes(e: EnemyEnt, a: EnemyAttackDef, w: { ox: number; oy: number; fx: number; fy: number }) {
+    if (!this.enemies.has(e.id)) return;
+    const d = Math.hypot(w.fx, w.fy) || 1, ux = w.fx / d, uy = w.fy / d;
+    if (a.returns && a.shape.kind === 'line') {
+      // the hammer flies back from the far end on a slightly outer path; the thrower stays unarmed until it is back
+      const len = a.shape.length, off = a.returns.offset;
+      const sx = w.ox + ux * len - uy * off, sy = w.oy + uy * len + ux * off;
+      this.impacts.push({ id: uid('im'), src: e.id, x: sx, y: sy, r: 0, start: this.now, hitAt: this.now + a.returns.delay_ms, attack: a, stats: e.stats,
+        shape: a.shape, fx: -ux, fy: -uy, power: Math.round((a.power * a.returns.power_percent) / 100), early: true });
+      e.recoverUntil = Math.max(e.recoverUntil, this.now + a.returns.delay_ms + 300);
+    }
+    const ai = this.afterimageOf(e);
+    if (ai && !a.untraceable && !a.volley && !a.instant_kill) {
+      this.impacts.push({ id: uid('im'), src: e.id, x: w.ox, y: w.oy, r: 0, start: this.now, hitAt: this.now + ai.delay_ms, attack: a, stats: e.stats,
+        shape: a.shape, fx: ux, fy: uy, power: Math.round((a.power * ai.power_percent) / 100), early: true });
+    }
   }
 
   /** an enemy attack missed thanks to dodge / evasion: counters and dodge-success bonuses */
@@ -3203,6 +3369,7 @@ export class World {
         for (const [i, m] of (rf.mirrors ?? []).entries()) add(m, `第${i + 1}の反射盤`, rlyehHas(ms, RLYEH_KEYS.star));
         for (const [i, d] of (rf.doors ?? []).entries()) add(d, i === 0 ? '左の扉' : '右の扉', rlyehHas(ms, RLYEH_KEYS.perception));
         for (const an of rf.anchors ?? []) add(an, ANCHOR_LABELS[an.anchor], rlyehHas(ms, an.anchor === 'tide' ? RLYEH_KEYS.anchorTide : an.anchor === 'star' ? RLYEH_KEYS.anchorStar : RLYEH_KEYS.anchorMemory));
+        for (const rod of rf.rods ?? []) add(rod, '避雷柱', (p.rodReady?.get(rod.id) ?? 0) > this.now);
         for (const pl of rf.pillars ?? []) add(pl, '封印柱', this.sealBroken || this.pillarsLit.has(pl.id));
         for (const stn of rf.stones ?? []) add(stn, `共鳴石（${stn.mark}）`);
         if (rf.bonus) add(rf.bonus, '封じられた扉', p.st.claimed.includes(`rbonus:${this.dungeon.dungeon_id}:${this.floor}`));
@@ -3267,6 +3434,16 @@ export class World {
       if (sd) {
         const v = p.st.trial_san ?? 0, skill = this.hasAudience(p, sd);
         you.rlyeh.san = { value: Math.floor(v), label: this.sanLabels(sd)[sanBand(v)] ?? '', effect: sanEffectLevel(v, skill ? sd.skill_threshold_delay : 0), skill, low_mdef: p.stats.magic_defense < sd.mdef_threshold, ...(p.sanReason ? { reason: p.sanReason } : {}) };
+      }
+      you.rlyeh.kind = this.dungeon?.charge ? 'storm' : this.sanity()?.on_max === 'expel' ? 'skyeye' : 'cthulhu';
+      const cg = this.dungeon?.charge;
+      if (cg) {
+        const v = p.st.trial_charge ?? 0;
+        you.rlyeh.storm = {
+          label: cg.label, value: Math.floor(v), high: v >= cg.high, overload: (p.overloadUntil ?? 0) > this.now,
+          wedges: (rf.signs.filter((sg) => sg.flag).length) ? { found: rf.signs.filter((sg) => sg.flag && rlyehHas(ms, sg.flag)).length, total: rf.signs.filter((sg) => sg.flag).length } : null,
+          time_left_ms: rf.time_limit_ms ? Math.max(0, rf.time_limit_ms - (this.now - (p.floorSince ?? this.now))) : null,
+        };
       }
       // 観測塔を解いていれば、腕の監視範囲が見える（資料23 §5-3）
       if (rf.hands && rlyehHas(ms, SKYEYE_KEYS.tower) && !rlyehHas(ms, SKYEYE_KEYS.garden)) {
@@ -3335,7 +3512,8 @@ export class World {
     const early = p.st.claimed.includes(RLYEH_KEYS.star);
     for (const im of this.impacts) {
       const from = early ? im.start : im.hitAt - 700;
-      if (this.now >= from && Math.hypot(im.x - x, im.y - y) <= r) tgs.push({ id: im.id, src: im.src, shape: { kind: 'circle', radius: im.r }, x: im.x, y: im.y, fx: 1, fy: 0, start: from, hit_at: im.hitAt, dodgeable: true });
+      const from2 = im.early ? im.start : from;
+      if (this.now >= from2 && Math.hypot(im.x - x, im.y - y) <= r + (im.shape ? im.attack.range : 0)) tgs.push({ id: im.id, src: im.src, shape: im.shape ?? { kind: 'circle', radius: im.r }, x: im.x, y: im.y, fx: im.fx ?? 1, fy: im.fy ?? 0, start: from2, hit_at: im.hitAt, dodgeable: true });
     }
     const drops = [...this.drops.values()].filter((d) => Math.hypot(d.x - x, d.y - y) <= r).map((d) => ({ id: d.id, x: d.x, y: d.y, item_id: d.item_id, name: itemLabel(this.content, d.item_id, p.account.discovered_species).name, qty: d.qty }));
     return { t: 's', now: this.now, you, p: players, e: enemies, dr: drops, tg: tgs };
@@ -3384,5 +3562,5 @@ const SAN_REASONS = {
 function rlyehPoints(rf: RlyehFloorDef | undefined): PointDef[] {
   if (!rf) return [];
   return [...rf.signs, ...(rf.records ?? []), ...(rf.valves ?? []), ...(rf.mirrors ?? []), ...(rf.doors ?? []), ...(rf.anchors ?? []), ...(rf.pillars ?? []), ...(rf.stones ?? []), ...(rf.bonus ? [rf.bonus] : []),
-    ...(rf.lights ?? []), ...(rf.shadows ?? []), ...(rf.devices ?? []), ...(rf.core_device ? [rf.core_device] : []), ...(rf.pedestals ?? []), ...(rf.stabilizer ? [rf.stabilizer] : []), ...(rf.safe_area ? [rf.safe_area] : [])];
+    ...(rf.lights ?? []), ...(rf.shadows ?? []), ...(rf.devices ?? []), ...(rf.core_device ? [rf.core_device] : []), ...(rf.pedestals ?? []), ...(rf.stabilizer ? [rf.stabilizer] : []), ...(rf.safe_area ? [rf.safe_area] : []), ...(rf.rods ?? [])];
 }

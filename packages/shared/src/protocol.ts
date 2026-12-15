@@ -96,6 +96,10 @@ export interface SelfSnap {
     san?: { value: number; label: string; effect: number; skill: boolean; low_mdef: boolean; reason?: string };
     /** 無数の手の庭: watch ranges (shown after the observation tower) */
     watch?: { x: number; y: number; r: number; on: boolean }[];
+    /** which trial this floor belongs to (the HUD shows only that trial's items) */
+    kind?: 'cthulhu' | 'skyeye' | 'storm';
+    /** トールの試練: 雷電支力, 嵐の楔 found, time left on this floor */
+    storm?: { label: string; value: number; high: boolean; overload: boolean; wedges: { found: number; total: number } | null; time_left_ms: number | null };
   };
   /** charge level reached so far (0 = none; it keeps rising while held) */
   charge_level?: number;

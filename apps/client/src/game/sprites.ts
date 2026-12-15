@@ -66,6 +66,59 @@ const PIXEL_ART: Record<string, string[]> = {
   '.....OCBCO....OCBCTOOO..',
   '....OCOCOCO..OCOCOCO....',
   ],
+  // トール (資料24 §9): northern war god, silver-gold hair, braided beard, navy armor with gold trim, blue-grey cape, hammer with a white-cyan core
+  thor: [
+    '.......OOOOOOOOnnnnnnnz.',
+    '......OSSSSSASOnNZZZAnO.',
+    '......OSASSSSSOnAZZZNnOz',
+    '......OSSSsSSSOnnnnnnnO.',
+    '.....OsSKKKKKSsOOOnOOOz.',
+    '.....OsSKQKQKSsO.OrO....',
+    '.....OsAKKkKKSsO.OnO....',
+    '.....OsSkSSSkAsOOKrkO...',
+    '.....OsSRSSSRSsKKKnkO...',
+    '....OAsSBBsBBSsKKOrO....',
+    '...ONNALLLSLLLAKKOnO....',
+    '...ONNDBBBsBBBDKKOrO....',
+    '...OKKDBBBABBBDOO.O.....',
+    '...OKKDBBBABBBDO........',
+    '...OKKDBBBABBBDRO.......',
+    '...OKKDBBBABBBDRO.......',
+    '...OkkAAAAAAAAARO.......',
+    '..OrRRRNNnRNNnRRRO......',
+    '..OrRRRNNnRNNnRRRO......',
+    '..OrRRRNNnRNNnRRRO......',
+    '.OrRRRRNNnRNNnRRRRO.....',
+    '.OrRRRRnnnRnnnRRRRO.....',
+    '..OOOOOOOOOOOOOOOO......',
+    '........................',
+  ],
+  thor_1: [
+    '.......OOOOOOOOnnnnnnnO.',
+    '......OSSSSSASOnNZzZAnz.',
+    '......OSASSSSSOnAZZZNnO.',
+    '......OSSSsSSSOnnnnnnnOz',
+    '.....OsSKKKKKSsOOOnOOO..',
+    '.....OsSKQKQKSsO.OrO..z.',
+    '.....OsAKKkKKSsO.OnO....',
+    '.....OsSkSSSkAsOOKrkO...',
+    '.....OsSRSSSRSsKKKnkO...',
+    '....OAsSBBsBBSsKKOrO....',
+    '...ONNALLLSLLLAKKOnO....',
+    '...ONNDBBBsBBBDKKOrO....',
+    '...OKKDBBBABBBDOO.O.....',
+    '...OKKDBBBABBBDO........',
+    '...OKKDBBBABBBDRO.......',
+    '...OKKDBBBABBBDRO.......',
+    '..OOkkAAAAAAAAARO.......',
+    '.OrRRRRNNnRNNnRRRO......',
+    '.OrRRRRNNnRNNnRRRO......',
+    '.OrRRRRNNnRNNnRRRO......',
+    'OrRRRRRNNnRNNnRRRRO.....',
+    'OrRRRRRnnnRnnnRRRRO.....',
+    '.OOOOOOOOOOOOOOOOO......',
+    '........................',
+  ],
   // 暗き天を照らす者 (資料23 §1-2): a floating single eye, purple iris, many pale hands; frame 1 moves the hands
   skyeye: [
   '.......O........O.......',
@@ -146,7 +199,8 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number): H
     c.width = art[0]!.length; c.height = art.length;
     const g = c.getContext('2d')!;
     const pal: Record<string, string> = { O: shade(color, -0.75), B: color, L: shade(color, 0.3), D: shade(color, -0.35), T: shade(color, -0.45), w: shade(color, -0.35), W: '#463456', E: '#c8fa46', C: '#cec4a0',
-      I: '#a848f0', J: '#6a20a8', P: '#14061e', G: '#f4e0ff', H: '#c8bcdc', h: '#8a7ca0', M: '#3a2050', m: '#583478', y: '#b070f0', V: '#c090b8' };
+      I: '#a848f0', J: '#6a20a8', P: '#14061e', G: '#f4e0ff', H: '#c8bcdc', h: '#8a7ca0', M: '#3a2050', m: '#583478', y: '#b070f0', V: '#c090b8',
+      K: '#e8c0a0', k: '#c09078', A: '#e0b040', S: '#e0e0e8', s: '#b0b0c0', R: '#6a7a90', r: '#4a5868', N: '#7a8088', n: '#4a5058', Z: '#e8ffff', z: '#80e8f8', Q: '#60c0f0' };
     art.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
       const ch = row[x]!, col = pal[ch];
       if (!col) continue;
@@ -240,6 +294,7 @@ export const TILE_COLORS: Record<string, string[]> = {
   // 夢界（ヒュプノスの試練）: night-blue ground, pale water, starlit floor
   rlyeh: ['#24423f', '#0f1e22', '#2e5a5a', '#173838', '#2a5048', '#c8502a', '#1c3030', '#a0e0c0', '#7ab0a8'],
   skyeye: ['#1c1830', '#08060f', '#2a2850', '#141230', '#2a2040', '#c8502a', '#120e20', '#c090f0', '#a080d0'],
+  storm: ['#3a4050', '#1a1e28', '#4a5468', '#2a3040', '#384058', '#c8502a', '#20242e', '#a8e0f8', '#80c0e0'],
   dream: ['#3a3f66', '#1c1f38', '#8fa0d8', '#5a6aa8', '#4a5a88', '#c8502a', '#2a2e50', '#e0d8a0', '#c8c8f0'],
   forest: ['#3f6a30', '#4a463f', '#33648f', '#214a70', '#24481f', '#c8502a', '#6a665c', '#c8b070', '#d0d0a0'],
 };

@@ -245,6 +245,13 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
       if (a.opening_ms !== undefined) c.num(a, 'opening_ms', 0, 10000);
       if (a.volley !== undefined) { if (!isObj(a.volley)) c.err(`attacks[${i}].volley`, '不正です'); else { c.num(a.volley, 'count', 1, 8, true); c.num(a.volley, 'interval_ms', 100, 5000); c.num(a.volley, 'radius', 0.3, 6); c.num(a.volley, 'spread', 0, 10); } }
       if (a.safe_spots !== undefined) { if (!isObj(a.safe_spots)) c.err(`attacks[${i}].safe_spots`, '不正です'); else { c.num(a.safe_spots, 'count', 1, 6, true); c.num(a.safe_spots, 'fakes', 0, 4, true); c.num(a.safe_spots, 'distance', 1, 30); c.num(a.safe_spots, 'radius', 0.8, 5); } }
+      // トールの試練（資料24）
+      if (a.returns !== undefined) { if (!isObj(a.returns) || (isObj(a.shape) && a.shape.kind !== 'line')) c.err(`attacks[${i}].returns`, '帰還は直線の攻撃のみです'); else { c.num(a.returns, 'delay_ms', 200, 5000); c.num(a.returns, 'offset', 0, 4); c.num(a.returns, 'power_percent', 1, 100); } }
+      if (a.spokes !== undefined) { if (!isObj(a.spokes) || (isObj(a.shape) && a.shape.kind !== 'line')) c.err(`attacks[${i}].spokes`, '放射は直線の攻撃のみです'); else c.num(a.spokes, 'count', 2, 12, true); }
+      if (a.self_buff !== undefined) { if (!isObj(a.self_buff)) c.err(`attacks[${i}].self_buff`, '不正です'); else { c.enumv(a.self_buff, 'kind', ['afterimage', 'haste']); c.num(a.self_buff, 'duration_ms', 500, 30000); c.str(a.self_buff, 'name'); } }
+      if (a.cooldown_by_hp !== undefined) { if (!isObj(a.cooldown_by_hp)) c.err(`attacks[${i}].cooldown_by_hp`, '不正です'); else { c.num(a.cooldown_by_hp, 'max_ms', 1000, 120000); c.num(a.cooldown_by_hp, 'min_ms', 1000, 120000); c.num(a.cooldown_by_hp, 'from_percent', 1, 100); if (Number(a.cooldown_by_hp.min_ms) > Number(a.cooldown_by_hp.max_ms)) c.err(`attacks[${i}].cooldown_by_hp`, '最短が最長を超えています'); } }
+      if (a.instant_kill && Number(a.windup_ms) < 1000) c.err(`attacks[${i}].windup_ms`, '即死攻撃は1秒以上の予兆が必要です');
+      if (a.skill_priority !== undefined) c.num(a, 'skill_priority', 0, 100);
       if (a.decoys !== undefined) { if (!isObj(a.decoys)) c.err(`attacks[${i}].decoys`, '不正です'); else { c.str(a.decoys, 'enemy_id'); c.num(a.decoys, 'count', 1, 4, true); c.num(a.decoys, 'life_ms', 1000, 30000); } }
     });
     if (d.guard !== undefined) { if (!isObj(d.guard)) c.err('guard', '不正です'); else { c.num(d.guard, 'front_reduce_percent', 0, 90); c.num(d.guard, 'rear_bonus_percent', 0, 200); } }
@@ -259,7 +266,17 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
         for (const a of ((aw.phase as Obj).attack_ids as unknown[]) ?? []) if (!ids.has(a)) c.err('awakening.phase.attack_ids', `未定義の攻撃: ${String(a)}`);
       }
     }
+    if (d.attack_loop !== undefined) {
+      const loop = c.arr(d, 'attack_loop');
+      if (!loop.length) c.err('attack_loop', '空です');
+      for (const a of loop) if (!ids.has(a)) c.err('attack_loop', `未定義の攻撃: ${String(a)}`);
+    }
+    const aiChk = (x: unknown, path: string) => { if (!isObj(x)) c.err(path, '不正です'); else { c.num(x, 'delay_ms', 100, 5000); c.num(x, 'power_percent', 1, 100); } };
+    if (d.afterimage !== undefined) aiChk(d.afterimage, 'afterimage');
     for (const [i, p] of c.arr(d, 'phases').entries()) {
+      if (isObj(p) && p.afterimage !== undefined) aiChk(p.afterimage, `phases[${i}].afterimage`);
+      if (isObj(p) && p.transition_ms !== undefined) c.num(p, 'transition_ms', 0, 10000);
+      if (isObj(p) && p.predict_strike !== undefined) { const ps = p.predict_strike; if (!isObj(ps)) c.err(`phases[${i}].predict_strike`, '不正です'); else { c.num(ps, 'every_ms', 500, 20000); c.num(ps, 'delay_ms', 500, 5000); c.num(ps, 'radius', 0.3, 5); c.num(ps, 'power', 0, 100); } }
       if (!isObj(p)) { c.err(`phases[${i}]`, '不正です'); continue; }
       c.num(p, 'hp_below_percent', 1, 99);
       for (const a of (p.attack_ids as unknown[]) ?? []) if (!ids.has(a)) c.err(`phases[${i}].attack_ids`, `未定義の攻撃: ${String(a)}`);
@@ -310,6 +327,15 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
   dungeon: (c, d) => {
     c.str(d, 'name'); c.str(d, 'region_id'); c.str(d, 'tile_set_id');
     c.enumv(d, 'structure', ['fixed', 'random', 'multi', 'special']); c.num(d, 'floor_count', 1, 200, true); c.num(d, 'death_item_loss_percent', 0, 100);
+    if (d.charge !== undefined) {
+      const cg = d.charge;
+      if (!isObj(cg)) c.err('charge', '不正です');
+      else {
+        c.str(cg, 'label'); c.enumv(cg, 'element', ELEMENTS); c.num(cg, 'per_hit', 1, 100); c.num(cg, 'decay_per_sec', 0, 50); c.num(cg, 'high', 1, 99);
+        c.num(cg, 'high_damage_percent', 0, 200); c.num(cg, 'overload_ms', 500, 30000); c.num(cg, 'overload_power', 0, 100); c.num(cg, 'overload_radius', 0.5, 6);
+        c.num(cg, 'rod_amount', 1, 100); c.num(cg, 'rod_cooldown_ms', 1000, 120000);
+      }
+    }
     const floors = c.arr(d, 'floors');
     if (floors.length !== d.floor_count) c.err('floors', '階層数とfloor_countが一致しません');
     floors.forEach((f, i) => {
@@ -341,9 +367,9 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
         const rf = f.rlyeh, w = Number(f.width), h = Number(f.height), base = `floors[${i}].rlyeh`;
         const inside = (pt: unknown, path: string) => { if (!isObj(pt) || typeof pt.x !== 'number' || typeof pt.y !== 'number' || pt.x < 1 || pt.y < 1 || pt.x >= w - 1 || pt.y >= h - 1) c.err(path, '座標が範囲外です'); };
         if (!isObj(rf)) { c.err(base, '不正です'); return; }
-        c.enumv(rf, 'area', ['trench', 'city', 'tide', 'star', 'gate', 'outer', 'altar', 'beach', 'corridor', 'tower', 'garden', 'skyaltar', 'center']); c.str(rf, 'title'); c.str(rf, 'intro'); c.str(rf, 'stairs_hint');
+        c.enumv(rf, 'area', ['trench', 'city', 'tide', 'star', 'gate', 'outer', 'altar', 'beach', 'corridor', 'tower', 'garden', 'skyaltar', 'center', 'storm_rift', 'storm_stage', 'storm_throne']); c.str(rf, 'title'); c.str(rf, 'intro'); c.str(rf, 'stairs_hint');
         if (!Array.isArray(rf.stairs_requires)) c.err(`${base}.stairs_requires`, '配列が必要です');
-        for (const k of ['signs', 'records', 'valves', 'mirrors', 'doors', 'anchors', 'pillars', 'stones', 'lights', 'shadows', 'devices', 'pedestals'] as const) {
+        for (const k of ['signs', 'records', 'valves', 'mirrors', 'doors', 'anchors', 'pillars', 'stones', 'lights', 'shadows', 'devices', 'pedestals', 'rods'] as const) {
           if (rf[k] === undefined) continue;
           const list = rf[k] as unknown[];
           if (!Array.isArray(list)) { c.err(`${base}.${k}`, '配列が必要です'); continue; }
@@ -369,6 +395,7 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
         const anchors = (rf.anchors as Obj[]) ?? [];
         if (rf.anchors !== undefined && (anchors.length !== 3 || new Set(anchors.map((a) => a.anchor)).size !== 3)) c.err(`${base}.anchors`, '錨点は潮・星・記憶の3つです');
         if (rf.stones !== undefined && (rf.stones as unknown[]).length !== 3) c.err(`${base}.stones`, '共鳴石は3つです');
+        if (rf.time_limit_ms !== undefined) c.num(rf, 'time_limit_ms', 60000, 3600000);
         if (isObj(rf.tide_arena)) { c.num(rf.tide_arena, 'strength', 0, 4); c.num(rf.tide_arena, 'phase_ms', 2000, 60000); }
       }
     });

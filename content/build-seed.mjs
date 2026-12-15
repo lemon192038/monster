@@ -13,6 +13,7 @@ import { HYPNOS_RECORDS, HYPNOS_RIFT } from './event-hypnos.mjs';
 import { CTHULHU_RECORDS, CTHULHU_ENTRANCE } from './event-cthulhu.mjs';
 import { buildMonsterHouse, MH_ENTRANCE } from './monster-house.mjs';
 import { SKYEYE_RECORDS, SKYEYE_ENTRANCE, SKYEYE_SPECIES_ID, SKYEYE_CORE_ID, SKYEYE_LOOK } from './event-skyeye.mjs';
+import { THOR_RECORDS, THOR_ENTRANCE, THOR_SPECIES_ID, THOR_CORE_ID, THOR_LOOK } from './event-thor.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -336,6 +337,12 @@ out.starter.push(...SKYEYE_RECORDS);
   const reg = out.starter.find((x) => x.kind === 'region' && x.id === SKYEYE_ENTRANCE.region_id);
   reg.data.dungeon_entrances.push(SKYEYE_ENTRANCE.entrance);
 }
+// トールの試練（資料24）
+out.starter.push(...THOR_RECORDS);
+{
+  const reg = out.starter.find((x) => x.kind === 'region' && x.id === THOR_ENTRANCE.region_id);
+  reg.data.dungeon_entrances.push(THOR_ENTRANCE.entrance);
+}
 
 // species looks from their names; enemies show their species' look
 const attackCounts = applyAttacks(out.starter);
@@ -348,6 +355,11 @@ for (const r of out.starter) if ((r.kind === 'species' && r.id === SKYEYE_SPECIE
   r.data.asset_set_id = SKYEYE_LOOK;
   if (r.kind === 'species') r.data.combo_definition_id = 'atk_skyeye';
 }
+// トール (資料24 §9): hand-drawn northern war god with the hammer; its own hammer combo
+for (const r of out.starter) if ((r.kind === 'species' && r.id === THOR_SPECIES_ID) || (r.kind === 'enemy' && r.data.species_id === THOR_SPECIES_ID)) {
+  r.data.asset_set_id = THOR_LOOK;
+  if (r.kind === 'species') r.data.combo_definition_id = 'atk_thor';
+}
 
 writeFileSync(join(here, 'seed/candidates.json'), JSON.stringify(out.candidates, null, 1) + '\n');
 // owner decision 2026-12-15: 原始生命体・夢界神・旧神 are evolution targets from every lineage (Lv.50; the two gods need their core)
@@ -356,6 +368,7 @@ const ANY = {
   sp_hypnos_dreamgod: [{ item_id: 'item_core_hypnos', qty: 1 }],
   sp_cthulhu_oldgod: [{ item_id: 'item_core_cthulhu', qty: 1 }],
   [SKYEYE_SPECIES_ID]: [{ item_id: SKYEYE_CORE_ID, qty: 1 }],
+  [THOR_SPECIES_ID]: [{ item_id: THOR_CORE_ID, qty: 1 }],
 };
 for (const r of out.starter) if (r.kind === 'species' && ANY[r.id]) {
   r.data.evolve_from_any = { condition_group_id: `any_${r.id}`, condition_mode: 'AND', conditions: [], minimum_level: 50, required_items: ANY[r.id] };

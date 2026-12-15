@@ -364,8 +364,15 @@ export async function startGame(characterId: string) {
     if (rl && !you.dead) {
       // 探索目的とギミック進行数（資料22 §10）: found things only; the tide is shown in words, never by colour alone
       const pr = rl.progress, ok = (b: boolean) => (b ? '済' : '未');
-      const parts = [rl.title, `記録片 ${pr.records}/${pr.records_needed}`, `潮汐機関 ${ok(pr.tide)}`, `星辰 ${ok(pr.star)}`, `認識 ${ok(pr.perception)}`,
+      const parts = rl.kind && rl.kind !== 'cthulhu' ? [rl.title] : [rl.title, `記録片 ${pr.records}/${pr.records_needed}`, `潮汐機関 ${ok(pr.tide)}`, `星辰 ${ok(pr.star)}`, `認識 ${ok(pr.perception)}`,
         `錨点 潮${ok(pr.anchors.tide)}・星${ok(pr.anchors.star)}・記憶${ok(pr.anchors.memory)}`];
+      const sm = rl.storm;
+      if (sm) {
+        // 雷電支力 is a number and a word, never a colour alone
+        parts.push(`${sm.label} ${sm.value}/100${sm.overload ? '（帯電過多: 回避で放電）' : sm.high ? '（高: 雷の被ダメージ増加）' : ''}`);
+        if (sm.wedges) parts.push(`嵐の楔 ${sm.wedges.found}/${sm.wedges.total}`);
+        if (sm.time_left_ms !== null) { const t = Math.ceil(sm.time_left_ms / 1000); parts.push(`残り ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`); }
+      }
       if (rl.tide) parts.push(`潮: ${rl.tide.phase}${rl.tide.next ? `（まもなく${rl.tide.next}）` : ''}`);
       if (rl.aligned !== null) parts.push(`光: ${rl.aligned ? '一直線' : 'ずれている'}`);
       if (rl.sealed) parts.push('封印柱: 未起動');

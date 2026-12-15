@@ -218,7 +218,7 @@ describe('資料17 for characters that were already that species', () => {
 
 describe('species looks', () => {
   // hand-drawn looks from owner reference art are drawn by the client, not composed
-  const HAND_DRAWN: Record<string, string> = { sp_cthulhu_oldgod: 'proc:cthulhu:#4a823e', sp_skyeye_god: 'proc:skyeye:#e8dcf0' };
+  const HAND_DRAWN: Record<string, string> = { sp_cthulhu_oldgod: 'proc:cthulhu:#4a823e', sp_skyeye_god: 'proc:skyeye:#e8dcf0', sp_thor_god: 'proc:thor:#2c3a5c' };
   const species = [...content.species.values()].filter((s) => !HAND_DRAWN[s.species_id]);
   it('hand-drawn looks are kept for the species and its enemies', () => {
     for (const [id, asset] of Object.entries(HAND_DRAWN)) {

@@ -377,6 +377,21 @@ export interface EnemyAttackDef {
   san?: number;
   /** 神性再生: the attacker heals this share of its max HP instead of hitting */
   self_heal_percent?: number;
+  // ---- トールの試練（資料24）
+  /** 帰還する雷槌: the line flies back to the attacker after delay_ms, offset sideways by `offset` tiles (both ways hit) */
+  returns?: { delay_ms: number; offset: number; power_percent: number };
+  /** 雷槍放射: the line is fired in `count` directions evenly spread from the aimed one */
+  spokes?: { count: number };
+  /** 雷影の加速 / 神速の連打: no hit, the attacker gains a buff for a while */
+  self_buff?: { kind: 'afterimage' | 'haste'; duration_ms: number; name: string };
+  /** エル・トール: a hit kills outright (the telegraph and the wind-up must leave time to step out) */
+  instant_kill?: boolean;
+  /** cooldown shrinks as HP falls: max_ms at the start of the last phase, min_ms near 0 HP */
+  cooldown_by_hp?: { max_ms: number; min_ms: number; from_percent: number };
+  /** the afterimage does not replay this attack (形態移行・必殺技・帰還など) */
+  untraceable?: boolean;
+  /** a skill: used after a loop attack, highest priority first (attack_loop enemies) */
+  skill_priority?: number;
 }
 
 export interface DropEntry {
@@ -398,7 +413,15 @@ export interface BossPhaseDef {
   speed_multiplier: number;
   summon: { enemy_id: string; count: number } | null;
   announce: string | null;
+  /** トール: no attacks and no damage taken for this long when the phase starts (形態移行演出) */
+  transition_ms?: number;
+  /** 雷の残像 from this phase on */
+  afterimage?: AfterimageDef;
+  /** 位置予測落雷 from this phase on: each player's position is marked every every_ms and struck delay_ms later */
+  predict_strike?: { every_ms: number; delay_ms: number; radius: number; power: number };
 }
+/** 雷の残像: the last loop attack is replayed by an afterimage delay_ms later, weaker */
+export interface AfterimageDef { delay_ms: number; power_percent: number }
 
 export interface EnemyDef {
   /** 石殻の守護像 / 深淵の門番: damage from the front is reduced; from behind (or during recovery) it is raised */
@@ -411,6 +434,10 @@ export interface EnemyDef {
   phase_names?: string[];
   /** 永劫再生: after this long without being hit by a player, HP comes back by percent_per_sec of max HP */
   idle_regen?: { after_ms: number; percent_per_sec: number };
+  /** トール: the base attacks in this fixed order (通常1→1→2→3…); skills of the current phase come after a loop attack */
+  attack_loop?: string[];
+  /** 雷の残像 from the start (雷影の戦士) */
+  afterimage?: AfterimageDef;
   enemy_id: string;
   species_id: string;
   display_name: string;
@@ -566,7 +593,9 @@ export interface DreamFloorDef {
 export interface RlyehFloorDef {
   area: 'trench' | 'city' | 'tide' | 'star' | 'gate' | 'outer' | 'altar'
     // 暗き天を照らす者の試練（資料23）
-    | 'beach' | 'corridor' | 'tower' | 'garden' | 'skyaltar' | 'center';
+    | 'beach' | 'corridor' | 'tower' | 'garden' | 'skyaltar' | 'center'
+    // トールの試練（資料24）
+    | 'storm_rift' | 'storm_stage' | 'storm_throne';
   title: string;
   intro: string;
   /** flags (RLYEH_KEYS values) needed before the stairs open */
@@ -574,6 +603,10 @@ export interface RlyehFloorDef {
   stairs_hint: string;
   /** stone pillars (2x2 rock) that block the abyssal gaze */
   gaze_blockers?: { x: number; y: number }[];
+  /** トールの試練: 避雷柱 — 調べると雷電支力を放電する（柱ごとに再使用時間） */
+  rods?: PointDef[];
+  /** トールの試練: the trial fails when this long has passed on this floor */
+  time_limit_ms?: number;
   /** flag granted to everyone present when they take the stairs (区画突破) */
   clear_flag?: string;
   /** steady water flow in tiles per second (沈黙の海溝の弱い横流れ) */
@@ -621,9 +654,30 @@ export interface DungeonDef {
   tile_set_id: string;
   bgm_id: string | null;
   death_item_loss_percent: number; // §12 per-dungeon setting
+  /** トールの試練: 雷電支力 */
+  charge?: ChargeDef;
   floors: DungeonFloorDef[];
   /** クトゥルフの試練 SAN値 (0 = 正常 … 100 = 発狂・試練失敗); every number here is an initial balance value */
   sanity?: SanityDef;
+}
+
+/** トールの試練: 雷電支力 — a combat gauge (not SAN), kept only inside the trial */
+export interface ChargeDef {
+  label: string;
+  /** gained per hit of the element taken */
+  element: Element;
+  per_hit: number;
+  decay_per_sec: number;
+  /** at or above: that element's damage taken rises */
+  high: number;
+  high_damage_percent: number;
+  /** at max: 帯電過多 for overload_ms — each dodge releases a small discharge around the player */
+  overload_ms: number;
+  overload_power: number;
+  overload_radius: number;
+  /** 避雷柱 */
+  rod_amount: number;
+  rod_cooldown_ms: number;
 }
 
 export interface SanityDef {
@@ -781,6 +835,8 @@ export interface CharacterState {
   dungeon: { dungeon_id: string; floor: number } | null;
   /** クトゥルフの試練: SAN値 of the current trial (kept across its floors, cleared when the dungeon is left) */
   trial_san?: number;
+  /** トールの試練: 雷電支力 0..100 (kept only inside the trial) */
+  trial_charge?: number;
   hp: number;
   mp: number;
   life_state: LifeState;

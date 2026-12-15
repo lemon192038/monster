@@ -218,3 +218,13 @@
 - 本番: 2026-12-15 オーナー承認で14レコード公開、region_skyisles に lightless_point 追加済み。常設・入場条件 魔法防御300
 - 仮決め値: 入場条件 魔法防御300, 低魔防倍率1.5, 誤答+6（区画ごと3回まで）, 正解-10, 安定装置-10, 安全地帯 約-1/3秒, 攻撃+2, 偽弱点+3, ボスHP15000, 再生 6秒後 0.5%/秒
 - 未実装: 観測点の候補地点ランダム化（固定位置）, 認識反転のミニマップ反転, 再挑戦時の制限時間, 腕の位置交換スキル等の残り5案, 神の観測（隠し称号）
+
+## トールの試練（資料24, 2026-12-15）— 本番に review で登録済み・公開待ち
+- content/event-thor.mjs: 種族 sp_thor_god（TIER5/EX, 固有3: 雷神の器・雷槌招来・雷閃, SP 8: 返雷の槌〜王雷解放, 通常攻撃 atk_thor）、
+  ボス enemy_thor（HP18000, 4形態 75/50/25, 形態移行は無敵, attack_loop 1→1→2→3, 第2形態から残像と位置予測落雷, 第3形態からスキルS1〜S5を優先度順, 第4形態エル・トール即死）、
+  区画ボス3体・雷霆の精、王雷の核（初回のみ）、砕けぬ雷鉄/嵐王の残響（低確率）、称号「嵐を越えし者」（実績 ach_thor）、
+  ダンジョン dungeon_thor_trial 雷嵐の王座 5区画（轟天の裂け目=嵐の楔3本 / 雷紋の読み取り / 帰還する槌 / 残像の連鎖 / 嵐の王座 15分制限）、event_thor_trial（常設）。
+- 入口 storm_rift は region_cliff (64,24)。公開時に region_cliff の更新が必要（ローカルは適用済み）。
+- エンジン(world.ts): attack_loop/loopChoice、returns/afterimage/spokes を impacts（形状付き）で処理、self_buff、instant_kill、cooldown_by_hp、transition_ms、predict_strike、
+  雷電支力 dungeon.charge（trial_charge, 帯電過多で回避放電, 避雷柱 rods, 試練外でリセット）、floor time_limit_ms。HUD は rlyeh.kind/storm。
+- テスト packages/shared/test/thor.test.ts（13件）。プレイヤー側の雷電支力消費は未実装。通貨報酬は禁止機能のため除外。
