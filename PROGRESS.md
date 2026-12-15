@@ -164,3 +164,4 @@
 - GET /characters/:id/evolutions は現在の種族からの全進化先を返す（Lv.50未満・条件未達成・隠し進化・未発見種族も含む）。各条件の達成/未達成と現在値、必要アイテムの所持数。shared rules/evolution-view.ts evolutionOverview。
 - 進化核は常に実名（rules/views.ts itemLabel のマスク解除）。所持品・ドロップ通知・図鑑のドロップ表すべて。
 - 進化の実行判定は従来どおり evolutionCandidates（条件達成のみ）。
+- 本番: Worker 41b619e7 をデプロイ。本番E2E 17/17（進化タブの一覧・核の実名を含む。デプロイ直後の1回目は起動遅延で失敗）。
