@@ -150,6 +150,7 @@ try {
       const err = await page.locator('.overlay-panel .body .error').count();
       if (err) throw new Error(`tab ${t} shows an error: ${await page.locator('.overlay-panel .body .error').first().textContent()}`);
     }
+    if (await page.getByRole('button', { name: '管理画面' }).count()) throw new Error('admin button shown to a general user');
     // owner exception: the evolution tab lists every route with its items and conditions even at Lv.1
     await page.locator('#menu-tabs button', { hasText: '進化' }).tap();
     await page.getByText(/進化先と条件は今から確認できます/).waitFor({ timeout: 10000 });

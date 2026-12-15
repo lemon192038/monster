@@ -1,5 +1,6 @@
 // Menu overlay: one navigation system for all tabs (§48). The world keeps running underneath (server authoritative).
 import { h, mount } from '../ui/dom.ts';
+import { api } from '../api.ts';
 import { renderStatus, renderSkills, renderEvolution, renderItems } from './character.ts';
 import { renderBestiary, renderMap, renderAchievements, renderProfile } from './world.ts';
 import { renderSocial } from './social.ts';
@@ -27,13 +28,24 @@ let pending = false;
 
 export function menuOpen() { return !!panel; }
 
+// admins (any role) get a button to the admin console; general users never see it (server checks /admin/me)
+let adminRoleCache: string | null | undefined;
+async function adminButton(): Promise<HTMLElement | null> {
+  if (adminRoleCache === undefined) {
+    try { adminRoleCache = (await api<{ role: string }>('GET', '/admin/me')).role; } catch { adminRoleCache = null; }
+  }
+  if (!adminRoleCache) return null;
+  return h('button', { class: 'small', style: 'margin-right:0.5em', on: { click: () => { window.open('/admin.html', '_blank'); } } }, '管理画面');
+}
+
 export function openMenu(tab?: TabId) {
   if (tab) current = tab;
   if (!panel) {
     body = h('div', { class: 'body' });
     panel = h('div', { class: 'overlay-panel', role: 'dialog', 'aria-label': 'メニュー' },
-      h('div', { class: 'head' }, h('div', { class: 'tabs grow', id: 'menu-tabs' }), h('button', { class: 'small', on: { click: closeMenu } }, '閉じる')),
+      h('div', { class: 'head' }, h('div', { class: 'tabs grow', id: 'menu-tabs' }), h('span', { id: 'menu-admin' }), h('button', { class: 'small', on: { click: closeMenu } }, '閉じる')),
       body);
+    void adminButton().then((b) => { const slot = panel?.querySelector('#menu-admin'); if (b && slot) mount(slot as HTMLElement, b); });
     document.querySelector('.hud')?.appendChild(panel);
   }
   renderTabs();
@@ -41,6 +53,7 @@ export function openMenu(tab?: TabId) {
 }
 
 export function closeMenu() {
+  adminRoleCache = undefined; // re-checked on the next open (account switch, role change)
   panel?.remove();
   panel = null;
   body = null;
