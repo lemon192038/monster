@@ -67,9 +67,11 @@ describe('資料16 evolution', () => {
     s.species_id = sid('HUM-001');
     levelTo(s, 50);
     addItem(s, core('HUM-002'), 1, ctx(content));
-    expect(evolutionCandidates(s, acc, ctx(content))).toHaveLength(0);
+    // the common start is always offered (owner decision 2026-12-15); the lineage route needs the region too
+    const own = () => evolutionCandidates(s, acc, ctx(content)).map((c) => c.to.species_id).filter((x) => x !== 'primordial_life');
+    expect(own()).toHaveLength(0);
     s.visited_regions = [...s.visited_regions, 'region_cavern'];
-    expect(evolutionCandidates(s, acc, ctx(content)).map((c) => c.to.species_id)).toEqual([sid('HUM-002')]);
+    expect(own()).toEqual([sid('HUM-002')]);
     // special stage 1 from the normal stage-3 species
     const sp = SRC.species.find((x: { candidate_type: string; evolution: { stage: number } }) => x.candidate_type !== 'normal' && x.evolution.stage === 1);
     s.species_id = sid(sp.evolution.predecessor_id);
@@ -174,5 +176,43 @@ describe('資料16 spawn mix (owner request 2026-12-15: 通常種・上位種・
     expect(maxUpper).toBeLessThanOrEqual(3);
     expect(samples.normal).toBeGreaterThan(samples.upper * 2);
     expect(samples.upper).toBeGreaterThan(samples.rare);
+  });
+});
+
+describe('universal evolution targets (owner decision 2026-12-15)', () => {
+  it('原始生命体, 夢界神 and 旧神 are offered from any lineage at Lv.50; the gods need their core', () => {
+    const s = makeChar(content);
+    const acc = emptyAccountRecords();
+    levelTo(s, 50);
+    addItem(s, core('ANG-001'), 1, ctx(content));
+    evolve(s, acc, sid('ANG-001'), ctx(content)); // an angel lineage, unrelated to the dream / deep-sea routes
+    levelTo(s, 50);
+    const ids = () => evolutionCandidates(s, acc, ctx(content)).map((c) => c.to.species_id);
+    expect(ids()).toContain('primordial_life');
+    expect(ids()).not.toContain('sp_hypnos_dreamgod');
+    expect(ids()).not.toContain('sp_cthulhu_oldgod');
+    addItem(s, 'item_core_hypnos', 1, ctx(content));
+    addItem(s, 'item_core_cthulhu', 1, ctx(content));
+    expect(ids()).toEqual(expect.arrayContaining(['sp_hypnos_dreamgod', 'sp_cthulhu_oldgod']));
+    // shown in the evolution tab with their real names and conditions
+    const ov = evolutionOverview(s, acc, content, cfg, conditionCtx(s, ctx(content)));
+    expect(JSON.stringify(ov)).toContain('夢界神');
+    evolve(s, acc, 'sp_cthulhu_oldgod', ctx(content));
+    expect(s.species_id).toBe('sp_cthulhu_oldgod');
+    expect(s.inventory.item_core_cthulhu ?? 0).toBe(0);
+    // and back to the common start from a god, no item needed
+    levelTo(s, 50);
+    expect(ids()).toContain('primordial_life');
+    expect(ids()).toContain('sp_hypnos_dreamgod');
+    evolve(s, acc, 'primordial_life', ctx(content));
+    expect(s.species_id).toBe('primordial_life');
+    expect(s.level).toBe(1);
+  });
+  it('generated routes never duplicate an explicit one and never lead to the same species', () => {
+    const evo = [...content.evolution.values()];
+    const pairs = evo.map((e) => `${e.from_species_id}>${e.to_species_id}`);
+    expect(new Set(pairs).size).toBe(pairs.length);
+    expect(evo.some((e) => e.from_species_id === e.to_species_id)).toBe(false);
+    expect(evo.some((e) => e.from_species_id.startsWith('sp_e16_'))).toBe(false);
   });
 });

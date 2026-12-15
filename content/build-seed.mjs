@@ -328,5 +328,14 @@ console.log('attacks', JSON.stringify(attackCounts));
 applyLooks(out.starter);
 
 writeFileSync(join(here, 'seed/candidates.json'), JSON.stringify(out.candidates, null, 1) + '\n');
+// owner decision 2026-12-15: 原始生命体・夢界神・旧神 are evolution targets from every lineage (Lv.50; the two gods need their core)
+const ANY = {
+  primordial_life: [],
+  sp_hypnos_dreamgod: [{ item_id: 'item_core_hypnos', qty: 1 }],
+  sp_cthulhu_oldgod: [{ item_id: 'item_core_cthulhu', qty: 1 }],
+};
+for (const r of out.starter) if (r.kind === 'species' && ANY[r.id]) {
+  r.data.evolve_from_any = { condition_group_id: `any_${r.id}`, condition_mode: 'AND', conditions: [], minimum_level: 50, required_items: ANY[r.id] };
+}
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');
 console.log(`candidates=${out.candidates.length} starter=${out.starter.length}`);

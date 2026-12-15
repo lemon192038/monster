@@ -519,6 +519,12 @@ export function validateContent(records: ContentRecord[], opts: ValidateOptions 
     if (d.evolution_target_species_id) ref('item', id, 'evolution_target_species_id', 'species', d.evolution_target_species_id);
     asset('item', id, 'asset_id', d.asset_id);
   }
+  for (const [id, d] of byKind.get('species')!) {
+    const g = d.evolve_from_any as Obj | undefined;
+    if (g === undefined) continue;
+    if (!isObj(g)) { errors.push({ kind: 'species', id, path: 'evolve_from_any', message: '条件グループが必要です' }); continue; }
+    for (const it of (g.required_items as Obj[]) ?? []) ref('species', id, 'evolve_from_any.required_items', 'item', it.item_id);
+  }
   for (const [id, d] of byKind.get('enemy')!) {
     ref('enemy', id, 'species_id', 'species', d.species_id);
     for (const dr of (d.drops as Obj[]) ?? []) ref('enemy', id, 'drops', 'item', dr.item_id);
@@ -592,6 +598,21 @@ export function buildBundle(records: ContentRecord[], revision: number): Content
     if (r.status === 'disabled' && r.kind !== 'event') b.disabled.add(`${r.kind}:${r.id}`);
     else if (r.status !== 'published') continue;
     (b as unknown as Record<string, Map<string, unknown>>)[r.kind]!.set(r.id, r.data);
+  }
+  // owner decision 2026-12-15: species marked evolve_from_any can be reached from every player species
+  // (one generated route per species; an explicit route of the same pair wins)
+  const anyTargets = [...b.species.values()].filter((sp) => sp.evolve_from_any);
+  if (anyTargets.length) {
+    const playable = new Set<string>(['primordial_life']);
+    for (const ev of b.evolution.values()) { playable.add(ev.from_species_id); playable.add(ev.to_species_id); }
+    for (const t of anyTargets) playable.add(t.species_id);
+    const pairs = new Set([...b.evolution.values()].map((ev) => `${ev.from_species_id}>${ev.to_species_id}`));
+    for (const t of anyTargets) for (const from of playable) {
+      if (from === t.species_id || pairs.has(`${from}>${t.species_id}`) || !b.species.has(from)) continue;
+      const id = `evo_any_${t.species_id}__${from}`;
+      b.evolution.set(id, { evolution_id: id, from_species_id: from, to_species_id: t.species_id,
+        condition_group: { ...t.evolve_from_any!, condition_group_id: `${id}_g` } });
+    }
   }
   // 資料20: expand skill packs into skills / recipes / recipe items (existing ids win), and index recipe drops by element
   if (b.skill_pack.size) {

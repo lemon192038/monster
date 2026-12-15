@@ -82,6 +82,9 @@ export interface BodyColorDef { color_id: string; display_name: string; hex: str
 export interface SpeciesDef {
   species_id: string;
   display_name: string;
+  /** evolution target from every player species, whatever its lineage (owner decision 2026-12-15:
+   *  原始生命体・夢界神・旧神); the routes are generated when the content is loaded */
+  evolve_from_any?: ConditionGroup;
   category_id: string;
   candidate_type: 'normal' | 'special';
   rarity_tier: Rarity;
