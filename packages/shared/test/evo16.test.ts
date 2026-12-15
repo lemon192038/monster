@@ -216,3 +216,21 @@ describe('universal evolution targets (owner decision 2026-12-15)', () => {
     expect(evo.some((e) => e.from_species_id.startsWith('sp_e16_'))).toBe(false);
   });
 });
+
+describe('隠し進化は1段上のTIER相当 (owner 2026-12-15)', () => {
+  const sp = (x: { id: string }) => content.species.get(`sp_${x.id.toLowerCase().replace('-', '_')}`)!;
+  const avg = (xs: { base_stats: Record<string, number> }[], k: string) => xs.reduce((a, x) => a + x.base_stats[k]!, 0) / xs.length;
+  const rows = SRC.species as { id: string; tier: string; candidate_type: string; base_stats: Record<string, number> }[];
+  it('hidden TIER1..3 match the next tier\'s normal average; hidden TIER4 matches TIER5 (the gods); normal species keep the material', () => {
+    for (const [t, next] of [['TIER1', 'TIER2'], ['TIER2', 'TIER3'], ['TIER3', 'TIER4']] as const) {
+      const hidden = rows.filter((r) => r.tier === t && r.candidate_type !== 'normal').map(sp);
+      const target = rows.filter((r) => r.tier === next && r.candidate_type === 'normal').map(sp);
+      for (const k of ['hp', 'attack', 'magic_attack', 'speed']) expect(Math.abs(avg(hidden, k) - avg(target, k)) / avg(target, k), `${t} ${k}`).toBeLessThan(0.02);
+    }
+    const t4 = rows.filter((r) => r.tier === 'TIER4' && r.candidate_type !== 'normal').map(sp);
+    const gods = ['sp_hypnos_dreamgod', 'sp_cthulhu_oldgod'].map((id) => content.species.get(id)!);
+    expect(Math.abs(avg(t4, 'hp') - avg(gods, 'hp')) / avg(gods, 'hp')).toBeLessThan(0.02);
+    const hum = rows.find((r) => r.id === 'HUM-001')!;
+    expect(sp(hum).base_stats.hp).toBe(hum.base_stats.HP);
+  });
+});

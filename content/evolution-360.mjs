@@ -46,20 +46,37 @@ const regionOf = (label) => {
   return r;
 };
 
+// owner decision 2026-12-15: hidden evolutions (special routes) are one tier stronger —
+// TIER1→TIER2, TIER2→TIER3, TIER3→TIER4 (average of the next tier's normal species), TIER4→TIER5 (the gods 夢界神・旧神).
+// Each species keeps its own profile: stat × (next-tier average / own-tier special average).
+const TIER5_REF = { hp: 750, mp: 330, attack: 136, defense: 128, magic_attack: 146, magic_defense: 134, speed: 70, luck: 48 };
+const tierAvg = (tier, type) => {
+  const xs = SRC.species.filter((x) => x.tier === tier && (type === 'normal' ? x.candidate_type === 'normal' : x.candidate_type !== 'normal'));
+  const out = {};
+  for (const [k, v] of Object.entries(STAT)) out[v] = xs.reduce((a, x) => a + x.base_stats[k], 0) / xs.length;
+  return out;
+};
+const HIDDEN_BOOST = {};
+for (const [t, next] of [['TIER1', 'TIER2'], ['TIER2', 'TIER3'], ['TIER3', 'TIER4'], ['TIER4', null]]) {
+  const own = tierAvg(t, 'special'), to = next ? tierAvg(next, 'normal') : TIER5_REF;
+  HIDDEN_BOOST[t] = Object.fromEntries(Object.keys(own).map((k) => [k, to[k] / own[k]]));
+}
+export const HIDDEN_TIER_UP = { TIER1: 'TIER2', TIER2: 'TIER3', TIER3: 'TIER4', TIER4: 'TIER5' };
+
 // ---------------------------------------------------------------- species (360)
 const species = SRC.species.map((s) => {
   const cat = CAT[s.category];
   if (!cat) throw new Error(`category ${s.category}`);
   const special = s.candidate_type !== 'normal';
   const stage = s.evolution.stage;
-  const base = Object.fromEntries(Object.entries(s.base_stats).map(([k, v]) => [STAT[k], v]));
+  const base = Object.fromEntries(Object.entries(s.base_stats).map(([k, v]) => [STAT[k], special ? Math.round(v * HIDDEN_BOOST[s.tier][STAT[k]]) : v]));
   const primary = EL[s.attributes.primary] ?? 'none';
   const sec = EL[s.attributes.secondary];
   return {
     kind: 'species', id: sid(s.id), status: 'review', data: {
       species_id: sid(s.id), display_name: s.name, category_id: cat, candidate_type: special ? 'special' : 'normal',
       rarity_tier: (special ? RARITY_S : RARITY_N)[stage - 1], existence_rank: 'none',
-      description: `${s.category}・${s.evolution.route}の第${stage}段階。戦闘スタイル：${s.combat.style}。${s.combat.normal_combo_description}`,
+      description: `${s.category}・${s.evolution.route}の第${stage}段階${special ? `（隠し進化：${HIDDEN_TIER_UP[s.tier]}相当）` : ''}。戦闘スタイル：${s.combat.style}。${s.combat.normal_combo_description}`,
       base_stats: base,
       // growth is not in the material: provisional, proportional to the fixed base stats (same ratio as existing species)
       growth_profile: Object.fromEntries(Object.entries(base).map(([k, v]) => [k, round1(v * 0.085)])),
