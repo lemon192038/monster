@@ -117,7 +117,15 @@ describe('characters', () => {
       v = r.data.character.version;
     }
     const recipes = await api('GET', `/api/v1/characters/${id}/recipes`, p.token);
-    expect(recipes.raw).not.toContain('skill_water_shot'); // ingredients are never revealed
+    // owner exception 2026-12-15: recipes show the skills they use, and whether they are learned
+    const steam = recipes.data.items.find((x: { recipe_item_id: string }) => x.recipe_item_id === 'item_recipe_steam');
+    expect(steam.ingredients.map((i: { skill_id: string; owned: boolean }) => [i.skill_id, i.owned]).sort()).toEqual([['skill_ember', true], ['skill_water_shot', true]]);
+    const book = await api('GET', `/api/v1/characters/${id}/recipe-book?q=${encodeURIComponent(steam.result_skill_name)}`, p.token);
+    expect(book.ok, book.raw).toBe(true);
+    expect(book.data.items[0]).toMatchObject({ result_skill_name: steam.result_skill_name, held: 1, ready: true });
+    const all = await api('GET', `/api/v1/characters/${id}/recipe-book?limit=5`, p.token);
+    expect(all.data.total).toBeGreaterThan(1000); // every recipe, held or not
+    expect(all.data.items).toHaveLength(5);
     const wrong = await api('POST', `/api/v1/characters/${id}/skills/synthesize`, p.token, { skill_ids: ['skill_water_shot', 'skill_pulse'], recipe_item_id: 'item_recipe_steam', expected_version: v, command_id: cid() });
     expect(wrong.ok, wrong.raw).toBe(true);
     expect(wrong.data.result).toEqual({ success: false }); // wrong answer: nothing consumed, nothing revealed

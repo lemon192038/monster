@@ -187,17 +187,37 @@ export function registerCharacterRoutes(r: Router) {
 
   r.add('GET', '/api/v1/characters/:id/recipes', async (c) => {
     const { row, game } = await owned(c);
-    // §120: only the result skill names of held recipe items — no ingredients, no unheld recipes.
-    const out: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number; condition: string; condition_met: boolean }[] = [];
+    // owner exception 2026-12-15 (replaces §120): recipes are public, with the skills they use
+    const ing = (rec: { ingredient_skill_ids: string[] } | undefined) => (rec?.ingredient_skill_ids ?? []).map((id) => ({ skill_id: id, name: game.content.skill.get(id)?.display_name ?? id, owned: !!row.state.skills[id] }));
+    const out: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number; condition: string; condition_met: boolean; ingredients: { skill_id: string; name: string; owned: boolean }[] }[] = [];
     for (const [itemId, qty] of Object.entries(row.state.inventory)) {
       const it = game.content.item.get(itemId);
       if (!it || it.effect_type !== 'recipe' || qty <= 0) continue;
       const rec = it.effect_value.recipe_id ? game.content.recipe.get(it.effect_value.recipe_id) : undefined;
       const sk = rec ? game.content.skill.get(rec.result_skill_id) : undefined;
       const err = rec ? recipeConditionError(rec, row.state, game.content, Date.now(), game.cfg) : null;
-      out.push({ recipe_item_id: itemId, item_name: it.display_name, result_skill_name: sk?.display_name ?? '', quantity: qty, condition: RECIPE_CONDITION_LABELS[rec?.condition ?? 'any'], condition_met: !err });
+      out.push({ recipe_item_id: itemId, item_name: it.display_name, result_skill_name: sk?.display_name ?? '', quantity: qty, condition: RECIPE_CONDITION_LABELS[rec?.condition ?? 'any'], condition_met: !err, ingredients: ing(rec) });
     }
     return { items: out };
+  });
+
+  // レシピ一覧: every published recipe, held or not, with its ingredients (owner exception 2026-12-15)
+  r.add('GET', '/api/v1/characters/:id/recipe-book', async (c) => {
+    const { row, game } = await owned(c);
+    const p = c.url.searchParams;
+    const qtext = (p.get('q') ?? '').slice(0, 40), only = p.get('only') ?? '';
+    const offset = Math.max(0, Math.min(100000, Number(p.get('offset')) | 0));
+    const limit = Math.max(1, Math.min(60, Number(p.get('limit')) || 30));
+    const name = (id: string) => game.content.skill.get(id)?.display_name ?? id;
+    const rows = [...game.content.recipe.values()].map((rec) => {
+      const ings = rec.ingredient_skill_ids.map((id) => ({ skill_id: id, name: name(id), owned: !!row.state.skills[id] }));
+      return { recipe_id: rec.recipe_id, result_skill_name: name(rec.result_skill_id), learned: !!row.state.skills[rec.result_skill_id],
+        recipe_item_name: game.content.item.get(rec.required_recipe_item_id)?.display_name ?? '', held: row.state.inventory[rec.required_recipe_item_id] ?? 0,
+        condition: RECIPE_CONDITION_LABELS[rec.condition ?? 'any'], ingredients: ings, ready: ings.every((x) => x.owned) };
+    });
+    const hit = rows.filter((x) => (!qtext || x.result_skill_name.includes(qtext) || x.ingredients.some((i) => i.name.includes(qtext)))
+      && (only !== 'held' || x.held > 0) && (only !== 'ready' || x.ready));
+    return { total: hit.length, offset, limit, items: hit.slice(offset, offset + limit) };
   });
 
   r.add('GET', '/api/v1/characters/:id/inventory', async (c) => {

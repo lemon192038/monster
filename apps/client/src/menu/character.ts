@@ -104,17 +104,18 @@ export async function renderSkills(el: HTMLElement) {
   const [owned, learnable, recipes] = await Promise.all([
     api<{ items: SkillInfo[]; equipped: (string | null)[] }>('GET', `/characters/${g.characterId}/skills`),
     api<Learnable>('GET', `/characters/${g.characterId}/skills/learnable?limit=30`),
-    api<{ items: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number; condition?: string; condition_met?: boolean }[] }>('GET', `/characters/${g.characterId}/recipes`),
+    api<{ items: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number; condition?: string; condition_met?: boolean; ingredients?: { skill_id: string; name: string; owned: boolean }[] }[] }>('GET', `/characters/${g.characterId}/recipes`),
   ]);
-  let sub: 'owned' | 'equip' | 'learn' | 'synth' = (el.dataset.sub as any) || 'owned';
+  let sub: 'owned' | 'equip' | 'learn' | 'synth' | 'book' = (el.dataset.sub as any) || 'owned';
   const subTabs = h('div', { class: 'tabs' });
   const area = h('div', { style: 'margin-top:0.8em' });
   const showSub = () => {
     el.dataset.sub = sub;
-    mount(subTabs, ([['owned', '所持スキル'], ['equip', '装備(4枠)'], ['learn', 'SP習得'], ['synth', '合成']] as const).map(([k, n]) => h('button', { class: sub === k ? 'on' : '', on: { click: () => { sub = k; showSub(); } } }, n)));
+    mount(subTabs, ([['owned', '所持スキル'], ['equip', '装備(4枠)'], ['learn', 'SP習得'], ['synth', '合成'], ['book', 'レシピ一覧']] as const).map(([k, n]) => h('button', { class: sub === k ? 'on' : '', on: { click: () => { sub = k; showSub(); } } }, n)));
     if (sub === 'owned') ownedView();
     else if (sub === 'equip') equipView();
     else if (sub === 'learn') learnView();
+    else if (sub === 'book') bookView();
     else synthView();
   };
   const method = (m?: string) => ({ species: '種族固有', sp: 'SP習得', synthesis: '合成', item: 'アイテム', event: 'イベント', achievement: '実績' } as Record<string, string>)[m ?? ''] ?? (m ?? '');
@@ -204,6 +205,15 @@ export async function renderSkills(el: HTMLElement) {
     const recipeSel = h('select', { 'data-editing': '1' }, recipes.items.length ? recipes.items.map((r) => h('option', { value: r.recipe_item_id }, `${r.result_skill_name} (所持${r.quantity})${r.condition && r.condition !== '条件なし' ? `・${r.condition}${r.condition_met ? '' : '（今は不可）'}` : ''}`)) : h('option', { value: '' }, 'レシピを所持していません'));
     const pickList = h('ul', { class: 'list' });
     const status = h('p', { class: 'muted' });
+    const need = h('p', null);
+    // the selected recipe shows the skills it uses and picks the ones already learned
+    const showNeed = () => {
+      const rec = recipes.items.find((r) => r.recipe_item_id === recipeSel.value);
+      const ings = rec?.ingredients ?? [];
+      need.textContent = ings.length ? `使用スキル: ${ings.map((i) => `${i.name}${i.owned ? '' : '（未習得）'}`).join('、')}` : '';
+      picked.splice(0, picked.length, ...ings.filter((i) => i.owned).map((i) => i.skill_id));
+    };
+    recipeSel.onchange = () => { showNeed(); drawPick(); };
     const drawPick = () => {
       status.textContent = `素材 ${picked.length}個選択中（${app.boot!.rules.synthesis_min}〜${app.boot!.rules.synthesis_max}個）`;
       mount(pickList, owned.items.map((s) => {
@@ -211,6 +221,7 @@ export async function renderSkills(el: HTMLElement) {
         return h('li', { class: `click${on ? ' sel' : ''}`, on: { click: () => { if (on) picked.splice(picked.indexOf(s.skill_id), 1); else if (picked.length < app.boot!.rules.synthesis_max) picked.push(s.skill_id); drawPick(); } } }, h('span', { class: 'grow' }, s.display_name), on ? h('span', null, '選択中') : null);
       }));
     };
+    showNeed();
     drawPick();
     const go = h('button', { class: 'primary', disabled: recipes.items.length === 0 }, '合成する');
     go.onclick = busy(go, async () => {
@@ -223,7 +234,34 @@ export async function renderSkills(el: HTMLElement) {
       if (res?.success) { audio.sfx('skill'); toast('合成に成功しました'); } else toast('合成に失敗しました（消費なし）', 'warn');
       await renderSkills(el);
     });
-    mount(area, h('label', null, 'レシピ'), recipeSel, status, pickList, h('div', { class: 'row', style: 'margin-top:0.8em' }, go));
+    mount(area, h('label', null, 'レシピ'), recipeSel, need, status, pickList, h('div', { class: 'row', style: 'margin-top:0.8em' }, go));
+  }
+
+  function bookView() {
+    const q = h('input', { placeholder: 'スキル名で検索（完成・素材）' });
+    const only = h('select', { 'data-editing': '1' }, h('option', { value: '' }, 'すべてのレシピ'), h('option', { value: 'held' }, 'レシピ所持のみ'), h('option', { value: 'ready' }, '素材がそろっているもの'));
+    for (const x of [q, only]) x.setAttribute('style', 'width:auto;flex:1 1 0;min-width:0');
+    const list = h('ul', { class: 'list' });
+    const pager = h('div', { class: 'row' });
+    let offset = 0;
+    type Book = { total: number; limit: number; items: { recipe_id: string; result_skill_name: string; learned: boolean; recipe_item_name: string; held: number; condition: string; ready: boolean; ingredients: { name: string; owned: boolean }[] }[] };
+    const load = async () => {
+      const r = await api<Book>('GET', `/characters/${g.characterId}/recipe-book?${new URLSearchParams({ q: q.value, only: only.value, offset: String(offset), limit: '30' })}`);
+      if (!list.isConnected) return;
+      mount(list, r.items.length === 0 ? h('li', { class: 'muted' }, '条件に合うレシピはありません。') : r.items.map((x) => h('li', null, h('div', { class: 'grow' },
+        h('div', null, x.result_skill_name, h('span', { class: 'muted' }, `${x.learned ? ' 習得済み' : ''} ・ ${x.recipe_item_name} 所持${x.held}${x.condition && x.condition !== '条件なし' ? ` ・ ${x.condition}` : ''}`)),
+        h('div', { class: 'muted', style: 'font-size:0.85em' }, `使用スキル: ${x.ingredients.map((i) => `${i.name}${i.owned ? '（習得済み）' : '（未習得）'}`).join('、')}`)),
+        h('span', null, x.ready ? '素材あり' : '素材不足'))));
+      const prev = h('button', { class: 'small', disabled: offset === 0 }, '前へ');
+      const next = h('button', { class: 'small', disabled: offset + r.limit >= r.total }, '次へ');
+      prev.onclick = () => { offset = Math.max(0, offset - 30); void load(); };
+      next.onclick = () => { offset += 30; void load(); };
+      mount(pager, prev, h('span', { class: 'muted' }, r.total ? `${offset + 1}〜${Math.min(r.total, offset + r.limit)} / ${r.total}件` : '0件'), next);
+    };
+    let t = 0; q.oninput = () => { clearTimeout(t); t = window.setTimeout(() => { offset = 0; void load(); }, 300); };
+    only.onchange = () => { offset = 0; void load(); };
+    mount(area, h('p', { class: 'muted' }, 'レシピは敵からドロップします。合成にはレシピと、使用スキルをすべて習得していることが必要です。'), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, q, only), list, pager);
+    void load();
   }
 
   mount(el, subTabs, area);
