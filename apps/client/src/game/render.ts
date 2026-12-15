@@ -193,6 +193,14 @@ export class Renderer {
       g.beginPath(); g.moveTo(sx(b.x0), sy(b.y0)); g.lineTo(sx(b.x1), sy(b.y1)); g.stroke();
       g.setLineDash([]);
     }
+    // 無数の手の庭: watch ranges after the observation tower (solid = watching now, dashed = resting)
+    for (const w of rl.watch ?? []) {
+      g.lineWidth = Math.max(2, this.scale);
+      g.strokeStyle = w.on ? '#c070e0' : '#6a5080';
+      g.setLineDash(w.on ? [] : [px * 0.3, px * 0.3]);
+      g.beginPath(); g.arc(sx(w.x), sy(w.y), w.r * px, 0, Math.PI * 2); g.stroke();
+      g.setLineDash([]);
+    }
     for (const z of rl.safe) {
       const X = sx(z.x), Y = sy(z.y), R = z.r * px;
       g.lineWidth = Math.max(2, this.scale);

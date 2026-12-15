@@ -14,6 +14,7 @@ import {
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
 import { RLYEH_KEYS, FLOW_EFFECT, FLOW_WAVEFORMS, MIRROR_DIRS, CRESTS, TIDE_LABELS, ANCHOR_LABELS, ANCHOR_RECORD, rlyehAnswers, rlyehClueLines, rlyehProgress, rlyehHas, tideAt, tideFlow, starsAligned, grantFlag, SAN_LABELS, sanBand, sanEffectLevel, type FlowKind } from '../rules/rlyeh.ts';
+import { STAR_NAMES, SKYEYE_KEYS, SKYEYE_PREFIX, LIGHT_LABELS, SHADOW_LABELS, skyeyeAnswers, skyeyeRuns, lightLines, shadowLines, altarHint, resetSkyeye } from '../rules/skyeye.ts';
 import { ALTAR_LABELS, DREAM_KEYS, ECHO_SOUNDS, MOON_NAMES, dreamAnswers, dreamAwakeningReady, dreamClues, dreamProgress, grantDreamFlag, moonObservation } from '../rules/dream.ts';
 import { worldClock, WEATHER_ELEMENTS, eventWindowOpen } from '../rules/conditions.ts';
 import { characterView, itemLabel, movementTraits } from '../rules/views.ts';
@@ -171,6 +172,13 @@ export interface PlayerEnt {
   sanSawBoss?: boolean;
   sanTablets?: Set<string>;
   sanAttackAt?: number;
+  /** 暗き天を照らす者の試練: last SAN change reason, wrong answers this floor entry, stabilizer used, ability SAN per attack */
+  sanReason?: string;
+  sanWrong?: number;
+  sanStab?: boolean;
+  sanAbility?: Map<string, number>;
+  skyStar?: number;
+  skyMiss?: Record<string, number>;
   sanBand?: number;
   /** enemy statuses that cannot be applied again until (ms) */
   statusImmune: Map<StatusEffectId, number>;
@@ -182,6 +190,8 @@ interface EnemyEnt {
   /** 永劫再生: last time a player hit it, and the fractional HP regained */
   lastHitAt?: number;
   regenCarry?: number;
+  /** 無数の手の庭: phase offset of this hand's watch cycle */
+  watchOffset?: number;
   id: string;
   def: EnemyDef;
   level: number;
@@ -1179,6 +1189,8 @@ export class World {
     const sd = this.sanity();
     // 神に謁見せしもの がなければ、クトゥルフへの攻撃のたびに SAN 値が増える (one rise per second of hits)
     if (sd && e.def.enemy_id === sd.boss_enemy_id && this.now - (by.sanAttackAt ?? -1e9) >= 1000) { by.sanAttackAt = this.now; this.addSan(by, sd.attack, 'attack'); }
+    // 偽りの弱点を攻撃した
+    if (sd?.fake_weakpoint && e.sourceKey.startsWith('decoy:') && this.now - (by.sanAttackAt ?? -1e9) >= 1000) { by.sanAttackAt = this.now; this.addSan(by, sd.fake_weakpoint, 'fake'); }
     if (e.def.guard) {
       // 正面防御 / 背面の弱点: judged from where the attacker stands against the facing (or right after its attack)
       const f = DIRS[e.dir], dx = by.st.pos.x - e.x, dy = by.st.pos.y - e.y, d = Math.hypot(dx, dy) || 1;
@@ -1408,6 +1420,7 @@ export class World {
   private pillarsLit = new Set<string>();
   private sealBroken = false;
   private sealAnnounced = false;
+  private handPattern: PointDef[] | null = null;
   private tideHoldUntil = 0;
   private engineFlow = { x: 0, y: 0 };
   private engineFlowUntil = 0;
@@ -1473,7 +1486,7 @@ export class World {
     const a = rlyehAnswers(p.st.id);
     const ms = this.memberStates();
     for (const sg of rf.signs) if (close(sg)) {
-      this.info(p, sg.label, [sg.text, ...(sg.clue ? rlyehClueLines(a, sg.clue) : [])]);
+      this.info(p, sg.label, [sg.text, ...(sg.clue === 'stars' ? ['投影された星の並び:', this.skyAnswers(p).stars.join(' → '), '並びは挑戦のたびに変わる。'] : sg.clue ? rlyehClueLines(a, sg.clue) : [])]);
       this.tabletSan(p, `sign:${sg.id}`);
       if (sg.flag && !p.st.claimed.includes(sg.flag)) this.shareFlag(sg.flag, `${sg.label}を調査した`);
       return true;
@@ -1555,7 +1568,135 @@ export class World {
       this.openChest(p, key, rf.bonus.items);
       return true;
     }
+    return this.skyeyeInteract(p, rf, close);
+  }
+
+  // ------------------------------------------------------------ 暗き天を照らす者の試練（資料23）
+  private skyAnswers(p: PlayerEnt) { return skyeyeAnswers(p.st.id, skyeyeRuns(p.st)); }
+
+  private skyeyeInteract(p: PlayerEnt, rf: RlyehFloorDef, close: (pt: PointDef, r?: number) => boolean): boolean {
+    const a = this.skyAnswers(p);
+    const ms = this.memberStates();
+    for (const [i, l] of (rf.lights ?? []).entries()) if (close(l)) {
+      if (rlyehHas(ms, SKYEYE_KEYS.beach)) { this.info(p, LIGHT_LABELS[i]!, ['灯火の観測は終わっている。', ...lightLines(a, i)]); return true; }
+      this.puzzle(p, `light:${i}`, LIGHT_LABELS[i]!, [...lightLines(a, i), '水面に映るものだけが本物の灯火だ。'], [{ id: '', label: '立ち去る' }, { id: 'touch', label: 'この灯火を観測する' }]);
+      return true;
+    }
+    for (const [i, sh] of (rf.shadows ?? []).entries()) if (close(sh)) {
+      if (rlyehHas(ms, SKYEYE_KEYS.corridor)) { this.info(p, SHADOW_LABELS[i]!, ['正しい通路はすでに見つけている。']); return true; }
+      this.puzzle(p, `shadow:${i}`, SHADOW_LABELS[i]!, [...shadowLines(a, i), '本物の通路の影は、あなたの動きに合わせて一貫して向きを変える。'], [{ id: '', label: '立ち去る' }, { id: 'enter', label: 'この通路へ進む' }]);
+      return true;
+    }
+    for (const dv of rf.devices ?? []) if (close(dv)) {
+      if (rlyehHas(ms, SKYEYE_KEYS.tower)) { this.host.send(p.id, { t: 'notice', level: 'info', text: '観測装置は静かに光っている' }); return true; }
+      p.skyStar ??= 0;
+      if (dv.star === a.stars[p.skyStar]) {
+        p.skyStar += 1;
+        this.host.send(p.id, { t: 'notice', level: 'info', text: `${dv.star}の観測装置が起動した（${p.skyStar}/${a.stars.length}）` });
+        if (p.skyStar >= a.stars.length) { p.skyStar = 0; this.skyCorrect(p, SKYEYE_KEYS.tower, '星辰盤と同じ並びで装置が起動した。次の区画で腕の監視範囲が見えるようになった'); }
+      } else {
+        p.skyStar = 0;
+        this.skyWrong(p, rf, `${dv.star}の装置が濁った光を返した。入力がリセットされた。星辰盤の投影を見直そう`);
+      }
+      return true;
+    }
+    if (rf.core_device && close(rf.core_device)) {
+      if (rlyehHas(ms, SKYEYE_KEYS.garden)) { this.info(p, '中央の観測装置', ['装置はすでに起動している。']); return true; }
+      this.skyCorrect(p, SKYEYE_KEYS.garden, '中央の観測装置を起動した。腕の監視が弱まり、祭壇への道が開いた');
+      return true;
+    }
+    for (const pd of rf.pedestals ?? []) if (close(pd)) {
+      const title = { reflection: '反射の台座', shadow: '影の台座', star: '星辰の台座' }[pd.slot];
+      if (rlyehHas(ms, SKYEYE_KEYS.altar) || p.st.claimed.includes(`${SKYEYE_PREFIX}pedestal:${pd.slot}`)) { this.info(p, title, ['台座には紫色の光が宿っている。']); return true; }
+      const q = { reflection: '水面に映っていた灯火はどれか。', shadow: 'あなたの動きに従った影はどの通路にあったか。', star: '星辰盤が最後に示した星はどれか。' }[pd.slot];
+      const opts = pd.slot === 'reflection' ? LIGHT_LABELS.map((l, k) => ({ id: String(k), label: l }))
+        : pd.slot === 'shadow' ? SHADOW_LABELS.map((l, k) => ({ id: String(k), label: l }))
+        : STAR_NAMES.map((n) => ({ id: n, label: n }));
+      const misses = p.skyMiss?.[pd.slot] ?? 0;
+      this.puzzle(p, `pedestal:${pd.slot}`, title, [q, ...(misses ? [altarHint(pd.slot, misses)] : [])], [{ id: '', label: '立ち去る' }, ...opts]);
+      return true;
+    }
+    if (rf.stabilizer && close(rf.stabilizer)) {
+      const sd = this.sanity();
+      if (!sd?.stabilizer) return false;
+      if (p.sanStab) { this.info(p, '観測安定装置', ['この区画の装置はもう使った。区画に入り直すと再び使える。']); return true; }
+      p.sanStab = true;
+      this.lowerSan(p, sd.stabilizer, '観測安定装置');
+      this.host.send(p.id, { t: 'notice', level: 'info', text: '観測安定装置が星の揺らぎを鎮めた' });
+      return true;
+    }
+    if (rf.safe_area && close(rf.safe_area, rf.safe_area.r)) {
+      this.info(p, '安全地帯', ['星の光がわずかに残る観測床。この円の中で待つと、SAN値がゆっくり下がる。']);
+      return true;
+    }
     return false;
+  }
+
+  /** a solved gimmick: the flag for everyone present, and SAN falls for the solver */
+  private skyCorrect(p: PlayerEnt, key: string, text: string) {
+    this.shareFlag(key, text);
+    const sd = this.sanity();
+    if (sd?.correct) this.lowerSan(p, sd.correct, '正しい観測');
+  }
+
+  /** a wrong answer: SAN rises (capped per floor entry), and the gimmick's guard may appear */
+  private skyWrong(p: PlayerEnt, rf: RlyehFloorDef, text: string) {
+    const sd = this.sanity();
+    this.host.send(p.id, { t: 'notice', level: 'warn', text });
+    if (rf.fail_enemy_id) this.spawnFail(rf, p);
+    if (!sd?.wrong) return;
+    p.sanWrong = (p.sanWrong ?? 0) + 1;
+    if (p.sanWrong <= (sd.wrong_cap_per_floor ?? 99)) this.addSan(p, sd.wrong, 'wrong');
+  }
+
+  private lowerSan(p: PlayerEnt, amount: number, reason: string) {
+    const before = p.st.trial_san ?? 0;
+    if (before <= 0 || amount <= 0) return;
+    p.st.trial_san = Math.max(0, before - amount);
+    p.sanReason = `${reason}（-${Math.round(before - p.st.trial_san)}）`;
+    p.sanBand = sanBand(p.st.trial_san);
+    p.selfDirty = true;
+  }
+
+  private skyeyeAnswer(p: PlayerEnt, rf: RlyehFloorDef, key: string, choice: string, close: (pt: PointDef) => boolean) {
+    const a = this.skyAnswers(p);
+    const ms = this.memberStates();
+    const [kind, arg] = key.split(':');
+    const i = Number(arg);
+    if (kind === 'light' && rf.lights) {
+      const l = rf.lights[i];
+      if (!l || !Number.isInteger(i) || !close(l) || choice !== 'touch') throw new GameError('CONFLICT', '灯火から離れています');
+      if (rlyehHas(ms, SKYEYE_KEYS.beach)) return;
+      if (i === a.light) this.skyCorrect(p, SKYEYE_KEYS.beach, '観測ログ：反射は虚空を欺けない');
+      else this.skyWrong(p, rf, '灯火に触れた瞬間、光が消えた。偽の灯火だった');
+      return;
+    }
+    if (kind === 'shadow' && rf.shadows) {
+      const sh = rf.shadows[i];
+      if (!sh || !Number.isInteger(i) || !close(sh) || choice !== 'enter') throw new GameError('CONFLICT', '通路から離れています');
+      if (rlyehHas(ms, SKYEYE_KEYS.corridor)) return;
+      if (i === a.shadow) this.skyCorrect(p, SKYEYE_KEYS.corridor, '影の通路を抜けた。回廊の奥への道が開いた');
+      else { this.skyWrong(p, rf, '偽の通路だった'); this.toFloorEntry(p, '通路は回廊の入口へつながっていた。進行は失われていない'); }
+      return;
+    }
+    if (kind === 'pedestal' && rf.pedestals) {
+      const pd = rf.pedestals.find((x) => x.slot === arg);
+      if (!pd || !close(pd)) throw new GameError('CONFLICT', '台座から離れています');
+      if (rlyehHas(ms, SKYEYE_KEYS.altar)) return;
+      const ok = pd.slot === 'reflection' ? choice === String(a.light) : pd.slot === 'shadow' ? choice === String(a.shadow) : choice === a.stars[a.stars.length - 1];
+      if (!ok) {
+        p.skyMiss = { ...(p.skyMiss ?? {}), [pd.slot]: (p.skyMiss?.[pd.slot] ?? 0) + 1 };
+        this.skyWrong(p, rf, '台座の光が揺らぎ、答えを拒んだ');
+        return;
+      }
+      grantFlag([p.st], `${SKYEYE_PREFIX}pedestal:${pd.slot}`);
+      p.selfDirty = true;
+      this.host.send(p.id, { t: 'notice', level: 'info', text: '台座に紫色の光が宿った' });
+      if (rf.pedestals.every((x) => p.st.claimed.includes(`${SKYEYE_PREFIX}pedestal:${x.slot}`))) this.skyCorrect(p, SKYEYE_KEYS.altar, '祭壇の上空に紫色の円環が開いた。最終区画へ進める');
+      else this.host.send(p.id, { t: 'pois', pois: this.poisFor(p) });
+      return;
+    }
+    throw new GameError('VALIDATION_ERROR');
   }
 
   private rlyehAnswer(p: PlayerEnt, key: string, choice: string) {
@@ -1629,7 +1770,7 @@ export class World {
       if (pr.anchors.tide && pr.anchors.star && pr.anchors.memory) for (const o of this.players.values()) this.host.send(o.id, { t: 'notice', level: 'info', text: '三つの錨点が安定し、祭壇への道が固定された' });
       return;
     }
-    throw new GameError('VALIDATION_ERROR');
+    return this.skyeyeAnswer(p, rf, key, choice, close);
   }
 
   /** attack begins: safe spots, decoys and delayed impacts are fixed now, so previews and hits use the same state */
@@ -1680,7 +1821,9 @@ export class World {
   private hasAudience(p: PlayerEnt, sd: SanityDef): boolean { return !!p.st.skills[sd.required_skill_id]; }
 
   /** SAN rises. kind: attack (none with 神に謁見せしもの), ability / phantom (運 may shrug it off), aura / gaze / domain (continuous), sight, tablet */
-  private addSan(p: PlayerEnt, amount: number, kind: 'attack' | 'ability' | 'phantom' | 'aura' | 'gaze' | 'domain' | 'sight' | 'tablet') {
+  private sanLabels(sd: SanityDef): readonly string[] { return sd.labels?.length === 6 ? sd.labels : SAN_LABELS; }
+
+  private addSan(p: PlayerEnt, amount: number, kind: 'attack' | 'ability' | 'phantom' | 'aura' | 'gaze' | 'domain' | 'sight' | 'tablet' | 'wrong' | 'fake') {
     const sd = this.sanity();
     if (!sd || amount <= 0 || p.st.life_state !== 'alive' || p.st.dungeon?.dungeon_id !== this.dungeon!.dungeon_id) return;
     const skill = this.hasAudience(p, sd);
@@ -1690,7 +1833,7 @@ export class World {
     // 魔法防御 = 精神干渉への抵抗: below the threshold every rise is multiplied, above it the continuous ones shrink
     if (mdef < sd.mdef_threshold) mult *= sd.low_mdef_multiplier;
     else if (kind === 'aura' || kind === 'gaze' || kind === 'domain') mult *= Math.max(0.4, sd.mdef_threshold / Math.max(1, mdef));
-    if (skill && kind !== 'tablet' && kind !== 'sight') mult *= 1 - sd.skill_resist_percent / 100;
+    if (skill && kind !== 'tablet' && kind !== 'sight' && kind !== 'wrong') mult *= 1 - sd.skill_resist_percent / 100;
     if ((kind === 'ability' || kind === 'phantom') && this.rng() * 100 < Math.min(sd.luck_resist_cap_percent, p.stats.luck * sd.luck_resist_percent_per_point)) {
       this.host.send(p.id, { t: 'notice', level: 'info', text: '精神干渉を振り払った' });
       return;
@@ -1699,9 +1842,22 @@ export class World {
     const after = Math.min(100, before + amount * mult);
     p.st.trial_san = after;
     p.selfDirty = true;
+    if (amount * mult >= 1) p.sanReason = `${SAN_REASONS[kind]}（+${Math.round(amount * mult)}）`;
     const band = sanBand(after);
-    if (band > (p.sanBand ?? sanBand(before)) && after < 100) this.host.send(p.id, { t: 'notice', level: 'warn', text: `SAN値 ${Math.floor(after)}：${SAN_LABELS[band]}` });
+    if (band > (p.sanBand ?? sanBand(before)) && after < 100) this.host.send(p.id, { t: 'notice', level: 'warn', text: `SAN値 ${Math.floor(after)}：${this.sanLabels(sd)[band]}` });
     p.sanBand = band;
+    if (after >= 100 && sd.on_max === 'expel') {
+      // 観測限界・試練失敗（資料23 §4-2）: no death and no permanent loss; the trial starts over from the entrance
+      p.st.trial_san = 0;
+      p.sanBand = 0;
+      p.sanReason = undefined;
+      resetSkyeye(p.st);
+      p.st.dungeon_progress[this.dungeon!.dungeon_id] = { highest_floor: 1 };
+      this.host.send(p.id, { t: 'notice', level: 'error', text: '観測が途切れた。試練失敗。黒天観測域から押し出された' });
+      this.host.audit('trial_expel', p.id, { dungeon: this.dungeon!.dungeon_id, floor: this.floor });
+      this.leaveDungeon(p, 'san_expel');
+      return;
+    }
     if (after >= 100) {
       // 発狂・試練失敗
       this.host.send(p.id, { t: 'notice', level: 'error', text: '神の存在を認識しきれず発狂した。試練失敗' });
@@ -1714,6 +1870,10 @@ export class World {
   private abilitySan(e: EnemyEnt, a: EnemyAttackDef, p: PlayerEnt) {
     const sd = this.sanity();
     if (!sd || e.def.enemy_id !== sd.boss_enemy_id || p.st.life_state !== 'alive') return;
+    // 多段ヒットは一度だけ加算（資料23 §4-3）
+    p.sanAbility ??= new Map();
+    if (this.now - (p.sanAbility.get(a.attack_id) ?? -1e9) < 1500) return;
+    p.sanAbility.set(a.attack_id, this.now);
     this.addSan(p, a.san ?? sd.ability_default, 'ability');
   }
 
@@ -1738,15 +1898,27 @@ export class World {
     const sd = this.sanity();
     if (!sd || dt <= 0) return;
     const boss = [...this.enemies.values()].find((e) => e.def.enemy_id === sd.boss_enemy_id && e.hp > 0);
+    const rf = this.rlyehFloor();
+    const hd = rf?.hands;
+    const garden = hd && !rlyehHas(this.memberStates(), SKYEYE_KEYS.garden);
     for (const p of this.players.values()) {
       if (p.st.life_state !== 'alive') continue;
       if (this.floor === sd.domain_floor) this.addSan(p, (sd.domain_per_min * dt) / 60, 'domain');
+      // 安全地帯で待機すると SAN 値が下がる
+      const sa = rf?.safe_area;
+      if (sa && sd.safe_per_sec && Math.hypot(sa.x + 0.5 - p.st.pos.x, sa.y + 0.5 - p.st.pos.y) <= sa.r) this.lowerSan(p, sd.safe_per_sec * dt, '安全地帯');
+      // 無数の手の庭: a watching hand that sees the player raises SAN; pillars break its line of sight, hitting it pauses it
+      if (garden) for (const e of this.enemies.values()) {
+        if (!e.sourceKey.startsWith('hand:') || e.hp <= 0 || !this.handWatching(e, hd)) continue;
+        if (Math.hypot(e.x - p.st.pos.x, e.y - p.st.pos.y) > hd.radius || !this.lineOfSight(e.x, e.y, p.st.pos.x, p.st.pos.y)) continue;
+        this.addSan(p, hd.san_per_sec * dt, 'gaze');
+      }
       if (!boss || p.st.life_state !== 'alive') continue;
       const d = Math.hypot(boss.x - p.st.pos.x, boss.y - p.st.pos.y);
       const seen = d <= sd.gaze_range && this.lineOfSight(boss.x, boss.y, p.st.pos.x, p.st.pos.y);
       if (seen && !p.sanSawBoss) {
         p.sanSawBoss = true;
-        this.host.send(p.id, { t: 'notice', level: 'warn', text: 'クトゥルフの姿を視認した。理解しようとするほど精神が削られる' });
+        this.host.send(p.id, { t: 'notice', level: 'warn', text: `${sd.boss_name ?? 'クトゥルフ'}の姿を視認した。理解しようとするほど精神が削られる` });
         this.addSan(p, sd.first_sight, 'sight');
       }
       // 深淵の視線: while the god looks at this player; stone pillars and walls block it
@@ -1754,6 +1926,11 @@ export class World {
       // 精神汚染: stronger the closer
       if (d < sd.aura_radius) this.addSan(p, sd.aura_per_sec * (1 - d / sd.aura_radius) * dt, 'aura');
     }
+  }
+
+  private handWatching(e: EnemyEnt, hd: NonNullable<RlyehFloorDef['hands']>): boolean {
+    if (this.now - (e.lastHitAt ?? -1e12) < hd.pause_ms) return false;
+    return (this.now + (e.watchOffset ?? 0)) % (hd.watch_ms + hd.rest_ms) < hd.watch_ms;
   }
 
   private lastRlyehAt = 0;
@@ -1929,6 +2106,15 @@ export class World {
         o.selfDirty = true;
         this.host.markDirty(o.id, true);
         this.host.send(o.id, { t: 'notice', level: 'info', text: '初回踏破報酬を獲得しました' });
+      }
+      if (f.rlyeh?.area === 'center') for (const o of this.players.values()) {
+        // 試練の踏破: SAN とこの試練の進行は終了時に初期化（資料23 §4-1）。次の挑戦は新しい観測パターンになる
+        resetSkyeye(o.st);
+        o.st.trial_san = 0;
+        o.sanReason = undefined;
+        o.selfDirty = true;
+        this.host.markDirty(o.id, true);
+        this.host.send(o.id, { t: 'notice', level: 'info', text: '暗き天を照らす者の瞳が閉じ、星の光が戻ってきた' });
       }
       for (const o of this.players.values()) this.host.send(o.id, { t: 'pois', pois: this.poisFor(o) });
     }
@@ -2277,6 +2463,9 @@ export class World {
     if (Math.hypot(ent.x + 0.5 - p.st.pos.x, ent.y + 0.5 - p.st.pos.y) > 2) throw new GameError('CONFLICT', '入口から離れています');
     const miss = this.unmet(p, ent.requires);
     if (miss) throw new GameError('CONFLICT', miss);
+    // 試練開始前の能力値条件（資料23 §4-5）: 魔法防御 = 精神耐性
+    const need = dd.sanity?.entry_min_mdef;
+    if (need && p.stats.magic_defense < need) throw new GameError('CONFLICT', `神格の認識圧に耐えられません。魔法防御が${need}以上必要です（現在${Math.floor(p.stats.magic_defense)}）`);
     const highest = p.st.dungeon_progress[dungeonId]?.highest_floor ?? 0;
     const maxStart = this.cfg.dungeon.allow_start_from_highest ? Math.max(1, highest) : 1;
     if (!Number.isInteger(floor) || floor < 1 || floor > Math.min(maxStart, dd.floor_count)) throw new GameError('VALIDATION_ERROR', 'その階層からは開始できません');
@@ -2392,6 +2581,15 @@ export class World {
       const f = this.dungeon.floors[this.floor - 1]!;
       if (f.boss_enemy_id && !this.bossDefeatedThisEntry && ![...this.enemies.values()].some((e) => e.sourceKey === 'dungeon_boss')) {
         this.spawnEnemy(f.boss_enemy_id, Math.floor(f.width / 2) + 0.5, Math.floor(f.height / 2) + 0.5, 'dungeon_boss', null);
+      }
+      const hd = f.rlyeh?.hands;
+      if (hd && !this.handPattern) {
+        // 無数の手の庭: one of several layouts per entry, each leaves a safe route behind the pillars (資料23 §5-4)
+        this.handPattern = hd.patterns[Math.floor(this.rng() * hd.patterns.length)] ?? [];
+        for (const [k, pt] of this.handPattern.entries()) {
+          const h = this.spawnEnemy(hd.enemy_id, pt.x + 0.5, pt.y + 0.5, `hand:${k}`, null);
+          if (h) h.watchOffset = k * 900;
+        }
       }
     }
   }
@@ -3008,6 +3206,14 @@ export class World {
         for (const pl of rf.pillars ?? []) add(pl, '封印柱', this.sealBroken || this.pillarsLit.has(pl.id));
         for (const stn of rf.stones ?? []) add(stn, `共鳴石（${stn.mark}）`);
         if (rf.bonus) add(rf.bonus, '封じられた扉', p.st.claimed.includes(`rbonus:${this.dungeon.dungeon_id}:${this.floor}`));
+        // 暗き天を照らす者の試練
+        for (const [i, l] of (rf.lights ?? []).entries()) add(l, LIGHT_LABELS[i] ?? '灯火', rlyehHas(ms, SKYEYE_KEYS.beach));
+        for (const [i, sh] of (rf.shadows ?? []).entries()) add(sh, SHADOW_LABELS[i] ?? '影の通路', rlyehHas(ms, SKYEYE_KEYS.corridor));
+        for (const dv of rf.devices ?? []) add(dv, `観測装置（${dv.star}）`, rlyehHas(ms, SKYEYE_KEYS.tower));
+        if (rf.core_device) add(rf.core_device, '中央の観測装置', rlyehHas(ms, SKYEYE_KEYS.garden));
+        for (const pd of rf.pedestals ?? []) add(pd, { reflection: '反射の台座', shadow: '影の台座', star: '星辰の台座' }[pd.slot], rlyehHas(ms, SKYEYE_KEYS.altar) || p.st.claimed.includes(`${SKYEYE_PREFIX}pedestal:${pd.slot}`));
+        if (rf.stabilizer && this.sanity()?.stabilizer) add(rf.stabilizer, '観測安定装置', !!p.sanStab);
+        if (rf.safe_area) add(rf.safe_area, '安全地帯');
       }
       if (this.stairs && seen(this.stairs)) out.push({ id: 'stairs', kind: 'stairs', x: this.stairs.x, y: this.stairs.y, label: '次の階層' });
       for (const c of f.chests) if (seen(c)) out.push({ id: c.id, kind: 'treasure', x: c.x, y: c.y, label: '宝箱', opened: p.st.claimed.includes(`dchest:${this.dungeon.dungeon_id}:${this.floor}:${c.id}`) });
@@ -3060,7 +3266,11 @@ export class World {
       const sd = this.sanity();
       if (sd) {
         const v = p.st.trial_san ?? 0, skill = this.hasAudience(p, sd);
-        you.rlyeh.san = { value: Math.floor(v), label: SAN_LABELS[sanBand(v)] ?? '', effect: sanEffectLevel(v, skill ? sd.skill_threshold_delay : 0), skill, low_mdef: p.stats.magic_defense < sd.mdef_threshold };
+        you.rlyeh.san = { value: Math.floor(v), label: this.sanLabels(sd)[sanBand(v)] ?? '', effect: sanEffectLevel(v, skill ? sd.skill_threshold_delay : 0), skill, low_mdef: p.stats.magic_defense < sd.mdef_threshold, ...(p.sanReason ? { reason: p.sanReason } : {}) };
+      }
+      // 観測塔を解いていれば、腕の監視範囲が見える（資料23 §5-3）
+      if (rf.hands && rlyehHas(ms, SKYEYE_KEYS.tower) && !rlyehHas(ms, SKYEYE_KEYS.garden)) {
+        you.rlyeh.watch = [...this.enemies.values()].filter((e) => e.sourceKey.startsWith('hand:') && e.hp > 0).map((e) => ({ x: r2(e.x), y: r2(e.y), r: rf.hands!.radius, on: this.handWatching(e, rf.hands!) }));
       }
     }
     if (p.chargeSince !== null) {
@@ -3115,7 +3325,7 @@ export class World {
         name: known ? e.def.display_name : undefined, species_id: known ? e.def.species_id : undefined,
         hp_pct: r2(e.hp / e.maxHp), boss: !['normal', 'strong', 'rare'].includes(e.def.enemy_class), level: e.level, statuses: [...e.statuses.keys()], state: e.state,
         // 認識汚染: only the real god pushes ripples outward; the 認識補正片 makes the lookalikes' outline faint
-        ...(this.rlyehFloor()?.tide_arena && e.sourceKey === 'dungeon_boss' ? { ripple: true } : {}),
+        ...((this.rlyehFloor()?.tide_arena || this.rlyehFloor()?.area === 'center') && e.sourceKey === 'dungeon_boss' ? { ripple: true } : {}),
         // 神に謁見せしもの also tells phantoms from the real god
         ...(e.sourceKey.startsWith('decoy:') && (p.st.claimed.includes(RLYEH_KEYS.perception) || (this.sanity() && this.hasAudience(p, this.sanity()!))) ? { faint: true } : {}),
       });
@@ -3167,7 +3377,12 @@ function segDist(x: number, y: number, b: { x0: number; y0: number; x1: number; 
   return Math.hypot(x - (b.x0 + vx * t), y - (b.y0 + vy * t));
 }
 
+const SAN_REASONS = {
+  attack: '神格への攻撃', ability: '神格の攻撃', phantom: '幻影', aura: '精神汚染', gaze: '視線', domain: '神格領域', sight: '神格の視認', tablet: '石碑の調査', wrong: '誤った観測', fake: '偽りの弱点',
+} as const;
+
 function rlyehPoints(rf: RlyehFloorDef | undefined): PointDef[] {
   if (!rf) return [];
-  return [...rf.signs, ...(rf.records ?? []), ...(rf.valves ?? []), ...(rf.mirrors ?? []), ...(rf.doors ?? []), ...(rf.anchors ?? []), ...(rf.pillars ?? []), ...(rf.stones ?? []), ...(rf.bonus ? [rf.bonus] : [])];
+  return [...rf.signs, ...(rf.records ?? []), ...(rf.valves ?? []), ...(rf.mirrors ?? []), ...(rf.doors ?? []), ...(rf.anchors ?? []), ...(rf.pillars ?? []), ...(rf.stones ?? []), ...(rf.bonus ? [rf.bonus] : []),
+    ...(rf.lights ?? []), ...(rf.shadows ?? []), ...(rf.devices ?? []), ...(rf.core_device ? [rf.core_device] : []), ...(rf.pedestals ?? []), ...(rf.stabilizer ? [rf.stabilizer] : []), ...(rf.safe_area ? [rf.safe_area] : [])];
 }

@@ -341,15 +341,27 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
         const rf = f.rlyeh, w = Number(f.width), h = Number(f.height), base = `floors[${i}].rlyeh`;
         const inside = (pt: unknown, path: string) => { if (!isObj(pt) || typeof pt.x !== 'number' || typeof pt.y !== 'number' || pt.x < 1 || pt.y < 1 || pt.x >= w - 1 || pt.y >= h - 1) c.err(path, '座標が範囲外です'); };
         if (!isObj(rf)) { c.err(base, '不正です'); return; }
-        c.enumv(rf, 'area', ['trench', 'city', 'tide', 'star', 'gate', 'outer', 'altar']); c.str(rf, 'title'); c.str(rf, 'intro'); c.str(rf, 'stairs_hint');
+        c.enumv(rf, 'area', ['trench', 'city', 'tide', 'star', 'gate', 'outer', 'altar', 'beach', 'corridor', 'tower', 'garden', 'skyaltar', 'center']); c.str(rf, 'title'); c.str(rf, 'intro'); c.str(rf, 'stairs_hint');
         if (!Array.isArray(rf.stairs_requires)) c.err(`${base}.stairs_requires`, '配列が必要です');
-        for (const k of ['signs', 'records', 'valves', 'mirrors', 'doors', 'anchors', 'pillars', 'stones'] as const) {
+        for (const k of ['signs', 'records', 'valves', 'mirrors', 'doors', 'anchors', 'pillars', 'stones', 'lights', 'shadows', 'devices', 'pedestals'] as const) {
           if (rf[k] === undefined) continue;
           const list = rf[k] as unknown[];
           if (!Array.isArray(list)) { c.err(`${base}.${k}`, '配列が必要です'); continue; }
           list.forEach((pt, j) => inside(pt, `${base}.${k}[${j}]`));
         }
         if (rf.bonus !== undefined) inside(rf.bonus, `${base}.bonus`);
+        for (const k of ['core_device', 'stabilizer', 'safe_area'] as const) if (rf[k] !== undefined) inside(rf[k], `${base}.${k}`);
+        // 暗き天を照らす者の試練: the answers index three lights / three shadows, the star order needs the five stars, the altar its three clues
+        if (rf.lights !== undefined && (rf.lights as unknown[]).length !== 3) c.err(`${base}.lights`, '灯火は3つです');
+        if (rf.shadows !== undefined && (rf.shadows as unknown[]).length !== 3) c.err(`${base}.shadows`, '影の通路は3つです');
+        if (rf.devices !== undefined && new Set((rf.devices as Obj[]).map((d) => d.star)).size !== 5) c.err(`${base}.devices`, '観測装置は5つの星です');
+        if (rf.pedestals !== undefined && new Set((rf.pedestals as Obj[]).map((d) => d.slot)).size !== 3) c.err(`${base}.pedestals`, '台座は反射・影・星辰の3つです');
+        if (isObj(rf.hands)) {
+          const hd = rf.hands;
+          c.num(hd, 'radius', 1, 20); c.num(hd, 'watch_ms', 500, 20000); c.num(hd, 'rest_ms', 500, 20000); c.num(hd, 'san_per_sec', 0, 50); c.num(hd, 'pause_ms', 0, 30000);
+          if (!Array.isArray(hd.patterns) || !hd.patterns.length) c.err(`${base}.hands.patterns`, '配置候補が必要です');
+          else (hd.patterns as unknown[][]).forEach((pat, j) => (Array.isArray(pat) ? pat : []).forEach((pt, k) => inside(pt, `${base}.hands.patterns[${j}][${k}]`)));
+        }
         const valves = (rf.valves as Obj[]) ?? [];
         if (rf.valves !== undefined && (valves.length !== 4 || new Set(valves.map((v) => v.flow)).size !== 4)) c.err(`${base}.valves`, '弁は弱流・強流・停止・逆流の4つです');
         if (rf.mirrors !== undefined && (rf.mirrors as unknown[]).length !== 3) c.err(`${base}.mirrors`, '反射盤は3枚です');

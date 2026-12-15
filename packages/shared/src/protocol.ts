@@ -93,7 +93,9 @@ export interface SelfSnap {
     safe: { x: number; y: number; r: number; fake: boolean }[];
     sealed: boolean;
     /** SAN値: value 0–100, its state, how strongly perception is disturbed (0–3), 神に謁見せしもの held, 魔法防御 under the threshold */
-    san?: { value: number; label: string; effect: number; skill: boolean; low_mdef: boolean };
+    san?: { value: number; label: string; effect: number; skill: boolean; low_mdef: boolean; reason?: string };
+    /** 無数の手の庭: watch ranges (shown after the observation tower) */
+    watch?: { x: number; y: number; r: number; on: boolean }[];
   };
   /** charge level reached so far (0 = none; it keeps rising while held) */
   charge_level?: number;

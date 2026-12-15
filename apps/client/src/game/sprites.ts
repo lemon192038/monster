@@ -66,6 +66,59 @@ const PIXEL_ART: Record<string, string[]> = {
   '.....OCBCO....OCBCTOOO..',
   '....OCOCOCO..OCOCOCO....',
   ],
+  // 暗き天を照らす者 (資料23 §1-2): a floating single eye, purple iris, many pale hands; frame 1 moves the hands
+  skyeye: [
+  '..........OHHO..........',
+  '..........OHHO..........',
+  '..........OHHO..........',
+  '..O........OHO.......O..',
+  '.OhO.......OHO......OhO.',
+  '.OHO....OOOLLOOO....OHO.',
+  'OhHHO..OLLLLBBBBO..OHHhO',
+  'OhHHHOOLLLLBBBBBBOOHHHhO',
+  '.OOOOHLLLLBBBBBBBBHOOOO.',
+  '.....OLLLBJJIJJBBBO.....',
+  '.....OLLBJGIIIIJBBO.....',
+  '....OLLBBJIPPPIJBDDO....',
+  '....OLBBBJIPPPIJDDDO....',
+  '.....OBBBJIIPPIJDDO.....',
+  '.....OBBBBJIIIJDDDO.....',
+  '.OOOOHBBBBBJJJDDDDHOOOO.',
+  'OhHHHHOBBBBBDDDDDOHHHHhO',
+  '.OHHOO.OBBBDDDDDO.OOHHO.',
+  'OhHO....OOODDOOO....OHhO',
+  '.OhO.......OHO......OhO.',
+  '..O........OHO.......O..',
+  '..........OHHO..........',
+  '..........OHHO..........',
+  '..........OHHO..........',
+  ],
+  skyeye_1: [
+  '............OHhhO.......',
+  '............OHHO........',
+  '...O........OHHO........',
+  '..OhO.......OHO.........',
+  '.OhHOO.....OOHO.........',
+  '.OhHHHO.OOOLLHOO......O.',
+  '..OOHHOOLLLLBBBBO....OhO',
+  '....OOHLLLLBBBBBBO..OOHh',
+  '.....OLLLLBBBBBBBBOOHHHO',
+  '.....OLLLBJJIJJBBBHHHHOh',
+  '.....OLLBJGIIIIJBBOOOO.O',
+  '....OLLBBJIPPPIJBDDO....',
+  '....OLBBBJIPPPIJDDDO....',
+  'O.OOOOBBBJIIPPIJDDO.....',
+  'hOHHHHBBBBJIIIJDDDO.....',
+  'OHHHOOBBBBBJJJDDDDO.....',
+  'hHOO..OBBBBBDDDDDHOO....',
+  'OhO....OBBBDDDDDOOHHOO..',
+  '.O......OOHDDOOO.OHHHhO.',
+  '.........OHOO.....OOHhO.',
+  '.........OHO.......OhO..',
+  '........OHHO........O...',
+  '........OHHO............',
+  '.......OhhHO............',
+  ],
 };
 
 export function hasShape(shape: string) { return shape in SHAPES || shape in PIXEL_ART || !!parseCreatureShape(shape); }
@@ -88,15 +141,16 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number): H
   let c = cache.get(key);
   if (c) return c;
   c = document.createElement('canvas');
-  const art = PIXEL_ART[shape];
+  const art = (frame && PIXEL_ART[`${shape}_1`]) || PIXEL_ART[shape];
   if (art) {
     c.width = art[0]!.length; c.height = art.length;
     const g = c.getContext('2d')!;
-    const pal: Record<string, string> = { O: shade(color, -0.75), B: color, L: shade(color, 0.3), D: shade(color, -0.35), T: shade(color, -0.45), w: shade(color, -0.35), W: '#463456', E: '#c8fa46', C: '#cec4a0' };
+    const pal: Record<string, string> = { O: shade(color, -0.75), B: color, L: shade(color, 0.3), D: shade(color, -0.35), T: shade(color, -0.45), w: shade(color, -0.35), W: '#463456', E: '#c8fa46', C: '#cec4a0',
+      I: '#9a40e0', J: '#5a1890', P: '#14061e', G: '#f4e0ff', H: '#b8aec8', h: '#7a6e8c' };
     art.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
       const ch = row[x]!, col = pal[ch];
       if (!col) continue;
-      const wing = frame && (x <= 7 || x >= row.length - 8) && y <= 14 && (ch === 'W' || ch === 'w' || ch === 'C' || ch === 'O'); // wing flap
+      const wing = shape === 'cthulhu' && frame && (x <= 7 || x >= row.length - 8) && y <= 14 && (ch === 'W' || ch === 'w' || ch === 'C' || ch === 'O'); // wing flap
       g.fillStyle = col; g.fillRect(dir === 'left' ? row.length - 1 - x : x, wing ? y - 1 : y, 1, 1);
     } });
     cache.set(key, c);
@@ -185,6 +239,7 @@ export const TILE_COLORS: Record<string, string[]> = {
   unborn: ['#e0e0e0', '#9a9aa0', '#b0c8e0', '#7890b0', '#a0b0a0', '#c8502a', '#c0c0c4', '#d0c090', '#f8f8f8'],
   // 夢界（ヒュプノスの試練）: night-blue ground, pale water, starlit floor
   rlyeh: ['#24423f', '#0f1e22', '#2e5a5a', '#173838', '#2a5048', '#c8502a', '#1c3030', '#a0e0c0', '#7ab0a8'],
+  skyeye: ['#1c1830', '#08060f', '#2a2850', '#141230', '#2a2040', '#c8502a', '#120e20', '#c090f0', '#a080d0'],
   dream: ['#3a3f66', '#1c1f38', '#8fa0d8', '#5a6aa8', '#4a5a88', '#c8502a', '#2a2e50', '#e0d8a0', '#c8c8f0'],
   forest: ['#3f6a30', '#4a463f', '#33648f', '#214a70', '#24481f', '#c8502a', '#6a665c', '#c8b070', '#d0d0a0'],
 };

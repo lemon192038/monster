@@ -369,7 +369,7 @@ export async function startGame(characterId: string) {
       if (rl.tide) parts.push(`潮: ${rl.tide.phase}${rl.tide.next ? `（まもなく${rl.tide.next}）` : ''}`);
       if (rl.aligned !== null) parts.push(`光: ${rl.aligned ? '一直線' : 'ずれている'}`);
       if (rl.sealed) parts.push('封印柱: 未起動');
-      if (rl.san) parts.push(`SAN ${Math.floor(rl.san.value)}/100（${rl.san.label}）${rl.san.low_mdef ? ' 魔法防御不足' : ''}${rl.san.skill ? ' 神に謁見せしもの: 有効' : ''}`);
+      if (rl.san) parts.push(`SAN ${Math.floor(rl.san.value)}/100（${rl.san.label}）${rl.san.low_mdef ? ' 魔法防御不足' : ''}${rl.san.skill ? ' 神に謁見せしもの: 有効' : ''}${rl.san.reason ? ` 直近: ${rl.san.reason}` : ''}`);
       setText(dreamLine, parts.join('  /  '));
     }
     const now = st.now;

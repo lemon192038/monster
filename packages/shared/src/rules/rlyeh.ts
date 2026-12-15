@@ -39,12 +39,12 @@ export const TIDE_LABELS: Record<TidePhase, string> = { rising: '満ちる', sti
 export const ANCHOR_LABELS = { tide: '潮の錨点', star: '星の錨点', memory: '記憶の錨点' } as const;
 export const ANCHOR_RECORD = { tide: '潮汐機関の記録片', star: '星辰観測記録', memory: '認識補正片' } as const;
 
-function hash(s: string): number {
+export function hash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return h >>> 0;
 }
-function shuffled<T>(list: readonly T[], seed: number): T[] {
+export function shuffled<T>(list: readonly T[], seed: number): T[] {
   const a = [...list];
   let x = seed || 1;
   for (let i = a.length - 1; i > 0; i--) {

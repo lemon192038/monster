@@ -564,7 +564,9 @@ export interface DreamFloorDef {
 
 /** 区画（資料22 §3）: gimmicks are read and checked on the server (rules/rlyeh.ts); progress lives in CharacterState.claimed */
 export interface RlyehFloorDef {
-  area: 'trench' | 'city' | 'tide' | 'star' | 'gate' | 'outer' | 'altar';
+  area: 'trench' | 'city' | 'tide' | 'star' | 'gate' | 'outer' | 'altar'
+    // 暗き天を照らす者の試練（資料23）
+    | 'beach' | 'corridor' | 'tower' | 'garden' | 'skyaltar' | 'center';
   title: string;
   intro: string;
   /** flags (RLYEH_KEYS values) needed before the stairs open */
@@ -576,7 +578,7 @@ export interface RlyehFloorDef {
   clear_flag?: string;
   /** steady water flow in tiles per second (沈黙の海溝の弱い横流れ) */
   flow?: { x: number; y: number };
-  signs: (PointDef & { label: string; text: string; clue?: 'waveform' | 'starchart' | 'ceiling' | 'reflection' | 'viewpoint' | 'tablet' | 'crest'; flag?: string })[];
+  signs: (PointDef & { label: string; text: string; clue?: 'waveform' | 'starchart' | 'ceiling' | 'reflection' | 'viewpoint' | 'tablet' | 'crest' | 'stars'; flag?: string })[];
   /** collectibles granting the given flag (都市の記録片) */
   records?: (PointDef & { label: string; text: string; flag: string })[];
   valves?: (PointDef & { flow: 'weak' | 'strong' | 'stop' | 'reverse' })[];
@@ -590,6 +592,22 @@ export interface RlyehFloorDef {
   fail_enemy_id?: string;
   /** the boss arena's tidal phases (潮汐位相) run on this floor */
   tide_arena?: { strength: number; phase_ms: number };
+  // ---- 暗き天を照らす者の試練（資料23）: answers differ per character (skyeyeAnswers)
+  /** 星の消えた浜辺: three lights, only the real one reflects in the water */
+  lights?: PointDef[];
+  /** 逆光の回廊: three shadow passages, only the real one follows the player's movement */
+  shadows?: PointDef[];
+  /** 沈黙する観測塔: floor devices to start in the projected star order */
+  devices?: (PointDef & { star: string })[];
+  /** 無数の手の庭: watching hands (one pattern is drawn per entry), the central device, the watch cycle */
+  hands?: { enemy_id: string; patterns: PointDef[][]; radius: number; watch_ms: number; rest_ms: number; san_per_sec: number; pause_ms: number };
+  core_device?: PointDef;
+  /** 黒天の祭壇: one pedestal per clue */
+  pedestals?: (PointDef & { slot: 'reflection' | 'shadow' | 'star' })[];
+  /** SAN 安定装置: lowers SAN once per player per entry of the floor */
+  stabilizer?: PointDef;
+  /** 安全地帯: SAN falls while waiting inside */
+  safe_area?: PointDef & { r: number };
 }
 export const DREAM_ALTAR_SLOTS = ['memory', 'time', 'shadow', 'reality'] as const;
 export type DreamAltarSlot = (typeof DREAM_ALTAR_SLOTS)[number];
@@ -634,6 +652,25 @@ export interface SanityDef {
   /** 深淵の視線: per second while the boss sees the player (walls and stone pillars block it) */
   gaze_per_sec: number;
   gaze_range: number;
+  /** 暗き天を照らす者の試練（資料23） — all optional so 沈黙の底 keeps its rules */
+  /** SAN 100: 'death' (沈黙の底: 発狂死) or 'expel' (no death: back to the entrance, the trial's progress is reset) */
+  on_max?: 'death' | 'expel';
+  /** flags starting with this prefix are the trial's progress, reset on expel and on clear */
+  progress_prefix?: string;
+  /** 魔法防御 needed before the trial can start (checked at the entrance) */
+  entry_min_mdef?: number;
+  /** stage names for 0-19 … 100 */
+  labels?: string[];
+  /** wrong gimmick answer (capped per floor entry), correct answer (negative = lowers), stabilizer, safe area per second */
+  wrong?: number;
+  wrong_cap_per_floor?: number;
+  correct?: number;
+  stabilizer?: number;
+  safe_per_sec?: number;
+  /** attacking a fake weakpoint (decoy) */
+  fake_weakpoint?: number;
+  /** the boss's name in notices */
+  boss_name?: string;
 }
 
 export type AchievementCondition =
