@@ -155,7 +155,7 @@ describe('ヒュプノスの試練: boss', () => {
   const bossOf = (w: World) => [...(w as unknown as { enemies: Map<string, { def: { enemy_id: string }; hp: number; maxHp: number; awake?: string; x: number; y: number }> }).enemies.values()].find((e) => e.def.enemy_id === 'enemy_hypnos')!;
   const hit = (w: World, p: PlayerEnt, dmg: number) => (w as unknown as { damageEnemy: (e: unknown, d: number, by: PlayerEnt, c: boolean) => void }).damageEnemy(bossOf(w), dmg, p, false);
 
-  it('HP stops at 1 against every kind of damage until the four conditions are met; then one more hit defeats him and only the core is given, once', () => {
+  it('HP stops at 1 against every kind of damage until the four conditions are met; then he restores full HP and can be defeated and only the core is given, once', () => {
     const r = room(5);
     const p = r.add('a');
     r.step(200); // spawns Hypnos
@@ -191,8 +191,9 @@ describe('ヒュプノスの試練: boss', () => {
     expect(p.st.claimed).toContain(DREAM_KEYS.altar);
     expect(bossOf(r.w).awake).toBe('awakened');
     expect(r.sent.some((s) => s.m.t === 'notice' && /目が開いた/.test(s.m.text))).toBe(true);
+    expect(bossOf(r.w).hp).toBe(bossOf(r.w).maxHp); // owner decision 2026-12-15: full HP on awakening
     const before = { ...p.st.inventory }, exp = p.st.experience, lv = p.st.level;
-    hit(r.w, p, 5);
+    hit(r.w, p, bossOf(r.w).maxHp + 1);
     expect(bossOf(r.w)).toBeUndefined();
     const gained = Object.entries(p.st.inventory).filter(([k, v]) => v !== (before[k] ?? 0));
     expect(gained).toEqual([['item_core_hypnos', 1]]);
@@ -249,10 +250,10 @@ describe('ヒュプノスの試練: boss', () => {
     expect(p.statuses.has('paralysis')).toBe(true);
   });
 
-  it('the rift (event entrance) is shown and usable only while the event runs', () => {
+  it('the rift (event entrance) is shown and usable from the start of the (permanent) event and never before', () => {
     const region = { ...content.region.get('region_temple')!, spawn_rules: [], boss_points: [] };
     const rift = region.dungeon_entrances.find((x) => x.dungeon_id === D.dungeon_id)!;
-    for (const [now, open] of [[IN_EVENT, true], [Date.parse(EV.end_at) + 1000, false]] as const) {
+    for (const [now, open] of [[IN_EVENT, true], [Date.parse('2099-01-01T00:00:00Z'), true], [Date.parse(EV.start_at) - 1000, false]] as const) {
       const transfers: TransferDest[] = [];
       const w = new World({
         instanceId: 'field:region_temple:0', kind: 'field', region, content, cfg, rng: mulberry32(3), now,

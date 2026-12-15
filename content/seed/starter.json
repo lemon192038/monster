@@ -296711,7 +296711,7 @@
      },
      "announce": null
     },
-    "awaken_hp_percent": 0
+    "awaken_hp_percent": 100
    },
    "no_extra_rewards": true,
    "parry_resistance": 0.5,
@@ -297683,9 +297683,9 @@
   "data": {
    "event_id": "event_hypnos_trial",
    "name": "ヒュプノスの試練",
-   "category": "limited",
+   "category": "permanent",
    "start_at": "2026-12-15T00:00:00Z",
-   "end_at": "2027-01-15T00:00:00Z",
+   "end_at": "9999-12-31T23:59:59Z",
    "timezone_policy": "utc",
    "trigger_conditions": [
     {

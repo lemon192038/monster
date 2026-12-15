@@ -99,10 +99,16 @@ export function recipeConditionError(recipe: RecipeDef, state: CharacterState, c
 }
 
 /** an event (§50) is running: published, within its UTC period, and (when listed) in this region */
+/** 期間内か。常設（permanent）は開始時刻以降ずっと開いている（オーナー決定 2026-12-15）。 */
+export function eventWindowOpen(ev: { category: string; start_at: string; end_at: string }, now: number): boolean {
+  const s = Date.parse(ev.start_at);
+  if (!(now >= s)) return false;
+  return ev.category === 'permanent' || now < Date.parse(ev.end_at);
+}
+
 export function eventRunning(content: ContentBundle, eventId: string, now: number, regionId?: string): boolean {
   const ev = content.event.get(eventId);
   if (!ev || !isActive(content, 'event', eventId)) return false;
-  const s = Date.parse(ev.start_at), e = Date.parse(ev.end_at);
-  if (!(now >= s && now < e)) return false;
+  if (!eventWindowOpen(ev, now)) return false;
   return !regionId || ev.region_ids.length === 0 || ev.region_ids.includes(regionId);
 }

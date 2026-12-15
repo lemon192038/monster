@@ -14,7 +14,7 @@ import {
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
 import { ALTAR_LABELS, DREAM_KEYS, ECHO_SOUNDS, MOON_NAMES, dreamAnswers, dreamAwakeningReady, dreamClues, dreamProgress, grantDreamFlag, moonObservation } from '../rules/dream.ts';
-import { worldClock, WEATHER_ELEMENTS } from '../rules/conditions.ts';
+import { worldClock, WEATHER_ELEMENTS, eventWindowOpen } from '../rules/conditions.ts';
 import { characterView, itemLabel, movementTraits } from '../rules/views.ts';
 import {
   STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
@@ -2214,8 +2214,7 @@ export class World {
   }
 
   eventActive(ev: EventDef): boolean {
-    const s = Date.parse(ev.start_at), e = Date.parse(ev.end_at);
-    return this.now >= s && this.now < e && (ev.region_ids.length === 0 || ev.region_ids.includes(this.region.region_id));
+    return eventWindowOpen(ev, this.now) && (ev.region_ids.length === 0 || ev.region_ids.includes(this.region.region_id));
   }
 
   // ------------------------------------------------------------ tick

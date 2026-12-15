@@ -103,7 +103,7 @@ const hypnos = {
       awaken_text: '夢の糸が切れ、ヒュプノスの目が開いた。不滅が解け、攻撃が通るようになった',
       state_labels: { sleeping: '深層睡眠', immortal: '不滅', awakened: '覚醒' },
       phase: { hp_below_percent: 1, attack_ids: ['touch', 'dream_field_small', 'manifest_fast', 'mind_static', 'devour', 'deep_sleep', 'rift_fast', 'false_curtain'], speed_multiplier: 1.35, summon: { enemy_id: 'enemy_hypnos_phantom', count: 3 }, announce: null },
-      awaken_hp_percent: 0,
+      awaken_hp_percent: 100, // 覚醒時HP全回復（オーナー決定 2026-12-15）
     },
     no_extra_rewards: true, parry_resistance: 0.5, exp_reward: 0, respawn_sec: 600, asset_set_id: dreamgod.data.asset_set_id, drops: [],
   },
@@ -185,10 +185,10 @@ const dungeon = {
   },
 };
 
-// ---------------------------------------------------------------- イベント（期間は仮。管理コンソールで変更）
+// ---------------------------------------------------------------- イベント（常設・期間なし：オーナー決定 2026-12-15）
 const event = {
   kind: 'event', id: HYPNOS_EVENT_ID, status: 'review', data: {
-    event_id: HYPNOS_EVENT_ID, name: 'ヒュプノスの試練', category: 'limited', start_at: '2026-12-15T00:00:00Z', end_at: '2027-01-15T00:00:00Z', timezone_policy: 'utc',
+    event_id: HYPNOS_EVENT_ID, name: 'ヒュプノスの試練', category: 'permanent', start_at: '2026-12-15T00:00:00Z', end_at: '9999-12-31T23:59:59Z', timezone_policy: 'utc',
     trigger_conditions: [{ type: 'schedule' }], region_ids: ['region_temple'], map_changes: [], spawn_overrides: [], boss_ids: ['enemy_hypnos'],
     reward_items: [{ item_id: HYPNOS_CORE_ID, qty: 1 }],
     announcement_policy: { message: '白光の天蓋神殿に「微睡みの裂け目」が現れた。周囲の音が小さくなり、影だけが一瞬遅れて動く' },
