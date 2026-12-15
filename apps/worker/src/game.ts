@@ -13,9 +13,10 @@ export async function loadGame(db: Db, force = false): Promise<Game> {
   if (checking) return checking;
   checking = (async () => {
     try {
-      const [[meta], [conf]] = await Promise.all([
+      const [[meta], [conf], [last]] = await Promise.all([
         db.select<{ revision: number }>('content_meta', 'id=eq.1&select=revision'),
         db.select<{ version: number; data: unknown }>('game_config', 'select=version,data&order=version.desc&limit=1'),
+        db.select<{ updated_at: string }>('content', 'select=updated_at&order=updated_at.desc&limit=1'),
       ]);
       const revision = Number(meta?.revision ?? 0);
       const configVersion = Number(conf?.version ?? 0);
@@ -23,7 +24,6 @@ export async function loadGame(db: Db, force = false): Promise<Game> {
         cached.loadedAt = Date.now();
         return cached;
       }
-      const [last] = await db.select<{ updated_at: string }>('content', 'select=updated_at&order=updated_at.desc&limit=1');
       const recs = await cachedRecords(db, `${revision}-${Date.parse(last?.updated_at ?? '') || 0}`);
       cached = { content: buildBundle(recs, revision), cfg: buildConfig(conf?.data ?? {}), configVersion, revision, loadedAt: Date.now() };
       return cached;
