@@ -127,7 +127,7 @@ export function registerWorldRoutes(r: Router) {
       period: clock.period, weather: clock.weather, pvp_allowed: region.pvp_allowed,
       bases: region.bases.filter(seen).map((b) => ({ x: b.x, y: b.y, radius: b.radius })),
       exits: region.exits.filter(seen).map((e) => ({ x: e.x, y: e.y, to_region_name: row.state.visited_regions.includes(e.to_region_id) ? game.content.region.get(e.to_region_id)?.name ?? '' : '' })),
-      dungeon_entrances: region.dungeon_entrances.filter((d) => seen(d) && (!d.event_id || eventRunning(game.content, d.event_id, Date.now(), region.region_id))).map((d) => ({ x: d.x, y: d.y, name: game.content.dungeon.get(d.dungeon_id)?.name ?? '' })),
+      dungeon_entrances: region.dungeon_entrances.filter((d) => seen(d) && (!d.discover || row.state.claimed.includes(d.discover.flag)) && (!d.event_id || eventRunning(game.content, d.event_id, Date.now(), region.region_id))).map((d) => ({ x: d.x, y: d.y, name: game.content.dungeon.get(d.dungeon_id)?.name ?? '' })),
     };
   });
 
@@ -187,6 +187,7 @@ export function registerWorldRoutes(r: Router) {
       if (!isActive(game.content, 'dungeon', d.dungeon_id)) continue;
       const evEnt = game.content.region.get(d.region_id)?.dungeon_entrances.find((e) => e.dungeon_id === d.dungeon_id);
       if (evEnt?.event_id && !eventRunning(game.content, evEnt.event_id, Date.now(), d.region_id)) continue; // event dungeons only while the event runs
+      if (evEnt?.discover && !row.state.claimed.includes(evEnt.discover.flag)) continue; // 深海からの脈動: hidden until found
       const progress = row.state.dungeon_progress[d.dungeon_id];
       let known = !!progress;
       if (!known && row.state.visited_regions.includes(d.region_id)) {

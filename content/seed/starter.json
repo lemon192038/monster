@@ -23714,6 +23714,28 @@
       ],
       "hint": "海溝の底へ潜るには、水中を進む能力か潜水の泡の効果が必要です"
      }
+    },
+    {
+     "id": "silent_depths",
+     "x": 26,
+     "y": 72,
+     "dungeon_id": "dungeon_cthulhu_rlyeh",
+     "event_id": "event_cthulhu_trial",
+     "requires": {
+      "traits_any": [
+       "swim"
+      ],
+      "hint": "沈黙の底へ潜るには、水中を進む能力か潜水の泡の効果が必要です"
+     },
+     "discover": {
+      "flag": "cthulhu_trial_discovered",
+      "chance_per_min": 0.2,
+      "requires_visited": [
+       "region_coast",
+       "region_deepsea"
+      ],
+      "text": "海域の音が一瞬弱まり、遠くに巨大な輪郭が見えた。泡と光点が海溝の奥へ流れていく。海底に、まだ終わっていない都市がある。（地図に「沈黙の底」が追加された）"
+     }
     }
    ],
    "movement_requirements": {},
@@ -297840,6 +297862,2093 @@
     "required_items": [
      {
       "item_id": "item_core_hypnos",
+      "qty": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_core_cthulhu",
+  "status": "review",
+  "data": {
+   "item_id": "item_core_cthulhu",
+   "display_name": "クトゥルフの進化核",
+   "description": "クトゥルフを初めて討伐したときに残る旧き神の核。所持しているだけでは進化しない。進化時に旧神への特殊進化候補を解禁し、進化に成功したときに1個消費する。",
+   "category": "evolution_material",
+   "rarity": "UR",
+   "stack_limit": 0,
+   "use_target": "none",
+   "use_conditions": {
+    "in_combat": false
+   },
+   "effect_type": "none",
+   "effect_value": {},
+   "consumed_on_use": false,
+   "progression_protected": true,
+   "event_only": true,
+   "asset_id": null,
+   "evolution_target_species_id": "sp_cthulhu_oldgod"
+  }
+ },
+ {
+  "kind": "item",
+  "id": "item_rlyeh_fragment",
+  "status": "review",
+  "data": {
+   "item_id": "item_rlyeh_fragment",
+   "display_name": "ルルイエの断章",
+   "description": "海底都市ルルイエの記録が刻まれた石片。収集用の品。",
+   "category": "record",
+   "rarity": "SR",
+   "stack_limit": 0,
+   "use_target": "none",
+   "use_conditions": {},
+   "effect_type": "none",
+   "effect_value": {},
+   "consumed_on_use": false,
+   "progression_protected": false,
+   "event_only": true,
+   "asset_id": null
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_cthulhu_oldgod",
+  "status": "review",
+  "data": {
+   "species_id": "sp_cthulhu_oldgod",
+   "display_name": "旧神",
+   "category_id": "demon",
+   "candidate_type": "special",
+   "rarity_tier": "UR",
+   "existence_rank": "Divine",
+   "description": "海底都市ルルイエの最深部に眠る旧き神の種族。クトゥルフはこの種族の個体。巨大な人型の上半身、翼状の外套、複数の触腕を持つ。",
+   "base_stats": {
+    "hp": 390,
+    "mp": 160,
+    "attack": 72,
+    "defense": 66,
+    "magic_attack": 70,
+    "magic_defense": 64,
+    "speed": 33,
+    "luck": 22
+   },
+   "growth_profile": {
+    "hp": 31,
+    "mp": 13,
+    "attack": 6,
+    "defense": 5.4,
+    "magic_attack": 5.8,
+    "magic_defense": 5.2,
+    "speed": 2.8,
+    "luck": 1.9
+   },
+   "body_size": 0.85,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "dark",
+    "chaos"
+   ],
+   "resistances": {
+    "water": 0.3,
+    "dark": 0.2
+   },
+   "status_resistances": {
+    "fear": 0.5,
+    "freeze": 0.3,
+    "curse": 0.2
+   },
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground",
+    "swim"
+   ],
+   "combo_definition_id": "atk_fallen",
+   "exclusive_skill_ids": [
+    "us_cthulhu_1",
+    "us_cthulhu_2",
+    "us_cthulhu_3"
+   ],
+   "habitat_ids": [],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:humanoid:#2e5a5a:#f0d060:au.hn.rn:0"
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "us_cthulhu_1",
+  "status": "review",
+  "data": {
+   "skill_id": "us_cthulhu_1",
+   "display_name": "深淵の触腕",
+   "category": "unique",
+   "attribute": "water",
+   "mp_cost": 30,
+   "cooldown_ms": 10000,
+   "description": "前方の床へ触腕を叩きつけ、一直線に打ちすえる。",
+   "effects": [
+    {
+     "type": "damage",
+     "power": 1.6,
+     "scaling": "attack",
+     "element": "water"
+    }
+   ],
+   "range": 4,
+   "area_shape": {
+    "kind": "line",
+    "length": 6,
+    "width": 1.2
+   },
+   "target_type": "area",
+   "cast_time_ms": 400,
+   "recovery_time_ms": 300,
+   "acquisition_methods": [
+    "species"
+   ],
+   "sp_cost": null,
+   "min_level": 1,
+   "species_restrictions": [
+    "sp_cthulhu_oldgod"
+   ],
+   "category_restrictions": [],
+   "inheritance_class": "species_bound",
+   "keep_on_evolve": true,
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "us_cthulhu_2",
+  "status": "review",
+  "data": {
+   "skill_id": "us_cthulhu_2",
+   "display_name": "潮流圧壊",
+   "category": "unique",
+   "attribute": "water",
+   "mp_cost": 36,
+   "cooldown_ms": 16000,
+   "description": "周囲の水を押し潰すように渦巻かせ、近くの敵の足を鈍らせる。",
+   "effects": [
+    {
+     "type": "area_damage",
+     "power": 0.7,
+     "scaling": "magic_attack",
+     "element": "water",
+     "shape": {
+      "kind": "circle",
+      "radius": 2.8
+     },
+     "range": 0,
+     "ticks": 3,
+     "interval_ms": 1000,
+     "delay_ms": 0
+    },
+    {
+     "type": "enemy_debuff",
+     "stat": "move_speed",
+     "percent": 35,
+     "duration_ms": 4000,
+     "radius": 2.8
+    }
+   ],
+   "range": 0,
+   "area_shape": {
+    "kind": "circle",
+    "radius": 2.8
+   },
+   "target_type": "self",
+   "cast_time_ms": 400,
+   "recovery_time_ms": 300,
+   "acquisition_methods": [
+    "species"
+   ],
+   "sp_cost": null,
+   "min_level": 1,
+   "species_restrictions": [
+    "sp_cthulhu_oldgod"
+   ],
+   "category_restrictions": [],
+   "inheritance_class": "species_bound",
+   "keep_on_evolve": true,
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null
+  }
+ },
+ {
+  "kind": "skill",
+  "id": "us_cthulhu_3",
+  "status": "review",
+  "data": {
+   "skill_id": "us_cthulhu_3",
+   "display_name": "旧き神の一瞥",
+   "category": "passive",
+   "attribute": "dark",
+   "mp_cost": 0,
+   "cooldown_ms": 0,
+   "description": "同じ相手に攻撃を重ねると、相手の攻撃の勢いがしばらく弱まる。強敵には効きが弱い。",
+   "effects": [
+    {
+     "type": "trigger",
+     "trigger": {
+      "kind": "hits_weaken",
+      "n": 6,
+      "percent": 30,
+      "duration_ms": 2500,
+      "stat": "attack"
+     }
+    }
+   ],
+   "range": 0,
+   "area_shape": null,
+   "target_type": "self",
+   "cast_time_ms": 0,
+   "recovery_time_ms": 0,
+   "acquisition_methods": [
+    "species"
+   ],
+   "sp_cost": null,
+   "min_level": 1,
+   "species_restrictions": [
+    "sp_cthulhu_oldgod"
+   ],
+   "category_restrictions": [],
+   "inheritance_class": "species_bound",
+   "keep_on_evolve": true,
+   "animation_id": null,
+   "sfx_id": null,
+   "vfx_id": null
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_cthulhu",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_cthulhu",
+   "species_id": "sp_cthulhu_oldgod",
+   "display_name": "クトゥルフ",
+   "enemy_class": "divine",
+   "level_range": [
+    100,
+    100
+   ],
+   "base_stats": {
+    "hp": 16000,
+    "mp": 500,
+    "attack": 230,
+    "defense": 190,
+    "magic_attack": 240,
+    "magic_defense": 190,
+    "speed": 10,
+    "luck": 12
+   },
+   "stat_growth_percent": 0,
+   "attributes": [
+    "water",
+    "dark",
+    "chaos"
+   ],
+   "resistances": {
+    "water": 0.3
+   },
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 14,
+    "pursuit_range": 40,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 3500,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "tentacle",
+     "windup_ms": 1100,
+     "power": 1.4,
+     "scaling": "attack",
+     "element": "water",
+     "range": 8,
+     "shape": {
+      "kind": "line",
+      "length": 9,
+      "width": 1
+     },
+     "barrier_ms": 5000
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 8000,
+     "dodgeable": true,
+     "parryable": false,
+     "attack_id": "crush",
+     "windup_ms": 1500,
+     "power": 1.1,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 6,
+     "shape": {
+      "kind": "circle",
+      "radius": 6
+     },
+     "pull": 2.5
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 6000,
+     "dodgeable": true,
+     "parryable": false,
+     "attack_id": "upheaval",
+     "windup_ms": 1300,
+     "power": 1.6,
+     "scaling": "attack",
+     "element": "rock",
+     "range": 12,
+     "shape": {
+      "kind": "line",
+      "length": 14,
+      "width": 1.2
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 7000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "star_aim",
+     "windup_ms": 1200,
+     "power": 1.5,
+     "scaling": "magic_attack",
+     "element": "light",
+     "range": 14,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.5
+     },
+     "volley": {
+      "count": 3,
+      "interval_ms": 600,
+      "radius": 1.6,
+      "spread": 3
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 14000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "rift",
+     "windup_ms": 1300,
+     "power": 1.6,
+     "scaling": "magic_attack",
+     "element": "dark",
+     "range": 14,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     },
+     "decoys": {
+      "enemy_id": "enemy_cthulhu_image",
+      "count": 2,
+      "life_ms": 9000
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": false,
+     "attack_id": "roar",
+     "windup_ms": 1200,
+     "power": 1.5,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 5,
+     "shape": {
+      "kind": "cone",
+      "radius": 6,
+      "angle_deg": 80
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 16000,
+     "dodgeable": false,
+     "parryable": false,
+     "attack_id": "cage",
+     "windup_ms": 3500,
+     "power": 1.6,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 20,
+     "shape": {
+      "kind": "circle",
+      "radius": 20
+     },
+     "safe_spots": {
+      "count": 2,
+      "distance": 9,
+      "radius": 2.4,
+      "fakes": 0,
+      "drift": true
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 9000,
+     "dodgeable": true,
+     "parryable": false,
+     "attack_id": "gaze",
+     "windup_ms": 1800,
+     "power": 2.4,
+     "scaling": "magic_attack",
+     "element": "chaos",
+     "range": 14,
+     "shape": {
+      "kind": "circle",
+      "radius": 0.5
+     },
+     "volley": {
+      "count": 1,
+      "interval_ms": 100,
+      "radius": 3,
+      "spread": 0
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 25000,
+     "dodgeable": false,
+     "parryable": false,
+     "attack_id": "authority",
+     "windup_ms": 4000,
+     "power": 3,
+     "scaling": "magic_attack",
+     "element": "chaos",
+     "range": 20,
+     "shape": {
+      "kind": "circle",
+      "radius": 20
+     },
+     "nonlethal_percent": 60,
+     "opening_ms": 4500,
+     "safe_spots": {
+      "count": 3,
+      "distance": 11,
+      "radius": 2.4,
+      "fakes": 2
+     }
+    }
+   ],
+   "opening_attack_ids": [
+    "tentacle",
+    "crush",
+    "upheaval"
+   ],
+   "phase_names": [
+    "フェーズ1：深海の主",
+    "フェーズ2：歪む認識",
+    "フェーズ3：ルルイエの覚醒",
+    "フェーズ4：旧き神の権能"
+   ],
+   "phases": [
+    {
+     "hp_below_percent": 75,
+     "attack_ids": [
+      "star_aim",
+      "rift",
+      "roar",
+      "tentacle"
+     ],
+     "speed_multiplier": 1.05,
+     "summon": null,
+     "announce": "遺跡が反応し、祭壇の紋様が歪んだ。本体だけが足元の水紋を外側へ押し出している（フェーズ2：歪む認識）"
+    },
+    {
+     "hp_below_percent": 50,
+     "attack_ids": [
+      "tentacle",
+      "crush",
+      "upheaval",
+      "cage",
+      "star_aim"
+     ],
+     "speed_multiplier": 1.1,
+     "summon": null,
+     "announce": "水流の向きが変わり、外周に触腕が現れた（フェーズ3：ルルイエの覚醒）"
+    },
+    {
+     "hp_below_percent": 25,
+     "attack_ids": [
+      "tentacle",
+      "crush",
+      "roar",
+      "rift",
+      "gaze",
+      "authority"
+     ],
+     "speed_multiplier": 1.15,
+     "summon": null,
+     "announce": "旧き神が権能を解き放とうとしている。閉じた円環の水紋だけが本物の安全地帯だ（フェーズ4：旧き神の権能）"
+    }
+   ],
+   "parry_resistance": 0.5,
+   "exp_reward": 5000,
+   "respawn_sec": 600,
+   "asset_set_id": "proc:humanoid:#2e5a5a:#f0d060:au.hn.rn:0",
+   "drops": [
+    {
+     "item_id": "item_rlyeh_fragment",
+     "type": "rare",
+     "chance": 0.5,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_cthulhu_image",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_cthulhu_image",
+   "species_id": "sp_cthulhu_oldgod",
+   "display_name": "クトゥルフ",
+   "enemy_class": "divine",
+   "level_range": [
+    100,
+    100
+   ],
+   "base_stats": {
+    "hp": 1200,
+    "mp": 0,
+    "attack": 1,
+    "defense": 60,
+    "magic_attack": 1,
+    "magic_defense": 60,
+    "speed": 10,
+    "luck": 0
+   },
+   "stat_growth_percent": 0,
+   "attributes": [
+    "water",
+    "dark",
+    "chaos"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 14,
+    "pursuit_range": 40,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 3000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "false_strike",
+     "windup_ms": 1300,
+     "power": 0,
+     "scaling": "magic_attack",
+     "element": "dark",
+     "range": 3,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     },
+     "fake": true
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 0,
+   "respawn_sec": 3600,
+   "asset_set_id": "proc:humanoid:#2e5a5a:#f0d060:au.hn.rn:0",
+   "drops": [],
+   "no_extra_rewards": true
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_deep_patroller",
+  "status": "review",
+  "data": {
+   "species_id": "sp_deep_patroller",
+   "display_name": "深海巡回者",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "海溝を巡回する発光生物。突進の直前に体が強く光る。",
+   "base_stats": {
+    "hp": 592,
+    "mp": 85,
+    "attack": 124,
+    "defense": 91,
+    "magic_attack": 107,
+    "magic_defense": 83,
+    "speed": 23,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "dark"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "atk_beastfolk",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:fish:#3a7ac0:#a0e0f0::1"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_shell_guardian",
+  "status": "review",
+  "data": {
+   "species_id": "sp_shell_guardian",
+   "display_name": "石殻の守護像",
+   "category_id": "artificial",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "正面を石の殻で守る守護像。床を打つ衝撃は広いが、攻撃の後は背面ががら空きになる。",
+   "base_stats": {
+    "hp": 1137,
+    "mp": 87,
+    "attack": 127,
+    "defense": 149,
+    "magic_attack": 110,
+    "magic_defense": 111,
+    "speed": 13,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "rock",
+   "secondary_attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "atk_automata",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:golem:#8a7c64:#50c0e0:rn.zs:0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_bubble_eater",
+  "status": "review",
+  "data": {
+   "species_id": "sp_bubble_eater",
+   "display_name": "泡喰らい",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "泡の弾を吐き、当たった相手の足を鈍らせる。吐く前に頬がふくらむ。",
+   "base_stats": {
+    "hp": 629,
+    "mp": 85,
+    "attack": 124,
+    "defense": 91,
+    "magic_attack": 139,
+    "magic_defense": 83,
+    "speed": 17,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "water",
+   "secondary_attributes": [],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "atk_beastfolk",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:fish:#7ab0c0:#e0c070::0"
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_star_watcher",
+  "status": "review",
+  "data": {
+   "species_id": "sp_star_watcher",
+   "display_name": "星辰観測獣",
+   "category_id": "aquatic",
+   "candidate_type": "normal",
+   "rarity_tier": "N",
+   "existence_rank": "none",
+   "description": "星の配置を読む獣。床に照準を描き、確定すると光弾を落とす。",
+   "base_stats": {
+    "hp": 660,
+    "mp": 89,
+    "attack": 130,
+    "defense": 95,
+    "magic_attack": 146,
+    "magic_defense": 87,
+    "speed": 18,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 0.45,
+   "primary_attribute": "light",
+   "secondary_attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "dark"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "atk_beastfolk",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:eye:#4c4ca0:#f0e0a0:e3.sr:0"
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_deep_patroller",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_deep_patroller",
+   "species_id": "sp_deep_patroller",
+   "display_name": "深海巡回者",
+   "enemy_class": "normal",
+   "level_range": [
+    80,
+    84
+   ],
+   "base_stats": {
+    "hp": 592,
+    "mp": 85,
+    "attack": 124,
+    "defense": 91,
+    "magic_attack": 107,
+    "magic_defense": 83,
+    "speed": 23,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water",
+    "dark"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "aggressive",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 3,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "rush",
+     "windup_ms": 900,
+     "power": 1.4,
+     "scaling": "attack",
+     "element": "water",
+     "range": 4.5,
+     "shape": {
+      "kind": "line",
+      "length": 5,
+      "width": 1
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 3000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "pulse",
+     "windup_ms": 1000,
+     "power": 1,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 1.8,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.8
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 560,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:fish:#3a7ac0:#a0e0f0::1",
+   "drops": [
+    {
+     "item_id": "item_rlyeh_fragment",
+     "type": "rare",
+     "chance": 0.02,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_shell_guardian",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_shell_guardian",
+   "species_id": "sp_shell_guardian",
+   "display_name": "石殻の守護像",
+   "enemy_class": "normal",
+   "level_range": [
+    82,
+    86
+   ],
+   "base_stats": {
+    "hp": 1137,
+    "mp": 87,
+    "attack": 127,
+    "defense": 149,
+    "magic_attack": 110,
+    "magic_defense": 111,
+    "speed": 13,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "rock",
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 3200,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "quake",
+     "windup_ms": 1300,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "rock",
+     "range": 2.4,
+     "shape": {
+      "kind": "circle",
+      "radius": 2.4
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 746,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:golem:#8a7c64:#50c0e0:rn.zs:0",
+   "drops": [
+    {
+     "item_id": "item_rlyeh_fragment",
+     "type": "rare",
+     "chance": 0.04,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "guard": {
+    "front_reduce_percent": 60,
+    "rear_bonus_percent": 40
+   }
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_bubble_eater",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_bubble_eater",
+   "species_id": "sp_bubble_eater",
+   "display_name": "泡喰らい",
+   "enemy_class": "normal",
+   "level_range": [
+    80,
+    85
+   ],
+   "base_stats": {
+    "hp": 629,
+    "mp": 85,
+    "attack": 124,
+    "defense": 91,
+    "magic_attack": 139,
+    "magic_defense": 83,
+    "speed": 17,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "cautious",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 1600,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "bubble",
+     "windup_ms": 900,
+     "power": 1,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 5,
+     "shape": {
+      "kind": "circle",
+      "radius": 1,
+      "offset": 4
+     },
+     "status": {
+      "status": "freeze",
+      "chance": 0.2,
+      "duration_ms": 1000,
+      "immune_ms": 6000
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 560,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:fish:#7ab0c0:#e0c070::0",
+   "drops": [
+    {
+     "item_id": "item_rlyeh_fragment",
+     "type": "rare",
+     "chance": 0.02,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_star_watcher",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_star_watcher",
+   "species_id": "sp_star_watcher",
+   "display_name": "星辰観測獣",
+   "enemy_class": "normal",
+   "level_range": [
+    84,
+    88
+   ],
+   "base_stats": {
+    "hp": 660,
+    "mp": 89,
+    "attack": 130,
+    "defense": 95,
+    "magic_attack": 146,
+    "magic_defense": 87,
+    "speed": 18,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "light",
+    "water"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "dark"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 6,
+    "pursuit_range": 13,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 2.2,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 3500,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "starfall",
+     "windup_ms": 1500,
+     "power": 1.5,
+     "scaling": "magic_attack",
+     "element": "light",
+     "range": 7,
+     "shape": {
+      "kind": "circle",
+      "radius": 1.4,
+      "offset": 6
+     }
+    }
+   ],
+   "phases": [],
+   "parry_resistance": 0,
+   "exp_reward": 588,
+   "respawn_sec": 30,
+   "asset_set_id": "proc:eye:#4c4ca0:#f0e0a0:e3.sr:0",
+   "drops": [
+    {
+     "item_id": "item_rlyeh_fragment",
+     "type": "rare",
+     "chance": 0.04,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  }
+ },
+ {
+  "kind": "species",
+  "id": "sp_abyss_gatekeeper",
+  "status": "review",
+  "data": {
+   "species_id": "sp_abyss_gatekeeper",
+   "display_name": "深淵の門番",
+   "category_id": "artificial",
+   "candidate_type": "normal",
+   "rarity_tier": "SR",
+   "existence_rank": "none",
+   "description": "深淵の門を守る巨大な守護者。大振りの後は背面が弱点になる。終盤は封印柱の力で守りを固める。",
+   "base_stats": {
+    "hp": 6300,
+    "mp": 220,
+    "attack": 180,
+    "defense": 144,
+    "magic_attack": 126,
+    "magic_defense": 117,
+    "speed": 8,
+    "luck": 10
+   },
+   "growth_profile": {
+    "hp": 4,
+    "mp": 1,
+    "attack": 0.6,
+    "defense": 0.5,
+    "magic_attack": 0.5,
+    "magic_defense": 0.5,
+    "speed": 0.1,
+    "luck": 0
+   },
+   "body_size": 1.15,
+   "primary_attribute": "water",
+   "secondary_attributes": [
+    "rock"
+   ],
+   "resistances": {},
+   "status_resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "movement_traits": [
+    "ground"
+   ],
+   "combo_definition_id": "atk_automata",
+   "exclusive_skill_ids": [],
+   "habitat_ids": [],
+   "spawn_rule_ids": [],
+   "drop_table_id": null,
+   "discovery_policy": "on_encounter",
+   "grade_down_species_id": null,
+   "data_version": 1,
+   "asset_set_id": "proc:golem:#4a3a64:#a04ad0:vd:1"
+  }
+ },
+ {
+  "kind": "enemy",
+  "id": "enemy_abyss_gatekeeper",
+  "status": "review",
+  "data": {
+   "enemy_id": "enemy_abyss_gatekeeper",
+   "species_id": "sp_abyss_gatekeeper",
+   "display_name": "深淵の門番",
+   "enemy_class": "dungeon_boss",
+   "level_range": [
+    90,
+    90
+   ],
+   "base_stats": {
+    "hp": 6300,
+    "mp": 220,
+    "attack": 180,
+    "defense": 144,
+    "magic_attack": 126,
+    "magic_defense": 117,
+    "speed": 8,
+    "luck": 10
+   },
+   "stat_growth_percent": 8,
+   "attributes": [
+    "water",
+    "rock"
+   ],
+   "resistances": {},
+   "weaknesses": [
+    "thunder"
+   ],
+   "ai_profile": {
+    "tendency": "territorial",
+    "sight_range": 9,
+    "pursuit_range": 30,
+    "flee_hp_percent": 0,
+    "group": false
+   },
+   "move_speed": 1.6,
+   "attacks": [
+    {
+     "active_ms": 150,
+     "cooldown_ms": 2200,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "swing",
+     "windup_ms": 1100,
+     "power": 1.7,
+     "scaling": "attack",
+     "element": "water",
+     "range": 2.2,
+     "shape": {
+      "kind": "cone",
+      "radius": 2.6,
+      "angle_deg": 110
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 4000,
+     "dodgeable": true,
+     "parryable": true,
+     "attack_id": "dash",
+     "windup_ms": 1000,
+     "power": 1.5,
+     "scaling": "attack",
+     "element": "water",
+     "range": 5,
+     "shape": {
+      "kind": "line",
+      "length": 6,
+      "width": 1.2
+     }
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 5000,
+     "dodgeable": true,
+     "parryable": false,
+     "attack_id": "lane",
+     "windup_ms": 1400,
+     "power": 1.4,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 9,
+     "shape": {
+      "kind": "line",
+      "length": 12,
+      "width": 2
+     },
+     "pull": -2
+    },
+    {
+     "active_ms": 150,
+     "cooldown_ms": 7000,
+     "dodgeable": true,
+     "parryable": false,
+     "attack_id": "wave",
+     "windup_ms": 1500,
+     "power": 1.3,
+     "scaling": "magic_attack",
+     "element": "water",
+     "range": 3.5,
+     "shape": {
+      "kind": "circle",
+      "radius": 3.5
+     }
+    }
+   ],
+   "phases": [
+    {
+     "hp_below_percent": 66,
+     "attack_ids": [
+      "swing",
+      "dash",
+      "lane"
+     ],
+     "speed_multiplier": 1.1,
+     "summon": null,
+     "announce": "門番が床に水流のレーンを作った。流れに乗って危険範囲を抜けよう"
+    },
+    {
+     "hp_below_percent": 40,
+     "attack_ids": [
+      "swing",
+      "dash",
+      "lane",
+      "wave"
+     ],
+     "speed_multiplier": 1.2,
+     "summon": null,
+     "announce": "門番が封印柱の力をまとった"
+    }
+   ],
+   "parry_resistance": 0.4,
+   "exp_reward": 4500,
+   "respawn_sec": 900,
+   "asset_set_id": "proc:golem:#4a3a64:#a04ad0:vd:1",
+   "drops": [
+    {
+     "item_id": "item_rlyeh_fragment",
+     "type": "rare",
+     "chance": 0.3,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "guard": {
+    "front_reduce_percent": 30,
+    "rear_bonus_percent": 50
+   },
+   "seal": {
+    "hp_percent": 33,
+    "text": "門番が封印柱の力で守りを固めた。HPが減らなくなった。2本の封印柱を起動しよう",
+    "broken_text": "封印柱が光を失い、門番の守りが解けた"
+   },
+   "phase_names": [
+    "構え",
+    "水流のレーン",
+    "封印の守り"
+   ]
+  }
+ },
+ {
+  "kind": "dungeon",
+  "id": "dungeon_cthulhu_rlyeh",
+  "status": "review",
+  "data": {
+   "dungeon_id": "dungeon_cthulhu_rlyeh",
+   "name": "沈黙の底",
+   "region_id": "region_deepsea",
+   "structure": "special",
+   "floor_count": 7,
+   "tile_set_id": "rlyeh",
+   "bgm_id": "bgm_rlyeh",
+   "death_item_loss_percent": 0,
+   "floors": [
+    {
+     "floor": 1,
+     "width": 40,
+     "height": 32,
+     "seed": 9301,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0.03,
+      "tree": 0,
+      "lava": 0
+     },
+     "randomize_each_entry": false,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_deep_patroller",
+       "max": 4
+      }
+     ],
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false,
+     "rlyeh": {
+      "signs": [
+       {
+        "id": "s1",
+        "x": 10,
+        "y": 8,
+        "label": "傾いた標識",
+        "text": "「潮は記憶し、星は導き、目は欺かれる」と刻まれている。",
+        "flag": "cthulhu_trench_sign:1"
+       },
+       {
+        "id": "s2",
+        "x": 30,
+        "y": 10,
+        "label": "苔むした標識",
+        "text": "遠景の遺跡を指す矢印。矢印の先だけ泡が逆向きに流れている。",
+        "flag": "cthulhu_trench_sign:2"
+       },
+       {
+        "id": "s3",
+        "x": 16,
+        "y": 24,
+        "label": "砕けた標識",
+        "text": "「三つの錨で道を固めよ」。錨の絵が三つ並んでいる。",
+        "flag": "cthulhu_trench_sign:3"
+       }
+      ],
+      "stairs_requires": [
+       "cthulhu_trench_sign:1",
+       "cthulhu_trench_sign:2",
+       "cthulhu_trench_sign:3"
+      ],
+      "area": "trench",
+      "title": "沈黙の海溝",
+      "clear_flag": "cthulhu_area_trench_cleared",
+      "flow": {
+       "x": 0.5,
+       "y": 0
+      },
+      "intro": "海底に、まだ終わっていない都市がある。暗い海溝を弱い横流れが通り抜けていく。",
+      "stairs_hint": "道標が読めない。海溝の3つの標識を調査しよう"
+     }
+    },
+    {
+     "floor": 2,
+     "width": 40,
+     "height": 32,
+     "seed": 9302,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0.03,
+      "tree": 0,
+      "lava": 0
+     },
+     "randomize_each_entry": false,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_deep_patroller",
+       "max": 3
+      },
+      {
+       "enemy_id": "enemy_shell_guardian",
+       "max": 2
+      }
+     ],
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false,
+     "rlyeh": {
+      "signs": [
+       {
+        "id": "mural",
+        "x": 20,
+        "y": 6,
+        "label": "都市の壁画",
+        "text": "巨大な影の前で、人々が潮・星・紋章の三つの装置を動かしている。"
+       },
+       {
+        "id": "tablet",
+        "x": 34,
+        "y": 6,
+        "label": "深淵の石板",
+        "text": "隠された部屋に置かれた石板。",
+        "clue": "tablet",
+        "flag": "cthulhu_deep_tablet"
+       }
+      ],
+      "stairs_requires": [
+       "city_records"
+      ],
+      "area": "city",
+      "title": "沈没都市ネメア",
+      "fail_enemy_id": "enemy_shell_guardian",
+      "intro": "崩れた建造物と壁画が並ぶ沈没都市。守護生物が巡回している。",
+      "stairs_hint": "都市の奥へ続く門が閉じている。都市の記録片を3種見つけよう",
+      "records": [
+       {
+        "id": "r1",
+        "x": 8,
+        "y": 16,
+        "label": "潮の記録片",
+        "text": "水路の図。四つの弁と、波の形が描かれている。",
+        "flag": "cthulhu_city_record:1"
+       },
+       {
+        "id": "r2",
+        "x": 26,
+        "y": 20,
+        "label": "星の記録片",
+        "text": "星座の図。三本の光が一点に集まっている。",
+        "flag": "cthulhu_city_record:2"
+       },
+       {
+        "id": "r3",
+        "x": 14,
+        "y": 27,
+        "label": "紋章の記録片",
+        "text": "紋章の図。一つだけ線が太く描かれている。",
+        "flag": "cthulhu_city_record:3"
+       }
+      ]
+     }
+    },
+    {
+     "floor": 3,
+     "width": 40,
+     "height": 32,
+     "seed": 9303,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0.03,
+      "tree": 0,
+      "lava": 0
+     },
+     "randomize_each_entry": false,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_bubble_eater",
+       "max": 4
+      }
+     ],
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false,
+     "rlyeh": {
+      "signs": [
+       {
+        "id": "wave",
+        "x": 20,
+        "y": 5,
+        "label": "壁面の波形",
+        "text": "四つの波形が左から順に刻まれている。",
+        "clue": "waveform"
+       }
+      ],
+      "stairs_requires": [
+       "cthulhu_tide_engine_solved"
+      ],
+      "area": "tide",
+      "title": "潮汐機関区",
+      "fail_enemy_id": "enemy_bubble_eater",
+      "intro": "四本の水路と中央制御盤がある。水位ではなく、流れの向きを記憶させる機関だ。",
+      "stairs_hint": "水路の水門が閉じている。潮汐記憶機関を再起動しよう",
+      "valves": [
+       {
+        "id": "v1",
+        "x": 10,
+        "y": 12,
+        "flow": "stop"
+       },
+       {
+        "id": "v2",
+        "x": 30,
+        "y": 12,
+        "flow": "weak"
+       },
+       {
+        "id": "v3",
+        "x": 10,
+        "y": 22,
+        "flow": "reverse"
+       },
+       {
+        "id": "v4",
+        "x": 30,
+        "y": 22,
+        "flow": "strong"
+       }
+      ]
+     }
+    },
+    {
+     "floor": 4,
+     "width": 40,
+     "height": 32,
+     "seed": 9304,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0.03,
+      "tree": 0,
+      "lava": 0
+     },
+     "randomize_each_entry": false,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_star_watcher",
+       "max": 3
+      }
+     ],
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false,
+     "rlyeh": {
+      "signs": [
+       {
+        "id": "chart",
+        "x": 6,
+        "y": 8,
+        "label": "欠けた星図",
+        "text": "床の星図の一部が欠けている。",
+        "clue": "starchart"
+       },
+       {
+        "id": "ceil",
+        "x": 20,
+        "y": 6,
+        "label": "天井の穴",
+        "text": "天井の穴から細い光が差し込んでいる。",
+        "clue": "ceiling"
+       },
+       {
+        "id": "refl",
+        "x": 34,
+        "y": 8,
+        "label": "床の反射",
+        "text": "磨かれた床に星座が逆さに映っている。",
+        "clue": "reflection"
+       },
+       {
+        "id": "view",
+        "x": 20,
+        "y": 22,
+        "label": "回廊の視点",
+        "text": "二つの扉が並ぶ回廊。立ち位置を変えると床の紋様のつながり方が変わる。",
+        "clue": "viewpoint"
+       }
+      ],
+      "stairs_requires": [
+       "cthulhu_star_mirror_solved",
+       "cthulhu_perception_corridor_solved"
+      ],
+      "area": "star",
+      "title": "星辰観測殿",
+      "fail_enemy_id": "enemy_shell_guardian",
+      "intro": "星図と反射面の並ぶ観測殿。上下がずれて見える回廊が奥へ続いている。",
+      "stairs_hint": "観測殿の奥が開かない。星辰反射盤と認識ずれ回廊の両方を解こう",
+      "mirrors": [
+       {
+        "id": "m1",
+        "x": 12,
+        "y": 13
+       },
+       {
+        "id": "m2",
+        "x": 20,
+        "y": 11
+       },
+       {
+        "id": "m3",
+        "x": 28,
+        "y": 13
+       }
+      ],
+      "doors": [
+       {
+        "id": "dl",
+        "x": 15,
+        "y": 27
+       },
+       {
+        "id": "dr",
+        "x": 25,
+        "y": 27
+       }
+      ]
+     }
+    },
+    {
+     "floor": 5,
+     "width": 40,
+     "height": 32,
+     "seed": 9305,
+     "generator": {
+      "kind": "open",
+      "wall": 0,
+      "water": 0.03,
+      "tree": 0,
+      "lava": 0
+     },
+     "randomize_each_entry": false,
+     "spawn_rules": [],
+     "boss_enemy_id": "enemy_abyss_gatekeeper",
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false,
+     "rlyeh": {
+      "signs": [
+       {
+        "id": "gate",
+        "x": 6,
+        "y": 6,
+        "label": "門の碑文",
+        "text": "門番は封印柱の力で守りを固める。柱をすべて起動すれば守りは解ける。大振りの後は背が空く。"
+       }
+      ],
+      "stairs_requires": [],
+      "area": "gate",
+      "title": "深淵の門",
+      "flow": {
+       "x": 0,
+       "y": 0
+      },
+      "intro": "封印柱が並ぶ門の前。強い逆流の向こうで門番が待ち構えている。",
+      "stairs_hint": "門番を倒すと門が開きます",
+      "pillars": [
+       {
+        "id": "p1",
+        "x": 8,
+        "y": 26
+       },
+       {
+        "id": "p2",
+        "x": 32,
+        "y": 26
+       }
+      ]
+     }
+    },
+    {
+     "floor": 6,
+     "width": 40,
+     "height": 32,
+     "seed": 9306,
+     "generator": {
+      "kind": "open",
+      "wall": 0.06,
+      "water": 0.03,
+      "tree": 0,
+      "lava": 0
+     },
+     "randomize_each_entry": false,
+     "spawn_rules": [
+      {
+       "enemy_id": "enemy_deep_patroller",
+       "max": 2
+      },
+      {
+       "enemy_id": "enemy_star_watcher",
+       "max": 2
+      }
+     ],
+     "boss_enemy_id": null,
+     "chests": [],
+     "first_clear_reward": [],
+     "special_exit": false,
+     "rlyeh": {
+      "signs": [
+       {
+        "id": "echo",
+        "x": 34,
+        "y": 5,
+        "label": "共鳴の床",
+        "text": "三つの共鳴石が並ぶ。深淵の石板の記録どおりに作動させると、何かが開くらしい（任意）。"
+       }
+      ],
+      "stairs_requires": [
+       "cthulhu_anchor_tide",
+       "cthulhu_anchor_star",
+       "cthulhu_anchor_memory"
+      ],
+      "area": "outer",
+      "title": "ルルイエ外縁",
+      "fail_enemy_id": "enemy_deep_patroller",
+      "tide_arena": {
+       "strength": 0,
+       "phase_ms": 5000
+      },
+      "intro": "巨大な建造物が並び、近づくと輪郭が別の形に見える。三つの錨点で祭壇への道を固定しよう（順番は自由）。",
+      "stairs_hint": "祭壇への道が揺らいでいる。潮・星・記憶の三つの錨点を安定させよう",
+      "anchors": [
+       {
+        "id": "a_tide",
+        "x": 10,
+        "y": 10,
+        "anchor": "tide"
+       },
+       {
+        "id": "a_star",
+        "x": 30,
+        "y": 10,
+        "anchor": "star"
+       },
+       {
+        "id": "a_mem",
+        "x": 20,
+        "y": 24,
+        "anchor": "memory"
+       }
+      ],
+      "stones": [
+       {
+        "id": "st1",
+        "x": 28,
+        "y": 4,
+        "mark": "円環"
+       },
+       {
+        "id": "st2",
+        "x": 31,
+        "y": 7,
+        "mark": "螺旋"
+       },
+       {
+        "id": "st3",
+        "x": 25,
+        "y": 7,
+        "mark": "三角"
+       }
+      ],
+      "bonus": {
+       "id": "bonus",
+       "x": 6,
+       "y": 26,
+       "items": [
+        {
+         "item_id": "item_rlyeh_fragment",
+         "qty": 2
+        },
+        {
+         "item_id": "item_herb_large",
+         "qty": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "floor": 7,
+     "width": 40,
+     "height": 32,
+     "seed": 9307,
+     "generator": {
+      "kind": "open",
+      "wall": 0,
+      "water": 0.03,
+      "tree": 0,
+      "lava": 0
+     },
+     "randomize_each_entry": false,
+     "spawn_rules": [],
+     "boss_enemy_id": "enemy_cthulhu",
+     "chests": [],
+     "first_clear_reward": [
+      {
+       "item_id": "item_core_cthulhu",
+       "qty": 1
+      }
+     ],
+     "special_exit": true,
+     "rlyeh": {
+      "signs": [],
+      "stairs_requires": [],
+      "area": "altar",
+      "title": "旧き神の祭壇",
+      "tide_arena": {
+       "strength": 1.1,
+       "phase_ms": 5000
+      },
+      "intro": "円形の祭壇を外周の潮汐レーンが巡る。中央でクトゥルフが待っている。潮の位相は画面上部に表示される。",
+      "stairs_hint": "最下層です"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "event",
+  "id": "event_cthulhu_trial",
+  "status": "review",
+  "data": {
+   "event_id": "event_cthulhu_trial",
+   "name": "クトゥルフの試練",
+   "category": "permanent",
+   "start_at": "2026-12-15T00:00:00Z",
+   "end_at": "9999-12-31T23:59:59Z",
+   "timezone_policy": "utc",
+   "trigger_conditions": [
+    {
+     "type": "schedule"
+    }
+   ],
+   "region_ids": [
+    "region_deepsea"
+   ],
+   "map_changes": [],
+   "spawn_overrides": [],
+   "boss_ids": [
+    "enemy_cthulhu"
+   ],
+   "reward_items": [
+    {
+     "item_id": "item_core_cthulhu",
+     "qty": 1
+    }
+   ],
+   "announcement_policy": null,
+   "rerun_policy": "manual",
+   "end_cleanup_policy": "remove_spawns",
+   "version": 1
+  }
+ },
+ {
+  "kind": "evolution",
+  "id": "evo_cthulhu_sp_aqu_004",
+  "status": "review",
+  "data": {
+   "evolution_id": "evo_cthulhu_sp_aqu_004",
+   "from_species_id": "sp_aqu_004",
+   "to_species_id": "sp_cthulhu_oldgod",
+   "condition_group": {
+    "condition_group_id": "evo_cthulhu_sp_aqu_004_g",
+    "condition_mode": "AND",
+    "conditions": [],
+    "minimum_level": 50,
+    "required_items": [
+     {
+      "item_id": "item_core_cthulhu",
+      "qty": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "kind": "evolution",
+  "id": "evo_cthulhu_sp_aqu_005",
+  "status": "review",
+  "data": {
+   "evolution_id": "evo_cthulhu_sp_aqu_005",
+   "from_species_id": "sp_aqu_005",
+   "to_species_id": "sp_cthulhu_oldgod",
+   "condition_group": {
+    "condition_group_id": "evo_cthulhu_sp_aqu_005_g",
+    "condition_mode": "AND",
+    "conditions": [],
+    "minimum_level": 50,
+    "required_items": [
+     {
+      "item_id": "item_core_cthulhu",
+      "qty": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "kind": "evolution",
+  "id": "evo_cthulhu_sp_dem_019",
+  "status": "review",
+  "data": {
+   "evolution_id": "evo_cthulhu_sp_dem_019",
+   "from_species_id": "sp_dem_019",
+   "to_species_id": "sp_cthulhu_oldgod",
+   "condition_group": {
+    "condition_group_id": "evo_cthulhu_sp_dem_019_g",
+    "condition_mode": "AND",
+    "conditions": [],
+    "minimum_level": 50,
+    "required_items": [
+     {
+      "item_id": "item_core_cthulhu",
+      "qty": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "kind": "evolution",
+  "id": "evo_cthulhu_sp_dem_020",
+  "status": "review",
+  "data": {
+   "evolution_id": "evo_cthulhu_sp_dem_020",
+   "from_species_id": "sp_dem_020",
+   "to_species_id": "sp_cthulhu_oldgod",
+   "condition_group": {
+    "condition_group_id": "evo_cthulhu_sp_dem_020_g",
+    "condition_mode": "AND",
+    "conditions": [],
+    "minimum_level": 50,
+    "required_items": [
+     {
+      "item_id": "item_core_cthulhu",
+      "qty": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "kind": "evolution",
+  "id": "evo_cthulhu_sp_slm_023",
+  "status": "review",
+  "data": {
+   "evolution_id": "evo_cthulhu_sp_slm_023",
+   "from_species_id": "sp_slm_023",
+   "to_species_id": "sp_cthulhu_oldgod",
+   "condition_group": {
+    "condition_group_id": "evo_cthulhu_sp_slm_023_g",
+    "condition_mode": "AND",
+    "conditions": [],
+    "minimum_level": 50,
+    "required_items": [
+     {
+      "item_id": "item_core_cthulhu",
+      "qty": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "kind": "evolution",
+  "id": "evo_cthulhu_sp_slm_026",
+  "status": "review",
+  "data": {
+   "evolution_id": "evo_cthulhu_sp_slm_026",
+   "from_species_id": "sp_slm_026",
+   "to_species_id": "sp_cthulhu_oldgod",
+   "condition_group": {
+    "condition_group_id": "evo_cthulhu_sp_slm_026_g",
+    "condition_mode": "AND",
+    "conditions": [],
+    "minimum_level": 50,
+    "required_items": [
+     {
+      "item_id": "item_core_cthulhu",
       "qty": 1
      }
     ]

@@ -82,6 +82,17 @@ export interface SelfSnap {
   boss_state?: string;
   /** 夢界: awakening conditions shared by the instance */
   dream?: { echo: boolean; moon: boolean; altar: boolean; shards: number; shards_needed: number };
+  /** クトゥルフの試練: journal (found things only), tidal phase, water flow and the arena's barriers / safe spots */
+  rlyeh?: {
+    title: string;
+    progress: { records: number; records_needed: number; tide: boolean; star: boolean; perception: boolean; anchors: { tide: boolean; star: boolean; memory: boolean }; gatekeeper: boolean; tablet: boolean };
+    tide: { phase: string; next: string | null; ms: number } | null;
+    aligned: boolean | null;
+    flow: { x: number; y: number };
+    barriers: { x0: number; y0: number; x1: number; y1: number; w: number }[];
+    safe: { x: number; y: number; r: number; fake: boolean }[];
+    sealed: boolean;
+  };
   /** charge level reached so far (0 = none; it keeps rising while held) */
   charge_level?: number;
   /** progress toward the next charge level, 0..1 */
@@ -90,7 +101,7 @@ export interface SelfSnap {
 
 /** Flags and status lists are omitted when false / empty to keep snapshots small. */
 export interface PlayerSnap { id: string; x: number; y: number; dir: Dir4; look: Look; name?: string; species?: string; hp_pct: number; dead?: boolean; pvp?: boolean; party?: boolean; duel?: boolean; statuses?: StatusEffectId[] }
-export interface EnemySnap { id: string; x: number; y: number; dir: Dir4; look: Look; name?: string; species_id?: string; hp_pct: number; boss: boolean; level: number; statuses: StatusEffectId[]; state: string }
+export interface EnemySnap { id: string; x: number; y: number; dir: Dir4; look: Look; name?: string; species_id?: string; hp_pct: number; boss: boolean; level: number; statuses: StatusEffectId[]; state: string; ripple?: boolean; faint?: boolean }
 export interface DropSnap { id: string; x: number; y: number; item_id: string; name: string; qty: number }
 export interface TelegraphSnap { id: string; src: string; shape: ShapeDef; x: number; y: number; fx: number; fy: number; start: number; hit_at: number; dodgeable: boolean }
 export interface PoiSnap { id: string; kind: 'entrance' | 'exit' | 'base' | 'boss' | 'treasure' | 'hidden' | 'dungeon' | 'stairs' | 'special_exit' | 'dream'; x: number; y: number; label: string; opened?: boolean }

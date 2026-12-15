@@ -127,6 +127,12 @@ export class Renderer {
       const nx = P.x + d.x * this.speedEst * dt, ny = P.y + d.y * this.speedEst * dt;
       if (this.open(nx, ny)) { P.x = nx; P.y = ny; } else if (this.open(nx, P.y)) P.x = nx; else if (this.open(P.x, ny)) P.y = ny;
     }
+    // water flow (クトゥルフの試練) carries the character on the server too
+    const fl = srv.rlyeh?.flow;
+    if (fl && (fl.x || fl.y) && !srv.dead && dt > 0) {
+      const nx = P.x + fl.x * dt, ny = P.y + fl.y * dt;
+      if (this.open(nx, ny)) { P.x = nx; P.y = ny; }
+    }
     // the server position is about half a round trip plus a tick old: aim at where it will be now
     const lead = Math.min(0.35, this.rtt / 2000 + 0.05);
     const tx = srv.x + this.srvVel.x * lead, ty = srv.y + this.srvVel.y * lead;
@@ -165,6 +171,53 @@ export class Renderer {
       g.fill();
       g.restore();
     }
+  }
+
+  /** 触腕の封鎖線 (hatched walls) and safe spots: real ones are closed rings, fakes have a crack (資料22 §7-4, §7-5) */
+  private rlyehLayer(st: Snap, sx: (v: number) => number, sy: (v: number) => number, px: number) {
+    const rl = st.you.rlyeh;
+    if (!rl) return;
+    const g = this.ctx;
+    g.save();
+    for (const b of rl.barriers) {
+      g.strokeStyle = '#1e3a34';
+      g.lineWidth = b.w * px;
+      g.lineCap = 'butt';
+      g.beginPath(); g.moveTo(sx(b.x0), sy(b.y0)); g.lineTo(sx(b.x1), sy(b.y1)); g.stroke();
+      g.strokeStyle = '#a0e0c0';
+      g.lineWidth = Math.max(1, this.scale / 2);
+      g.setLineDash([px * 0.3, px * 0.3]);
+      g.beginPath(); g.moveTo(sx(b.x0), sy(b.y0)); g.lineTo(sx(b.x1), sy(b.y1)); g.stroke();
+      g.setLineDash([]);
+    }
+    for (const z of rl.safe) {
+      const X = sx(z.x), Y = sy(z.y), R = z.r * px;
+      g.lineWidth = Math.max(2, this.scale);
+      g.strokeStyle = '#e8f4f0';
+      g.fillStyle = 'rgba(120,200,180,0.18)';
+      g.beginPath();
+      if (z.fake) g.arc(X, Y, R, 0.35, Math.PI * 2 - 0.35); // broken ring
+      else g.arc(X, Y, R, 0, Math.PI * 2); // closed ring
+      if (!z.fake) g.fill();
+      g.stroke();
+      if (z.fake) { g.beginPath(); g.moveTo(X + R * 0.2, Y - R * 0.6); g.lineTo(X - R * 0.1, Y); g.lineTo(X + R * 0.15, Y + R * 0.5); g.stroke(); } // thin crack
+    }
+    g.restore();
+  }
+
+  /** only the real god pushes the water outward: expanding rings under it */
+  private ripple(X: number, Y: number, px: number) {
+    const g = this.ctx;
+    const t = (performance.now() % 1500) / 1500;
+    g.save();
+    g.strokeStyle = 'rgba(200,240,230,0.7)';
+    g.lineWidth = Math.max(1, this.scale / 2);
+    for (const k of [0, 0.5]) {
+      const f = (t + k) % 1;
+      g.globalAlpha = 1 - f;
+      g.beginPath(); g.ellipse(X, Y + px * 0.3, px * (0.6 + f * 1.6), px * (0.25 + f * 0.6), 0, 0, Math.PI * 2); g.stroke();
+    }
+    g.restore();
   }
 
   /** Client-side collision for prediction only (unknown tiles are treated as open; the server corrects). */
@@ -224,6 +277,7 @@ export class Renderer {
     }
     // telegraphs (attack previews) drawn under units, clearly red/orange and fill as the hit approaches
     this.telegraphs(st, sx, sy, px, false);
+    this.rlyehLayer(st, sx, sy, px);
     const view = { cx, cy, px, scale: this.scale, w: this.canvas.width, h: this.canvas.height };
     this.fxe.drawGround(g, view);
     // drops
@@ -236,7 +290,8 @@ export class Renderer {
     }
     const frame = Math.floor(performance.now() / 400) % 2;
     // enemies
-    for (const e of st.e) this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${e.name} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup');
+    for (const e of st.e) if (e.ripple) this.ripple(sx(e.x), sy(e.y), px);
+    for (const e of st.e) { if (e.faint) this.ctx.globalAlpha = 0.4; this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${e.name} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup'); this.ctx.globalAlpha = 1; }
     // other players (nameplates only nearby: the server omits names otherwise)
     for (const p of st.p) {
       this.unit(p.x, p.y, p.look.shape, p.look.color, p.dir, frame, p.look.size, sx, sy, px, settings.showNames ? (p.name ?? '') : '', p.hp_pct, p.party ? '#6cbf7a' : '#6aa7d8', false, p.dead);

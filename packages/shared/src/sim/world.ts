@@ -13,13 +13,14 @@ import {
 } from '../rules/character.ts';
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
 import { characterStats } from '../rules/stats.ts';
+import { RLYEH_KEYS, FLOW_EFFECT, FLOW_WAVEFORMS, MIRROR_DIRS, CRESTS, TIDE_LABELS, ANCHOR_LABELS, ANCHOR_RECORD, rlyehAnswers, rlyehClueLines, rlyehProgress, rlyehHas, tideAt, tideFlow, starsAligned, grantFlag, type FlowKind } from '../rules/rlyeh.ts';
 import { ALTAR_LABELS, DREAM_KEYS, ECHO_SOUNDS, MOON_NAMES, dreamAnswers, dreamAwakeningReady, dreamClues, dreamProgress, grantDreamFlag, moonObservation } from '../rules/dream.ts';
 import { worldClock, WEATHER_ELEMENTS, eventWindowOpen } from '../rules/conditions.ts';
 import { characterView, itemLabel, movementTraits } from '../rules/views.ts';
 import {
   STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type EnemyDef,
   type AccessRequirement, type EventDef, type MovementTrait, type PointDef, type RegionGimmick, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
-  type Element, type DamageMods, type TriggerDef, type DreamFloorDef, type DreamAltarSlot,
+  type Element, type DamageMods, type TriggerDef, type DreamFloorDef, type DreamAltarSlot, type RlyehFloorDef,
 } from '../types.ts';
 
 export type TransferDest =
@@ -161,11 +162,17 @@ export interface PlayerEnt {
   u: UniqueRt;
   /** 夢の残響: glyphs stepped on correctly so far */
   dreamEcho: number;
+  /** クトゥルフの試練: next valve / resonance stone expected from this player */
+  rlyehStep: number;
+  rlyehStone: number;
+  lastDiscoverRoll: number;
   /** enemy statuses that cannot be applied again until (ms) */
   statusImmune: Map<StatusEffectId, number>;
 }
 
 interface EnemyEnt {
+  /** クトゥルフの偽像: removed at this time */
+  expireAt?: number;
   id: string;
   def: EnemyDef;
   level: number;
@@ -301,7 +308,7 @@ export class World {
       this.map = generateMap({
         width: f.width, height: f.height, seed, generator: f.generator, landmarks: [],
         keyPoints: [entry, ...(this.stairs ? [this.stairs] : []), { id: 'boss', x: Math.floor(f.width / 2), y: Math.floor(f.height / 2) }],
-        clearPoints: [...f.chests, ...dreamPoints(f.dream)], stairs: this.stairs, exitTiles: this.exitPoints,
+        clearPoints: [...f.chests, ...dreamPoints(f.dream), ...rlyehPoints(f.rlyeh)], stairs: this.stairs, exitTiles: this.exitPoints,
       });
     } else {
       const r = this.region;
@@ -334,7 +341,7 @@ export class World {
       lastAttackPressAt: -1e9, lastDodgePressAt: -1e9, comboStep: 0, comboResetAt: 0, nextAttackAt: 0, dodgeReadyAt: 0,
       iframesUntil: 0, dashUntil: 0, dashVel: { x: 0, y: 0 }, castUntil: 0, pendingCast: null, buffs: [], statuses: new Map(),
       lastCombatAt: -1e9, lastPvpAt: -1e9, escapeUntil: 0, parryTimes: [], duelId: null, deathAt: 0, selfDirty: true, lastStatus: '', combatFlag: false, revealed: new Set(),
-      lastSelfSentAt: 0, u: newUniqueRt(), dreamEcho: 0, statusImmune: new Map(),
+      lastSelfSentAt: 0, u: newUniqueRt(), dreamEcho: 0, rlyehStep: 0, rlyehStone: 0, lastDiscoverRoll: 0, statusImmune: new Map(),
     };
     const learned = grantMissingSpeciesSkills(st, this.content, this.now);
     this.refreshDerived(p);
@@ -355,6 +362,8 @@ export class World {
     }
     const dr = this.dungeon?.floors[this.floor - 1]?.dream;
     if (dr) this.host.send(p.id, { t: 'notice', level: 'info', text: `${dr.title}: ${dr.intro}` });
+    const rf = this.rlyehFloor();
+    if (rf) this.host.send(p.id, { t: 'notice', level: 'info', text: `${rf.title}: ${rf.intro}` });
     this.sendSelf(p);
     this.sendClock(p);
     if (st.life_state === 'dead') this.sendDeath(p);
@@ -411,13 +420,14 @@ export class World {
 
   /** The boss hostile to this player, if any (for the boss HP bar). */
   hostileBoss(p: PlayerEnt): EnemyEnt | null {
-    for (const e of this.enemies.values()) if (e.target === p.id && isBossClass(e.def.enemy_class)) return e;
+    for (const e of this.enemies.values()) if (e.target === p.id && isBossClass(e.def.enemy_class) && !e.sourceKey.startsWith('decoy:')) return e;
     return null;
   }
 
   private walkable(p: PlayerEnt | null, x: number, y: number, traits?: MovementTrait[]): boolean {
     const tr = traits ?? p?.traits ?? ['ground'];
     const w = this.map.width, h = this.map.height;
+    if (p && this.barriers.length && this.barriers.some((b) => b.until > this.now && segDist(x, y, b) < b.w / 2 + 0.3)) return false;
     const r = 0.3;
     for (const [ox, oy] of [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]] as const) {
       const tx = Math.floor(x + ox), ty = Math.floor(y + oy);
@@ -495,7 +505,10 @@ export class World {
       case 'dungeon_enter':
         return this.enterDungeon(p, msg.dungeon_id, msg.floor);
       case 'puzzle_answer':
-        if (alive && typeof msg.key === 'string' && typeof msg.choice === 'string') this.dreamAnswer(p, msg.key.slice(0, 32), msg.choice.slice(0, 32));
+        if (alive && typeof msg.key === 'string' && typeof msg.choice === 'string') {
+          if (this.rlyehFloor()) this.rlyehAnswer(p, msg.key.slice(0, 32), msg.choice.slice(0, 32));
+          else this.dreamAnswer(p, msg.key.slice(0, 32), msg.choice.slice(0, 32));
+        }
         return;
       case 'dungeon_leave':
         if (this.kind !== 'dungeon') return;
@@ -1146,6 +1159,13 @@ export class World {
 
   private damageEnemy(e: EnemyEnt, dmg: number, by: PlayerEnt, crit: boolean) {
     if (!e.scaled) this.scaleEnemy(e, by);
+    if (e.def.guard) {
+      // 正面防御 / 背面の弱点: judged from where the attacker stands against the facing (or right after its attack)
+      const f = DIRS[e.dir], dx = by.st.pos.x - e.x, dy = by.st.pos.y - e.y, d = Math.hypot(dx, dy) || 1;
+      const dot = (f.x * dx + f.y * dy) / d;
+      if (e.state === 'recover' || dot < -0.3) dmg = Math.floor(dmg * (1 + e.def.guard.rear_bonus_percent / 100));
+      else if (dot > 0.3) dmg = Math.max(1, Math.floor(dmg * (1 - e.def.guard.front_reduce_percent / 100)));
+    }
     // 不滅: no damage of any kind takes the HP below 1 before the awakening; excess is not kept (資料 §7-2)
     e.hp = Math.max(this.hpFloor(e), e.hp - dmg);
     this.checkImmortal(e);
@@ -1184,10 +1204,15 @@ export class World {
 
   // ------------------------------------------------------------ ヒュプノスの試練 (不滅と覚醒)
   private hpFloor(e: EnemyEnt): number {
+    if (e.def.seal && !this.sealBroken) return Math.ceil((e.maxHp * e.def.seal.hp_percent) / 100);
     return e.def.awakening && e.awake !== 'awakened' ? 1 : 0;
   }
 
   private checkImmortal(e: EnemyEnt) {
+    if (e.def.seal && !this.sealBroken && !this.sealAnnounced && e.hp <= this.hpFloor(e)) {
+      this.sealAnnounced = true;
+      for (const p of this.players.values()) this.host.send(p.id, { t: 'notice', level: 'warn', text: e.def.seal.text });
+    }
     if (!e.def.awakening || e.awake !== 'sleeping' || e.hp > 1) return;
     e.awake = 'immortal';
     for (const p of this.players.values()) this.host.send(p.id, { t: 'notice', level: 'warn', text: e.def.awakening.immortal_text });
@@ -1354,6 +1379,359 @@ export class World {
     throw new GameError('VALIDATION_ERROR');
   }
 
+
+  // ------------------------------------------------------------ クトゥルフの試練（資料22）
+  private barriers: { x0: number; y0: number; x1: number; y1: number; w: number; until: number }[] = [];
+  private impacts: { id: string; src: string; x: number; y: number; r: number; start: number; hitAt: number; attack: EnemyAttackDef; stats: Stats }[] = [];
+  private safeZones: { src: string; zones: { x: number; y: number; r: number; fake: boolean }[]; drift: boolean } | null = null;
+  private mirrorSet = new Map<number, string>();
+  private pillarsLit = new Set<string>();
+  private sealBroken = false;
+  private sealAnnounced = false;
+  private tideHoldUntil = 0;
+  private engineFlow = { x: 0, y: 0 };
+  private engineFlowUntil = 0;
+
+  private memberStates(): CharacterState[] {
+    return [...this.players.values()].map((m) => m.st);
+  }
+
+  private rlyehFloor(): RlyehFloorDef | null {
+    return this.kind === 'dungeon' && this.dungeon ? this.dungeon.floors[this.floor - 1]?.rlyeh ?? null : null;
+  }
+
+  /** a progress flag for everyone present (party progress is shared; 資料 §12, stored per character) */
+  private shareFlag(key: string, text: string) {
+    const fresh = grantFlag(this.memberStates(), key);
+    for (const m of this.players.values()) {
+      if (!fresh.includes(m.st)) continue;
+      m.selfDirty = true;
+      this.host.markDirty(m.id, true);
+      this.host.send(m.id, { t: 'notice', level: 'info', text });
+      this.host.send(m.id, { t: 'pois', pois: this.poisFor(m) });
+    }
+    if (fresh.length) this.host.audit('rlyeh_flag', [...this.players.values()][0]?.id ?? '', { key, floor: this.floor });
+  }
+
+  private tideState() {
+    const rf = this.rlyehFloor();
+    if (!rf?.tide_arena) return null;
+    const t = tideAt(this.now, rf.tide_arena.phase_ms);
+    // 最終大技では潮汐が静止する
+    if (this.now < this.tideHoldUntil) return { phase: 'still' as const, next: t.next, msToNext: Math.max(t.msToNext, this.tideHoldUntil - this.now) };
+    return t;
+  }
+
+  /** water flow (tiles/s) carrying this player: the trench current, the tide engine, the altar's tides */
+  private flowAt(p: PlayerEnt): { x: number; y: number } {
+    const rf = this.rlyehFloor();
+    if (!rf || p.st.life_state !== 'alive') return { x: 0, y: 0 };
+    let x = rf.flow?.x ?? 0, y = rf.flow?.y ?? 0;
+    if (rf.area === 'tide') { x += this.engineFlow.x; y += this.engineFlow.y; }
+    const t = this.tideState();
+    if (t && rf.tide_arena && rf.tide_arena.strength > 0) {
+      const f = tideFlow(t.phase, p.st.pos.x, p.st.pos.y, this.map.width / 2, this.map.height / 2, rf.tide_arena.strength);
+      x += f.x; y += f.y;
+    }
+    return { x, y };
+  }
+
+  private spawnFail(rf: RlyehFloorDef, near: PlayerEnt) {
+    if (!rf.fail_enemy_id) return;
+    const a = this.rng() * Math.PI * 2;
+    this.spawnEnemy(rf.fail_enemy_id, near.st.pos.x + Math.cos(a) * 3, near.st.pos.y + Math.sin(a) * 3, 'summon:gimmick', null);
+  }
+
+  private info(p: PlayerEnt, title: string, lines: string[]) {
+    this.puzzle(p, '', title, lines, [{ id: '', label: '閉じる' }]);
+  }
+
+  /** returns true when the player was at a gimmick point (観察→仮説→操作→結果確認; failures never remove progress) */
+  private rlyehInteract(p: PlayerEnt, close: (pt: PointDef, r?: number) => boolean): boolean {
+    const rf = this.rlyehFloor();
+    if (!rf) return false;
+    const a = rlyehAnswers(p.st.id);
+    const ms = this.memberStates();
+    for (const sg of rf.signs) if (close(sg)) {
+      this.info(p, sg.label, [sg.text, ...(sg.clue ? rlyehClueLines(a, sg.clue) : [])]);
+      if (sg.flag && !p.st.claimed.includes(sg.flag)) this.shareFlag(sg.flag, `${sg.label}を調査した`);
+      return true;
+    }
+    for (const r of rf.records ?? []) if (close(r)) {
+      const had = p.st.claimed.includes(r.flag);
+      this.info(p, r.label, [r.text, ...(had ? ['記録済みです。'] : [])]);
+      if (!had) this.shareFlag(r.flag, `${r.label}を記録した（都市の記録片 ${Math.min(3, rlyehProgress(ms).records + 1)}/3）`);
+      return true;
+    }
+    for (const [i, v] of (rf.valves ?? []).entries()) if (close(v)) {
+      if (rlyehHas(ms, RLYEH_KEYS.tide)) { this.info(p, `第${i + 1}の弁`, ['潮汐記憶機関はすでに再起動している。']); return true; }
+      this.puzzle(p, `valve:${i}`, `第${i + 1}の弁`, [`弁の台座に「${FLOW_WAVEFORMS[v.flow]}」の刻印がある。開くと水路がこの波形の流れになる。`, `操作済み: ${p.rlyehStep}/4`],
+        [{ id: '', label: '立ち去る' }, { id: 'open', label: '弁を開く' }]);
+      return true;
+    }
+    for (const [i, m] of (rf.mirrors ?? []).entries()) if (close(m)) {
+      if (rlyehHas(ms, RLYEH_KEYS.star)) { this.info(p, `第${i + 1}の反射盤`, ['三本の光は祭壇の中央に集まっている。']); return true; }
+      this.puzzle(p, `mirror:${i}`, `第${i + 1}の反射盤`, [`現在の向き: ${this.mirrorSet.get(i) ?? '未設定'}`, '反射盤を回転させて光を返す向きを決める。三枚すべてを合わせると光が走る。'],
+        [{ id: '', label: '立ち去る' }, ...MIRROR_DIRS.map((d) => ({ id: d, label: `${d}へ向ける` }))]);
+      return true;
+    }
+    for (const [i, d] of (rf.doors ?? []).entries()) if (close(d)) {
+      if (rlyehHas(ms, RLYEH_KEYS.perception)) { this.info(p, i === 0 ? '左の扉' : '右の扉', ['回廊の歪みは補正されている。']); return true; }
+      this.puzzle(p, `door:${i}`, i === 0 ? '左の扉' : '右の扉', ['同じ部屋に見える通路が続いている。床の紋様と泡の動きをよく見てから進もう。'], [{ id: '', label: '立ち去る' }, { id: 'enter', label: 'この扉へ進む' }]);
+      return true;
+    }
+    for (const an of rf.anchors ?? []) if (close(an)) {
+      const label = ANCHOR_LABELS[an.anchor];
+      const doneKey = an.anchor === 'tide' ? RLYEH_KEYS.anchorTide : an.anchor === 'star' ? RLYEH_KEYS.anchorStar : RLYEH_KEYS.anchorMemory;
+      const needKey = an.anchor === 'tide' ? RLYEH_KEYS.tide : an.anchor === 'star' ? RLYEH_KEYS.star : RLYEH_KEYS.perception;
+      if (rlyehHas(ms, doneKey)) { this.info(p, label, ['錨点は安定している。']); return true; }
+      if (!rlyehHas(ms, needKey)) { this.info(p, label, [`「${ANCHOR_RECORD[an.anchor]}」をはめ込む窪みがある。まだ持っていない。`]); return true; }
+      if (an.anchor === 'tide') {
+        const t = this.tideState();
+        this.puzzle(p, 'anchor:tide', label, ['流れが止まった瞬間に起動すると錨点が定まる。', `いまの潮: ${t ? TIDE_LABELS[t.phase] : '不明'}`], [{ id: '', label: '立ち去る' }, { id: 'start', label: '起動する' }]);
+      } else if (an.anchor === 'star') {
+        this.puzzle(p, 'anchor:star', label, ['三つの光が一直線に並んだ瞬間に起動すると錨点が定まる。', `いまの光: ${starsAligned(this.now) ? '一直線に並んでいる' : 'ずれている'}`], [{ id: '', label: '立ち去る' }, { id: 'start', label: '起動する' }]);
+      } else {
+        this.puzzle(p, 'anchor:memory', label, ['認識補正片をかざすと、四つの紋章が浮かんだ。', ...CRESTS.map((c) => `${c}: ${c === a.crest ? '輪郭がまったく揺らがない' : '輪郭がわずかに揺らいでいる'}`)],
+          [{ id: '', label: '立ち去る' }, ...CRESTS.map((c) => ({ id: c, label: `${c}を選ぶ` }))]);
+      }
+      return true;
+    }
+    for (const pl of rf.pillars ?? []) if (close(pl)) {
+      if (this.sealBroken || rlyehHas(ms, RLYEH_KEYS.gatekeeper)) { this.info(p, '封印柱', ['封印柱は停止している。']); return true; }
+      if (!this.pillarsLit.has(pl.id)) {
+        this.pillarsLit.add(pl.id);
+        const total = rf.pillars!.length;
+        for (const m of this.players.values()) this.host.send(m.id, { t: 'notice', level: 'info', text: `封印柱を起動した（${this.pillarsLit.size}/${total}）` });
+        if (this.pillarsLit.size >= total) {
+          this.sealBroken = true;
+          const boss = this.dungeon!.floors[this.floor - 1]!.boss_enemy_id;
+          const text = (boss && this.content.enemy.get(boss)?.seal?.broken_text) ?? '封印が解けた';
+          for (const m of this.players.values()) this.host.send(m.id, { t: 'notice', level: 'warn', text });
+        }
+        for (const m of this.players.values()) this.host.send(m.id, { t: 'pois', pois: this.poisFor(m) });
+      } else this.host.send(p.id, { t: 'notice', level: 'info', text: 'この封印柱は起動している' });
+      return true;
+    }
+    for (const stn of rf.stones ?? []) if (close(stn)) {
+      if (rlyehHas(ms, RLYEH_KEYS.resonance)) { this.host.send(p.id, { t: 'notice', level: 'info', text: '共鳴石は静まっている' }); return true; }
+      if (stn.mark === a.stones[p.rlyehStone]) {
+        p.rlyehStone += 1;
+        this.host.send(p.id, { t: 'notice', level: 'info', text: `「${stn.mark}」の共鳴石が波紋を広げた（${p.rlyehStone}/${a.stones.length}）` });
+        if (p.rlyehStone >= a.stones.length) { p.rlyehStone = 0; this.shareFlag(RLYEH_KEYS.resonance, '深淵の呼び声に応えた。隠された部屋の封が解けた'); }
+      } else {
+        p.rlyehStone = 0;
+        this.spawnFail(rf, p);
+        this.host.send(p.id, { t: 'notice', level: 'warn', text: '共鳴石が濁り、入力がリセットされた。何かが近づいてくる' });
+      }
+      return true;
+    }
+    if (rf.bonus && close(rf.bonus)) {
+      if (!rlyehHas(ms, RLYEH_KEYS.resonance)) { this.info(p, '封じられた扉', ['波紋の紋様が刻まれた扉。深淵の呼び声に応えると開くようだ。']); return true; }
+      const key = `rbonus:${this.dungeon!.dungeon_id}:${this.floor}`;
+      if (p.st.claimed.includes(key)) { this.host.send(p.id, { t: 'notice', level: 'info', text: 'すでに開封済みです' }); return true; }
+      this.openChest(p, key, rf.bonus.items);
+      return true;
+    }
+    return false;
+  }
+
+  private rlyehAnswer(p: PlayerEnt, key: string, choice: string) {
+    const rf = this.rlyehFloor();
+    if (!rf || !choice) return;
+    const close = (pt: PointDef) => Math.hypot(pt.x + 0.5 - p.st.pos.x, pt.y + 0.5 - p.st.pos.y) <= INTERACT_RADIUS + 0.4;
+    const a = rlyehAnswers(p.st.id);
+    const ms = this.memberStates();
+    const [kind, arg] = key.split(':');
+    const i = Number(arg);
+    if (kind === 'valve' && rf.valves) {
+      const v = rf.valves[i];
+      if (!v || !Number.isInteger(i) || !close(v) || choice !== 'open') throw new GameError('CONFLICT', '弁から離れています');
+      if (rlyehHas(ms, RLYEH_KEYS.tide)) return;
+      this.engineFlow = { ...FLOW_VEC[v.flow] };
+      this.engineFlowUntil = 0;
+      for (const m of this.players.values()) this.host.send(m.id, { t: 'notice', level: 'info', text: FLOW_EFFECT[v.flow] });
+      if (v.flow === a.tide[p.rlyehStep]) {
+        p.rlyehStep += 1;
+        if (p.rlyehStep >= a.tide.length) { p.rlyehStep = 0; this.shareFlag(RLYEH_KEYS.tide, '潮汐記憶機関が再起動した。「潮汐機関の記録片」を手に入れた'); }
+        else this.host.send(p.id, { t: 'notice', level: 'info', text: `制御盤の灯りがひとつ点いた（${p.rlyehStep}/${a.tide.length}）` });
+      } else {
+        p.rlyehStep = 0;
+        this.engineFlow = { x: -2.4, y: 0 };
+        this.engineFlowUntil = this.now + 3000;
+        this.spawnFail(rf, p);
+        this.host.send(p.id, { t: 'notice', level: 'warn', text: '流れが乱れ、強い逆流が起きた。制御盤の灯りが消えた。壁の波形を見直そう' });
+      }
+      return;
+    }
+    if (kind === 'mirror' && rf.mirrors) {
+      const m = rf.mirrors[i];
+      if (!m || !Number.isInteger(i) || !close(m) || !(MIRROR_DIRS as readonly string[]).includes(choice)) throw new GameError('CONFLICT', '反射盤から離れています');
+      if (rlyehHas(ms, RLYEH_KEYS.star)) return;
+      this.mirrorSet.set(i, choice);
+      this.host.send(p.id, { t: 'notice', level: 'info', text: `第${i + 1}の反射盤を${choice}へ向けた（${this.mirrorSet.size}/${rf.mirrors.length}）` });
+      if (this.mirrorSet.size < rf.mirrors.length) return;
+      if (rf.mirrors.every((_, k) => this.mirrorSet.get(k) === a.mirrors[k])) this.shareFlag(RLYEH_KEYS.star, '三本の光が祭壇の中央に集まった。「星辰観測記録」を手に入れた');
+      else {
+        this.mirrorSet.clear();
+        this.spawnFail(rf, p);
+        for (const o of this.players.values()) this.host.send(o.id, { t: 'notice', level: 'warn', text: '光が逸れ、守護像が起動した。反射盤の向きが元に戻った' });
+      }
+      return;
+    }
+    if (kind === 'door' && rf.doors) {
+      const d = rf.doors[i];
+      if (!d || !Number.isInteger(i) || !close(d) || choice !== 'enter') throw new GameError('CONFLICT', '扉から離れています');
+      if (rlyehHas(ms, RLYEH_KEYS.perception)) return;
+      if (i === a.door) this.shareFlag(RLYEH_KEYS.perception, '紋様のつながる通路を抜けた。「認識補正片」を手に入れた');
+      else this.toFloorEntry(p, '扉の先は回廊の入口につながっていた。回収物と進行は失われていない');
+      return;
+    }
+    if (kind === 'anchor' && rf.anchors) {
+      const an = rf.anchors.find((x) => x.anchor === arg);
+      if (!an || !close(an)) throw new GameError('CONFLICT', '錨点から離れています');
+      const doneKey = an.anchor === 'tide' ? RLYEH_KEYS.anchorTide : an.anchor === 'star' ? RLYEH_KEYS.anchorStar : RLYEH_KEYS.anchorMemory;
+      const needKey = an.anchor === 'tide' ? RLYEH_KEYS.tide : an.anchor === 'star' ? RLYEH_KEYS.star : RLYEH_KEYS.perception;
+      if (rlyehHas(ms, doneKey)) return;
+      if (!rlyehHas(ms, needKey)) throw new GameError('CONFLICT', `「${ANCHOR_RECORD[an.anchor]}」が必要です`);
+      let ok = false;
+      if (an.anchor === 'tide') ok = choice === 'start' && this.tideState()?.phase === 'still';
+      else if (an.anchor === 'star') ok = choice === 'start' && starsAligned(this.now);
+      else ok = choice === a.crest;
+      if (!ok) {
+        this.host.send(p.id, { t: 'notice', level: 'warn', text: an.anchor === 'tide' ? '流れが強く、錨点が定まらない。流れが止まった瞬間に起動しよう' : an.anchor === 'star' ? '光がずれていて、錨点が定まらない。三つの光が並んだ瞬間に起動しよう' : '紋章が揺らぎ、錨点は反応しなかった' });
+        return;
+      }
+      this.shareFlag(doneKey, `${ANCHOR_LABELS[an.anchor]}が安定した`);
+      const pr = rlyehProgress(this.memberStates());
+      if (pr.anchors.tide && pr.anchors.star && pr.anchors.memory) for (const o of this.players.values()) this.host.send(o.id, { t: 'notice', level: 'info', text: '三つの錨点が安定し、祭壇への道が固定された' });
+      return;
+    }
+    throw new GameError('VALIDATION_ERROR');
+  }
+
+  /** attack begins: safe spots, decoys and delayed impacts are fixed now, so previews and hits use the same state */
+  private onWindupStart(e: EnemyEnt, a: EnemyAttackDef, t: PlayerEnt) {
+    const w = e.windup!;
+    if (a.safe_spots) {
+      const s = a.safe_spots;
+      const rf = this.rlyehFloor();
+      const cx = rf?.tide_arena ? this.map.width / 2 : e.x, cy = rf?.tide_arena ? this.map.height / 2 : e.y;
+      const base = this.rng() * Math.PI * 2;
+      const zones: { x: number; y: number; r: number; fake: boolean }[] = [];
+      const n = s.count + s.fakes;
+      const order = [...Array(n).keys()].sort(() => this.rng() - 0.5);
+      for (let k = 0; k < n; k++) {
+        const ang = base + (order[k]! * Math.PI * 2) / n;
+        let x = cx + Math.cos(ang) * s.distance, y = cy + Math.sin(ang) * s.distance;
+        if (!this.walkable(null, x, y)) { x = cx + Math.cos(ang) * s.distance * 0.6; y = cy + Math.sin(ang) * s.distance * 0.6; }
+        zones.push({ x, y, r: s.radius, fake: k >= s.count });
+      }
+      this.safeZones = { src: e.id, zones, drift: !!s.drift };
+      if (s.count >= 3) this.tideHoldUntil = w.hitAt + 500;
+    }
+    if (a.decoys) {
+      for (let k = 0; k < a.decoys.count; k++) {
+        const ang = this.rng() * Math.PI * 2;
+        const d = this.spawnEnemy(a.decoys.enemy_id, t.st.pos.x + Math.cos(ang) * 4, t.st.pos.y + Math.sin(ang) * 4, `decoy:${e.id}`, null);
+        if (d) { d.expireAt = this.now + a.decoys.life_ms; d.target = t.id; d.state = 'chase'; }
+      }
+      this.blinkNear(e, t);
+      w.ox = e.x; w.oy = e.y; w.fx = t.st.pos.x - e.x; w.fy = t.st.pos.y - e.y;
+    }
+    if (a.volley) {
+      for (let k = 0; k < a.volley.count; k++) {
+        const ang = this.rng() * Math.PI * 2, rr = k === 0 ? 0 : a.volley.spread * (0.5 + this.rng() * 0.5);
+        this.impacts.push({ id: uid('im'), src: e.id, x: t.st.pos.x + Math.cos(ang) * rr, y: t.st.pos.y + Math.sin(ang) * rr, r: a.volley.radius, start: this.now, hitAt: w.hitAt + k * a.volley.interval_ms, attack: a, stats: e.stats });
+      }
+    }
+  }
+
+  private lastRlyehAt = 0;
+  private tickRlyeh() {
+    const prevAt = this.lastRlyehAt || this.now;
+    this.lastRlyehAt = this.now;
+    if (this.barriers.length) this.barriers = this.barriers.filter((b) => b.until > this.now);
+    if (this.engineFlowUntil && this.now >= this.engineFlowUntil) { this.engineFlowUntil = 0; this.engineFlow = { x: 0, y: 0 }; }
+    for (const e of this.enemies.values()) if (e.expireAt && this.now >= e.expireAt) this.enemies.delete(e.id);
+    for (const im of [...this.impacts]) {
+      if (this.now < im.hitAt) continue;
+      this.impacts.splice(this.impacts.indexOf(im), 1);
+      this.fxAll({ t: 'afx', kind: 'enemy', src: im.src, x: im.x, y: im.y, fx: 1, fy: 0, shape: { kind: 'circle', radius: im.r }, el: im.attack.element, range: 0, ref: im.attack.attack_id, heavy: true });
+      for (const p of this.players.values()) {
+        if (p.st.life_state !== 'alive' || Math.hypot(p.st.pos.x - im.x, p.st.pos.y - im.y) > im.r + 0.35) continue;
+        if (this.now < p.iframesUntil) { this.fxAll({ t: 'fx', kind: 'miss', x: p.st.pos.x, y: p.st.pos.y, target: p.id }); continue; }
+        const sp = this.content.species.get(p.st.species_id);
+        const def: Defender = { stats: p.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
+        const { damage, crit } = computeDamage({ power: im.attack.power, scaling: im.attack.scaling, element: im.attack.element, attacker: im.stats }, def, this.cfg, this.rng);
+        this.damagePlayer(p, damage, crit, { kind: 'enemy', by: im.src }, { element: im.attack.element, ranged: true, melee: false });
+      }
+    }
+    if (this.safeZones?.drift) {
+      // 逆潮の檻: the safe spots move slowly around the altar
+      const cx = this.map.width / 2, cy = this.map.height / 2, da = 0.35 * Math.min(0.25, (this.now - prevAt) / 1000);
+      for (const z of this.safeZones.zones) {
+        const ang = Math.atan2(z.y - cy, z.x - cx) + da, d = Math.hypot(z.x - cx, z.y - cy);
+        z.x = cx + Math.cos(ang) * d; z.y = cy + Math.sin(ang) * d;
+      }
+    }
+    // 深海からの脈動: hidden entrances are found by chance while exploring (資料 §2-1)
+    if (this.kind === 'field') for (const d of this.region.dungeon_entrances) {
+      const dv = d.discover;
+      if (!dv || !this.entranceOpen({ event_id: d.event_id })) continue;
+      for (const p of this.players.values()) {
+        if (p.st.life_state !== 'alive' || p.st.claimed.includes(dv.flag) || !dv.requires_visited.every((r) => p.st.visited_regions.includes(r))) continue;
+        if (!p.lastDiscoverRoll) { p.lastDiscoverRoll = this.now; continue; }
+        if (this.now - p.lastDiscoverRoll < 60000) continue;
+        p.lastDiscoverRoll = this.now;
+        if (this.rng() >= dv.chance_per_min) continue;
+        p.st.claimed.push(dv.flag);
+        p.selfDirty = true;
+        this.host.markDirty(p.id, true);
+        this.host.send(p.id, { t: 'notice', level: 'warn', text: dv.text });
+        this.host.send(p.id, { t: 'pois', pois: this.poisFor(p) });
+        this.host.audit('rlyeh_flag', p.id, { key: dv.flag });
+      }
+    }
+  }
+
+  /** part of resolving an enemy hit: barrier, pull, opening. Returns true when the player is protected by a real safe spot. */
+  private inSafeSpot(e: EnemyEnt, p: PlayerEnt): boolean {
+    const sz = this.safeZones;
+    if (!sz || sz.src !== e.id) return false;
+    return sz.zones.some((z) => !z.fake && Math.hypot(p.st.pos.x - z.x, p.st.pos.y - z.y) <= z.r);
+  }
+
+  private afterEnemyHit(e: EnemyEnt, a: EnemyAttackDef, w: { ox: number; oy: number; fx: number; fy: number }, evaded: boolean) {
+    if (this.safeZones?.src === e.id) this.safeZones = null;
+    if (a.barrier_ms && a.shape.kind === 'line') {
+      const d = Math.hypot(w.fx, w.fy) || 1, ux = w.fx / d, uy = w.fy / d;
+      const b = { x0: w.ox + ux * 0.8, y0: w.oy + uy * 0.8, x1: w.ox + ux * a.shape.length, y1: w.oy + uy * a.shape.length, w: Math.min(0.9, a.shape.width), until: this.now + a.barrier_ms };
+      // 同じ場所へ連続設置しない / 必ず通行できる幅を残す (at most two lines at a time)
+      const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+      if (!this.barriers.some((o) => Math.hypot((o.x0 + o.x1) / 2 - mx, (o.y0 + o.y1) / 2 - my) < 2.5)) {
+        this.barriers.push(b);
+        while (this.barriers.length > 2) this.barriers.shift();
+        for (const p of this.players.values()) if (segDist(p.st.pos.x, p.st.pos.y, b) < b.w / 2 + 0.3) this.rescueStuck(p);
+      }
+    }
+    if (a.opening_ms && evaded) {
+      e.recoverUntil = this.now + a.opening_ms;
+      for (const p of this.players.values()) if (this.near(p, e.x, e.y)) this.host.send(p.id, { t: 'notice', level: 'info', text: `${e.def.display_name}が大きく体勢を崩した` });
+    }
+  }
+
+  private pullPlayer(p: PlayerEnt, e: EnemyEnt, amount: number) {
+    const dx = e.x - p.st.pos.x, dy = e.y - p.st.pos.y, d = Math.hypot(dx, dy) || 1;
+    const steps = Math.ceil(Math.abs(amount) * 4);
+    for (let k = 0; k < steps; k++) {
+      const nx = p.st.pos.x + (dx / d) * (amount / steps), ny = p.st.pos.y + (dy / d) * (amount / steps);
+      if (Math.hypot(e.x - nx, e.y - ny) < 1 || !this.walkable(p, nx, ny)) break;
+      p.st.pos = { x: nx, y: ny };
+    }
+    p.selfDirty = true;
+  }
+
   private groupAggro(e: EnemyEnt, target: string) {
     if (!e.def.ai_profile.group) return;
     for (const o of this.enemies.values()) {
@@ -1423,6 +1801,14 @@ export class World {
     if (this.kind === 'dungeon' && this.dungeon && e.sourceKey === 'dungeon_boss') {
       this.bossDefeatedThisEntry = true;
       const f = this.dungeon.floors[this.floor - 1]!;
+      if (f.rlyeh?.area === 'gate') this.shareFlag(RLYEH_KEYS.gatekeeper, '深淵の門番が崩れ落ち、封印柱が停止した');
+      if (f.rlyeh?.area === 'altar') {
+        this.shareFlag(RLYEH_KEYS.boss, 'クトゥルフが海底へ沈んでいった');
+        for (const o of this.players.values()) if (!o.st.claimed.includes(`first:${this.dungeon.dungeon_id}:${this.floor}`)) grantFlag([o.st], RLYEH_KEYS.reward);
+      }
+      for (const d of [...this.enemies.values()]) if (d.sourceKey.startsWith('decoy:')) this.enemies.delete(d.id);
+      this.barriers = [];
+      this.impacts = [];
       for (const o of this.players.values()) {
         const key = `first:${this.dungeon.dungeon_id}:${this.floor}`;
         if (o.st.claimed.includes(key)) continue;
@@ -1713,7 +2099,7 @@ export class World {
     if (this.kind === 'field') {
       for (const t of this.region.treasure_points) if (close(t)) return this.openChest(p, `chest:${this.region.region_id}:${t.id}`, t.items);
       for (const h of this.region.hidden_points) if (close(h) && p.revealed.has(h.id)) return this.openChest(p, `hidden:${this.region.region_id}:${h.id}`, h.items);
-      for (const d of this.region.dungeon_entrances) if (close(d) && this.entranceOpen(d)) {
+      for (const d of this.region.dungeon_entrances) if (close(d) && this.entranceOpen(d, p)) {
         const dd = this.content.dungeon.get(d.dungeon_id);
         if (!dd) throw new GameError('NOT_FOUND', 'ダンジョンは公開されていません');
         const miss = this.unmet(p, d.requires);
@@ -1728,6 +2114,7 @@ export class World {
     } else if (this.dungeon) {
       const f = this.dungeon.floors[this.floor - 1]!;
       if (this.dreamInteract(p, close)) return;
+      if (this.rlyehInteract(p, close)) return;
       const ck = (c: { id: string }) => `dchest:${this.dungeon!.dungeon_id}:${this.floor}:${c.id}`;
       // an opened chest never hides the stairs or the exit next to it
       for (const c of f.chests) if (close(c) && !p.st.claimed.includes(ck(c))) return this.openChest(p, ck(c), c.items);
@@ -1736,6 +2123,9 @@ export class World {
         if (f.boss_enemy_id && !this.bossDefeatedThisEntry) throw new GameError('CONFLICT', 'この階層の主を倒すと階段が開きます');
         const sr = f.dream?.stairs_requires;
         if (sr && !p.st.claimed.includes(sr === 'echo' ? DREAM_KEYS.echo : DREAM_KEYS.moon)) throw new GameError('CONFLICT', f.dream?.stairs_hint ?? '道が閉ざされています');
+        const rf = f.rlyeh;
+        if (rf && !rf.stairs_requires.every((k) => rlyehHas(this.memberStates(), k))) throw new GameError('CONFLICT', rf.stairs_hint);
+        if (rf?.clear_flag) this.shareFlag(rf.clear_flag, `${rf.title}を突破した`);
         return this.advanceFloor(p);
       }
       if (!f.dream?.hide_exits) for (const e of this.exitPoints) if (close(e)) return this.useFloorExit(p);
@@ -1771,7 +2161,7 @@ export class World {
     if (this.kind !== 'field') throw new GameError('CONFLICT');
     const ent = this.region.dungeon_entrances.find((d) => d.dungeon_id === dungeonId);
     const dd = this.content.dungeon.get(dungeonId);
-    if (!ent || !dd || !this.entranceOpen(ent)) throw new GameError('NOT_FOUND');
+    if (!ent || !dd || !this.entranceOpen(ent, p)) throw new GameError('NOT_FOUND');
     if (Math.hypot(ent.x + 0.5 - p.st.pos.x, ent.y + 0.5 - p.st.pos.y) > 2) throw new GameError('CONFLICT', '入口から離れています');
     const miss = this.unmet(p, ent.requires);
     if (miss) throw new GameError('CONFLICT', miss);
@@ -1958,6 +2348,7 @@ export class World {
           e.dir = snap4(fx, fy);
           e.windup = { attack: a, hitAt: this.now + a.windup_ms, fx, fy, ox: e.x, oy: e.y, tgId: uid('tg') };
           e.state = 'windup';
+          this.onWindupStart(e, a, t);
           break;
         }
         const minRange = Math.min(...attacks.map((a) => a.range));
@@ -2010,6 +2401,10 @@ export class World {
       const list = e.def.attacks.filter((a) => ids.includes(a.attack_id));
       if (list.length) return list;
     }
+    if (e.phase === 0 && e.def.opening_attack_ids?.length) {
+      const list = e.def.attacks.filter((a) => e.def.opening_attack_ids!.includes(a.attack_id));
+      if (list.length) return list;
+    }
     if (e.phase > 0) {
       const ids = e.def.phases[e.phase - 1]!.attack_ids;
       const list = e.def.attacks.filter((a) => ids.includes(a.attack_id));
@@ -2038,7 +2433,10 @@ export class World {
     e.state = 'recover';
     const a = w.attack;
     const hitAt = this.now;
+    if (a.fake) return; // 偽の攻撃予兆: nothing lands
     this.fxAll({ t: 'afx', kind: 'enemy', src: e.id, x: w.ox, y: w.oy, fx: w.fx, fy: w.fy, shape: a.shape, el: a.element, range: a.range, ref: a.attack_id, heavy: e.def.enemy_class !== 'normal' });
+    if (a.volley) { this.afterEnemyHit(e, a, w, false); return; } // 星辰照準: the impacts land on their own timers
+    let evaded = false;
     if (a.devour_heal_percent) {
       // 夢喰い: absorbs its own phantoms still standing (destroying them first stops the heal)
       const mine = [...this.enemies.values()].filter((o) => o.sourceKey === `summon:${e.id}`);
@@ -2052,9 +2450,11 @@ export class World {
     for (const p of this.players.values()) {
       if (p.st.life_state !== 'alive') continue;
       if (!inShape(a.shape, w.ox, w.oy, w.fx, w.fy, p.st.pos.x, p.st.pos.y, 0.35)) continue;
+      if (this.inSafeSpot(e, p)) { evaded = true; continue; }
       if (a.dodgeable && hitAt < p.iframesUntil) {
         this.fxAll({ t: 'fx', kind: 'miss', x: p.st.pos.x, y: p.st.pos.y, target: p.id });
         this.onEvaded(p, e);
+        evaded = true;
         continue;
       }
       if (a.parryable && this.tryParry(p, e, hitAt)) continue;
@@ -2064,10 +2464,17 @@ export class World {
       const def: Defender = { stats: p.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
       const weak = Math.min(80, this.enemyDebuff(e, 'attack') + (e.statuses.has('fear') ? 25 : 0) + (e.statuses.has('curse') ? 15 : 0));
       const atkStats = weak > 0 ? { ...e.stats, attack: Math.floor(e.stats.attack * (1 - weak / 100)), magic_attack: Math.floor(e.stats.magic_attack * (1 - weak / 100)) } : e.stats;
-      const { damage, crit } = computeDamage({ power: a.power, scaling: a.scaling, element: a.element, attacker: atkStats }, def, this.cfg, this.rng);
+      const dc = computeDamage({ power: a.power, scaling: a.scaling, element: a.element, attacker: atkStats }, def, this.cfg, this.rng);
+      const crit = dc.crit;
+      let damage = dc.damage;
+      // 最終大技は即死させない: at most a share of max HP and never the last point, then a short stagger
+      if (a.nonlethal_percent) damage = Math.max(0, Math.min(damage, Math.floor((maxHpMp(p.st, this.ctx(p)).hp * a.nonlethal_percent) / 100), p.st.hp - 1));
       this.damagePlayer(p, damage, crit, { kind: 'enemy', by: e.def.enemy_id }, { element: a.element, ranged: a.range >= 2, melee: a.range < 2 });
+      if (a.nonlethal_percent && p.st.life_state === 'alive') this.applyStatus(p.id, 'paralysis', 1, 800);
       if (a.status && p.st.life_state === 'alive') this.applyStatus(p.id, a.status.status, a.status.chance, a.status.duration_ms, a.status.immune_ms);
+      if (a.pull && p.st.life_state === 'alive') this.pullPlayer(p, e, a.pull);
     }
+    this.afterEnemyHit(e, a, w, evaded);
   }
 
   /** an enemy attack missed thanks to dodge / evasion: counters and dodge-success bonuses */
@@ -2207,7 +2614,8 @@ export class World {
   }
 
   /** an event entrance (微睡みの裂け目) exists only while its event runs */
-  entranceOpen(d: { event_id?: string }): boolean {
+  entranceOpen(d: { event_id?: string; discover?: { flag: string } }, p?: PlayerEnt): boolean {
+    if (d.discover && p && !p.st.claimed.includes(d.discover.flag)) return false;
     if (!d.event_id) return true;
     const ev = this.content.event.get(d.event_id);
     return !!ev && isActive(this.content, 'event', ev.event_id) && this.eventActive(ev);
@@ -2229,6 +2637,7 @@ export class World {
     }
     this.runFollowUps();
     this.runSkillTicks();
+    this.tickRlyeh();
     if (now - this.lastStatusTick >= 200) {
       this.tickStatuses();
       const decay = this.cfg.combat.build_decay_per_sec * ((now - this.lastStatusTick) / 1000);
@@ -2284,6 +2693,7 @@ export class World {
       const sp = moveSpeed(p.stats.speed, this.cfg) * (p.statuses.has('paralysis') ? 0.5 : 1) * (1 - chg);
       vx = d.x * sp; vy = d.y * sp;
     }
+    if (this.now >= p.dashUntil) { const fl = this.flowAt(p); vx += fl.x; vy += fl.y; }
     if (vx || vy) {
       const nx = st.pos.x + vx * dt, ny = st.pos.y + vy * dt;
       if (this.walkable(p, nx, ny)) st.pos = { x: nx, y: ny };
@@ -2431,7 +2841,7 @@ export class World {
       for (const b of r.bases) if (seen(b)) out.push({ id: b.id, kind: 'base', x: b.x, y: b.y, label: '拠点' });
       // unvisited regions are never named (未探索マップを含めない)
       for (const e of r.exits) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: p.st.visited_regions.includes(e.to_region_id) ? this.content.region.get(e.to_region_id)?.name ?? '未踏の地' : '未踏の地' });
-      for (const d of r.dungeon_entrances) if (seen(d) && this.entranceOpen(d)) out.push({ id: d.id, kind: 'dungeon', x: d.x, y: d.y, label: this.content.dungeon.get(d.dungeon_id)?.name ?? 'ダンジョン' });
+      for (const d of r.dungeon_entrances) if (seen(d) && this.entranceOpen(d, p)) out.push({ id: d.id, kind: 'dungeon', x: d.x, y: d.y, label: this.content.dungeon.get(d.dungeon_id)?.name ?? 'ダンジョン' });
       for (const t of r.treasure_points) if (seen(t)) out.push({ id: t.id, kind: 'treasure', x: t.x, y: t.y, label: '宝箱', opened: p.st.claimed.includes(`chest:${r.region_id}:${t.id}`) });
       for (const h of r.hidden_points) if (p.revealed.has(h.id) && seen(h)) out.push({ id: h.id, kind: 'hidden', x: h.x, y: h.y, label: h.label, opened: p.st.claimed.includes(`hidden:${r.region_id}:${h.id}`) });
       for (const b of r.boss_points) if (seen(b)) out.push({ id: b.id, kind: 'boss', x: b.x, y: b.y, label: 'ボス' });
@@ -2478,6 +2888,24 @@ export class World {
     if (boss) you.boss = boss.id;
     if (boss?.def.awakening) you.boss_state = boss.def.awakening.state_labels[boss.awake ?? 'sleeping'];
     if (this.dreamFloor()) you.dream = dreamProgress(this.dreamMembers().map((m) => m.st));
+    if (boss?.def.phase_names) you.boss_state = boss.def.phase_names[Math.min(boss.phase, boss.def.phase_names.length - 1)];
+    if (boss?.def.seal && !this.sealBroken && boss.hp <= this.hpFloor(boss)) you.boss_state = '封印（封印柱をすべて起動すると防御が解ける）';
+    const rf = this.rlyehFloor();
+    if (rf) {
+      const ms = this.memberStates();
+      const t = this.tideState();
+      const warn = rlyehHas(ms, RLYEH_KEYS.tide) ? 4000 : 2000; // 潮汐機関の記録片: earlier warning
+      const fl = this.flowAt(p);
+      you.rlyeh = {
+        title: rf.title, progress: rlyehProgress(ms),
+        tide: t ? { phase: TIDE_LABELS[t.phase], next: t.msToNext <= warn ? TIDE_LABELS[t.next] : null, ms: Math.round(t.msToNext) } : null,
+        aligned: rf.anchors?.some((a) => a.anchor === 'star') ? starsAligned(this.now) : null,
+        flow: { x: r2(fl.x), y: r2(fl.y) },
+        barriers: this.barriers.map((b) => ({ x0: r2(b.x0), y0: r2(b.y0), x1: r2(b.x1), y1: r2(b.y1), w: b.w })),
+        safe: this.safeZones ? this.safeZones.zones.map((z) => ({ x: r2(z.x), y: r2(z.y), r: z.r, fake: z.fake })) : [],
+        sealed: !!(rf.pillars && !this.sealBroken && !rlyehHas(ms, RLYEH_KEYS.gatekeeper)),
+      };
+    }
     if (p.chargeSince !== null) {
       you.charge_since = p.chargeSince;
       const ch = this.comboOf(p)?.charge;
@@ -2529,8 +2957,17 @@ export class World {
         id: e.id, x: r2(e.x), y: r2(e.y), dir: e.dir, look: lookFromAsset(e.def.asset_set_id, sp?.body_size ?? 0.45),
         name: known ? e.def.display_name : undefined, species_id: known ? e.def.species_id : undefined,
         hp_pct: r2(e.hp / e.maxHp), boss: !['normal', 'strong', 'rare'].includes(e.def.enemy_class), level: e.level, statuses: [...e.statuses.keys()], state: e.state,
+        // 認識汚染: only the real god pushes ripples outward; the 認識補正片 makes the lookalikes' outline faint
+        ...(this.rlyehFloor()?.tide_arena && e.sourceKey === 'dungeon_boss' ? { ripple: true } : {}),
+        ...(e.sourceKey.startsWith('decoy:') && p.st.claimed.includes(RLYEH_KEYS.perception) ? { faint: true } : {}),
       });
-      if (e.windup) tgs.push({ id: e.windup.tgId, src: e.id, shape: e.windup.attack.shape, x: e.windup.ox, y: e.windup.oy, fx: e.windup.fx, fy: e.windup.fy, start: e.windup.hitAt - e.windup.attack.windup_ms, hit_at: e.windup.hitAt, dodgeable: e.windup.attack.dodgeable });
+      if (e.windup && !(e.windup.attack.fake && this.now - (e.windup.hitAt - e.windup.attack.windup_ms) > 350)) tgs.push({ id: e.windup.tgId, src: e.id, shape: e.windup.attack.shape, x: e.windup.ox, y: e.windup.oy, fx: e.windup.fx, fy: e.windup.fy, start: e.windup.hitAt - e.windup.attack.windup_ms, hit_at: e.windup.hitAt, dodgeable: e.windup.attack.dodgeable });
+    }
+    // 星辰観測記録: the impact points show from the start instead of shortly before landing
+    const early = p.st.claimed.includes(RLYEH_KEYS.star);
+    for (const im of this.impacts) {
+      const from = early ? im.start : im.hitAt - 700;
+      if (this.now >= from && Math.hypot(im.x - x, im.y - y) <= r) tgs.push({ id: im.id, src: im.src, shape: { kind: 'circle', radius: im.r }, x: im.x, y: im.y, fx: 1, fy: 0, start: from, hit_at: im.hitAt, dodgeable: true });
     }
     const drops = [...this.drops.values()].filter((d) => Math.hypot(d.x - x, d.y - y) <= r).map((d) => ({ id: d.id, x: d.x, y: d.y, item_id: d.item_id, name: itemLabel(this.content, d.item_id, p.account.discovered_species).name, qty: d.qty }));
     return { t: 's', now: this.now, you, p: players, e: enemies, dr: drops, tg: tgs };
@@ -2562,4 +2999,17 @@ function altarQuestion(slot: DreamAltarSlot): { question: string; options: strin
     case 'shadow': return { question: '影の台座: 影を落とした本物の月は？', options: [...MOON_NAMES] };
     case 'reality': return { question: '現実の台座: 微睡みの庭園で見つけた、変わらないものは？', options: ['逆さに咲く花', REALITY_ANSWER, '形を変える霧', '同じ部屋へ戻る扉'] };
   }
+}
+
+const FLOW_VEC: Record<FlowKind, { x: number; y: number }> = { weak: { x: 0.6, y: 0 }, strong: { x: 1.6, y: 0 }, stop: { x: 0, y: 0 }, reverse: { x: -1.2, y: 0 } };
+
+function segDist(x: number, y: number, b: { x0: number; y0: number; x1: number; y1: number }): number {
+  const vx = b.x1 - b.x0, vy = b.y1 - b.y0, l2 = vx * vx + vy * vy || 1;
+  const t = Math.max(0, Math.min(1, ((x - b.x0) * vx + (y - b.y0) * vy) / l2));
+  return Math.hypot(x - (b.x0 + vx * t), y - (b.y0 + vy * t));
+}
+
+function rlyehPoints(rf: RlyehFloorDef | undefined): PointDef[] {
+  if (!rf) return [];
+  return [...rf.signs, ...(rf.records ?? []), ...(rf.valves ?? []), ...(rf.mirrors ?? []), ...(rf.doors ?? []), ...(rf.anchors ?? []), ...(rf.pillars ?? []), ...(rf.stones ?? []), ...(rf.bonus ? [rf.bonus] : [])];
 }

@@ -354,6 +354,22 @@ export interface EnemyAttackDef {
   teleport?: boolean;
   /** absorbs its own summons when the hit lands and heals this % of max HP per summon (夢喰い; kill them first to stop it) */
   devour_heal_percent?: number;
+  /** イベント「クトゥルフの試練」(docs/spec/22): the hit line stays as a short-lived wall for players (触腕の封鎖線) */
+  barrier_ms?: number;
+  /** delayed impacts after the wind-up (星辰照準): each lands interval_ms after the previous one */
+  volley?: { count: number; interval_ms: number; radius: number; spread: number };
+  /** tiles players caught by the hit are moved toward (+) or away from (-) the attacker (潮流圧壊) */
+  pull?: number;
+  /** the whole shape hits except inside these safe spots on a ring around the attacker (逆潮の檻 / 旧き神の一瞥・最終大技) */
+  safe_spots?: { count: number; distance: number; radius: number; fakes: number; drift?: boolean };
+  /** splits into lookalikes that act with fake previews; the real one reappears beside the target (認識の裂け目) */
+  decoys?: { enemy_id: string; count: number; life_ms: number };
+  /** the preview flickers out early and nothing hits (偽の攻撃予兆; only decoys use it) */
+  fake?: boolean;
+  /** caught players cannot be killed by it: at most this % of max HP, then a short bind (最終大技は即死させない) */
+  nonlethal_percent?: number;
+  /** after a successful evade of this attack the attacker stays open for this long (大きく隙を見せる) */
+  opening_ms?: number;
 }
 
 export interface DropEntry {
@@ -378,6 +394,14 @@ export interface BossPhaseDef {
 }
 
 export interface EnemyDef {
+  /** 石殻の守護像 / 深淵の門番: damage from the front is reduced; from behind (or during recovery) it is raised */
+  guard?: { front_reduce_percent: number; rear_bonus_percent: number };
+  /** 封印柱: HP cannot fall below hp_percent until the floor's pillars are all activated (資料22 §6-1 フェーズ3) */
+  seal?: { hp_percent: number; text: string; broken_text: string };
+  /** attacks used before the first phase change (default: all) */
+  opening_attack_ids?: string[];
+  /** names shown as the boss state for phase 0..n (フェーズ1：深海の主 …) */
+  phase_names?: string[];
   enemy_id: string;
   species_id: string;
   display_name: string;
@@ -443,7 +467,9 @@ export interface RegionDef {
   treasure_points: (PointDef & { items: { item_id: string; qty: number }[] })[];
   hidden_points: (PointDef & { reveal_radius: number; label: string; items: { item_id: string; qty: number }[] })[];
   /** event_id: the entrance exists only while that event is active (hidden and closed otherwise) */
-  dungeon_entrances: (PointDef & { dungeon_id: string; requires?: AccessRequirement; event_id?: string })[];
+  dungeon_entrances: (PointDef & { dungeon_id: string; requires?: AccessRequirement; event_id?: string;
+    /** hidden until found (深海からの脈動): rolled once a minute while exploring the region after visiting requires_visited */
+    discover?: { flag: string; chance_per_min: number; requires_visited: string[]; text: string } })[];
   terrain_damage: Partial<Record<TileName, number>>; // percent max HP per second
   /** timed terrain changes (tide, lava waves, time phases …): announced warn_sec before, never block a key point permanently */
   gimmicks?: RegionGimmick[];
@@ -501,6 +527,7 @@ export interface DungeonFloorDef {
   special_exit: boolean;
   /** イベント「ヒュプノスの試練」 夢界の層 */
   dream?: DreamFloorDef;
+  rlyeh?: RlyehFloorDef;
 }
 
 /** 夢界の層（資料: ヒュプノスの試練 §5, §6）. Answers come from rules/dream.ts, never from the client. */
@@ -518,6 +545,34 @@ export interface DreamFloorDef {
   echo?: { point: PointDef; glyphs: (PointDef & { sound: string })[] };
   moons?: PointDef[];
   altar?: (PointDef & { slot: DreamAltarSlot })[];
+}
+
+/** 区画（資料22 §3）: gimmicks are read and checked on the server (rules/rlyeh.ts); progress lives in CharacterState.claimed */
+export interface RlyehFloorDef {
+  area: 'trench' | 'city' | 'tide' | 'star' | 'gate' | 'outer' | 'altar';
+  title: string;
+  intro: string;
+  /** flags (RLYEH_KEYS values) needed before the stairs open */
+  stairs_requires: string[];
+  stairs_hint: string;
+  /** flag granted to everyone present when they take the stairs (区画突破) */
+  clear_flag?: string;
+  /** steady water flow in tiles per second (沈黙の海溝の弱い横流れ) */
+  flow?: { x: number; y: number };
+  signs: (PointDef & { label: string; text: string; clue?: 'waveform' | 'starchart' | 'ceiling' | 'reflection' | 'viewpoint' | 'tablet' | 'crest'; flag?: string })[];
+  /** collectibles granting the given flag (都市の記録片) */
+  records?: (PointDef & { label: string; text: string; flag: string })[];
+  valves?: (PointDef & { flow: 'weak' | 'strong' | 'stop' | 'reverse' })[];
+  mirrors?: PointDef[];
+  doors?: PointDef[];
+  anchors?: (PointDef & { anchor: 'tide' | 'star' | 'memory' })[];
+  pillars?: PointDef[];
+  stones?: (PointDef & { mark: string })[];
+  bonus?: PointDef & { items: { item_id: string; qty: number }[] };
+  /** enemy added when a gimmick is failed (逆流の追加出現 / 守護像の起動 / 共鳴石) */
+  fail_enemy_id?: string;
+  /** the boss arena's tidal phases (潮汐位相) run on this floor */
+  tide_arena?: { strength: number; phase_ms: number };
 }
 export const DREAM_ALTAR_SLOTS = ['memory', 'time', 'shadow', 'reality'] as const;
 export type DreamAltarSlot = (typeof DREAM_ALTAR_SLOTS)[number];

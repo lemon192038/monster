@@ -69,8 +69,8 @@ describe('regions: phases 2-5 and dungeons (docs/spec/15)', () => {
   });
   it('fifteen new dungeons, each entered from some region, with a final boss and first-clear reward', () => {
     const entered = new Set([...content.region.values()].flatMap((r) => r.dungeon_entrances.map((d) => d.dungeon_id)));
-    // the event dungeon (ヒュプノスの試練) is covered by hypnos.test.ts
-    const fresh = [...content.dungeon.values()].filter((d) => d.dungeon_id !== 'cave_1' && d.dungeon_id !== 'dungeon_hypnos_dream');
+    // the event dungeons (ヒュプノスの試練 / クトゥルフの試練) are covered by hypnos.test.ts / cthulhu.test.ts
+    const fresh = [...content.dungeon.values()].filter((d) => d.dungeon_id !== 'cave_1' && d.dungeon_id !== 'dungeon_hypnos_dream' && d.dungeon_id !== 'dungeon_cthulhu_rlyeh');
     expect(fresh).toHaveLength(15);
     for (const d of fresh) {
       expect(entered.has(d.dungeon_id), d.dungeon_id).toBe(true);

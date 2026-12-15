@@ -342,6 +342,18 @@ export async function startGame(characterId: string) {
     const dr = you.dream;
     dreamLine.style.display = dr && !you.dead ? '' : 'none';
     if (dr) dreamLine.textContent = `覚醒条件  残響 ${dr.echo ? '達成' : '未'} / 月 ${dr.moon ? '達成' : '未'} / 祭壇 ${dr.altar ? '達成' : '未'} / 現実の断片 ${dr.shards}/${dr.shards_needed}`;
+    const rl = you.rlyeh;
+    if (rl && !you.dead) {
+      // 探索目的とギミック進行数（資料22 §10）: found things only; the tide is shown in words, never by colour alone
+      const pr = rl.progress, ok = (b: boolean) => (b ? '済' : '未');
+      const parts = [rl.title, `記録片 ${pr.records}/${pr.records_needed}`, `潮汐機関 ${ok(pr.tide)}`, `星辰 ${ok(pr.star)}`, `認識 ${ok(pr.perception)}`,
+        `錨点 潮${ok(pr.anchors.tide)}・星${ok(pr.anchors.star)}・記憶${ok(pr.anchors.memory)}`];
+      if (rl.tide) parts.push(`潮: ${rl.tide.phase}${rl.tide.next ? `（まもなく${rl.tide.next}）` : ''}`);
+      if (rl.aligned !== null) parts.push(`光: ${rl.aligned ? '一直線' : 'ずれている'}`);
+      if (rl.sealed) parts.push('封印柱: 未起動');
+      dreamLine.style.display = '';
+      dreamLine.textContent = parts.join('  /  ');
+    }
     const now = st.now;
     skillBtns.forEach((b, i) => {
       const id = c?.equipped?.[i] as string | null | undefined;
