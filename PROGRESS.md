@@ -275,3 +275,7 @@
 - `regen` 効果は使用時に percent 分を即時回復（毎秒回復を廃止）。パッシブ calm_regen は変更なし。
 - スキル枠に `item:<item_id>`（heal_hp/heal_mp/cleanse かつ戦闘中使用可: 回復草・大回復草・魔力の雫・浄化の実）を装備可。スキルボタンで1個使用、クールダウン1秒（SLOT_ITEM_COOLDOWN_MS）。進化・死亡後も枠を保持。HUDに名前と残数。
 - テスト: packages/shared/test/skillbuff.test.ts（3件）。単体255件成功、本番E2E 17/17。
+
+## 逃走後に無抵抗で攻撃できる不具合（2026-12-16, 本番反映済み）
+- 原因: 逃走で escapeUntil（4秒）中は敵が反撃せず、帰還中(return)・逃走状態の敵を一方的に攻撃できた。
+- 修正: damageEnemy で攻撃した瞬間に escapeUntil=0、帰還中/無標的の敵は攻撃者を即座に再敵対。world.test に回帰テスト。

@@ -376,3 +376,27 @@ describe('world: enemies do not warp home while fighting beside their target (ow
     }
   });
 });
+
+describe('world: 逃走 then attacking makes the enemy hostile again (owner fix 2026-12-16)', () => {
+  it('a boss hit after 逃走 targets the attacker instead of walking home', () => {
+    const t = setup();
+    const a = t.add('a');
+    a.st.pos = { x: 30.5, y: 34.5 };
+    const e = t.spawn('enemy_crown_slime', 31.5, 34.5) as unknown as { target: string | null; state: string; hp: number; maxHp: number };
+    e.hp = e.maxHp = 1e7;
+    a.dir = 'right';
+    t.w.handle('a', { t: 'attack', down: true, seq: 1 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 2 });
+    t.step(200);
+    expect(e.target).toBe('a');
+    t.w.handle('a', { t: 'escape' });
+    expect(e.target).toBe(null);
+    t.step(800);
+    t.w.handle('a', { t: 'attack', down: true, seq: 3 });
+    t.w.handle('a', { t: 'attack', down: false, seq: 4 });
+    t.step(100);
+    expect(e.target).toBe('a');
+    expect(e.state).not.toBe('return');
+    expect(e.state).not.toBe('flee');
+  });
+});

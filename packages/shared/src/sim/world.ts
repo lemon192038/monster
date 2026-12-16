@@ -1265,6 +1265,10 @@ export class World {
     this.checkImmortal(e);
     e.contributors.set(by.id, (e.contributors.get(by.id) ?? 0) + dmg);
     this.fxAll({ t: 'fx', kind: crit ? 'crit' : 'hit', x: e.x, y: e.y, value: dmg, target: e.id });
+    // owner fix 2026-12-16: attacking ends the 逃走 grace at once, so the hit enemy turns hostile again
+    // (before, a player could press 逃走 and then hit a boss for free while it walked home)
+    by.escapeUntil = 0;
+    if (e.target !== by.id && e.def.ai_profile.tendency !== 'timid' && (e.state === 'return' || !e.target)) { e.target = by.id; e.state = 'chase'; e.targetSince = this.now; this.groupAggro(e, by.id); }
     if (e.state === 'idle' || e.state === 'wander' || e.state === 'rest' || e.state === 'return') {
       // counterattack (反撃) unless timid
       if (e.def.ai_profile.tendency !== 'timid' && by.escapeUntil <= this.now) { e.target = by.id; e.state = 'chase'; e.targetSince = this.now; this.groupAggro(e, by.id); }
