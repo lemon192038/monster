@@ -8,10 +8,11 @@ import { facingFor, isMoveDir, moveVector, type MoveDir } from '../protocol.ts';
 import type { ClientMsg, Dir4, EnemySnap, Look, PlayerSnap, PoiSnap, SelfSnap, ServerMsg, TelegraphSnap } from '../protocol.ts';
 import { attackInterval, computeDamage, inShape, moveSpeed, type Defender } from '../rules/combat.ts';
 import {
-  addItem, die, grantExperience, maxHpMp, reviveWithItem, revivalOptions, respawnAfterDeath, useItem, discoverHiddenEvolutions, isoNow, grantMissingSpeciesSkills,
+  addItem, removeItem, die, grantExperience, maxHpMp, reviveWithItem, revivalOptions, respawnAfterDeath, useItem, discoverHiddenEvolutions, isoNow, grantMissingSpeciesSkills,
   type RuleCtx,
 } from '../rules/character.ts';
 import { discoverSpecies, evaluateAchievements } from '../rules/account.ts';
+import { checkCoreExchange, isExchangeableCore } from '../rules/core-exchange.ts';
 import { characterStats } from '../rules/stats.ts';
 import { RLYEH_KEYS, FLOW_EFFECT, FLOW_WAVEFORMS, MIRROR_DIRS, CRESTS, TIDE_LABELS, ANCHOR_LABELS, ANCHOR_RECORD, rlyehAnswers, rlyehClueLines, rlyehProgress, rlyehHas, tideAt, tideFlow, starsAligned, grantFlag, SAN_LABELS, sanBand, sanEffectLevel, type FlowKind } from '../rules/rlyeh.ts';
 import { STAR_NAMES, SKYEYE_KEYS, SKYEYE_PREFIX, LIGHT_LABELS, SHADOW_LABELS, skyeyeAnswers, skyeyeRuns, lightLines, shadowLines, altarHint, resetSkyeye } from '../rules/skyeye.ts';
@@ -541,6 +542,8 @@ export class World {
         return;
       case 'revive':
         return this.resolveDeath(p, msg.item_id);
+      case 'core_exchange':
+        return this.coreExchange(p, msg.give, msg.want);
       case 'dungeon_enter':
         return this.enterDungeon(p, msg.dungeon_id, msg.floor);
       case 'puzzle_answer':
@@ -2463,6 +2466,11 @@ export class World {
     if (this.kind === 'field') {
       for (const t of this.region.treasure_points) if (close(t)) return this.openChest(p, `chest:${this.region.region_id}:${t.id}`, t.items);
       for (const h of this.region.hidden_points) if (close(h) && p.revealed.has(h.id)) return this.openChest(p, `hidden:${this.region.region_id}:${h.id}`, h.items);
+      for (const s of this.region.exchange_points ?? []) if (close(s)) {
+        const owned = Object.entries(p.st.inventory).filter(([id, n]) => n > 0 && isExchangeableCore(this.content, id)).map(([item_id, qty]) => ({ item_id, qty }));
+        this.host.send(p.id, { t: 'exchange_prompt', label: s.label, owned });
+        return;
+      }
       for (const d of this.region.dungeon_entrances) if (close(d) && this.entranceOpen(d, p)) {
         const dd = this.content.dungeon.get(d.dungeon_id);
         if (!dd) throw new GameError('NOT_FOUND', 'ダンジョンは公開されていません');
@@ -2497,6 +2505,27 @@ export class World {
       for (const c of f.chests) if (close(c)) throw new GameError('CONFLICT', 'すでに開封済みです');
     }
     throw new GameError('NOT_FOUND', '近くに調べられるものがありません');
+  }
+
+  /** 核交換所 (owner exception 2026-12-16): server-validated; only next to the exchange point, never in combat. */
+  private coreExchange(p: PlayerEnt, give: unknown, want: unknown) {
+    if (p.st.life_state !== 'alive') throw new GameError('CONFLICT', '死亡中は交換できません');
+    if (this.kind !== 'field') throw new GameError('CONFLICT', '核交換所の近くで交換してください');
+    const { x, y } = p.st.pos;
+    if (!(this.region.exchange_points ?? []).some((s) => Math.hypot(s.x + 0.5 - x, s.y + 0.5 - y) <= INTERACT_RADIUS + 1.5)) throw new GameError('CONFLICT', '核交換所の近くで交換してください');
+    if (this.inCombat(p)) throw new GameError('CONFLICT', '戦闘中は交換できません');
+    const g = Array.isArray(give) ? give.slice(0, 3).map(String) : [];
+    const err = checkCoreExchange(this.content, p.st.inventory, g, String(want ?? ''));
+    if (err) throw new GameError('VALIDATION_ERROR', err);
+    const w = String(want);
+    const def = this.content.item.get(w)!;
+    if (def.stack_limit > 0 && (p.st.inventory[w] ?? 0) >= def.stack_limit) throw new GameError('CONFLICT', `${def.display_name}はこれ以上持てません`);
+    for (const id of g) removeItem(p.st, id, 1);
+    addItem(p.st, w, 1, this.ctx(p));
+    p.selfDirty = true;
+    this.host.markDirty(p.id, true);
+    const names = g.map((id) => this.content.item.get(id)!.display_name).join('、');
+    this.host.send(p.id, { t: 'notice', level: 'info', text: `${names} を渡し、${def.display_name} を受け取った` });
   }
 
   /** §72: each chest opens once per character; state saved. */
@@ -3358,6 +3387,7 @@ export class World {
       for (const t of r.treasure_points) if (seen(t)) out.push({ id: t.id, kind: 'treasure', x: t.x, y: t.y, label: '宝箱', opened: p.st.claimed.includes(`chest:${r.region_id}:${t.id}`) });
       for (const h of r.hidden_points) if (p.revealed.has(h.id) && seen(h)) out.push({ id: h.id, kind: 'hidden', x: h.x, y: h.y, label: h.label, opened: p.st.claimed.includes(`hidden:${r.region_id}:${h.id}`) });
       for (const b of r.boss_points) if (seen(b)) out.push({ id: b.id, kind: 'boss', x: b.x, y: b.y, label: 'ボス' });
+      for (const s of r.exchange_points ?? []) if (seen(s)) out.push({ id: s.id, kind: 'exchange', x: s.x, y: s.y, label: s.label });
     } else if (this.dungeon) {
       const f = this.dungeon.floors[this.floor - 1]!;
       if (!f.dream?.hide_exits) for (const e of this.exitPoints) if (seen(e)) out.push({ id: e.id, kind: 'exit', x: e.x, y: e.y, label: this.floor === 1 ? '入口へ戻る' : '上の階へ' });

@@ -44,6 +44,8 @@ export type ClientMsg =
   | { t: 'dungeon_leave' }
   /** answer to a puzzle prompt (夢界のギミック); validated against the point the player stands at */
   | { t: 'puzzle_answer'; key: string; choice: string }
+  /** 核交換所: two cores of a rank, or one of the next rank up, for one core of that rank */
+  | { t: 'core_exchange'; give: string[]; want: string }
   | { t: 'base_rest' }
   | { t: 'save' }
   | { t: 'duel_challenge'; target: string }
@@ -112,7 +114,7 @@ export interface PlayerSnap { id: string; x: number; y: number; dir: Dir4; look:
 export interface EnemySnap { id: string; x: number; y: number; dir: Dir4; look: Look; name?: string; species_id?: string; hp_pct: number; boss: boolean; level: number; statuses: StatusEffectId[]; state: string; ripple?: boolean; faint?: boolean }
 export interface DropSnap { id: string; x: number; y: number; item_id: string; name: string; qty: number }
 export interface TelegraphSnap { id: string; src: string; shape: ShapeDef; x: number; y: number; fx: number; fy: number; start: number; hit_at: number; dodgeable: boolean }
-export interface PoiSnap { id: string; kind: 'entrance' | 'exit' | 'base' | 'boss' | 'treasure' | 'hidden' | 'dungeon' | 'stairs' | 'special_exit' | 'dream'; x: number; y: number; label: string; opened?: boolean }
+export interface PoiSnap { id: string; kind: 'entrance' | 'exit' | 'base' | 'boss' | 'treasure' | 'hidden' | 'dungeon' | 'stairs' | 'special_exit' | 'dream' | 'exchange'; x: number; y: number; label: string; opened?: boolean }
 
 export type ServerMsg =
   | { t: 'welcome'; instance_id: string; kind: 'field' | 'dungeon'; region_id: string; region_name: string; dungeon: { dungeon_id: string; name: string; floor: number; floor_count: number; highest_floor: number } | null; width: number; height: number; tiles: string; tile_set: string; bgm: string | null; server_now: number; tick_hz: number; pois: PoiSnap[] }
@@ -131,6 +133,7 @@ export type ServerMsg =
   | { t: 'chat'; channel: 'area' | 'private' | 'party' | 'system'; from: string; from_name: string; text: string; at: number }
   | { t: 'item_result'; command_id: string; ok: boolean; code?: string; message?: string; result?: unknown }
   | { t: 'pong'; at: number; server_now: number }
+  | { t: 'exchange_prompt'; label: string; owned: { item_id: string; qty: number }[] }
   | { t: 'dungeon_prompt'; dungeon_id: string; name: string; floor_count: number; highest_floor: number; can_start_from_highest: boolean }
   | { t: 'kicked'; reason: string }
   /** a choice at a dream gimmick; answer with puzzle_answer (empty choice = walk away) */

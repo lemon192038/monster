@@ -254,3 +254,9 @@
 - Worker: GET /api/v1/characters/:id/item-search（q, category, offset, limit≤60）, GET /api/v1/characters/:id/item-guide/:itemId。
 - クライアント: menu/character.ts renderItems に「所持品」「素材検索」サブタブ。詳細に落とす敵（種別/Lv/確率/個数/出現場所）・その他入手方法・使い道。
 - テスト: packages/shared/test/item-guide.test.ts、E2E に素材検索ステップ。
+
+## 草原「核交換所」（2026-12-16, オーナー特例: ショップ禁止の例外）
+- 同ランクの進化核2個、または1つ上のランクの進化核1個 → 同ランクの好きな進化核1個。ランク=レア度（N<R<SR<SSR<UR<LR<EX）。神格の核（event_only）は渡せず受け取れない。
+- packages/shared/src/rules/core-exchange.ts（checkCoreExchange / exchangeableCores）。World: region.exchange_points を POI kind 'exchange' で表示、interact → exchange_prompt（所持核はライブ値）、client→server 'core_exchange'（交換所の近く・生存・非戦闘のみ、サーバーで検証）。
+- Worker: GET /api/v1/characters/:id/core-exchange（交換可能な核の一覧）。クライアント: game.ts exchangePrompt、render.ts に店主の絵、ボタン「話す」。
+- 草原 (15,31) に設置（本番 region grassland を content_write で更新）。テスト: packages/shared/test/core-exchange.test.ts。

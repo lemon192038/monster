@@ -196,6 +196,7 @@ export async function startGame(characterId: string) {
         if (!m.ok) toast(m.message ?? '使用できませんでした', 'warn'); else audio.sfx('heal');
         break;
       case 'dungeon_prompt': void dungeonPrompt(m); break;
+      case 'exchange_prompt': void exchangePrompt(m); break;
       case 'puzzle': void puzzlePrompt(m); break;
       case 'kicked': toast(m.reason, 'warn', 6000); break;
       case 'pong': break;
@@ -267,6 +268,56 @@ export async function startGame(characterId: string) {
     const body = h('div', null, m.lines.map((l) => h('p', null, l)));
     const v = await dialog(m.title, body, m.options.map((o) => ({ label: o.label, value: o.id, kind: o.id ? 'primary' : undefined })));
     if (m.key && v) room.send({ t: 'puzzle_answer', key: m.key, choice: v });
+  }
+
+  // 核交換所 (owner exception 2026-12-16): 同ランク2個 or 1つ上のランク1個 → 同ランクの好きな核1個. The server re-checks everything.
+  async function exchangePrompt(m: Extract<ServerMsg, { t: 'exchange_prompt' }>) {
+    let cat: { ranks: string[]; cores: { item_id: string; display_name: string; rank: string }[] };
+    try { cat = await api('GET', `/characters/${characterId}/core-exchange`); } catch (e) { toast(e instanceof Error ? e.message : String(e), 'error'); return; }
+    const byId = new Map(cat.cores.map((c) => [c.item_id, c]));
+    const rankOf = (id: string) => cat.ranks.indexOf(byId.get(id)?.rank ?? '');
+    const owned = m.owned.filter((o) => byId.has(o.item_id)).sort((a, b) => rankOf(a.item_id) - rankOf(b.item_id));
+    if (!owned.length) {
+      await dialog(m.label, h('p', null, '交換できる進化核を持っていません。同じランクの核2個、または1つ上のランクの核1個で、同じランクの好きな核1個と交換します。'), [{ label: '閉じる', value: '' }]);
+      return;
+    }
+    const label = (id: string) => `${byId.get(id)!.display_name}（${byId.get(id)!.rank}）`;
+    const mode = h('select', null, h('option', { value: '2' }, '同じランクの核を2個渡す'), h('option', { value: '1' }, '1つ上のランクの核を1個渡す'));
+    const give1 = h('select', null, owned.map((o) => h('option', { value: o.item_id }, `${label(o.item_id)} 所持${o.qty}`)));
+    const give2 = h('select');
+    const give2Label = h('span', null, '2個目');
+    const filter = h('input', { placeholder: '受け取る核を名前で絞り込む' });
+    const want = h('select');
+    const note = h('p', { class: 'muted' });
+    const refresh = () => {
+      const two = mode.value === '2';
+      const r1 = rankOf(give1.value);
+      give2.style.display = two ? '' : 'none';
+      give2Label.style.display = two ? '' : 'none';
+      if (two) {
+        const keep = give2.value;
+        mount(give2, owned.filter((o) => rankOf(o.item_id) === r1 && (o.item_id !== give1.value || o.qty >= 2)).map((o) => h('option', { value: o.item_id, selected: o.item_id === keep }, `${label(o.item_id)} 所持${o.qty}`)));
+      }
+      const target = two ? r1 : r1 - 1;
+      const text = filter.value.trim();
+      const keepW = want.value;
+      const opts = target < 0 ? [] : cat.cores.filter((c) => rankOf(c.item_id) === target && c.item_id !== give1.value && (!two || c.item_id !== give2.value) && (!text || c.display_name.includes(text)));
+      mount(want, opts.map((c) => h('option', { value: c.item_id, selected: c.item_id === keepW }, label(c.item_id))));
+      if (target < 0) note.textContent = 'Nランクの核は1個では交換できません。2個渡してください。';
+      else if (two && !give2.value) note.textContent = `同じランク（${cat.ranks[r1]}）の核があと1個必要です。`;
+      else note.textContent = `受け取れるのは${cat.ranks[target]}ランクの核です（${opts.length}種）。`;
+    };
+    mode.onchange = refresh; give1.onchange = refresh; give2.onchange = refresh; filter.oninput = refresh;
+    refresh();
+    const body = h('div', { class: 'exchange' },
+      h('p', null, '同じランクの進化核2個、または1つ上のランクの進化核1個を渡すと、同じランクの好きな進化核1個と交換します。神格の核は交換できません。'),
+      h('div', { class: 'kv' }, h('span', null, '渡し方'), mode, h('span', null, '渡す核'), give1, give2Label, give2, h('span', null, '受け取る核'), h('div', null, filter, want)),
+      note);
+    const v = await dialog(m.label, body, [{ label: 'やめる', value: '' }, { label: '交換する', value: 'go', kind: 'primary' }]);
+    if (v !== 'go') return;
+    const give = mode.value === '2' ? [give1.value, give2.value] : [give1.value];
+    if (!want.value || give.some((g) => !g)) { toast('交換する核を選んでください', 'error'); return; }
+    room.send({ t: 'core_exchange', give, want: want.value });
   }
 
   async function dungeonPrompt(m: Extract<ServerMsg, { t: 'dungeon_prompt' }>) {
@@ -397,7 +448,7 @@ export async function startGame(characterId: string) {
     const poi = nearestPoi(renderer.pois, you.x, you.y, state.region?.kind === 'dungeon', shownPoi);
     shownPoi = poi && !you.dead && poi.kind !== 'base' ? poi.id : null;
     setStyle(interactBtn, 'display', poi && !you.dead && poi.kind !== 'base' ? '' : 'none');
-    if (poi) setText(interactBtn, poi.kind === 'dungeon' ? '入場' : poi.kind === 'stairs' ? '次の階層へ' : poi.kind === 'treasure' || poi.kind === 'hidden' ? '開ける' : poi.kind === 'special_exit' ? '特殊出口' : poi.kind === 'exit' ? poi.label : '調べる');
+    if (poi) setText(interactBtn, poi.kind === 'dungeon' ? '入場' : poi.kind === 'stairs' ? '次の階層へ' : poi.kind === 'treasure' || poi.kind === 'hidden' ? '開ける' : poi.kind === 'special_exit' ? '特殊出口' : poi.kind === 'exchange' ? '話す' : poi.kind === 'exit' ? poi.label : '調べる');
     setStyle(escapeBtn, 'display', you.in_combat && !you.dead && !state.duel ? '' : 'none');
     setStyle(restBtn, 'display', you.at_base && !you.dead && !you.in_combat ? '' : 'none');
     setStyle(leaveBtn, 'display', state.region?.kind === 'dungeon' && !you.dead ? '' : 'none');

@@ -230,6 +230,8 @@ out.starter.push(
     boss_points: [{ id: 'crown', x: 70, y: 58, enemy_id: 'enemy_crown_slime' }],
     treasure_points: [{ id: 't1', x: 40, y: 12, items: [{ item_id: 'item_herb_large', qty: 2 }] }],
     hidden_points: [{ id: 'h1', x: 26, y: 62, reveal_radius: 2.5, label: '草むらの窪み', items: [{ item_id: 'item_dew', qty: 3 }] }],
+    // owner exception 2026-12-16: 核交換所 next to the start base
+    exchange_points: [{ id: 'core_exchange', x: 15, y: 31, label: '核交換所' }],
     dungeon_entrances: [{ id: 'cave_gate', x: 52, y: 40, dungeon_id: 'cave_1' }] }),
   region('forest', { name: '森林', tile_set_id: 'forest', bgm_id: 'bgm_forest', weather_profile: [{ weather_id: 'clear', weight: 3 }, { weather_id: 'rain', weight: 3 }, { weather_id: 'heavy_rain', weight: 1 }, { weather_id: 'fog', weight: 2 }],
     width: 80, height: 80, seed: 2002, generator: gen('field', 0.18, 0.12, 0.32),

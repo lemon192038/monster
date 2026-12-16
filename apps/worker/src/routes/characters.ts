@@ -1,6 +1,6 @@
 // Character endpoints (§120). Owner-checked; commands are server-confirmed with command_id + expected_version.
 import {
-  itemLabel, itemGuide, searchItems,
+  itemLabel, itemGuide, searchItems, exchangeableCores, CORE_RANKS,
   characterView, evolutionOverview, conditionCtx, recipeConditionError, RECIPE_CONDITION_LABELS, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
   validateCommandId, isActive, type CharacterState, type RuleCtx,
 } from '@monster/shared';
@@ -239,6 +239,11 @@ export function registerCharacterRoutes(r: Router) {
     const limit = Math.max(1, Math.min(60, Number(p.get('limit')) || 30));
     const res = searchItems(game.content, (p.get('q') ?? '').slice(0, 40), (p.get('category') ?? '').slice(0, 40), offset, limit);
     return { total: res.total, offset, items: res.items.map((x) => ({ ...x, owned: row.state.inventory[x.item_id] ?? 0 })) };
+  });
+  // 核交換所 catalogue (owner exception 2026-12-16): every core that can be handed over or received, with its rank
+  r.add('GET', '/api/v1/characters/:id/core-exchange', async (c) => {
+    const { game } = await owned(c);
+    return { ranks: CORE_RANKS, cores: exchangeableCores(game.content) };
   });
   r.add('GET', '/api/v1/characters/:id/item-guide/:itemId', async (c) => {
     const { row, game } = await owned(c);

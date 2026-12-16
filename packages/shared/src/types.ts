@@ -508,6 +508,8 @@ export interface RegionDef {
   boss_points: (PointDef & { enemy_id: string })[];
   treasure_points: (PointDef & { items: { item_id: string; qty: number }[] })[];
   hidden_points: (PointDef & { reveal_radius: number; label: string; items: { item_id: string; qty: number }[] })[];
+  /** 核交換所 (owner exception 2026-12-16) */
+  exchange_points?: (PointDef & { label: string })[];
   /** event_id: the entrance exists only while that event is active (hidden and closed otherwise) */
   dungeon_entrances: (PointDef & { dungeon_id: string; requires?: AccessRequirement; event_id?: string;
     /** hidden until found (深海からの脈動): rolled once a minute while exploring the region after visiting requires_visited */

@@ -295,6 +295,7 @@ const SCHEMAS: Record<ContentKind, (c: Checker, d: Obj) => void> = {
     const w = Number(d.width), h = Number(d.height);
     c.points(d, 'entrances', w, h); c.points(d, 'exits', w, h); c.points(d, 'bases', w, h); c.points(d, 'boss_points', w, h);
     c.points(d, 'treasure_points', w, h); c.points(d, 'hidden_points', w, h); c.points(d, 'dungeon_entrances', w, h);
+    if (d.exchange_points !== undefined) c.points(d, 'exchange_points', w, h);
     if ((d.entrances as unknown[] | undefined)?.length === 0) c.err('entrances', '入口が1つ以上必要です');
     for (const wp of c.arr(d, 'weather_profile')) if (!isObj(wp) || !(WEATHERS as readonly unknown[]).includes(wp.weather_id)) c.err('weather_profile', '不正な天候です');
     for (const lm of c.arr(d, 'landmarks')) if (!isObj(lm) || !(TILE_NAMES as readonly unknown[]).includes(lm.tile)) c.err('landmarks', '不正なランドマークです');

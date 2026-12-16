@@ -309,6 +309,12 @@ export class Renderer {
         g.fillStyle = p.opened ? '#5a4a3a' : '#a07838';
         g.fillRect(X + px * 0.2, Y + px * 0.35, px * 0.6, px * 0.45);
         g.strokeRect(X + px * 0.2, Y + px * 0.35, px * 0.6, px * 0.45);
+      } else if (p.kind === 'exchange') {
+        // 核交換所の店主: a small robed figure behind a counter
+        g.fillStyle = '#7a5a3a'; g.fillRect(X + px * 0.05, Y + px * 0.62, px * 0.9, px * 0.3);
+        g.fillStyle = '#4a6a9a'; g.fillRect(X + px * 0.3, Y + px * 0.3, px * 0.4, px * 0.36);
+        g.fillStyle = '#e0c4a0'; g.fillRect(X + px * 0.36, Y + px * 0.08, px * 0.28, px * 0.24);
+        g.fillStyle = '#9adbe8'; g.fillRect(X + px * 0.42, Y + px * 0.68, px * 0.16, px * 0.14);
       } else if (p.kind !== 'boss') {
         g.strokeRect(X + 1, Y + 1, px - 2, px - 2);
       }

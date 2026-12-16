@@ -2244,7 +2244,15 @@
     "water": 0.18,
     "tree": 0.2,
     "lava": 0
-   }
+   },
+   "exchange_points": [
+    {
+     "id": "core_exchange",
+     "x": 15,
+     "y": 31,
+     "label": "核交換所"
+    }
+   ]
   }
  },
  {
