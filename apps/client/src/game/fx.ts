@@ -4,7 +4,8 @@
 //   - ledger effects: 500 catalog entries, 5 stages (anticipation, body, hit flash, particles, afterglow) with the
 //     ledger's playback time, frame count, variation and priority
 //   - own effects: normal-attack combo steps, hits, critical hits, parries, dodges and misses (made for this game)
-import { chooseFx, paletteFor, type FxDef, type FxForm, type ShapeDef } from '@monster/shared';
+import { chooseFx, paletteFor, propFor, STYLE_PROP, type FxDef, type FxForm, type PropPick, type ShapeDef } from '@monster/shared';
+import { drawProp } from './props.ts';
 
 const S = 16; // art pixels per tile (matches sprites)
 const MAX_ACTIVE = 28;
@@ -20,6 +21,8 @@ interface Inst {
   style?: string; level?: number;
   /** 資料19: species family motif, tier 1-5, body scale, secondary-element colours, per-species variant */
   motif?: string; tier?: number; scale?: number; mpal?: readonly [string, string, string, string]; vs?: number;
+  /** owner decision 2026-12-16: the object the skill's name says (槌, 槍, 隕石…) and how far behind the caster stands */
+  prop?: PropPick | null; back?: number; noBody?: boolean;
 }
 
 export interface View { cx: number; cy: number; px: number; scale: number; w: number; h: number }
@@ -38,6 +41,8 @@ const STYLE_FORM: Record<string, FxForm> = {
   kick: 'slash', sweep: 'slash', sweep_heavy: 'slash', claw: 'slash', vclaw: 'slash', darkslash: 'slash', slash: 'slash', tail: 'slash', mandible: 'slash',
   thrust: 'lance', stab: 'lance', sting: 'lance', bone: 'lance', shadowstab: 'lance', spiritpalm: 'lance', stretch: 'lance', tongue: 'lance',
   vine: 'lance', shadowblade: 'lance', crystalspike: 'lance', pounce: 'lance',
+  // owner decision 2026-12-16: species-fitting normal attacks (付喪神 swings its tool, knights a sword, jellyfish lash)
+  sword: 'slash', hammer: 'impact', scythe: 'slash', toolstrike: 'impact', tentacle: 'lance',
   windwave: 'projectile', featherblade: 'projectile', boneshard: 'projectile', shot: 'projectile', elembolt: 'projectile', foxfire: 'projectile',
   afterimage: 'lance', lightspear: 'lance', spiritwave: 'lance',
   breath: 'wave', elemwave: 'wave', quake: 'crack', roots: 'pillar', shadowspike: 'pillar', lightburst: 'burst', shards: 'burst',
@@ -82,11 +87,13 @@ export class FxEngine {
   get active(): number { return this.list.length; }
 
   /** Attack event from the server. Returns the chosen ledger effect (for tests / diagnostics). */
-  attack(m: { kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean; style?: string; level?: number; motif?: string; tier?: number; bs?: number; el2?: string; vs?: number; boomerang?: { ms: number; offset: number; len: number } }, isSelf: boolean): FxDef | null {
+  attack(m: { kind: 'combo' | 'skill' | 'enemy'; src: string; x: number; y: number; fx: number; fy: number; shape: ShapeDef | null; el: string; range?: number; step?: number; last?: boolean; ref?: string; vfx?: string | null; heavy?: boolean; style?: string; level?: number; motif?: string; tier?: number; bs?: number; el2?: string; vs?: number; boomerang?: { ms: number; offset: number; len: number }; nm?: string }, isSelf: boolean): FxDef | null {
     const ang = Math.atan2(m.fy || 0, m.fx || 1);
     // トール: the thrown hammer flies out and comes back on a slightly outer path, like a boomerang
     const bm = m.boomerang ?? (m.ref && HAMMER_SKILLS[m.ref] ? { ...HAMMER_SKILLS[m.ref]!, len: m.shape?.kind === 'line' ? m.shape.length : 7 } : undefined);
-    if (bm) this.hammers.push({ x: m.x, y: m.y, ang, len: bm.len, offset: bm.offset, born: performance.now(), dur: bm.ms });
+    // a thrown skill starts at the caster, not at the far end of its range
+    const back = m.kind === 'skill' ? (m.range ?? 0) : 0;
+    if (bm) this.hammers.push({ x: m.x - (m.fx || 0) * back, y: m.y - (m.fy || 0) * back, ang, len: bm.len, offset: bm.offset, born: performance.now(), dur: bm.ms });
     const size = m.shape ? (m.shape.kind === 'line' ? m.shape.length : m.shape.radius) : 1.2;
     if (m.kind === 'combo') {
       const tint = tintOf(m.el);
@@ -109,14 +116,17 @@ export class FxEngine {
       if (heavy && isSelf) this.shakeUntil = performance.now() + 90 + level * 40;
       return null;
     }
-    const def = chooseFx({ vfx: m.vfx, element: m.el, shape: m.shape, range: m.range, ref: m.ref, heavy: m.heavy });
+    const name = m.nm ?? (m.kind === 'enemy' ? m.ref : undefined);
+    const def = chooseFx({ vfx: m.vfx, element: m.el, shape: m.shape, range: m.range, ref: m.ref, heavy: m.heavy, name });
+    const prop = bm ? null : propFor(name);
     const big = m.heavy || def.priority >= 3 || def.use === 'ボス演出';
     const form = def.form;
     const reach = m.kind === 'skill' ? 0 : m.shape?.kind === 'circle' ? (m.shape.offset ?? 0) : 0;
     this.push({ def, own: null, form, x: m.x, y: m.y, ang: ang + (VAR_ANGLE[def.variation] ?? 0) * (form === 'slash' || form === 'heavy' ? 1 : 0),
-      born: performance.now(), dur: def.duration_ms * (big ? 1.15 : 1), frames: def.frames, prio: def.priority + (isSelf ? 1 : 0) + (m.kind === 'enemy' && m.heavy ? 1 : 0),
+      born: performance.now(), dur: Math.max(def.duration_ms * (big ? 1.15 : 1), prop ? (prop.motion === 'fall' ? 750 : 560) : 0), frames: prop ? Math.max(def.frames, 12) : def.frames, prio: def.priority + (isSelf ? 1 : 0) + (m.kind === 'enemy' && m.heavy ? 1 : 0),
       size: Math.max(0.8, size), reach, arc: m.shape?.kind === 'cone' ? (m.shape.angle_deg * Math.PI) / 180 : Math.PI * 0.9,
-      pal: paletteFor(def.category), seed: Math.random() * 1e9, step: 0, last: false, heavy: big, ground: form === 'ring' || form === 'crack' || form === 'rain' || form === 'cloud' }, `${def.id}:${Math.round(m.x * 2)}:${Math.round(m.y * 2)}`);
+      pal: paletteFor(def.category), seed: Math.random() * 1e9, step: 0, last: false, heavy: big, ground: form === 'ring' || form === 'crack' || form === 'rain' || form === 'cloud',
+      prop, back, noBody: !!bm || (!!prop && (form === 'beam' || form === 'lance' || form === 'projectile' || form === 'bolt' || form === 'slash' || form === 'heavy')) }, `${def.id}:${Math.round(m.x * 2)}:${Math.round(m.y * 2)}`);
     if (big && (form === 'heavy' || form === 'fall' || form === 'pillar' || form === 'impact') && isSelf) this.shakeUntil = performance.now() + 120;
     return def;
   }
@@ -157,16 +167,19 @@ export class FxEngine {
       for (let k = 1; k <= 3; k++) {
         const tr = hammerPos(h, Math.max(0, t - k * 0.04));
         g.fillStyle = k === 1 ? '#80e8f8' : '#4a7890';
-        g.fillRect(Math.round((tr.x - v.cx) * S) * ap, Math.round((tr.y - v.cy) * S) * ap, ap, ap);
+        g.fillRect(Math.round((tr.x - v.cx) * S) * ap, Math.round((tr.y - v.cy) * S) * ap, 3 * ap, 3 * ap);
       }
+      const K = 3; // the thrown hammer is about 1.3 tiles across: large enough to read as Mjolnir, not a toy
       HAMMER_ART.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
         const col = HAMMER_PAL[row[x]!];
         if (!col) continue;
-        const lx = x - 3, ly = y - 3;
+        const lx = (x - 3) * K, ly = (y - 3) * K;
         const wx = at.x + (lx * rc - ly * rs) / S, wy = at.y + (lx * rs + ly * rc) / S;
         g.fillStyle = col;
-        g.fillRect(Math.round((wx - v.cx) * S) * ap, Math.round((wy - v.cy) * S) * ap, ap, ap);
+        g.fillRect((Math.round((wx - v.cx) * S) - 1) * ap, (Math.round((wy - v.cy) * S) - 1) * ap, K * ap, K * ap);
       } });
+      // crackling arcs around it
+      if (Math.floor(now / 60) % 2 === 0) for (let k = 0; k < 4; k++) { const a = rot + k * 1.57 + 0.4; g.fillStyle = '#e8ffff'; g.fillRect(Math.round((at.x + Math.cos(a) * 0.9 - v.cx) * S) * ap, Math.round((at.y + Math.sin(a) * 0.9 - v.cy) * S) * ap, 2 * ap, 2 * ap); }
     }
   }
 
@@ -187,13 +200,13 @@ export class FxEngine {
     if (!ground) this.drawHammers(g, v, now);
     this.list = this.list.filter((i) => now - i.born < i.dur);
     for (const i of this.list) {
-      if (i.ground !== ground) continue;
+      if (i.ground !== ground && !(i.prop && i.ground && !ground)) continue; // ground effects still draw their object above units
       // off-screen effects are not drawn (§13-5)
       const m = i.size + i.reach + 3;
       if (i.x < v.cx - m || i.y < v.cy - m || i.x > v.cx + v.w / v.px + m || i.y > v.cy + v.h / v.px + m) continue;
       const raw = (now - i.born) / i.dur;
       const t = Math.min(1, Math.floor(raw * i.frames) / Math.max(1, i.frames - 1)); // stepped frames, no interpolation
-      new Painter(g, v, i, t).run();
+      new Painter(g, v, i, t, ground).run();
     }
   }
 }
@@ -223,7 +236,7 @@ export function hammerPos(h: { x: number; y: number; ang: number; len: number; o
 /** Draws one effect instance at one frame. Local coordinates: x forward along the facing, y to the right; units are tiles. */
 class Painter {
   private cos: number; private sin: number; private ap: number;
-  constructor(private g: CanvasRenderingContext2D, private v: View, private i: Inst, private t: number) {
+  constructor(private g: CanvasRenderingContext2D, private v: View, private i: Inst, private t: number, private groundPass = false) {
     this.cos = Math.cos(i.ang); this.sin = Math.sin(i.ang);
     this.ap = v.scale; // device pixels per art pixel
   }
@@ -231,15 +244,23 @@ class Painter {
   run() {
     const i = this.i;
     if (i.own) return this.own();
+    if (i.ground && !this.groundPass) { if (i.prop && this.t < 1) this.propLayer(); return; }
     const t = this.t, p = i.pal;
     // ① anticipation ② body ③ hit flash ④ particles ⑤ afterglow (§13-4), back to front (§13-5)
     const ant = stage(t, 0, 0.2), body = stage(t, 0.12, 0.72), hit = stage(t, 0.45, 0.62), part = stage(t, 0.45, 0.95), glow = stage(t, 0.8, 1);
     if (part >= 0) this.particles(part, true);
     if (ant >= 0) this.anticipation(ant);
-    if (body >= 0) this.body(i.form, body);
+    if (body >= 0 && !i.noBody) this.body(i.form, body);
+    if (i.prop && t < 1 && !i.ground) this.propLayer();
     if (hit >= 0) this.flash(this.hitPoint(), (i.heavy ? 0.7 : 0.45) * (1 - hit * 0.5), p[4]!, p[3]!);
     if (part >= 0) this.particles(part, false);
     if (glow >= 0) this.afterglow(glow);
+  }
+
+  /** the named object, drawn large over the effect (owner decision 2026-12-16) */
+  private propLayer() {
+    const i = this.i, pr = i.prop!;
+    drawProp({ dot: (x, y, c, sz) => this.dot(x, y, c, sz), wdot: (x, y, c, sz) => this.wdot(x, y, c, sz), ang: i.ang, pal: i.pal }, pr.prop, pr.motion, pr.count, this.t, Math.max(1, i.size), i.reach, i.back ?? 0);
   }
 
   // ---------------------------------------------------------------- primitives (art-pixel grid)
@@ -597,6 +618,13 @@ class Painter {
     const i = this.i, t = this.t, p = i.pal, e = ease(clamp01(t / 0.7)), r = rng(i.seed);
     const sz = (i.heavy ? 3 : 2) - (t > 0.7 ? 1 : 0);
     const tipFlash = (x: number, rr: number) => { if (t > 0.5) this.flash({ x, y: 0 }, rr, p[4]!, p[1]!); };
+    const sp = STYLE_PROP[style];
+    if (sp) { // species-fitting weapon / tool / limb, with a light trail behind it
+      if (sp.motion === 'swing') { const half = Math.min(1.4, i.arc / 2 + 0.3), head = -half + 2 * half * e; this.arc(i.size * 0.85 + i.reach, Math.max(-half, head - 0.9), head, p[1]!, 1); }
+      drawProp({ dot: (x, y, c, s2) => this.dot(x, y, c, s2), wdot: (x, y, c, s2) => this.wdot(x, y, c, s2), ang: i.ang, pal: i.pal }, sp.prop, sp.motion, 1, t, Math.max(0.9, i.size * (i.scale ?? 1)), i.reach, 0);
+      if (t > 0.5) tipFlash(i.size * 0.85 + i.reach, 0.2);
+      return true;
+    }
     switch (style) {
       case 'claw': case 'vclaw': case 'mandible': { // three parallel claw marks raking across the cone (mandible: two pincers)
         const marks = style === 'mandible' ? 2 : 3, half = Math.min(1.2, i.arc / 2), dir = i.step % 2 === 0 ? 1 : -1;

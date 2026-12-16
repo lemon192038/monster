@@ -104,11 +104,28 @@ function desiredForms(shape: ShapeDef | null, range: number): FxForm[] {
 function hash(s: string): number { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
 
 /** Effect for an attack: the explicit vfx_id when it names a ledger entry, otherwise element + shape (deterministic per ref). */
-export function chooseFx(input: { vfx?: string | null; element: string; shape: ShapeDef | null; range?: number; ref?: string; heavy?: boolean }): FxDef {
+/** the drawing form a skill's own name asks for (槍 -> lance, 雨 -> rain, 柱 -> pillar), or null */
+export function nameForm(name: string | null | undefined): FxForm | null {
+  if (!name) return null;
+  let base = name.includes('「') ? name.slice(name.indexOf('・') + 1) : name;
+  base = base.replace(/連鎖|追尾|目覚/g, '＿');
+  for (const [form, words] of FORM_WORDS) if (words.some((w) => base.includes(w))) return form;
+  return null;
+}
+
+export function chooseFx(input: { vfx?: string | null; element: string; shape: ShapeDef | null; range?: number; ref?: string; heavy?: boolean; name?: string | null }): FxDef {
+  // owner decision 2026-12-16: the effect follows the skill's name; a ledger effect of another form is swapped for one that matches
+  const want = nameForm(input.name);
   const explicit = getFx(input.vfx);
-  if (explicit) return explicit;
-  const cat = categoryFor(input.element, input.shape, input);
+  if (explicit && (!want || explicit.form === want)) return explicit;
+  const cat = explicit?.category ?? categoryFor(input.element, input.shape, input);
   const inCat = FX_CATALOG.filter((d) => d.category === cat);
+  if (want) {
+    const named = inCat.filter((d) => d.form === want);
+    const any = named.length ? named : FX_CATALOG.filter((d) => d.form === want && d.category === categoryFor(input.element, input.shape, input));
+    if (any.length) return any[hash(input.ref ?? cat) % any.length]!;
+  }
+  if (explicit) return explicit;
   for (const form of desiredForms(input.shape, input.range ?? 0)) {
     let pool = inCat.filter((d) => d.form === form);
     if (input.heavy) { const big = pool.filter((d) => d.priority >= 2); if (big.length) pool = big; }

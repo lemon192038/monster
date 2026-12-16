@@ -6,6 +6,7 @@ import { shapeFromAsset } from '../art/creature.ts';
 import { generateMap, passable, TILE, exploreAround, maskTiles, type GeneratedMap } from '../mapgen.ts';
 import { facingFor, isMoveDir, moveVector, type MoveDir } from '../protocol.ts';
 import type { ClientMsg, Dir4, EnemySnap, Look, PlayerSnap, PoiSnap, SelfSnap, ServerMsg, TelegraphSnap } from '../protocol.ts';
+import { styleForSpecies } from '../fx/props.ts';
 import { attackInterval, computeDamage, inShape, moveSpeed, skillDamageScale, skillSecondaryScale, type Defender } from '../rules/combat.ts';
 import {
   addItem, removeItem, die, grantExperience, maxHpMp, reviveWithItem, revivalOptions, respawnAfterDeath, useItem, discoverHiddenEvolutions, isoNow, grantMissingSpeciesSkills, SLOT_ITEM_PREFIX, isSlotItemKey, slotItemAllowed,
@@ -656,7 +657,7 @@ export class World {
     const element = step.element ?? sp.primary_attribute;
     if (step.lunge) this.lunge(p, f, step.lunge);
     const maxed = !!combo.charge && level >= combo.charge.levels.length - 1;
-    this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: f.x, fy: f.y, shape, el: element, step: p.comboStep % combo.steps.length, last: last || maxed, style: step.style, level, ...this.attackLook(p) });
+    this.fxAll({ t: 'afx', kind: 'combo', src: p.id, x: p.st.pos.x, y: p.st.pos.y, fx: f.x, fy: f.y, shape, el: element, step: p.comboStep % combo.steps.length, last: last || maxed, style: styleForSpecies(sp.display_name) ?? step.style, level, ...this.attackLook(p) });
     const hits = this.hitArea(p, shape, p.st.pos.x, p.st.pos.y, f.x, f.y, { power, scaling: step.scaling, element, mods: step.lifesteal ? { lifesteal: step.lifesteal } : undefined }, null);
     const builds = [...(step.build ?? [])];
     const eb = ELEMENT_BUILD[element];
@@ -681,7 +682,7 @@ export class World {
   }
 
   /** 資料20 delayed / repeated skill hits */
-  private skillTicks: { at: number; pid: string; shape: ShapeDef; x: number; y: number; fx: number; fy: number; power: number; scaling: 'attack' | 'magic_attack'; element: Element; mods?: DamageMods; vfx: string | null; show: boolean }[] = [];
+  private skillTicks: { at: number; pid: string; shape: ShapeDef; x: number; y: number; fx: number; fy: number; power: number; scaling: 'attack' | 'magic_attack'; element: Element; mods?: DamageMods; vfx: string | null; show: boolean; nm?: string }[] = [];
   private runSkillTicks() {
     if (!this.skillTicks.length) return;
     const due = this.skillTicks.filter((j) => j.at <= this.now);
@@ -690,7 +691,7 @@ export class World {
     for (const j of due) {
       const p = this.players.get(j.pid);
       if (!p || p.st.life_state !== 'alive') continue;
-      if (j.show) this.fxAll({ t: 'afx', kind: 'skill', src: p.id, x: j.x, y: j.y, fx: j.fx, fy: j.fy, shape: j.shape, el: j.element, range: 0, ref: j.vfx ?? undefined, vfx: j.vfx });
+      if (j.show) this.fxAll({ t: 'afx', kind: 'skill', src: p.id, x: j.x, y: j.y, fx: j.fx, fy: j.fy, shape: j.shape, el: j.element, range: 0, ref: j.vfx ?? undefined, vfx: j.vfx, ...(j.nm ? { nm: j.nm } : {}) });
       this.hitArea(p, j.shape, j.x, j.y, j.fx, j.fy, { power: j.power, scaling: j.scaling, element: j.element, mods: j.mods }, null);
     }
   }
@@ -897,7 +898,7 @@ export class World {
     const hitTargets: string[] = [];
     this.fxAll({ t: 'fx', kind: 'skill', x: ox, y: oy, target: p.id, text: sk.display_name });
     const dmg = sk.effects.find((e) => e.type === 'damage') as { power?: number } | undefined;
-    this.fxAll({ t: 'afx', kind: 'skill', src: p.id, x: ox, y: oy, fx: f.x, fy: f.y, shape, el: sk.attribute, range, ref: sk.skill_id, vfx: sk.vfx_id, heavy: (dmg?.power ?? 0) >= 3 });
+    this.fxAll({ t: 'afx', kind: 'skill', src: p.id, x: ox, y: oy, fx: f.x, fy: f.y, shape, el: sk.attribute, range, ref: sk.skill_id, vfx: sk.vfx_id, heavy: (dmg?.power ?? 0) >= 3, nm: sk.display_name });
     const prevElement = p.u.lastElement;
     // owner decision 2026-12-16 (balance): skill damage from its cooldown, so a skill always beats normal attacks without runaway numbers
     const SKM = skillDamageScale(sk, this.cfg);
@@ -922,7 +923,7 @@ export class World {
           const ax = p.st.pos.x + f.x * e.range, ay = p.st.pos.y + f.y * e.range;
           for (let k = 0; k < Math.max(1, Math.min(20, e.ticks)); k++) {
             const at = this.now + e.delay_ms + k * e.interval_ms;
-            const job = { at, pid: p.id, shape: e.shape, x: ax, y: ay, fx: f.x, fy: f.y, power: e.power * SKM, scaling: e.scaling, element: e.element, mods: e.mods, vfx: sk.vfx_id, show: k > 0 || e.delay_ms > 0 };
+            const job = { at, pid: p.id, shape: e.shape, x: ax, y: ay, fx: f.x, fy: f.y, power: e.power * SKM, scaling: e.scaling, element: e.element, mods: e.mods, vfx: sk.vfx_id, show: k > 0 || e.delay_ms > 0, nm: sk.display_name };
             if (at <= this.now) { for (const id of this.hitArea(p, e.shape, ax, ay, f.x, f.y, { power: e.power, scaling: e.scaling, element: e.element, mods: e.mods, mul: SKM }, null)) if (!hitTargets.includes(id)) hitTargets.push(id); }
             else this.skillTicks.push(job);
           }

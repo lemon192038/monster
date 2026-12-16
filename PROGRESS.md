@@ -297,3 +297,8 @@
 - 防御終了時の衝撃波・回避反撃は `skillSecondaryScale`（スキル1回の40%相当）。n撃目追撃・交戦追撃は passive_bonus_multiplier=5。PvPで回避スキル中の反撃も発動。
 - オートエイム: 攻撃系スキルは射程内（5〜12マス）の最も近い敵／PvP相手へ向けて発動し、向きも変わる。
 - テスト skillbuff.test（全スキルの上下限、倍率、エイム）。単体261件、本番E2E 17/17（初回のみ不安定）。
+
+## 技の見た目を名前どおりに（2026-12-16）— 本番反映済み
+- packages/shared/src/fx/props.ts: propFor(技名)→物体(槌/剣/槍/隕石/鎖/触腕…)と動き(落下/投擲/振り/回転…)、styleForSpecies(種族名)→種族に合う通常攻撃(付喪神=器物打ち、トール=槌 など191種)
+- catalog.chooseFx が技名の形を優先。afx に技名 nm を付与。client/game/props.ts でドット物体を十分な大きさ(落下3マス・投擲2マス)で描画
+- テスト packages/shared/test/props.test.ts。全263件成功、本番E2E 17/17

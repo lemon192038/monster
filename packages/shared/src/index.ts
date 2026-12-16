@@ -24,3 +24,4 @@ export * from './release.ts';
 export * from './fx/catalog.ts';
 export * from './art/creature.ts';
 export * from './content/packs.ts';
+export * from './fx/props.ts';
