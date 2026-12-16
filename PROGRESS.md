@@ -244,3 +244,4 @@
 - build-seed 後処理: enemy_class=divine の attack / magic_attack ×10。本番6体反映済み（cthulhu/thor v5, 他 v4）。二重適用しないこと。
 - 管理画面の付与に「アイテム回収」(item_remove) を追加（所持数まで、未所持はエラー、通知「運営による変更」）。デプロイ済み。
 - 未完: 七七のクトゥルフの進化核→古物神の進化核の交換（プレイ中のため管理画面から実施が必要）。
+- 2026-12-16 追加: 神格ボス4体（hypnos/cthulhu/skyeye/thor）HP×10・全攻撃 cooldown 半分（エル・トール cooldown_by_hp も半分）。本番反映済み・二重適用しないこと。幻影・偽りの瞳は対象外。

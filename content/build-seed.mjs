@@ -393,5 +393,11 @@ for (const r of out.starter) if (r.kind === 'species' && ANY[r.id]) {
 for (const r of out.starter) if (r.kind === 'enemy' && r.data.enemy_class === 'divine') {
   r.data.base_stats = { ...r.data.base_stats, attack: r.data.base_stats.attack * 10, magic_attack: r.data.base_stats.magic_attack * 10 };
 }
+// owner decision 2026-12-16: the four divine bosses get HP ×10 and every attack's cooldown halved (normal attacks, skills and finishers)
+for (const r of out.starter) if (r.kind === 'enemy' && ['enemy_hypnos', 'enemy_cthulhu', 'enemy_skyeye', 'enemy_thor'].includes(r.id)) {
+  r.data.base_stats = { ...r.data.base_stats, hp: r.data.base_stats.hp * 10 };
+  r.data.attacks = r.data.attacks.map((x) => ({ ...x, cooldown_ms: Math.round(x.cooldown_ms / 2),
+    ...(x.cooldown_by_hp ? { cooldown_by_hp: { ...x.cooldown_by_hp, max_ms: Math.round(x.cooldown_by_hp.max_ms / 2), min_ms: Math.round(x.cooldown_by_hp.min_ms / 2) } } : {}) }));
+}
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');
 console.log(`candidates=${out.candidates.length} starter=${out.starter.length}`);

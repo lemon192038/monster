@@ -297623,7 +297623,7 @@
     100
    ],
    "base_stats": {
-    "hp": 9000,
+    "hp": 90000,
     "mp": 400,
     "attack": 2100,
     "defense": 170,
@@ -297655,7 +297655,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1400,
+     "cooldown_ms": 700,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "touch",
@@ -297672,7 +297672,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 7000,
+     "cooldown_ms": 3500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "dream_field",
@@ -297694,7 +297694,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "manifest",
@@ -297711,7 +297711,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 10000,
+     "cooldown_ms": 5000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "mind_static",
@@ -297733,7 +297733,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 9000,
+     "cooldown_ms": 4500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "devour",
@@ -297750,7 +297750,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 12000,
+     "cooldown_ms": 6000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "deep_sleep",
@@ -297772,7 +297772,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 7000,
+     "cooldown_ms": 3500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "rift",
@@ -297789,7 +297789,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 20000,
+     "cooldown_ms": 10000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "false_curtain",
@@ -297805,7 +297805,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 3500,
+     "cooldown_ms": 1750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "dream_field_small",
@@ -297827,7 +297827,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2000,
+     "cooldown_ms": 1000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "manifest_fast",
@@ -297844,7 +297844,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 3500,
+     "cooldown_ms": 1750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "rift_fast",
@@ -299368,7 +299368,7 @@
     100
    ],
    "base_stats": {
-    "hp": 16000,
+    "hp": 160000,
     "mp": 500,
     "attack": 2300,
     "defense": 190,
@@ -299400,7 +299400,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 3500,
+     "cooldown_ms": 1750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "tentacle",
@@ -299419,7 +299419,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 8000,
+     "cooldown_ms": 4000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "crush",
@@ -299437,7 +299437,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 6000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "upheaval",
@@ -299455,7 +299455,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 7000,
+     "cooldown_ms": 3500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "star_aim",
@@ -299478,7 +299478,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 14000,
+     "cooldown_ms": 7000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "rift",
@@ -299500,7 +299500,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "roar",
@@ -299518,7 +299518,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 16000,
+     "cooldown_ms": 8000,
      "dodgeable": false,
      "parryable": false,
      "attack_id": "cage",
@@ -299542,7 +299542,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 9000,
+     "cooldown_ms": 4500,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "gaze",
@@ -299565,7 +299565,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 25000,
+     "cooldown_ms": 12500,
      "dodgeable": false,
      "parryable": false,
      "attack_id": "authority",
@@ -299590,7 +299590,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 9000,
+     "cooldown_ms": 4500,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "madness_wave",
@@ -299607,7 +299607,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 30000,
+     "cooldown_ms": 15000,
      "dodgeable": false,
      "parryable": false,
      "attack_id": "divine_regen",
@@ -305299,7 +305299,7 @@
     100
    ],
    "base_stats": {
-    "hp": 15000,
+    "hp": 150000,
     "mp": 500,
     "attack": 2400,
     "defense": 180,
@@ -305331,7 +305331,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "purple_beam",
@@ -305349,7 +305349,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 6000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "star_fall",
@@ -305372,7 +305372,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "watching_hand",
@@ -305395,7 +305395,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 14000,
+     "cooldown_ms": 7000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "false_eyes",
@@ -305416,7 +305416,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 10000,
+     "cooldown_ms": 5000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "inversion",
@@ -305433,7 +305433,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 12000,
+     "cooldown_ms": 6000,
      "dodgeable": false,
      "parryable": false,
      "attack_id": "void_grasp",
@@ -305457,7 +305457,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "star_cage",
@@ -305476,7 +305476,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 25000,
+     "cooldown_ms": 12500,
      "dodgeable": false,
      "parryable": false,
      "attack_id": "final_light",
@@ -307223,7 +307223,7 @@
     100
    ],
    "base_stats": {
-    "hp": 30000,
+    "hp": 300000,
     "mp": 500,
     "attack": 3400,
     "defense": 220,
@@ -307254,7 +307254,7 @@
    "attacks": [
     {
      "active_ms": 250,
-     "cooldown_ms": 600,
+     "cooldown_ms": 300,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "thor_swing",
@@ -307271,7 +307271,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 600,
+     "cooldown_ms": 300,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "thor_throw",
@@ -307293,7 +307293,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 600,
+     "cooldown_ms": 300,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "thor_bolts",
@@ -307315,7 +307315,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 6500,
+     "cooldown_ms": 3250,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "thor_blink",
@@ -307334,7 +307334,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 15000,
+     "cooldown_ms": 7500,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "thor_shadow_boost",
@@ -307357,7 +307357,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 15000,
+     "cooldown_ms": 7500,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "thor_twin_spin",
@@ -307380,7 +307380,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 10000,
+     "cooldown_ms": 5000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "thor_haste",
@@ -307403,7 +307403,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 15000,
+     "cooldown_ms": 7500,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "thor_spears",
@@ -307424,7 +307424,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 60000,
+     "cooldown_ms": 30000,
      "dodgeable": true,
      "parryable": false,
      "attack_id": "el_thor",
@@ -307442,8 +307442,8 @@
      "untraceable": true,
      "instant_kill": true,
      "cooldown_by_hp": {
-      "max_ms": 60000,
-      "min_ms": 15000,
+      "max_ms": 30000,
+      "min_ms": 7500,
       "from_percent": 25
      }
     }
