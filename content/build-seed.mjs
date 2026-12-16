@@ -398,6 +398,8 @@ for (const r of out.starter) if (r.kind === 'enemy' && r.data.enemy_class === 'd
 // owner decision 2026-12-16: the four divine bosses get HP ×10 and every attack's cooldown halved (normal attacks, skills and finishers)
 for (const r of out.starter) if (r.kind === 'enemy' && ['enemy_hypnos', 'enemy_cthulhu', 'enemy_skyeye', 'enemy_thor'].includes(r.id)) {
   r.data.base_stats = { ...r.data.base_stats, hp: r.data.base_stats.hp * 10 };
+  // owner decision 2026-12-16 (later): Cthulhu's HP cut to three quarters (160000 → 120000)
+  if (r.id === 'enemy_cthulhu') r.data.base_stats.hp = Math.round(r.data.base_stats.hp * 0.75);
   r.data.attacks = r.data.attacks.map((x) => ({ ...x, cooldown_ms: Math.round(x.cooldown_ms / 2),
     ...(x.cooldown_by_hp ? { cooldown_by_hp: { ...x.cooldown_by_hp, max_ms: Math.round(x.cooldown_by_hp.max_ms / 2), min_ms: Math.round(x.cooldown_by_hp.min_ms / 2) } } : {}) }));
 }
