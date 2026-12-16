@@ -315,7 +315,7 @@ export function evolve(state: CharacterState, account: AccountRecords, toSpecies
   state.unspent_stat_points = 0;
   state.unspent_skill_points = 0;
   state.skills = kept;
-  state.equipped = state.equipped.map((s) => (s && kept[s] ? s : null)); // keep slots, clear invalid
+  state.equipped = state.equipped.map((s) => (s && (kept[s] || isSlotItemKey(s)) ? s : null)); // keep slots (item slots too), clear invalid
   state.records.evolutions += 1;
   state.records.deaths_this_form = 0;
   state.evolution_history.push({ species_id: to.species_id, at: isoNow(ctx.nowMs), kind: 'evolve' });
@@ -355,7 +355,7 @@ export function gradeDown(state: CharacterState, ctx: RuleCtx) {
   state.unspent_stat_points = 0;
   state.unspent_skill_points = 0;
   state.skills = kept;
-  state.equipped = state.equipped.map((s) => (s && kept[s] ? s : null));
+  state.equipped = state.equipped.map((s) => (s && (kept[s] || isSlotItemKey(s)) ? s : null));
   state.evolution_history.push({ species_id: lower.species_id, at: isoNow(ctx.nowMs), kind: 'grade_down' });
   const m = maxHpMp(state, ctx);
   state.hp = m.hp;
@@ -393,6 +393,15 @@ export function grantSkill(state: CharacterState, skillId: string, method: Skill
   return true;
 }
 
+/** owner decision 2026-12-16: a skill slot may hold a recovery item ("item:<item_id>"); pressing the slot uses one */
+export const SLOT_ITEM_PREFIX = 'item:';
+export const isSlotItemKey = (s: string) => s.startsWith(SLOT_ITEM_PREFIX);
+const SLOT_ITEM_EFFECTS = ['heal_hp', 'heal_mp', 'cleanse'];
+export function slotItemAllowed(content: RuleCtx['content'], itemId: string): boolean {
+  const d = content.item.get(itemId);
+  return !!d && SLOT_ITEM_EFFECTS.includes(d.effect_type) && !!d.use_conditions.in_combat && isActive(content, 'item', itemId);
+}
+
 export function equipSkills(state: CharacterState, slots: unknown, ctx: RuleCtx) {
   requireAlive(state);
   requireBase('equip', ctx);
@@ -400,6 +409,15 @@ export function equipSkills(state: CharacterState, slots: unknown, ctx: RuleCtx)
   const seen = new Set<string>();
   const next: (string | null)[] = slots.map((s) => {
     if (s === null) return null;
+    if (typeof s === 'string' && isSlotItemKey(s)) {
+      // owner decision 2026-12-16: some recovery items can sit in a skill slot and are used with the skill button
+      const itemId = s.slice(SLOT_ITEM_PREFIX.length);
+      if (!slotItemAllowed(ctx.content, itemId)) fail('VALIDATION_ERROR', 'スキル枠に装備できないアイテムです');
+      if ((state.inventory[itemId] ?? 0) < 1 && !state.equipped.includes(s)) fail('VALIDATION_ERROR', '所持していないアイテムです');
+      if (seen.has(s)) fail('VALIDATION_ERROR', '同じアイテムは重複装備できません');
+      seen.add(s);
+      return s;
+    }
     if (typeof s !== 'string' || !state.skills[s] || !ctx.content.skill.has(s)) fail('VALIDATION_ERROR', '所持していないスキルです');
     if (seen.has(s)) fail('VALIDATION_ERROR', '同じスキルは重複装備できません');
     seen.add(s);
@@ -565,7 +583,7 @@ export function reviveWithItem(state: CharacterState, itemId: unknown, ctx: Rule
     state.unspent_stat_points = Math.max(0, earned - allocSum);
     state.unspent_skill_points = 0;
     state.skills = skills;
-    state.equipped = prior.equipped.map((s) => (s && skills[s] ? s : null));
+    state.equipped = prior.equipped.map((s) => (s && (skills[s] || isSlotItemKey(s)) ? s : null));
   }
   state.inventory = inv;
   state.records = records;

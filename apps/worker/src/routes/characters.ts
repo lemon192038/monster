@@ -2,7 +2,7 @@
 import {
   itemLabel, itemGuide, searchItems, exchangeableCores, CORE_RANKS,
   characterView, evolutionOverview, conditionCtx, recipeConditionError, RECIPE_CONDITION_LABELS, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
-  validateCommandId, isActive, type CharacterState, type RuleCtx,
+  validateCommandId, isActive, slotItemAllowed, type CharacterState, type RuleCtx,
 } from '@monster/shared';
 import { q } from '../db.ts';
 import { loadGame, type Game } from '../game.ts';
@@ -166,7 +166,10 @@ export function registerCharacterRoutes(r: Router) {
     const items = Object.entries(row.state.skills)
       .map(([id, s]) => ({ ...skillView(game, id), acquired_method: s.method, acquired_at: s.at, equipped_slot: row.state.equipped.indexOf(id) }))
       .filter((s) => !qtext || s.display_name.includes(qtext));
-    return { items, equipped: row.state.equipped, cooldowns: row.state.cooldowns };
+    // owner decision 2026-12-16: recovery items that can be put in a skill slot (owned ones only)
+    const slot_items = Object.entries(row.state.inventory).filter(([id, n]) => n > 0 && slotItemAllowed(game.content, id))
+      .map(([id, qty]) => ({ key: `item:${id}`, item_id: id, name: game.content.item.get(id)?.display_name ?? id, qty }));
+    return { items, equipped: row.state.equipped, cooldowns: row.state.cooldowns, slot_items };
   });
 
   r.add('GET', '/api/v1/characters/:id/skills/learnable', async (c) => {

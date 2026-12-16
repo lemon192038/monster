@@ -353,6 +353,7 @@ export async function startGame(characterId: string) {
   function useSkill(slot: number) {
     const id = state.character?.equipped?.[slot];
     if (!id) return;
+    if (id.startsWith('item:')) { room.send({ t: 'skill', slot, seq: ++seq }); return; }
     const sk = state.skills.get(id);
     if (sk?.passive) { toast('パッシブスキルは常時発動です'); return; }
     room.send({ t: 'skill', slot, seq: ++seq });
@@ -436,13 +437,16 @@ export async function startGame(characterId: string) {
       const sk = id ? state.skills.get(id) : undefined;
       const nm = b.querySelector('.nm') as HTMLElement, sub = b.querySelector('.sub') as HTMLElement, cd = b.querySelector('.cd') as HTMLElement;
       b.classList.toggle('empty', !id);
-      setText(nm, sk?.display_name ?? (id ? '…' : '空き'));
+      const it = id?.startsWith('item:') ? (you.slot_items?.[id] ?? { name: '…', qty: 0 }) : undefined;
+      setText(nm, it ? it.name : sk?.display_name ?? (id ? '…' : '空き'));
       const ready = id ? (c?.cooldowns?.[id] ?? 0) : 0;
       const left = Math.max(0, ready - now);
-      const cdTotal = sk?.cooldown_ms ?? 1;
+      const cdTotal = it ? 1000 : sk?.cooldown_ms ?? 1;
       setStyle(cd, 'height', left > 0 ? `${Math.min(100, (left / cdTotal) * 100)}%` : '0');
       const noMp = !!sk && (sk.mp_cost ?? 0) > you.mp;
       b.classList.toggle('nomp', noMp);
+      b.classList.toggle('nomp', it ? it.qty < 1 : noMp);
+      if (it) { setText(sub, left > 0 ? `${(left / 1000).toFixed(1)}秒` : `残り${it.qty}`); return; }
       setText(sub, !sk ? '' : sk.passive ? '常時' : left > 0 ? `${(left / 1000).toFixed(1)}秒` : noMp ? 'MP不足' : `MP${sk.mp_cost ?? 0}`);
     });
     const poi = nearestPoi(renderer.pois, you.x, you.y, state.region?.kind === 'dungeon', shownPoi);

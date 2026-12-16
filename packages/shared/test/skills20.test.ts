@@ -97,14 +97,13 @@ describe('資料20 combat', () => {
     t.step(700);
     expect(hits()).toBeGreaterThan(n1);
   });
-  it('刻印 lowers defense; 再生 heals over time; 障壁 guards', () => {
+  it('刻印 lowers defense; 再生 heals at once (owner decision 2026-12-16)', () => {
     const t = setup();
     const e = t.spawn(12.5);
     t.use(sp(16));
     expect(e.debuffs.some((x) => x.stat === 'defense')).toBe(true);
-    t.use(sp(46));
     t.st.hp = 10;
-    t.step(1100, false);
+    t.use(sp(46));
     expect(t.st.hp).toBeGreaterThan(10);
   });
   it('"周囲に対象がいる場合" skills need an enemy nearby', () => {

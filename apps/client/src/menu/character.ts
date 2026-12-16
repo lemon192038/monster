@@ -102,7 +102,7 @@ export async function renderSkills(el: HTMLElement) {
   const g = G!;
   const c = g.character;
   const [owned, learnable, recipes] = await Promise.all([
-    api<{ items: SkillInfo[]; equipped: (string | null)[] }>('GET', `/characters/${g.characterId}/skills`),
+    api<{ items: SkillInfo[]; equipped: (string | null)[]; slot_items?: { key: string; name: string; qty: number }[] }>('GET', `/characters/${g.characterId}/skills`),
     api<Learnable>('GET', `/characters/${g.characterId}/skills/learnable?limit=30`),
     api<{ items: { recipe_item_id: string; item_name: string; result_skill_name: string; quantity: number; condition?: string; condition_met?: boolean; ingredients?: { skill_id: string; name: string; owned: boolean }[] }[] }>('GET', `/characters/${g.characterId}/recipes`),
   ]);
@@ -145,7 +145,10 @@ export async function renderSkills(el: HTMLElement) {
     const wrap = h('div');
     const draw = () => {
       mount(wrap, h('table', null, h('tbody', null, slots.map((sid, i) => {
-        const sel = h('select', { 'data-editing': '1' }, h('option', { value: '' }, '空き'), owned.items.filter((s) => s.available !== false).map((s) => h('option', { value: s.skill_id, selected: s.skill_id === sid }, s.display_name)));
+        const items = owned.slot_items ?? [];
+        const sel = h('select', { 'data-editing': '1' }, h('option', { value: '' }, '空き'), owned.items.filter((s) => s.available !== false).map((s) => h('option', { value: s.skill_id, selected: s.skill_id === sid }, s.display_name)),
+          items.length ? h('optgroup', { label: 'アイテム' }, items.map((it) => h('option', { value: it.key, selected: it.key === sid }, `${it.name}（所持${it.qty}）`))) : null,
+          sid?.startsWith('item:') && !items.some((it) => it.key === sid) ? h('option', { value: sid, selected: true }, 'アイテム（所持0）') : null);
         sel.onchange = () => { slots[i] = sel.value || null; };
         return h('tr', null, h('th', null, `枠${i + 1}`), h('td', null, sel));
       }))));
@@ -159,7 +162,7 @@ export async function renderSkills(el: HTMLElement) {
       toast('スキル装備を更新しました');
       await renderSkills(el);
     });
-    mount(area, wrap, h('p', { class: 'muted' }, '同じスキルを複数の枠に装備できません。4枠は一括で更新されます。'), save);
+    mount(area, wrap, h('p', { class: 'muted' }, '同じスキルを複数の枠に装備できません。回復草・大回復草・魔力の雫などの戦闘中に使える回復アイテムも枠に装備でき、スキルボタンで1個使います。4枠は一括で更新されます。'), save);
   }
 
   function learnView() {

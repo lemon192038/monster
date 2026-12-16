@@ -76,6 +76,8 @@ export interface SelfSnap {
   in_combat: boolean;
   at_base: boolean;
   duel: string | null;
+  /** owner decision 2026-12-16: items equipped in skill slots ("item:<id>") with their name and how many are left */
+  slot_items?: Record<string, { name: string; qty: number }>;
   /** id of a boss enemy currently hostile to this player (its HP bar is shown) */
   boss?: string;
   /** server time the current charge attack started (資料18 ため攻撃) */

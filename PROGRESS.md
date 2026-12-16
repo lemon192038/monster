@@ -269,3 +269,9 @@
 - クトゥルフ HP 160000 → 120000（build-seed と本番）。
 - 素材検索の競合修正（古い応答が新しい検索結果を上書きしない）。
 - ボスが初期位置へ瞬間移動する不具合（2026-12-16）: 経路詰まり回復が「追跡中に4秒動かない」だけで発動し、攻撃の合間に隣で立ち止まるボスを初期位置へ戻していた。移動を試みて地形に阻まれた場合だけ数え（EnemyEnt.moveBlocked）、ボスは対象外に。world.test に1分間の戦闘で瞬間移動0回のテスト。
+
+## スキル強化・スキル枠アイテム（2026-12-16, 本番反映済み）
+- config `combat.skill_power_multiplier`（既定10）: スキルの damage/conv/area_damage/guard burst/evade counter を倍率。PvPにも適用。
+- `regen` 効果は使用時に percent 分を即時回復（毎秒回復を廃止）。パッシブ calm_regen は変更なし。
+- スキル枠に `item:<item_id>`（heal_hp/heal_mp/cleanse かつ戦闘中使用可: 回復草・大回復草・魔力の雫・浄化の実）を装備可。スキルボタンで1個使用、クールダウン1秒（SLOT_ITEM_COOLDOWN_MS）。進化・死亡後も枠を保持。HUDに名前と残数。
+- テスト: packages/shared/test/skillbuff.test.ts（3件）。単体255件成功、本番E2E 17/17。

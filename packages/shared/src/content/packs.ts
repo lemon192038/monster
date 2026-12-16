@@ -29,7 +29,7 @@ const CLASS_TEXT: Record<string, (f: string) => string> = {
   分岐: (f) => `${f}の力を枝分かれさせ、近くの敵を何体か攻撃する。`,
   蓄積: (f) => `${f}の力を溜め、しばらく攻撃と魔法攻撃が上がる。`,
   反響: (f) => `周囲に${f}の衝撃を放ち、少し遅れてもう一度響かせる。`,
-  再生: (f) => `${f}の力で自分と近くの仲間を少しずつ癒やす。`,
+  再生: (f) => `${f}の力で自分と近くの仲間をすぐに癒やす。`,
 };
 function spText(prefix: string, cls: string, m: DamageMods | undefined, near: boolean): string {
   let t = (CLASS_TEXT[cls] ?? ((f: string) => `${f}の力を放つ。`))(prefix);
