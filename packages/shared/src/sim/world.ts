@@ -23,6 +23,7 @@ import {
   STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type AfterimageDef, type ChargeDef, type EnemyDef,
   type AccessRequirement, type EventDef, type MovementTrait, type PointDef, type RegionGimmick, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
   type Element, type DamageMods, type TriggerDef, type DreamFloorDef, type DreamAltarSlot, type RlyehFloorDef, type SanityDef,
+  type StatKey,
 } from '../types.ts';
 
 export type TransferDest =
@@ -813,7 +814,7 @@ export class World {
     if (this.now < ready) throw new GameError('COOLDOWN_ACTIVE');
     if (p.st.mp < sk.mp_cost) throw new GameError('INSUFFICIENT_MP');
     if (sk.effects.some((e) => e.type === 'escape_dungeon') && this.kind !== 'dungeon') throw new GameError('CONFLICT', 'ダンジョン内でのみ使用できます');
-    if (sk.use_condition === 'enemy_near' && ![...this.enemies.values()].some((e) => e.hp > 0 && Math.hypot(e.x - p.st.pos.x, e.y - p.st.pos.y) <= 6)) throw new GameError('CONFLICT', '周囲に対象がいるときに使えます');
+    if (sk.use_condition === 'enemy_near' && ![...this.enemies.values()].some((e) => e.hp > 0 && Math.hypot(e.x - p.st.pos.x, e.y - p.st.pos.y) <= 6) && ![...this.players.values()].some((o) => o.st.life_state === 'alive' && this.canHitPlayer(p, o) && Math.hypot(o.st.pos.x - p.st.pos.x, o.st.pos.y - p.st.pos.y) <= 6)) throw new GameError('CONFLICT', '周囲に対象がいるときに使えます');
     p.st.mp -= sk.mp_cost;
     p.st.cooldowns[sid] = this.now + sk.cooldown_ms;
     p.st.records.skill_uses[sid] = (p.st.records.skill_uses[sid] ?? 0) + 1;
@@ -920,6 +921,8 @@ export class World {
         case 'enemy_debuff': {
           const ids = hitTargets.length ? hitTargets : [...this.enemies.values()].filter((x) => Math.hypot(x.x - p.st.pos.x, x.y - p.st.pos.y) <= e.radius).map((x) => x.id);
           for (const id of ids) { const en = this.enemies.get(id); if (en) this.debuffEnemy(en, e.stat, e.percent, e.duration_ms); }
+          const pids = hitTargets.length ? hitTargets : [...this.players.values()].filter((o) => this.canHitPlayer(p, o) && Math.hypot(o.st.pos.x - p.st.pos.x, o.st.pos.y - p.st.pos.y) <= e.radius).map((o) => o.id);
+          for (const id of pids) { const o = this.players.get(id); if (o && o !== p && this.canHitPlayer(p, o)) this.debuffPlayer(o, e.stat, e.percent, e.duration_ms); }
           break;
         }
         case 'shield': {
@@ -946,7 +949,10 @@ export class World {
             p.dashVel = { x: (f.x * e.dash) / (dur / 1000), y: (f.y * e.dash) / (dur / 1000) };
             p.dashUntil = this.now + dur;
           }
-          if (e.slow_percent) for (const en of this.enemies.values()) if (Math.hypot(en.x - p.st.pos.x, en.y - p.st.pos.y) <= 4) this.debuffEnemy(en, 'move_speed', e.slow_percent, e.duration_ms);
+          if (e.slow_percent) {
+            for (const en of this.enemies.values()) if (Math.hypot(en.x - p.st.pos.x, en.y - p.st.pos.y) <= 4) this.debuffEnemy(en, 'move_speed', e.slow_percent, e.duration_ms);
+            for (const o of this.players.values()) if (this.canHitPlayer(p, o) && Math.hypot(o.st.pos.x - p.st.pos.x, o.st.pos.y - p.st.pos.y) <= 4) this.debuffPlayer(o, 'move_speed', e.slow_percent, e.duration_ms);
+          }
           break;
         }
         case 'dodge_boost':
@@ -1066,6 +1072,14 @@ export class World {
 
   /** "小ひるみ": staggers normal enemies (bosses shrug it off) */
   private flinch(id: string, ms: number) {
+    const o = this.players.get(id);
+    if (o) {
+      // PvP: a flinch interrupts a cast and delays the next action
+      o.pendingCast = null;
+      o.nextAttackAt = Math.max(o.nextAttackAt, this.now + ms);
+      o.selfDirty = true;
+      return;
+    }
     const e = this.enemies.get(id);
     if (!e || this.isBoss(e)) return;
     e.windup = null;
@@ -1108,6 +1122,54 @@ export class World {
     const def: Defender = { stats: e.stats, primary: e.def.attributes[0] ?? 'none', weaknesses: e.def.weaknesses, resistances: e.def.resistances };
     const { damage, crit } = computeDamage({ power, scaling, element: sp?.primary_attribute ?? 'none', attacker: p.stats }, def, this.cfg, this.rng);
     this.damageEnemy(e, damage, p, crit);
+  }
+
+  /** PvP damage scale (config combat.pvp_damage_percent): players have far less HP than bosses */
+  private pvpScale(): number {
+    return (this.cfg.combat.pvp_damage_percent ?? 100) / 100;
+  }
+
+  /** the PvP side of onHitEnemy: lifesteal, hit-count triggers, focus stacks, engagement on a player target */
+  private onHitPlayer(p: PlayerEnt, o: PlayerEnt, damage: number, mods: DamageMods | undefined) {
+    if (mods?.lifesteal && damage > 0 && p.st.life_state === 'alive') {
+      const m = maxHpMp(p.st, this.ctx(p));
+      const amt = Math.floor(damage * mods.lifesteal * this.healMult(p));
+      if (amt > 0) { p.st.hp = Math.min(m.hp, p.st.hp + amt); p.selfDirty = true; this.fxAll({ t: 'fx', kind: 'heal', x: p.st.pos.x, y: p.st.pos.y, value: amt, target: p.id }); }
+    }
+    p.u.hits++;
+    const fs = this.trig(p, 'focus_stack');
+    if (fs) p.u.focus = p.u.focus?.target === o.id ? { target: o.id, n: Math.min(fs.max, p.u.focus.n + 1) } : { target: o.id, n: 1 };
+    if (!p.u.engage || p.u.engage.target !== o.id) p.u.engage = { target: o.id, since: this.now, ticks: 0 };
+    if (o.st.life_state !== 'alive') return;
+    const hw = this.trig(p, 'hits_weaken');
+    if (hw && p.u.hits % hw.n === 0) this.debuffPlayer(o, hw.stat ?? 'attack', hw.percent, hw.duration_ms);
+    const eh = this.trig(p, 'every_hits');
+    if (eh && p.u.hits % eh.n === 0) this.bonusHitPlayer(p, o, eh.power, 'attack');
+  }
+
+  /** extra PvP damage that does not count as a hit */
+  private bonusHitPlayer(p: PlayerEnt, o: PlayerEnt, power: number, scaling: 'attack' | 'magic_attack') {
+    const mode = this.canHitPlayer(p, o);
+    if (!mode || o.st.life_state !== 'alive') return;
+    const sp = this.content.species.get(p.st.species_id), osp = this.content.species.get(o.st.species_id);
+    const def: Defender = { stats: o.stats, primary: osp?.primary_attribute ?? 'none', weaknesses: osp?.weaknesses ?? [], resistances: osp?.resistances ?? {} };
+    const { damage, crit } = computeDamage({ power, scaling, element: sp?.primary_attribute ?? 'none', attacker: p.stats }, def, this.cfg, this.rng, this.pvpScale());
+    p.lastPvpAt = this.now;
+    this.damagePlayer(o, damage, crit, { kind: mode, by: p.id }, { element: sp?.primary_attribute });
+  }
+
+  /** enemy-style debuffs on a player (lower stats for a while); the stronger one of the same stat stays */
+  private debuffPlayer(o: PlayerEnt, stat: EnemyDebuff['stat'], percent: number, ms: number) {
+    const stats: StatKey[] = stat === 'defense' ? ['defense', 'magic_defense'] : stat === 'move_speed' ? ['speed'] : stat === 'accuracy' ? ['luck'] : ['attack', 'magic_attack'];
+    const pct = Math.min(80, percent);
+    for (const k of stats) {
+      const cur = o.buffs.find((b) => b.stat === k && b.percent < 0 && b.until > this.now);
+      if (cur && -cur.percent > pct) continue;
+      o.buffs = o.buffs.filter((b) => !(b.stat === k && b.percent < 0));
+      o.buffs.push({ stat: k, percent: -pct, until: this.now + ms });
+    }
+    o.stats = this.effectiveStats(o);
+    o.selfDirty = true;
   }
 
   /** incoming damage after unique-skill defences; returns the damage that still lands */
@@ -1159,7 +1221,11 @@ export class World {
     const et = this.trig(p, 'engage_tick');
     if (et && u.engage) {
       const e = this.enemies.get(u.engage.target);
-      if (!e || e.target !== p.id) u.engage = null;
+      const o = e ? undefined : this.players.get(u.engage.target);
+      if (o) {
+        if (!this.canHitPlayer(p, o) || o.st.life_state !== 'alive' || this.now - p.lastPvpAt > 5000) u.engage = null;
+        else if (this.now - u.engage.since >= (u.engage.ticks + 1) * et.every_ms) { u.engage.ticks++; this.bonusHitPlayer(p, o, et.power, 'magic_attack'); }
+      } else if (!e || e.target !== p.id) u.engage = null;
       else if (this.now - u.engage.since >= (u.engage.ticks + 1) * et.every_ms) { u.engage.ticks++; this.bonusHit(p, e, et.power, 'magic_attack'); }
     }
     const cr = this.trig(p, 'calm_regen');
@@ -1227,19 +1293,31 @@ export class World {
       consumed = true;
       hit.push(e.id);
     }
-    if (consumed) { p.u.nextAttack = 0; if (atk.element !== 'none') p.u.nextElement = 0; }
+    // owner decision 2026-12-16: skills, unique skills and passives work the same against players (PvP / 決闘)
     for (const o of this.players.values()) {
       const mode = this.canHitPlayer(p, o);
       if (!mode || !inShape(shape, ox, oy, fx, fy, o.st.pos.x, o.st.pos.y, 0.4)) continue;
       if (this.now < o.iframesUntil) { this.fxAll({ t: 'fx', kind: 'miss', x: o.st.pos.x, y: o.st.pos.y, target: o.id }); continue; }
       const sp = this.content.species.get(o.st.species_id);
       const def: Defender = { stats: o.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
-      const { damage, crit } = computeDamage({ ...atk, scaling, attacker: p.stats }, def, this.cfg, this.rng, atk.mul ?? 1, opts);
+      let power = atk.power;
+      if (mods) {
+        const debuffs = o.statuses.size + o.buffs.filter((b) => b.until > this.now && b.percent < 0).length;
+        if (mods.missing_hp_power) { const m = maxHpMp(o.st, this.ctx(o)); power += mods.missing_hp_power * (1 - o.st.hp / Math.max(1, m.hp)); }
+        if (mods.bonus_vs_debuffed && debuffs > 0) power += mods.bonus_vs_debuffed;
+        if (mods.env_bonus && this.envMatch(p, atk.element)) power += mods.env_bonus;
+        if (mods.per_debuff) power *= 1 + mods.per_debuff.power * Math.min(mods.per_debuff.max, debuffs);
+      }
+      const mult = (atk.mul ?? 1) * this.outgoingBonus(p, o.id, atk.element) * this.pvpScale();
+      const { damage, crit } = computeDamage({ ...atk, power, scaling, attacker: p.stats }, def, this.cfg, this.rng, mult, opts);
       p.lastCombatAt = this.now;
       p.lastPvpAt = this.now;
       this.damagePlayer(o, damage, crit, { kind: mode, by: p.id }, { element: atk.element });
+      this.onHitPlayer(p, o, damage, mods);
+      consumed = true;
       hit.push(o.id);
     }
+    if (consumed) { p.u.nextAttack = 0; if (atk.element !== 'none') p.u.nextElement = 0; }
     if (hit.length) p.lastCombatAt = this.now;
     return hit;
   }

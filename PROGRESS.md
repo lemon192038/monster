@@ -284,3 +284,9 @@
 - rules/character.ts `pastSpecies`/`revertSpecies`: evolution_history にある種族（現在以外）へ、レベル不問・アイテム不要で Lv.1 に戻る。スキル保持は進化と同じ。履歴 kind 'revert'。
 - コマンド 'revert'、POST /api/v1/characters/:id/revert、GET /evolutions に past。進化タブ下部に「過去の種族へ戻る」。拠点のみ。
 - テスト rules.test（スキル枠アイテムが進化・戻りで残ることも確認）。単体257件、本番E2E 17/17。
+
+## PvPでの全スキル対応と火力調整（2026-12-16, 本番反映済み）
+- hitArea の対プレイヤー: ダメージ補正mods・次攻撃/属性ボーナス・集中・吸収・n撃目追撃・弱体化トリガーを敵と同様に適用（onHitPlayer/bonusHitPlayer）。
+- enemy_debuff / 回避スロウ / 小ひるみ / 交戦ティック追撃 / 「周囲に対象」条件がPvP相手にも有効（debuffPlayer は負のbuffで能力低下）。
+- config combat.pvp_damage_percent=30（PvP・決闘の全ダメージに適用）。計測: Lv100でスキル1発≈最大HPの7〜13%、通常攻撃≈0.5〜1%。
+- テスト skillbuff.test（PvP 2件）。単体259件、本番E2E 17/17。

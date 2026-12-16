@@ -72,6 +72,8 @@ export interface TunableConfig {
     charge_range_max: number;
     /** owner decision 2026-12-16: skills are the main damage source; every skill damage power is multiplied by this */
     skill_power_multiplier: number;
+    /** owner decision 2026-12-16: every PvP / 決闘 hit is scaled by this percent */
+    pvp_damage_percent: number;
   };
   recovery: {
     hp_regeneration_percent_per_sec: number;
@@ -179,6 +181,7 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     build_duration_ms: 4000,
     charge_range_max: 3,
     skill_power_multiplier: 10,
+    pvp_damage_percent: 30,
   },
   recovery: {
     hp_regeneration_percent_per_sec: 1,
