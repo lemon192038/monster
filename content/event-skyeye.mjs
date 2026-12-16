@@ -68,7 +68,7 @@ const combo = {
     reset_ms: 900,
     steps: [{ style: 'spiritwave', power: 1.2, scaling: 'magic_attack', recovery_ms: 680, element: 'void', shape: { kind: 'line', length: 3.6, width: 0.7 }, build: [{ kind: 'fear', amount: 15 }] }],
     element_build: 30,
-    charge: { levels: [{ hold_ms: 0, power: 1, range: 1 }, { hold_ms: 600, power: 1.6, range: 1.35 }, { hold_ms: 1200, power: 2.3, range: 1.8 }], move_slow: 0.5 },
+    charge: { levels: [{ hold_ms: 0, power: 1, range: 1 }, { hold_ms: 600, power: 1.6, range: 1.35 }, { hold_ms: 1200, power: 2.3, range: 1.8 }], move_slow: 0.5, uncapped: true },
   },
 };
 

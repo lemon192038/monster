@@ -245,6 +245,8 @@ interface DuelSession { id: string; a: string; b: string; state: 'pending' | 'ac
 
 /** 資料18 charge, held without limit: past the last listed level power keeps rising by the last level's step every
  *  further interval (no cap); reach rises the same way up to rangeMax. frac = progress toward the next level. */
+/** owner decision 2026-12-16: charging stops rising at 溜め 30, except combos marked uncapped */
+export const CHARGE_LEVEL_CAP = 30;
 export function chargeOf(ch: NonNullable<ComboDef['charge']>, ms: number, rangeMax: number) {
   const ls = ch.levels;
   let i = 0;
@@ -255,12 +257,14 @@ export function chargeOf(ch: NonNullable<ComboDef['charge']>, ms: number, rangeM
   }
   const last = ls[ls.length - 1]!, prev = ls[ls.length - 2]!;
   const span = Math.max(1, last.hold_ms - prev.hold_ms);
-  const extra = Math.max(0, ms - last.hold_ms) / span;
+  let extra = Math.max(0, ms - last.hold_ms) / span;
+  const capped = !ch.uncapped && extra >= CHARGE_LEVEL_CAP - (ls.length - 1);
+  if (capped) extra = CHARGE_LEVEL_CAP - (ls.length - 1);
   return {
     level: ls.length - 1 + Math.floor(extra),
     power: last.power + extra * (last.power - prev.power),
     range: Math.min(Math.max(last.range, rangeMax), last.range + extra * (last.range - prev.range)),
-    frac: extra - Math.floor(extra),
+    frac: capped ? 1 : extra - Math.floor(extra),
   };
 }
 
@@ -1206,9 +1210,9 @@ export class World {
   }
 
   private damageEnemy(e: EnemyEnt, dmg: number, by: PlayerEnt, crit: boolean) {
+    e.lastHitAt = this.now; // any hit counts as being attacked (永劫再生 stays stopped), even one the form change absorbs
     if ((e.transitionUntil ?? 0) > this.now) { this.fxAll({ t: 'fx', kind: 'miss', x: e.x, y: e.y, target: e.id }); return; }
     if (!e.scaled) this.scaleEnemy(e, by);
-    e.lastHitAt = this.now;
     const sd = this.sanity();
     // 神に謁見せしもの がなければ、クトゥルフへの攻撃のたびに SAN 値が増える (one rise per second of hits)
     if (sd && e.def.enemy_id === sd.boss_enemy_id && this.now - (by.sanAttackAt ?? -1e9) >= 1000) { by.sanAttackAt = this.now; this.addSan(by, sd.attack, 'attack'); }
@@ -1245,6 +1249,18 @@ export class World {
     e.maxHp = Math.floor(e.maxHp * hpMul);
     e.hp = Math.max(1, Math.floor(e.maxHp * ratio));
     e.stats = { ...e.stats, attack: Math.floor(e.stats.attack * atkMul), magic_attack: Math.floor(e.stats.magic_attack * atkMul) };
+  }
+
+  /** A boss back at full HP is back in its first form (owner fix 2026-12-16: a retry never meets a later form at full HP). */
+  private resetForm(e: EnemyEnt) {
+    if (e.phase === 0 && !e.transitionUntil) return;
+    e.phase = 0;
+    e.transitionUntil = undefined;
+    e.loopIdx = 0;
+    e.afterLoop = false;
+    e.afterimageUntil = undefined;
+    e.hasteUntil = undefined;
+    e.nextPredictAt = undefined;
   }
 
   private checkPhase(e: EnemyEnt) {
@@ -1947,9 +1963,11 @@ export class World {
     for (const e of this.enemies.values()) {
       const r = e.def.idle_regen;
       if (!r || e.hp <= 0 || e.hp >= e.maxHp || this.now - (e.lastHitAt ?? -1e12) < r.after_ms) continue;
+      // a player holding a charged attack nearby is attacking too: no regen while the charge builds
+      if ([...this.players.values()].some((p) => p.chargeSince != null && p.st.life_state === 'alive' && Math.hypot(p.st.pos.x - e.x, p.st.pos.y - e.y) <= 16)) continue;
       e.regenCarry = (e.regenCarry ?? 0) + (e.maxHp * r.percent_per_sec * dt) / 100;
       const n = Math.floor(e.regenCarry);
-      if (n > 0) { e.regenCarry -= n; e.hp = Math.min(e.maxHp, e.hp + n); }
+      if (n > 0) { e.regenCarry -= n; e.hp = Math.min(e.maxHp, e.hp + n); if (e.hp >= e.maxHp) this.resetForm(e); }
     }
     const sd = this.sanity();
     if (!sd || dt <= 0) return;
@@ -2158,14 +2176,21 @@ export class World {
       for (const d of [...this.enemies.values()]) if (d.sourceKey.startsWith('decoy:')) this.enemies.delete(d.id);
       this.barriers = [];
       this.impacts = [];
+      // owner decision 2026-12-16: the first-clear reward is handed out again on every clear; the first-clear record stays one-time
       for (const o of this.players.values()) {
         const key = `first:${this.dungeon.dungeon_id}:${this.floor}`;
-        if (o.st.claimed.includes(key)) continue;
-        o.st.claimed.push(key);
-        for (const it of f.first_clear_reward) addItem(o.st, it.item_id, it.qty, this.ctx(o));
+        const first = !o.st.claimed.includes(key);
+        if (first) o.st.claimed.push(key);
+        if (!first && !f.first_clear_reward.length) continue;
+        const got: string[] = [];
+        for (const it of f.first_clear_reward) {
+          const n = addItem(o.st, it.item_id, it.qty, this.ctx(o));
+          if (n > 0) got.push(`${itemLabel(this.content, it.item_id, o.account.discovered_species).name} ×${n}`);
+        }
         o.selfDirty = true;
         this.host.markDirty(o.id, true);
-        this.host.send(o.id, { t: 'notice', level: 'info', text: '初回踏破報酬を獲得しました' });
+        const head = first ? '初回踏破報酬' : '踏破報酬';
+        this.host.send(o.id, { t: 'notice', level: 'info', text: got.length ? `${head}: ${got.join('、')}` : f.first_clear_reward.length ? `${head}は所持上限のため受け取れませんでした` : `${head}を獲得しました` });
       }
       if (f.rlyeh?.area === 'center') for (const o of this.players.values()) {
         // 試練の踏破: SAN とこの試練の進行は終了時に初期化（資料23 §4-1）。次の挑戦は新しい観測パターンになる
@@ -2413,6 +2438,7 @@ export class World {
           inst.nextTick += tickMs;
           const pct = s === 'poison' ? this.cfg.recovery.poison_percent_per_tick : s === 'bleed' ? this.cfg.recovery.bleed_percent_per_tick : this.cfg.recovery.burn_percent_per_tick;
           e.hp = Math.max(this.hpFloor(e), e.hp - Math.max(1, Math.floor((e.maxHp * pct) / 100)));
+          e.lastHitAt = this.now;
           this.checkImmortal(e);
           if (e.hp <= 0) {
             const killer = [...e.contributors.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -2782,7 +2808,7 @@ export class World {
         if (this.now >= e.recoverUntil) e.state = e.target ? 'chase' : 'return';
         break;
       case 'return':
-        if (Math.hypot(e.x - e.spawnX, e.y - e.spawnY) < 0.5) { e.state = 'rest'; e.recoverUntil = this.now + 2000; e.hp = e.maxHp; e.contributors.clear(); if (e.awake === 'immortal') e.awake = 'sleeping'; break; }
+        if (Math.hypot(e.x - e.spawnX, e.y - e.spawnY) < 0.5) { e.state = 'rest'; e.recoverUntil = this.now + 2000; e.hp = e.maxHp; e.contributors.clear(); this.resetForm(e); if (e.awake === 'immortal') e.awake = 'sleeping'; break; }
         this.moveEnemy(e, e.spawnX, e.spawnY, speed, dt);
         break;
       case 'rest':

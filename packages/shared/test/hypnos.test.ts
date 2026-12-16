@@ -170,7 +170,7 @@ describe('ヒュプノスの試練: boss', () => {
   const bossOf = (w: World) => [...(w as unknown as { enemies: Map<string, { def: { enemy_id: string }; hp: number; maxHp: number; awake?: string; x: number; y: number }> }).enemies.values()].find((e) => e.def.enemy_id === 'enemy_hypnos')!;
   const hit = (w: World, p: PlayerEnt, dmg: number) => (w as unknown as { damageEnemy: (e: unknown, d: number, by: PlayerEnt, c: boolean) => void }).damageEnemy(bossOf(w), dmg, p, false);
 
-  it('HP stops at 1 against every kind of damage until the four conditions are met; then he restores full HP and can be defeated and only the core is given, once', () => {
+  it('HP stops at 1 against every kind of damage until the four conditions are met; then he restores full HP and can be defeated and only the core is given, on every clear', () => {
     const r = room(5);
     const p = r.add('a');
     r.step(200); // spawns Hypnos
@@ -214,7 +214,7 @@ describe('ヒュプノスの試練: boss', () => {
     expect(gained).toEqual([['item_core_hypnos', 1]]);
     expect([p.st.experience, p.st.level]).toEqual([exp, lv]);
     expect((r.w as unknown as { drops: Map<string, unknown> }).drops.size).toBe(0);
-    // a second clear in a new instance gives nothing more
+    // owner decision 2026-12-16: a second clear in a new instance gives the core again
     const r2 = room(5);
     const p2 = r2.add('a');
     p2.st.claimed = [...p.st.claimed];
@@ -224,7 +224,7 @@ describe('ヒュプノスの試練: boss', () => {
     r2.w.checkAwakening();
     hit(r2.w, p2, 1e9);
     expect(bossOf(r2.w)).toBeUndefined();
-    expect(p2.st.inventory.item_core_hypnos).toBe(1);
+    expect(p2.st.inventory.item_core_hypnos).toBe(2);
   });
 
   it('a wrong clue on the altar pushes the player back and places nothing', () => {

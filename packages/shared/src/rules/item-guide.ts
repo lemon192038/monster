@@ -76,7 +76,7 @@ export function itemGuide(content: ContentBundle, itemId: string) {
     if (!isActive(content, 'dungeon', d.dungeon_id)) continue;
     for (const f of d.floors) {
       for (const c of f.chests ?? []) for (const x of c.items) if (x.item_id === itemId) sources.push({ kind: '宝箱', where: `${d.name} ${f.floor}階`, qty: x.qty });
-      for (const x of f.first_clear_reward ?? []) if (x.item_id === itemId) sources.push({ kind: '初回踏破報酬', where: `${d.name} ${f.floor}階`, qty: x.qty });
+      for (const x of f.first_clear_reward ?? []) if (x.item_id === itemId) sources.push({ kind: '踏破報酬（毎回）', where: `${d.name} ${f.floor}階`, qty: x.qty });
       const bonus = f.rlyeh?.bonus;
       if (bonus) for (const x of bonus.items) if (x.item_id === itemId) sources.push({ kind: '探索報酬', where: `${d.name} ${f.floor}階`, qty: x.qty });
     }

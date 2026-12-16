@@ -260,3 +260,11 @@
 - packages/shared/src/rules/core-exchange.ts（checkCoreExchange / exchangeableCores）。World: region.exchange_points を POI kind 'exchange' で表示、interact → exchange_prompt（所持核はライブ値）、client→server 'core_exchange'（交換所の近く・生存・非戦闘のみ、サーバーで検証）。
 - Worker: GET /api/v1/characters/:id/core-exchange（交換可能な核の一覧）。クライアント: game.ts exchangePrompt、render.ts に店主の絵、ボタン「話す」。
 - 草原 (15,31) に設置（本番 region grassland を content_write で更新）。テスト: packages/shared/test/core-exchange.test.ts。
+
+## ボス・報酬・溜めの調整（2026-12-16）
+- ボスの形態リセット: HP が満タンに戻ると第一形態へ（resetForm: 帰還時・永劫再生で満タン時）。
+- 永劫再生の誤作動修正: 形態移行中に吸収された攻撃・毒/火傷/出血の継続ダメージも「攻撃された」扱い。近く(16マス)で溜め中のプレイヤーがいる間も再生しない。神性再生（技）は仕様どおり残す。
+- 踏破報酬: ダンジョン最深部の初回踏破報酬と同じものを毎回付与（初回記録は1回のまま）。神格の核の説明「初めて討伐したとき」→「討伐するたびに」。
+- 溜め上限: CHARGE_LEVEL_CAP=30（world.ts chargeOf）。combo.charge.uncapped=true は無制限（暗き天を照らす者の atk_skyeye のみ）。
+- クトゥルフ HP 160000 → 120000（build-seed と本番）。
+- 素材検索の競合修正（古い応答が新しい検索結果を上書きしない）。

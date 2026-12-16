@@ -181,7 +181,8 @@ export interface ComboDef {
   /** element-matched build-up added to every hit from the species' attribute (資料18 §5) */
   element_build?: number;
   /** hold the attack button to charge, release to strike (鬼人・ドラゴニュート) */
-  charge?: { levels: { hold_ms: number; power: number; range: number }[]; move_slow: number };
+  /** uncapped: no 溜め level limit (owner 2026-12-16: only 暗き天を照らす者); otherwise CHARGE_LEVEL_CAP */
+  charge?: { levels: { hold_ms: number; power: number; range: number }[]; move_slow: number; uncapped?: boolean };
 }
 
 // §03 typed effect model. No scripts.

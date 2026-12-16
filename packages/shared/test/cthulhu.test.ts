@@ -273,7 +273,7 @@ describe('クトゥルフの試練: gatekeeper and Cthulhu', () => {
     expect([...priv(r.w).enemies.values()].filter((e) => e.sourceKey.startsWith('decoy:')).length).toBe(0);
   });
 
-  it('最終大技: tide stills, only closed rings protect, it never kills, a survivor opens the god; the core is given once', () => {
+  it('最終大技: tide stills, only closed rings protect, it never kills, a survivor opens the god; the core is given on every clear', () => {
     const r = room(7);
     const p = r.add('a');
     const q = r.add('b');
@@ -300,14 +300,14 @@ describe('クトゥルフの試練: gatekeeper and Cthulhu', () => {
       expect(x.st.inventory['item_core_cthulhu']).toBe(1);
       expect(x.st.claimed).toEqual(expect.arrayContaining([RLYEH_KEYS.boss, RLYEH_KEYS.reward]));
     }
-    // a second defeat (another entry) gives no second core
+    // owner decision 2026-12-16: a second defeat (another entry) gives the core again
     const r2 = room(7);
     const p2 = r2.add('a');
     p2.st.claimed.push(...p.st.claimed);
     p2.st.inventory = { ...p.st.inventory };
     r2.step(100);
     priv(r2.w).damageEnemy(find(r2.w, 'enemy_cthulhu'), 1e9, p2, false);
-    expect(p2.st.inventory['item_core_cthulhu']).toBe(1);
+    expect(p2.st.inventory['item_core_cthulhu']).toBe(2);
   });
 });
 
@@ -425,6 +425,37 @@ describe('クトゥルフの試練: SAN値 (2026-12-15)', () => {
     const h1 = r.c.hp;
     r.tick(1);
     expect(r.c.hp).toBe(h1);
+  });
+
+  it('no regen while a hit lands during a form change, or while a player holds a charge (owner fix 2026-12-16)', () => {
+    const r = sanRoom();
+    const p = r.addP('p', 400);
+    r.c.hp = Math.floor(r.c.maxHp / 2);
+    r.c.lastHitAt = r.now() - 6000;
+    (r.c as unknown as { transitionUntil: number }).transitionUntil = r.now() + 3000;
+    priv(r.w).damageEnemy(r.c, 1000, p, false); // absorbed by the form change, still counts as attacking
+    const h0 = r.c.hp;
+    r.tick(1);
+    expect(r.c.hp).toBe(h0);
+    r.c.lastHitAt = r.now() - 6000;
+    r.at(p, { x: Math.round(r.c.x) + 3, y: Math.round(r.c.y) });
+    p.chargeSince = r.now() - 7000;
+    r.tick(1);
+    expect(r.c.hp).toBe(h0);
+    p.chargeSince = null;
+    r.tick(1);
+    expect(r.c.hp).toBeGreaterThan(h0);
+  });
+
+  it('back at full HP the boss is back in its first form (owner fix 2026-12-16)', () => {
+    const r = sanRoom();
+    r.addP('p', 400);
+    r.c.phase = 2;
+    r.c.hp = r.c.maxHp - 1;
+    r.c.lastHitAt = r.now() - 6000;
+    r.tick(1);
+    expect(r.c.hp).toBe(r.c.maxHp);
+    expect(r.c.phase).toBe(0);
   });
 
   it('snapshot shows SAN and its state; the skill delays perception effects and reveals phantoms; tablets add SAN once', () => {

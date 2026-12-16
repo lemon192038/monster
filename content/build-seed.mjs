@@ -403,5 +403,7 @@ for (const r of out.starter) if (r.kind === 'enemy' && ['enemy_hypnos', 'enemy_c
   r.data.attacks = r.data.attacks.map((x) => ({ ...x, cooldown_ms: Math.round(x.cooldown_ms / 2),
     ...(x.cooldown_by_hp ? { cooldown_by_hp: { ...x.cooldown_by_hp, max_ms: Math.round(x.cooldown_by_hp.max_ms / 2), min_ms: Math.round(x.cooldown_by_hp.min_ms / 2) } } : {}) }));
 }
+// owner decision 2026-12-16: dungeon clear rewards repeat on every clear, so the god cores no longer say 「初めて」
+for (const r of out.starter) if (r.kind === 'item' && r.data.description.includes('を初めて討伐したときに残る')) r.data.description = r.data.description.replace('を初めて討伐したときに残る', 'を討伐するたびに残る');
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');
 console.log(`candidates=${out.candidates.length} starter=${out.starter.length}`);

@@ -21,7 +21,7 @@ describe('item search and guide', () => {
     const g = itemGuide(content, 'item_core_thor')!;
     expect(g.uses.some((u) => u.text.startsWith('すべての種族 → '))).toBe(true);
     expect(g.uses.length).toBeLessThan(40);
-    expect(g.sources.some((s) => s.kind === '初回踏破報酬')).toBe(true);
+    expect(g.sources.some((s) => s.kind === '踏破報酬（毎回）')).toBe(true);
   });
   it('returns null for unknown ids', () => {
     expect(itemGuide(content, 'nope')).toBeNull();

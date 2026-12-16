@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { World, newExplored, mulberry32, newCharacter, characterView, chargeOf, type ServerMsg } from '../src/index.ts';
+import { World, newExplored, mulberry32, newCharacter, characterView, chargeOf, CHARGE_LEVEL_CAP, type ServerMsg } from '../src/index.ts';
 import { bundle, cfg, ctx, emptyAccountRecords } from './helpers.ts';
 
 // 資料18: race normal attacks (style, build-up, charge, lunge, knockback, lifesteal, follow-up)
@@ -98,11 +98,21 @@ describe('資料18 combat', () => {
     far.step(800); far.press(); far.step(1100); far.release();
     expect(e3.hp).toBeLessThan(1e6);
   });
-  it('charge has no upper limit: holding longer keeps raising the power; reach stops at the configured multiple', () => {
+  it('charge stops at 溜め 30 (owner 2026-12-16), except the uncapped 紫天照射', () => {
     const ch = content.combo.get('atk_oni')!.charge!;
-    const a = chargeOf(ch, 1000, cfg.combat.charge_range_max), b = chargeOf(ch, 5000, cfg.combat.charge_range_max), c = chargeOf(ch, 60000, cfg.combat.charge_range_max);
+    const at30 = chargeOf(ch, 10 * 60000, cfg.combat.charge_range_max), more = chargeOf(ch, 60 * 60000, cfg.combat.charge_range_max);
+    expect(at30.level).toBe(CHARGE_LEVEL_CAP);
+    expect(more.power).toBe(at30.power);
+    expect(more.frac).toBe(1);
+    const sky = [...content.combo.values()].find((c) => c.charge?.uncapped)!;
+    expect(sky).toBeTruthy();
+    expect(chargeOf(sky.charge!, 60 * 60000, cfg.combat.charge_range_max).level).toBeGreaterThan(CHARGE_LEVEL_CAP);
+  });
+  it('charge keeps rising below the cap; reach stops at the configured multiple', () => {
+    const ch = content.combo.get('atk_oni')!.charge!;
+    const a = chargeOf(ch, 1000, cfg.combat.charge_range_max), b = chargeOf(ch, 5000, cfg.combat.charge_range_max), c = chargeOf(ch, 14000, cfg.combat.charge_range_max);
     expect(b.power).toBeGreaterThan(a.power);
-    expect(c.power).toBeGreaterThan(b.power * 5);
+    expect(c.power).toBeGreaterThan(b.power * 2);
     expect(c.level).toBeGreaterThan(b.level);
     expect(c.range).toBe(cfg.combat.charge_range_max);
     const long = setup('トロール'); const e = long.spawn(12.6);

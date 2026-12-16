@@ -277,7 +277,7 @@ describe('トール: boss', () => {
     expect(r2.p.st.hp).toBeGreaterThan(1_000_000 - 50_000);
   });
 
-  it('defeat gives 王雷の核 once and the title 嵐を越えし者; past the time limit the trial fails', () => {
+  it('defeat gives 王雷の核 on every clear and the title 嵐を越えし者; past the time limit the trial fails', () => {
     const r = bossRoom();
     priv(r.w).damageEnemy(r.c, r.c.hp + 10, r.p, false);
     expect(r.p.st.inventory.item_core_thor).toBe(1);
@@ -286,7 +286,7 @@ describe('トール: boss', () => {
     r2.p.st.claimed = [...r.p.st.claimed];
     r2.c.transitionUntil = 0;
     priv(r2.w).damageEnemy(r2.c, r2.c.hp + 10, r2.p, false);
-    expect(r2.p.st.inventory.item_core_thor ?? 0).toBe(0);
+    expect(r2.p.st.inventory.item_core_thor ?? 0).toBe(1); // owner decision 2026-12-16: every clear
     const r3 = bossRoom();
     r3.step(rf(5).time_limit_ms! + 200);
     expect(r3.transfers.at(-1)?.kind).toBe('field');

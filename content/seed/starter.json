@@ -299058,7 +299058,7 @@
   "data": {
    "item_id": "item_core_cthulhu",
    "display_name": "クトゥルフの進化核",
-   "description": "クトゥルフを初めて討伐したときに残る旧き神の核。所持しているだけでは進化しない。進化時に旧神への特殊進化候補を解禁し、進化に成功したときに1個消費する。",
+   "description": "クトゥルフを討伐するたびに残る旧き神の核。所持しているだけでは進化しない。進化時に旧神への特殊進化候補を解禁し、進化に成功したときに1個消費する。",
    "category": "evolution_material",
    "rarity": "UR",
    "stack_limit": 0,
@@ -304997,7 +304997,7 @@
   "data": {
    "item_id": "item_core_skyeye",
    "display_name": "暗天の神核",
-   "description": "暗き天を照らす者を初めて討伐したときに残る神核。所持しているだけでは進化しない。Lv.50以上で、暗き天を照らす者への進化を選べるようになる。",
+   "description": "暗き天を照らす者を討伐するたびに残る神核。所持しているだけでは進化しない。Lv.50以上で、暗き天を照らす者への進化を選べるようになる。",
    "category": "evolution_material",
    "rarity": "UR",
    "stack_limit": 0,
@@ -305289,7 +305289,8 @@
       "range": 1.8
      }
     ],
-    "move_slow": 0.5
+    "move_slow": 0.5,
+    "uncapped": true
    }
   }
  },
@@ -306454,7 +306455,7 @@
   "data": {
    "item_id": "item_core_thor",
    "display_name": "王雷の核",
-   "description": "トールを初めて討伐したときに残る雷の核。所持しているだけでは進化しない。Lv.50以上で、トールへの進化を選べるようになる。",
+   "description": "トールを討伐するたびに残る雷の核。所持しているだけでは進化しない。Lv.50以上で、トールへの進化を選べるようになる。",
    "category": "evolution_material",
    "rarity": "UR",
    "stack_limit": 0,

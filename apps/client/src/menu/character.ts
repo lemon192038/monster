@@ -339,8 +339,11 @@ async function renderItemSearch(el: HTMLElement) {
   const list = h('ul', { class: 'list' });
   const pager = h('div', { class: 'row' });
   const detail = h('div', { class: 'panel item-guide' }, h('p', { class: 'muted' }, '素材を選ぶと、入手方法と使い道をすべて表示します'));
+  let showSeq = 0, loadSeq = 0; // only the newest request may draw (a slow older answer must not overwrite it)
   const show = async (id: string) => {
+    const my = ++showSeq;
     const d = await api<any>('GET', `/characters/${g.characterId}/item-guide/${encodeURIComponent(id)}`);
+    if (my !== showSeq) return;
     const table = (head: string[], rows: (string | number)[][]) => h('table', null, h('thead', null, h('tr', null, head.map((x) => h('th', null, x)))), h('tbody', null, rows.map((r) => h('tr', null, r.map((x) => h('td', null, String(x)))))));
     mount(detail,
       h('h3', null, d.display_name), h('p', null, d.description ?? ''),
@@ -355,7 +358,9 @@ async function renderItemSearch(el: HTMLElement) {
       d.uses.length ? table(['用途', '内容', '必要数'], d.uses.map((x: any) => [x.kind, x.text, x.qty])) : h('p', { class: 'muted' }, 'なし'));
   };
   const load = async () => {
+    const my = ++loadSeq;
     const r = await api<{ items: any[]; total: number; offset: number }>('GET', `/characters/${g.characterId}/item-search?q=${encodeURIComponent(itemSearchState.q)}&category=${encodeURIComponent(itemSearchState.category)}&offset=${itemSearchState.offset}&limit=30`);
+    if (my !== loadSeq) return;
     mount(list, r.items.length ? r.items.map((it) => h('li', { class: 'click', on: { click: () => void show(it.item_id) } }, h('span', { class: 'grow' }, it.display_name), h('span', { class: 'muted' }, it.category_label), h('span', { class: 'num' }, it.owned ? `所持${it.owned}` : '未所持')))
       : h('li', { class: 'muted' }, '該当する素材はありません'));
     const prev = h('button', { class: 'small', disabled: r.offset === 0 }, '前へ');
