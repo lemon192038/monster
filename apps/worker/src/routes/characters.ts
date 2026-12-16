@@ -2,7 +2,7 @@
 import {
   itemLabel, itemGuide, searchItems, exchangeableCores, CORE_RANKS,
   characterView, evolutionOverview, conditionCtx, recipeConditionError, RECIPE_CONDITION_LABELS, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
-  validateCommandId, isActive, slotItemAllowed, type CharacterState, type RuleCtx,
+  validateCommandId, isActive, slotItemAllowed, pastSpecies, type CharacterState, type RuleCtx,
 } from '@monster/shared';
 import { q } from '../db.ts';
 import { loadGame, type Game } from '../game.ts';
@@ -131,6 +131,7 @@ export function registerCharacterRoutes(r: Router) {
   r.add('POST', '/api/v1/characters/:id/respec', cmd('respec'));
   r.add('POST', '/api/v1/characters/:id/evolve', cmd('evolve'));
   r.add('POST', '/api/v1/characters/:id/grade-down', cmd('grade_down'));
+  r.add('POST', '/api/v1/characters/:id/revert', cmd('revert'));
   r.add('POST', '/api/v1/characters/:id/skills/learn', cmd('learn'));
   r.add('PUT', '/api/v1/characters/:id/skills/equipment', cmd('equip'));
   r.add('POST', '/api/v1/characters/:id/skills/synthesize', cmd('synthesize'));
@@ -152,6 +153,8 @@ export function registerCharacterRoutes(r: Router) {
         species: speciesPublicDetail(x.to, game.content),
         required_items: x.required_items,
       })),
+      // owner decision 2026-12-16: species this character has been before (any level, back to Lv.1)
+      past: pastSpecies(row.state, game.content).map((s) => speciesPublicDetail(s, game.content)),
     };
   });
 

@@ -289,3 +289,29 @@ describe('config', () => {
     expect(FIXED_RULES.max_level).toBe(100);
   });
 });
+
+describe('going back to a past species (owner decision 2026-12-16)', () => {
+  it('any level, back to Lv.1, only species from the history, no items', async () => {
+    const { revertSpecies, pastSpecies } = await import('../src/index.ts');
+    const s = makeChar(content);
+    const acc = emptyAccountRecords();
+    const start = s.species_id;
+    expect(pastSpecies(s, content)).toEqual([]);
+    levelTo(s, 50);
+    addItem(s, 'item_cell_core', 1, ctx(content));
+    s.inventory.item_herb_small = 2;
+    equipSkills(s, ['item:item_herb_small', null, null, null], ctx(content));
+    evolve(s, acc, 'slime_03', ctx(content));
+    levelTo(s, 7);
+    expect(pastSpecies(s, content).map((x) => x.species_id)).toEqual([start]);
+    expect(code(() => revertSpecies(s, acc, 'slime_04', ctx(content)))).toBe('CONFLICT');
+    revertSpecies(s, acc, start, ctx(content));
+    expect(s.species_id).toBe(start);
+    expect(s.level).toBe(1);
+    expect(s.equipped[0]).toBe('item:item_herb_small'); // item slots survive evolution and going back
+    expect(s.evolution_history.at(-1)!.kind).toBe('revert');
+    expect(pastSpecies(s, content).map((x) => x.species_id)).toEqual(['slime_03']);
+    revertSpecies(s, acc, 'slime_03', ctx(content));
+    expect(s.species_id).toBe('slime_03');
+  });
+});

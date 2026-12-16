@@ -279,3 +279,8 @@
 ## 逃走後に無抵抗で攻撃できる不具合（2026-12-16, 本番反映済み）
 - 原因: 逃走で escapeUntil（4秒）中は敵が反撃せず、帰還中(return)・逃走状態の敵を一方的に攻撃できた。
 - 修正: damageEnemy で攻撃した瞬間に escapeUntil=0、帰還中/無標的の敵は攻撃者を即座に再敵対。world.test に回帰テスト。
+
+## 過去の種族へ戻る（2026-12-16, 本番反映済み）
+- rules/character.ts `pastSpecies`/`revertSpecies`: evolution_history にある種族（現在以外）へ、レベル不問・アイテム不要で Lv.1 に戻る。スキル保持は進化と同じ。履歴 kind 'revert'。
+- コマンド 'revert'、POST /api/v1/characters/:id/revert、GET /evolutions に past。進化タブ下部に「過去の種族へ戻る」。拠点のみ。
+- テスト rules.test（スキル枠アイテムが進化・戻りで残ることも確認）。単体257件、本番E2E 17/17。

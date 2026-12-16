@@ -275,9 +275,10 @@ export async function renderSkills(el: HTMLElement) {
 export async function renderEvolution(el: HTMLElement) {
   const g = G!;
   const c = g.character;
-  const r = await api<{ unlock_level: number; candidates: { evolution_id: string; ready: boolean; hidden: boolean; requirements: { label: string; met: boolean; current?: string }[]; species: any; required_items: { item_id: string; name: string; qty: number; held: number }[] }[] }>('GET', `/characters/${g.characterId}/evolutions`);
+  const r = await api<{ unlock_level: number; candidates: { evolution_id: string; ready: boolean; hidden: boolean; requirements: { label: string; met: boolean; current?: string }[]; species: any; required_items: { item_id: string; name: string; qty: number; held: number }[] }[]; past?: any[] }>('GET', `/characters/${g.characterId}/evolutions`);
+  const pastBox = pastSpeciesView(el, r.past ?? []);
   if (r.candidates.length === 0) {
-    mount(el, h('p', null, 'この種族からの進化先はありません。'));
+    mount(el, h('p', null, 'この種族からの進化先はありません。'), pastBox);
     return;
   }
   const head = h('p', { class: 'muted' }, c.level < r.unlock_level
@@ -312,7 +313,34 @@ export async function renderEvolution(el: HTMLElement) {
       h('table', null, h('thead', null, h('tr', null, STAT_LABELS.map(([, n]) => h('th', { class: 'num' }, n)))), h('tbody', null, h('tr', null, STAT_LABELS.map(([k]) => h('td', { class: 'num' }, String(sp.base_stats?.[k] ?? '')))))),
       h('table', null, h('thead', null, h('tr', null, h('th', null, '条件'), h('th', null, '現在'), h('th', null, '状態'))),
         h('tbody', null, cand.requirements.map((q) => h('tr', null, h('td', null, q.label), h('td', null, q.current ?? ''), h('td', { class: q.met ? '' : 'warnc' }, q.met ? '達成' : '未達成'))))));
-  })));
+  })), pastBox);
+}
+
+/** owner decision 2026-12-16: go back (or down) to any species this character has been, at any level, starting again at Lv.1 */
+function pastSpeciesView(el: HTMLElement, past: any[]) {
+  const g = G!;
+  const c = g.character;
+  if (!past.length) return null;
+  return h('div', { style: 'margin-top:1.2em' }, h('h3', null, '過去の種族へ戻る'),
+    h('p', { class: 'muted' }, 'これまでに進化したことのある種族へ、レベルに関係なくLv.1で戻れます。必要アイテムはありません。'),
+    h('ul', { class: 'list' }, past.map((sp) => {
+      const btn = h('button', null, 'この種族へ戻る');
+      btn.onclick = busy(btn, async () => {
+        const reason = baseOnly('進化');
+        if (reason) { toast(reason, 'warn'); return; }
+        const ok = await confirmDialog(`${sp.display_name}へ戻る`, h('div', null, h('table', null, h('tbody', null,
+          h('tr', null, h('th', null, 'レベル'), h('td', null, `Lv.${c.level} → Lv.1`)),
+          h('tr', null, h('th', null, '能力配分'), h('td', null, 'リセット')),
+          h('tr', null, h('th', null, 'スキル'), h('td', null, '進化と同じ（SP習得・合成スキルなどを保持）')),
+          h('tr', null, h('th', null, '必要アイテム'), h('td', null, 'なし'))))), '戻る');
+        if (!ok) return;
+        await charCmd('POST', '/revert', { to_species_id: sp.species_id });
+        audio.sfx('evolve');
+        toast(`${sp.display_name}へ戻りました`);
+        await renderEvolution(el);
+      });
+      return h('li', null, h('span', { class: 'grow' }, sp.display_name, h('span', { class: 'muted', style: 'margin-left:0.6em' }, `${sp.category} / ${sp.rarity_tier}`)), btn);
+    })));
 }
 
 // ---------------- items ----------------

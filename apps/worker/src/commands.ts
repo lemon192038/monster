@@ -1,10 +1,10 @@
 // One dispatcher for character commands, used by the Worker (offline path) and AreaRoom (live path).
 import {
-  allocateStats, equipSkills, evolve, gradeDown, learnSkill, respec, synthesize, useItem, validateName, setTitles, setDecorations,
+  allocateStats, equipSkills, evolve, revertSpecies, gradeDown, learnSkill, respec, synthesize, useItem, validateName, setTitles, setDecorations,
   evaluateAchievements, discoverHiddenEvolutions, isoNow, adminGrant, GameError, type AccountRecords, type CharacterState, type RuleCtx,
 } from '@monster/shared';
 
-export const CHARACTER_COMMANDS = ['allocate', 'respec', 'evolve', 'grade_down', 'learn', 'equip', 'synthesize', 'use_item', 'set_color', 'set_name', 'set_pvp', 'admin_grant'] as const;
+export const CHARACTER_COMMANDS = ['allocate', 'respec', 'evolve', 'revert', 'grade_down', 'learn', 'equip', 'synthesize', 'use_item', 'set_color', 'set_name', 'set_pvp', 'admin_grant'] as const;
 export type CharacterCommand = (typeof CHARACTER_COMMANDS)[number];
 
 export function applyCharacterCommand(name: CharacterCommand, body: Record<string, unknown>, st: CharacterState, account: AccountRecords, ctx: RuleCtx): unknown {
@@ -14,6 +14,7 @@ export function applyCharacterCommand(name: CharacterCommand, body: Record<strin
     case 'respec': result = respec(st, body.item_id, ctx); break;
     case 'evolve': result = evolve(st, account, body.to_species_id, ctx); break;
     case 'grade_down': result = gradeDown(st, ctx); break;
+    case 'revert': result = revertSpecies(st, account, body.to_species_id, ctx); break;
     case 'learn': result = learnSkill(st, body.skill_id, ctx); break;
     case 'equip': result = equipSkills(st, body.slots, ctx); break;
     case 'synthesize': result = synthesize(st, { skill_ids: body.skill_ids, recipe_item_id: body.recipe_item_id }, ctx); break;

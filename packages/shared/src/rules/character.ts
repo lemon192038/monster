@@ -328,6 +328,43 @@ export function evolve(state: CharacterState, account: AccountRecords, toSpecies
   return { species_id: to.species_id, evolution_id: cand.evolution_id };
 }
 
+/**
+ * owner decision 2026-12-16: at any level the character may go back to any species it has been before
+ * (evolution history), starting again at Lv.1 like a normal evolution. No items are needed or consumed.
+ */
+export function pastSpecies(state: CharacterState, content: ContentBundle): SpeciesDef[] {
+  const ids = [...new Set(state.evolution_history.map((h) => h.species_id))].filter((id) => id !== state.species_id);
+  return ids.map((id) => content.species.get(id)).filter((s): s is SpeciesDef => !!s && isActive(content, 'species', s.species_id));
+}
+
+export function revertSpecies(state: CharacterState, account: AccountRecords, toSpeciesId: unknown, ctx: RuleCtx) {
+  requireAlive(state);
+  requireBase('evolve', ctx);
+  if (typeof toSpeciesId !== 'string') fail('VALIDATION_ERROR');
+  const to = pastSpecies(state, ctx.content).find((s) => s.species_id === toSpeciesId);
+  if (!to) fail('CONFLICT', '過去に進化したことのある種族にのみ戻れます');
+  const kept: Record<string, LearnedSkill> = {};
+  for (const [sid, ls] of Object.entries(state.skills)) if (KEEP_ON_EVOLVE.includes(ls.method) || (ls.method === 'species' && ctx.content.skill.get(sid)?.keep_on_evolve)) kept[sid] = ls;
+  for (const [sid, ls] of Object.entries(speciesSkills(to, ctx.nowMs))) if (!kept[sid]) kept[sid] = ls;
+  state.species_id = to.species_id;
+  state.last_evolved_species_id = to.species_id;
+  state.level = 1;
+  state.experience = 0;
+  state.alloc = zeroStats();
+  state.base_bonus = zeroStats();
+  state.unspent_stat_points = 0;
+  state.unspent_skill_points = 0;
+  state.skills = kept;
+  state.equipped = state.equipped.map((s) => (s && (kept[s] || isSlotItemKey(s)) ? s : null));
+  state.records.deaths_this_form = 0;
+  state.evolution_history.push({ species_id: to.species_id, at: isoNow(ctx.nowMs), kind: 'revert' });
+  if (!account.discovered_species.includes(to.species_id)) account.discovered_species.push(to.species_id);
+  const m = maxHpMp(state, ctx);
+  state.hp = m.hp;
+  state.mp = m.mp;
+  return { species_id: to.species_id };
+}
+
 /** §6/§37: grade-down is independent of evolution. Lower species initial values + 10% of current values (floored). */
 export function gradeDown(state: CharacterState, ctx: RuleCtx) {
   requireAlive(state);

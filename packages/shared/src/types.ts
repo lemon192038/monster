@@ -834,7 +834,7 @@ export interface CharacterState {
   inventory: Record<string, number>;
   known_recipes: string[]; // recipes successfully synthesized
   records: CharacterRecords;
-  evolution_history: { species_id: string; at: string; kind: 'start' | 'evolve' | 'grade_down' | 'death' | 'revive' }[];
+  evolution_history: { species_id: string; at: string; kind: 'start' | 'evolve' | 'grade_down' | 'death' | 'revive' | 'revert' }[];
   region_id: string;
   pos: { x: number; y: number };
   dungeon: { dungeon_id: string; floor: number } | null;

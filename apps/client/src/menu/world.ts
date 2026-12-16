@@ -264,7 +264,7 @@ export async function renderProfile(el: HTMLElement) {
       h('div', { class: 'row' }, img, h('div', null, h('h2', { style: 'margin:0' }, prof.name), h('div', { class: 'muted' }, `${prof.species_name ?? ''} Lv.${prof.level ?? ''}`), prof.main_title ? h('div', null, prof.main_title) : null)),
       h('p', { class: 'muted' }, `画像: ${imgStatus}`), file, h('div', { class: 'row', style: 'margin-top:0.5em' }, upload, del),
       h('h3', { style: 'margin-top:1em' }, '進化履歴'),
-      h('ul', { class: 'list' }, prof.evolution_history.map((e: any) => h('li', null, h('span', { class: 'grow' }, e.species_name ?? ''), h('span', { class: 'muted' }, ({ start: '開始', evolve: '進化', grade_down: 'グレードダウン', death: '新しい個体', revive: '復活' } as Record<string, string>)[e.kind] ?? e.kind), h('span', { class: 'muted' }, fmtTime(e.at))))),
+      h('ul', { class: 'list' }, prof.evolution_history.map((e: any) => h('li', null, h('span', { class: 'grow' }, e.species_name ?? ''), h('span', { class: 'muted' }, ({ start: '開始', evolve: '進化', grade_down: 'グレードダウン', death: '新しい個体', revive: '復活', revert: '過去の種族へ' } as Record<string, string>)[e.kind] ?? e.kind), h('span', { class: 'muted' }, fmtTime(e.at))))),
       h('p', null, `討伐数 ${prof.defeat_total} / 実績 ${prof.achievements.length}`)),
     h('div', null,
       h('h3', null, '称号'), h('label', null, 'メイン称号'), main, h('label', null, 'サブ称号（最大3）'), subs, h('div', { class: 'row', style: 'margin-top:0.5em' }, saveTitles),
