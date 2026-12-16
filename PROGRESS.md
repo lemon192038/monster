@@ -245,3 +245,10 @@
 - 管理画面の付与に「アイテム回収」(item_remove) を追加（所持数まで、未所持はエラー、通知「運営による変更」）。デプロイ済み。
 - 未完: 七七のクトゥルフの進化核→古物神の進化核の交換（プレイ中のため管理画面から実施が必要）。
 - 2026-12-16 追加: 神格ボス4体（hypnos/cthulhu/skyeye/thor）HP×10・全攻撃 cooldown 半分（エル・トール cooldown_by_hp も半分）。本番反映済み・二重適用しないこと。幻影・偽りの瞳は対象外。
+
+## メニュー「AI」（2026-12-16）
+- apps/worker/src/routes/assistant.ts: POST /api/v1/assistant。Claude（claude-opus-5-5, effort low, server-side fallback default）＋ツールループ（最大8回）。ツールはゲームの既存GET API（キャラ・進化・スキル・レシピ・図鑑・地図・ダンジョン）をプレイヤー本人のトークンで内部呼び出し＝見える範囲は画面と同じ。item_info は発見済み種族の敵のみ。
+- 制限: 1分5回・1日40回/ユーザー。質問600字、履歴12件。会話はクライアントのメモリのみ。
+- Worker Secret ANTHROPIC_API_KEY が未設定だと「AIはまだ設定されていません」。ANTHROPIC_BASE_URL は任意（ローカル試験でスタンドインサーバーに向けた）。
+- クライアント: apps/client/src/menu/assistant.ts、メニューに「AI」タブ。E2E に AI ステップ追加（本番は未設定メッセージで合格）。
+- 本番: 未設定（キー待ち）。実際の Claude 応答は未検証。

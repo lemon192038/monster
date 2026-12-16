@@ -142,9 +142,9 @@ try {
     await page.screenshot({ path: `${OUT}/e2e-attack-fx.png` });
     await page.getByRole('button', { name: '回避' }).tap();
   });
-  await step('menu tabs open (status, skills, evolution, items, bestiary, map, achievements, friends, profile, settings)', async () => {
+  await step('menu tabs open (status, skills, evolution, items, bestiary, map, achievements, friends, profile, AI, settings)', async () => {
     await page.getByRole('button', { name: 'メニュー' }).tap();
-    for (const t of ['ステータス', 'スキル', '進化', 'アイテム', '図鑑', 'マップ', '実績', 'フレンド', 'プロフィール', '設定']) {
+    for (const t of ['ステータス', 'スキル', '進化', 'アイテム', '図鑑', 'マップ', '実績', 'フレンド', 'プロフィール', 'AI', '設定']) {
       await page.locator('#menu-tabs button', { hasText: t }).tap();
       await page.waitForTimeout(400);
       const err = await page.locator('.overlay-panel .body .error').count();
@@ -184,6 +184,13 @@ try {
     const atlasText = await page.locator('.overlay-panel .body').textContent();
     if (atlasText.includes('沈み苔の湿原') || atlasText.includes('森林')) throw new Error('unvisited region leaked on the world map');
     await page.screenshot({ path: `${OUT}/e2e-atlas.png` });
+    // menu 「AI」: a question gets an answer (or, where no API key is set, the plain not-configured message)
+    await page.locator('#menu-tabs button', { hasText: 'AI' }).tap();
+    await page.locator('.ai-input').fill('今のレベルは？');
+    await page.locator('.ai-row').getByRole('button', { name: '送信' }).tap();
+    await page.locator('.ai-msg.user', { hasText: '今のレベルは？' }).waitFor({ timeout: 5000 });
+    await page.locator('.ai-msg.assistant .ai-text:not(.muted), .ai-msg.assistant.error').first().waitFor({ timeout: 90000 });
+    await page.screenshot({ path: `${OUT}/e2e-ai.png` });
     await page.locator('#menu-tabs button', { hasText: '設定' }).tap();
     await page.screenshot({ path: `${OUT}/e2e-settings.png` });
     await page.getByRole('button', { name: '操作説明・用語集' }).tap();

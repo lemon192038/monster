@@ -5,8 +5,9 @@ import { renderStatus, renderSkills, renderEvolution, renderItems } from './char
 import { renderBestiary, renderMap, renderAchievements, renderProfile } from './world.ts';
 import { renderSocial } from './social.ts';
 import { renderSettings } from './settings.ts';
+import { renderAssistant } from './assistant.ts';
 
-export type TabId = 'status' | 'skills' | 'evolution' | 'items' | 'bestiary' | 'map' | 'achievements' | 'social' | 'profile' | 'settings';
+export type TabId = 'status' | 'skills' | 'evolution' | 'items' | 'bestiary' | 'map' | 'achievements' | 'social' | 'profile' | 'assistant' | 'settings';
 const TABS: [TabId, string, (el: HTMLElement) => Promise<void> | void][] = [
   ['status', 'ステータス', renderStatus],
   ['skills', 'スキル', renderSkills],
@@ -17,6 +18,7 @@ const TABS: [TabId, string, (el: HTMLElement) => Promise<void> | void][] = [
   ['achievements', '実績', renderAchievements],
   ['social', 'フレンド', renderSocial],
   ['profile', 'プロフィール', renderProfile],
+  ['assistant', 'AI', renderAssistant],
   ['settings', '設定', renderSettings],
 ];
 

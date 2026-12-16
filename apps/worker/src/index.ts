@@ -12,6 +12,7 @@ import { registerWorldRoutes } from './routes/world.ts';
 import { registerSocialRoutes } from './routes/social.ts';
 import { registerMediaRoutes } from './routes/media.ts';
 import { registerAdminRoutes } from './routes/admin.ts';
+import { registerAssistantRoutes } from './routes/assistant.ts';
 
 export { AreaRoom } from './do/AreaRoom.ts';
 export { SocialHub } from './do/SocialHub.ts';
@@ -23,6 +24,7 @@ registerWorldRoutes(router);
 registerSocialRoutes(router);
 registerMediaRoutes(router);
 registerAdminRoutes(router);
+registerAssistantRoutes(router, (req, env) => handle(req, env));
 
 /** Built client embedded at build time (scripts/embed-client.mjs). Hashed files are cached long, HTML is revalidated. */
 function serveClient(path: string, method: string, rid: string): Response {
