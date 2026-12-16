@@ -297625,9 +297625,9 @@
    "base_stats": {
     "hp": 9000,
     "mp": 400,
-    "attack": 210,
+    "attack": 2100,
     "defense": 170,
-    "magic_attack": 230,
+    "magic_attack": 2300,
     "magic_defense": 180,
     "speed": 9,
     "luck": 12
@@ -299370,9 +299370,9 @@
    "base_stats": {
     "hp": 16000,
     "mp": 500,
-    "attack": 230,
+    "attack": 2300,
     "defense": 190,
-    "magic_attack": 240,
+    "magic_attack": 2400,
     "magic_defense": 190,
     "speed": 10,
     "luck": 12
@@ -299703,9 +299703,9 @@
    "base_stats": {
     "hp": 1200,
     "mp": 0,
-    "attack": 1,
+    "attack": 10,
     "defense": 60,
-    "magic_attack": 1,
+    "magic_attack": 10,
     "magic_defense": 60,
     "speed": 10,
     "luck": 0
@@ -305301,9 +305301,9 @@
    "base_stats": {
     "hp": 15000,
     "mp": 500,
-    "attack": 240,
+    "attack": 2400,
     "defense": 180,
-    "magic_attack": 240,
+    "magic_attack": 2400,
     "magic_defense": 200,
     "speed": 10,
     "luck": 12
@@ -305580,9 +305580,9 @@
    "base_stats": {
     "hp": 1200,
     "mp": 0,
-    "attack": 1,
+    "attack": 10,
     "defense": 60,
-    "magic_attack": 1,
+    "magic_attack": 10,
     "magic_defense": 60,
     "speed": 10,
     "luck": 0
@@ -307225,9 +307225,9 @@
    "base_stats": {
     "hp": 30000,
     "mp": 500,
-    "attack": 340,
+    "attack": 3400,
     "defense": 220,
-    "magic_attack": 280,
+    "magic_attack": 2800,
     "magic_defense": 190,
     "speed": 12,
     "luck": 12

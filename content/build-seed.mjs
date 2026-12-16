@@ -389,5 +389,9 @@ for (const r of out.starter) if (r.kind === 'species' && ANY[r.id]) {
     r.data.drops.push({ item_id: 'item_respec', type: 'chance', chance: 0.1, min: 1, max: 1 });
   }
 }
+// owner decision 2026-12-16: every divine boss hits ten times harder (攻撃・魔法攻撃 ×10)
+for (const r of out.starter) if (r.kind === 'enemy' && r.data.enemy_class === 'divine') {
+  r.data.base_stats = { ...r.data.base_stats, attack: r.data.base_stats.attack * 10, magic_attack: r.data.base_stats.magic_attack * 10 };
+}
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');
 console.log(`candidates=${out.candidates.length} starter=${out.starter.length}`);

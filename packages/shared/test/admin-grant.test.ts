@@ -4,6 +4,15 @@ import { bundle, cfg, ctx, makeChar, emptyAccountRecords } from './helpers.ts';
 
 const content = bundle();
 describe('admin grants', () => {
+  it('item_remove recalls up to the held amount and refuses when none is held (クトゥルフの核 → 古物神の核 exchange)', () => {
+    const st = makeChar(content), acc = emptyAccountRecords(), c = ctx(content);
+    st.inventory.item_core_cthulhu = 1;
+    expect(adminGrant(st, acc, { type: 'item_remove', item_id: 'item_core_cthulhu', qty: 5 }, c).summary).toMatch(/×1を回収/);
+    expect(st.inventory.item_core_cthulhu).toBeUndefined();
+    expect(() => adminGrant(st, acc, { type: 'item_remove', item_id: 'item_core_cthulhu', qty: 1 }, c)).toThrow(/持っていません/);
+    adminGrant(st, acc, { type: 'item', item_id: 'item_core_yok_023', qty: 1 }, c);
+    expect(st.inventory.item_core_yok_023).toBe(1);
+  });
   it('item, level (with points), experience, points, skill, title, decoration, species, heal', () => {
     const st = makeChar(content), acc = emptyAccountRecords(), c = ctx(content);
     expect(adminGrant(st, acc, { type: 'item', item_id: 'item_herb_small', qty: 3 }, c).summary).toMatch(/×3/);

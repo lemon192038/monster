@@ -2,12 +2,12 @@
 // decorations, experience, species discoveries or a full heal. Pure; the Worker / AreaRoom apply it as the authority.
 import { GameError } from '../errors.ts';
 import { isActive, type AccountRecords, type CharacterState } from '../types.ts';
-import { addItem, grantExperience, grantSkill, maxHpMp, type RuleCtx } from './character.ts';
+import { addItem, removeItem, grantExperience, grantSkill, maxHpMp, type RuleCtx } from './character.ts';
 
-export const ADMIN_GRANT_TYPES = ['item', 'level', 'experience', 'stat_points', 'skill_points', 'skill', 'title', 'decoration', 'discover_species', 'heal'] as const;
+export const ADMIN_GRANT_TYPES = ['item', 'item_remove', 'level', 'experience', 'stat_points', 'skill_points', 'skill', 'title', 'decoration', 'discover_species', 'heal'] as const;
 export type AdminGrantType = (typeof ADMIN_GRANT_TYPES)[number];
 export const ADMIN_GRANT_LABELS: Record<AdminGrantType, string> = {
-  item: 'アイテム', level: 'レベル', experience: '経験値', stat_points: 'ステータスポイント', skill_points: 'スキルポイント', skill: 'スキル',
+  item: 'アイテム', item_remove: 'アイテム回収', level: 'レベル', experience: '経験値', stat_points: 'ステータスポイント', skill_points: 'スキルポイント', skill: 'スキル',
   title: '称号', decoration: '装飾', discover_species: '図鑑登録（種族）', heal: 'HP・MP全回復',
 };
 
@@ -34,6 +34,15 @@ export function adminGrant(st: CharacterState, account: AccountRecords, body: Re
       const added = addItem(st, itemId, qty, ctx);
       if (added <= 0) throw new GameError('CONFLICT', 'このアイテムはこれ以上持てません');
       return { type, summary: `${def.display_name}×${added}` };
+    }
+    case 'item_remove': {
+      const itemId = id(body.item_id, 'アイテム');
+      const def = c.item.get(itemId);
+      const held = st.inventory[itemId] ?? 0;
+      if (held <= 0) throw new GameError('CONFLICT', `${def?.display_name ?? itemId}を持っていません`);
+      const qty = Math.min(held, int(body.qty ?? held, 1, 9999, '個数'));
+      removeItem(st, itemId, qty);
+      return { type, summary: `${def?.display_name ?? itemId}×${qty}を回収` };
     }
     case 'level': {
       const max = ctx.cfg.fixed.max_level;

@@ -358,7 +358,7 @@ export class AreaRoom implements DurableObject {
         : { actor: c.userId, action: `character_${b.name}`, command_id: b.body.command_id, detail: {} });
       await this.flush(c.charId);
       w.sendSelf(p);
-      if (b.name === 'admin_grant') this.send(c.charId, { t: 'notice', level: 'info', text: `運営から付与されました: ${(outcome.result as { summary?: string }).summary ?? ''}` });
+      if (b.name === 'admin_grant') this.send(c.charId, { t: 'notice', level: 'info', text: `${(outcome.result as { type?: string }).type === 'item_remove' ? '運営による変更' : '運営から付与されました'}: ${(outcome.result as { summary?: string }).summary ?? ''}` });
     }
     return Response.json({ ok: true, data: { result: outcome.result, replayed: outcome.replayed, character: characterView(p.st, game.content, game.cfg, { atBase: w.atBase(p), inCombat: w.inCombat(p), inDungeon: w.kind === 'dungeon' }) } });
   }

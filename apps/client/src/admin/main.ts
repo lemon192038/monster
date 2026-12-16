@@ -271,11 +271,11 @@ async function recoveryTab(el: HTMLElement) {
 
 // ---------------- players (list, detail, grants) ----------------
 const GRANT_PICK: Record<string, { kind: string; field: string } | undefined> = {
-  item: { kind: 'item', field: 'item_id' }, skill: { kind: 'skill', field: 'skill_id' }, title: { kind: 'title', field: 'title_id' },
+  item: { kind: 'item', field: 'item_id' }, item_remove: { kind: 'item', field: 'item_id' }, skill: { kind: 'skill', field: 'skill_id' }, title: { kind: 'title', field: 'title_id' },
   decoration: { kind: 'decoration', field: 'decoration_id' }, discover_species: { kind: 'species', field: 'species_id' },
 };
 const GRANT_NUM: Record<string, { field: string; label: string; def: string } | undefined> = {
-  item: { field: 'qty', label: '個数', def: '1' }, level: { field: 'level', label: '目標レベル', def: '50' }, experience: { field: 'amount', label: '経験値', def: '1000' },
+  item: { field: 'qty', label: '個数', def: '1' }, item_remove: { field: 'qty', label: '回収する個数（所持数まで）', def: '1' }, level: { field: 'level', label: '目標レベル', def: '50' }, experience: { field: 'amount', label: '経験値', def: '1000' },
   stat_points: { field: 'amount', label: 'ポイント', def: '10' }, skill_points: { field: 'amount', label: 'ポイント', def: '3' },
 };
 async function playersTab(el: HTMLElement) {
