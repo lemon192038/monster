@@ -23,6 +23,8 @@ interface Inst {
   motif?: string; tier?: number; scale?: number; mpal?: readonly [string, string, string, string]; vs?: number;
   /** owner decision 2026-12-16: the object the skill's name says (槌, 槍, 隕石…) and how far behind the caster stands */
   prop?: PropPick | null; back?: number; noBody?: boolean;
+  /** owner fix 2026-12-16: the effect follows its attacker (offset from the attacker's drawn position) */
+  src?: string; dx?: number; dy?: number;
 }
 
 export interface View { cx: number; cy: number; px: number; scale: number; w: number; h: number }
@@ -83,6 +85,18 @@ export class FxEngine {
   private hammers: { x: number; y: number; ang: number; len: number; offset: number; born: number; dur: number }[] = [];
   private recent = new Map<string, number>();
   shakeUntil = 0;
+  /** drawn (interpolated / predicted) position of a unit, set by the renderer every frame */
+  anchor: ((id: string) => { x: number; y: number } | null) | null = null;
+
+  /** attacks that start at the attacker follow it, so a moving body never walks through its own attack */
+  private follow(i: Inst, src: string, back: number, fx: number, fy: number) {
+    const a = this.anchor?.(src);
+    if (!a) return;
+    const ox = i.x - (fx || 0) * back, oy = i.y - (fy || 0) * back; // where the server says the attacker stood
+    if (Math.hypot(ox - a.x, oy - a.y) > 2.5) return; // not cast from the body (traps, delayed areas)
+    i.src = src; i.dx = i.x - ox; i.dy = i.y - oy; i.x = a.x + i.dx; i.y = a.y + i.dy;
+    if (i.prop?.motion === 'fall' || i.form === 'rain' || i.form === 'fall') { i.src = undefined; } // things dropped from the sky stay where they land
+  }
 
   get active(): number { return this.list.length; }
 
@@ -110,9 +124,11 @@ export class FxEngine {
       const scale = Math.max(0.65, Math.min(1.8, (m.bs ?? 0.55) / 0.55));
       const mp = m.motif ? MOTIF_PAL[m.motif] : undefined;
       const mpal: [string, string, string, string] | undefined = mp ? [mp[0], mp[1], mp[2], m.el2 && ELEMENT_TINT[m.el2] ? ELEMENT_TINT[m.el2]![1] : mp[3]] : undefined;
-      this.push({ def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1, motif: mp ? m.motif : undefined, tier: m.tier ?? 1, scale, mpal, vs: m.vs ?? 0,
+      const ci: Inst = { def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1, motif: mp ? m.motif : undefined, tier: m.tier ?? 1, scale, mpal, vs: m.vs ?? 0,
         size, reach, arc, pal: [tint2[0], tint2[1], tint2[2], tint2[2], '#ffffff', tint2[1]], seed: Math.random() * 1e9, step: m.step ?? 0, last: !!m.last, heavy,
-        ground: form === 'crack' || form === 'pillar', style, level }, `combo:${m.src}:${style ?? ''}`);
+        ground: form === 'crack' || form === 'pillar' || (m.fy || 0) < -0.6, style, level }; // facing away: drawn behind the body
+      this.follow(ci, m.src, 0, m.fx, m.fy);
+      this.push(ci, `combo:${m.src}:${style ?? ''}`);
       if (heavy && isSelf) this.shakeUntil = performance.now() + 90 + level * 40;
       return null;
     }
@@ -122,11 +138,14 @@ export class FxEngine {
     const big = m.heavy || def.priority >= 3 || def.use === 'ボス演出';
     const form = def.form;
     const reach = m.kind === 'skill' ? 0 : m.shape?.kind === 'circle' ? (m.shape.offset ?? 0) : 0;
-    this.push({ def, own: null, form, x: m.x, y: m.y, ang: ang + (VAR_ANGLE[def.variation] ?? 0) * (form === 'slash' || form === 'heavy' ? 1 : 0),
+    const si: Inst = { def, own: null, form, x: m.x, y: m.y, ang: ang + (VAR_ANGLE[def.variation] ?? 0) * (form === 'slash' || form === 'heavy' ? 1 : 0),
       born: performance.now(), dur: Math.max(def.duration_ms * (big ? 1.15 : 1), prop ? (prop.motion === 'fall' ? 750 : 560) : 0), frames: prop ? Math.max(def.frames, 12) : def.frames, prio: def.priority + (isSelf ? 1 : 0) + (m.kind === 'enemy' && m.heavy ? 1 : 0),
       size: Math.max(0.8, size), reach, arc: m.shape?.kind === 'cone' ? (m.shape.angle_deg * Math.PI) / 180 : Math.PI * 0.9,
       pal: paletteFor(def.category), seed: Math.random() * 1e9, step: 0, last: false, heavy: big, ground: form === 'ring' || form === 'crack' || form === 'rain' || form === 'cloud',
-      prop, back, noBody: !!bm || (!!prop && (form === 'beam' || form === 'lance' || form === 'projectile' || form === 'bolt' || form === 'slash' || form === 'heavy')) }, `${def.id}:${Math.round(m.x * 2)}:${Math.round(m.y * 2)}`);
+      prop, back, noBody: !!bm || (!!prop && (form === 'beam' || form === 'lance' || form === 'projectile' || form === 'bolt' || form === 'slash' || form === 'heavy')) };
+    const key = `${def.id}:${Math.round(m.x * 2)}:${Math.round(m.y * 2)}`;
+    this.follow(si, m.src, back, m.fx, m.fy);
+    this.push(si, key);
     if (big && (form === 'heavy' || form === 'fall' || form === 'pillar' || form === 'impact') && isSelf) this.shakeUntil = performance.now() + 120;
     return def;
   }
@@ -200,6 +219,7 @@ export class FxEngine {
     if (!ground) this.drawHammers(g, v, now);
     this.list = this.list.filter((i) => now - i.born < i.dur);
     for (const i of this.list) {
+      if (i.src && this.anchor) { const a = this.anchor(i.src); if (a) { i.x = a.x + (i.dx ?? 0); i.y = a.y + (i.dy ?? 0); } }
       if (i.ground !== ground && !(i.prop && i.ground && !ground)) continue; // ground effects still draw their object above units
       // off-screen effects are not drawn (§13-5)
       const m = i.size + i.reach + 3;

@@ -353,7 +353,7 @@ function limb(c: PropCtx, id: PropId, len: number, t: number, side: number) {
   const n = Math.max(6, Math.round(len * S / 2));
   const reach = len * ease(clamp01(t / 0.55)) * (t > 0.75 ? 1 - (t - 0.75) * 1.2 : 1);
   for (let k = 0; k <= n; k++) {
-    const f = k / n, x = 0.2 + reach * f;
+    const f = k / n, x = 0.42 + reach * f;
     const wave = id === 'chain' ? 0 : Math.sin(f * 5 + t * 10 + side) * 0.18 * f;
     const y = side * 0.25 + wave;
     const w = id === 'tentacle' ? Math.max(2, Math.round(6 * (1 - f * 0.7))) : id === 'tail' ? Math.max(2, Math.round(5 * (1 - f * 0.6))) : 3;
@@ -366,7 +366,7 @@ function limb(c: PropCtx, id: PropId, len: number, t: number, side: number) {
     c.dot(x, y, id === 'tentacle' ? c.pal[2]! : c.pal[1]!, w);
     if (id === 'tentacle' && k % 3 === 1 && w >= 3) c.dot(x, y + 0.08, c.pal[4]!, 1); // suckers
   }
-  if (id === 'chain') { c.dot(0.2 + reach, side * 0.25, MATERIAL.o!, 5); c.dot(0.2 + reach, side * 0.25, MATERIAL.L!, 3); }
+  if (id === 'chain') { c.dot(0.42 + reach, side * 0.25, MATERIAL.o!, 5); c.dot(0.2 + reach, side * 0.25, MATERIAL.L!, 3); }
 }
 
 /**

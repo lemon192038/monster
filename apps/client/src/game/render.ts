@@ -272,7 +272,15 @@ export class Renderer {
   frame(): Snap | null {
     const g = this.ctx;
     const st = this.interp();
-    if (st) this.predictSelf(st);
+    if (st) {
+      this.predictSelf(st);
+      // attacks follow the drawn body of their attacker (owner fix 2026-12-16)
+      const pos = new Map<string, { x: number; y: number }>();
+      for (const q of st.p) pos.set(q.id, q);
+      for (const q of st.e) pos.set(q.id, q);
+      pos.set(st.you.id, st.you);
+      this.fxe.anchor = (id) => pos.get(id) ?? null;
+    }
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#000';
     g.fillRect(0, 0, this.canvas.width, this.canvas.height);
