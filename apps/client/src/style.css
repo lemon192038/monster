@@ -129,14 +129,3 @@ body.boss-on .toast-wrap { top: calc(104px + var(--safe-t)); }
 .stick.active { border-color: rgba(230, 232, 236, 0.45); }
 .boss-state { margin-top: 3px; }
 .dream-line { position: absolute; left: calc(12px + var(--safe-l, 0px)); top: calc(112px + var(--safe-t)); background: rgba(20, 22, 26, 0.82); border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; font-size: 0.8em; white-space: nowrap; }
-
-/* menu 「AI」 tab */
-.ai-panel { display: flex; flex-direction: column; gap: 0.6em; height: min(70vh, 640px); }
-.ai-log { flex: 1; overflow-y: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.4em 0; -webkit-overflow-scrolling: touch; }
-.ai-msg { display: flex; gap: 0.8em; padding: 0.5em 0.2em; border-bottom: 1px solid var(--line); }
-.ai-msg:last-child { border-bottom: none; }
-.ai-who { flex: 0 0 4em; color: var(--muted); }
-.ai-text { flex: 1; white-space: pre-wrap; line-height: 1.6; user-select: text; -webkit-user-select: text; }
-.ai-msg.error .ai-text { color: var(--muted); }
-.ai-row { align-items: stretch; gap: 0.5em; }
-.ai-input { flex: 1; resize: none; min-height: 44px; }

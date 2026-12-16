@@ -316,6 +316,62 @@ export async function renderEvolution(el: HTMLElement) {
 const CATS: Record<string, string> = { hp_recovery: 'HP回復', mp_recovery: 'MP回復', revival: '復活', evolution_material: '進化素材', skill_recipe: 'スキルレシピ', respec: '再配分', escape: '脱出', unlock_key: '鍵', unknown: '提供終了' };
 
 export async function renderItems(el: HTMLElement) {
+  let sub: 'owned' | 'search' = (el.dataset.sub as any) || 'owned';
+  const subTabs = h('div', { class: 'tabs' });
+  const area = h('div', { style: 'margin-top:0.8em' });
+  const showSub = () => {
+    el.dataset.sub = sub;
+    mount(subTabs, ([['owned', '所持品'], ['search', '素材検索']] as const).map(([k, n]) => h('button', { class: sub === k ? 'on' : '', on: { click: () => { sub = k; showSub(); } } }, n)));
+    const box = h('div'); // fresh container so a slow load of the other sub-tab cannot overwrite this one
+    mount(area, box);
+    void (sub === 'owned' ? renderOwnedItems(box, () => void renderItems(el)) : renderItemSearch(box));
+  };
+  mount(el, subTabs, area);
+  showSub();
+}
+
+// 素材検索 (owner request 2026-12-16): all items, owned or not, with every source and use
+const itemSearchState = { q: '', category: '', offset: 0 };
+async function renderItemSearch(el: HTMLElement) {
+  const g = G!;
+  const q = h('input', { placeholder: '名前・説明で検索', value: itemSearchState.q });
+  const cat = h('select', null, h('option', { value: '' }, 'すべての分類'), Object.entries(CATS).filter(([k]) => k !== 'unknown').map(([k, n]) => h('option', { value: k, selected: itemSearchState.category === k }, n)));
+  const list = h('ul', { class: 'list' });
+  const pager = h('div', { class: 'row' });
+  const detail = h('div', { class: 'panel item-guide' }, h('p', { class: 'muted' }, '素材を選ぶと、入手方法と使い道をすべて表示します'));
+  const show = async (id: string) => {
+    const d = await api<any>('GET', `/characters/${g.characterId}/item-guide/${encodeURIComponent(id)}`);
+    const table = (head: string[], rows: (string | number)[][]) => h('table', null, h('thead', null, h('tr', null, head.map((x) => h('th', null, x)))), h('tbody', null, rows.map((r) => h('tr', null, r.map((x) => h('td', null, String(x)))))));
+    mount(detail,
+      h('h3', null, d.display_name), h('p', null, d.description ?? ''),
+      h('div', { class: 'kv' }, h('span', null, '分類'), h('span', null, d.category_label), h('span', null, 'レア度'), h('span', null, d.rarity ?? ''),
+        h('span', null, '所持数'), h('span', null, String(d.owned)), h('span', null, '死亡時保護'), h('span', null, d.progression_protected ? 'あり' : 'なし'),
+        ...(d.evolution_target ? [h('span', null, '進化先'), h('span', null, d.evolution_target)] : [])),
+      h('h4', null, '落とす敵'),
+      d.drops.length ? table(['敵', '種別', 'Lv', 'ドロップ', '確率', '個数', '出現場所'], d.drops.map((x: any) => [x.enemy, x.class, x.level_min === x.level_max ? x.level_min : `${x.level_min}〜${x.level_max}`, x.type, `${x.chance_percent}%`, x.min === x.max ? x.min : `${x.min}〜${x.max}`, x.places.join('、') || '出現場所なし'])) : h('p', { class: 'muted' }, 'なし'),
+      h('h4', null, 'その他の入手方法'),
+      d.sources.length ? table(['方法', '場所', '個数'], d.sources.map((x: any) => [x.kind, x.where, x.qty])) : h('p', { class: 'muted' }, 'なし'),
+      h('h4', null, '使い道'),
+      d.uses.length ? table(['用途', '内容', '必要数'], d.uses.map((x: any) => [x.kind, x.text, x.qty])) : h('p', { class: 'muted' }, 'なし'));
+  };
+  const load = async () => {
+    const r = await api<{ items: any[]; total: number; offset: number }>('GET', `/characters/${g.characterId}/item-search?q=${encodeURIComponent(itemSearchState.q)}&category=${encodeURIComponent(itemSearchState.category)}&offset=${itemSearchState.offset}&limit=30`);
+    mount(list, r.items.length ? r.items.map((it) => h('li', { class: 'click', on: { click: () => void show(it.item_id) } }, h('span', { class: 'grow' }, it.display_name), h('span', { class: 'muted' }, it.category_label), h('span', { class: 'num' }, it.owned ? `所持${it.owned}` : '未所持')))
+      : h('li', { class: 'muted' }, '該当する素材はありません'));
+    const prev = h('button', { class: 'small', disabled: r.offset === 0 }, '前へ');
+    const next = h('button', { class: 'small', disabled: r.offset + r.items.length >= r.total }, '次へ');
+    prev.onclick = () => { itemSearchState.offset = Math.max(0, itemSearchState.offset - 30); void load(); };
+    next.onclick = () => { itemSearchState.offset += 30; void load(); };
+    mount(pager, prev, h('span', { class: 'muted' }, r.total ? `${r.offset + 1}〜${r.offset + r.items.length} / ${r.total}件` : '0件'), next);
+  };
+  let t = 0;
+  q.oninput = () => { clearTimeout(t); t = window.setTimeout(() => { itemSearchState.q = q.value.trim(); itemSearchState.offset = 0; void load(); }, 300); };
+  cat.onchange = () => { itemSearchState.category = cat.value; itemSearchState.offset = 0; void load(); };
+  mount(el, h('div', { class: 'cols' }, h('div', null, h('div', { class: 'row' }, q, cat), list, pager), detail));
+  await load();
+}
+
+async function renderOwnedItems(el: HTMLElement, reload: () => void) {
   const g = G!;
   const r = await api<{ items: any[] }>('GET', `/characters/${g.characterId}/inventory`);
   const q = h('input', { placeholder: '名前で検索' });
@@ -329,7 +385,7 @@ export async function renderItems(el: HTMLElement) {
       const res = await charCmd('POST', '/items/use', { item_id: it.item_id });
       audio.sfx('heal');
       toast(res?.message ?? `${it.display_name}を使いました`);
-      await renderItems(el);
+      reload();
     });
     const note = it.effect_type === 'revival' ? '死亡時に選択して使用します' : it.effect_type === 'recipe' ? 'スキル合成で使用します' : it.category === 'evolution_material' ? '進化時に消費されます' : !it.usable ? '現在は使用できません' : it.use_conditions?.in_combat === false ? '戦闘中は使用できません' : '';
     mount(detail, h('h3', null, it.display_name), h('p', null, it.description ?? ''),

@@ -1,6 +1,6 @@
 // Character endpoints (§120). Owner-checked; commands are server-confirmed with command_id + expected_version.
 import {
-  itemLabel,
+  itemLabel, itemGuide, searchItems,
   characterView, evolutionOverview, conditionCtx, recipeConditionError, RECIPE_CONDITION_LABELS, isAtBase, learnableSkills, newCharacter, runCommand, speciesPublicDetail, GameError,
   validateCommandId, isActive, type CharacterState, type RuleCtx,
 } from '@monster/shared';
@@ -229,6 +229,22 @@ export function registerCharacterRoutes(r: Router) {
       .map(([id, n]) => itemView(game, id, n, acct.records.discovered_species))
       .filter((x) => (!cat || x.category === cat) && (!qtext || x.display_name.includes(qtext)));
     return { items };
+  });
+
+  // 素材検索 (owner request 2026-12-16): every item, owned or not, with full details (owner exception)
+  r.add('GET', '/api/v1/characters/:id/item-search', async (c) => {
+    const { row, game } = await owned(c);
+    const p = c.url.searchParams;
+    const offset = Math.max(0, Math.min(100000, Number(p.get('offset')) | 0));
+    const limit = Math.max(1, Math.min(60, Number(p.get('limit')) || 30));
+    const res = searchItems(game.content, (p.get('q') ?? '').slice(0, 40), (p.get('category') ?? '').slice(0, 40), offset, limit);
+    return { total: res.total, offset, items: res.items.map((x) => ({ ...x, owned: row.state.inventory[x.item_id] ?? 0 })) };
+  });
+  r.add('GET', '/api/v1/characters/:id/item-guide/:itemId', async (c) => {
+    const { row, game } = await owned(c);
+    const g = itemGuide(game.content, String(c.params.itemId).slice(0, 100));
+    if (!g) throw new GameError('NOT_FOUND', 'アイテムが見つかりません');
+    return { ...g, owned: row.state.inventory[g.item_id] ?? 0 };
   });
 
   r.add('GET', '/api/v1/characters/:id/achievements', async (c) => {

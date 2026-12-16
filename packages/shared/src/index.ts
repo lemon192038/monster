@@ -11,6 +11,7 @@ export * from './rules/account.ts';
 export * from './rules/combat.ts';
 export * from './rules/views.ts';
 export * from './rules/evolution-view.ts';
+export * from './rules/item-guide.ts';
 export * from './rules/admin-grant.ts';
 export * from './rules/atlas.ts';
 export * from './rules/dream.ts';

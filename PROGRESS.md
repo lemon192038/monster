@@ -246,9 +246,11 @@
 - 未完: 七七のクトゥルフの進化核→古物神の進化核の交換（プレイ中のため管理画面から実施が必要）。
 - 2026-12-16 追加: 神格ボス4体（hypnos/cthulhu/skyeye/thor）HP×10・全攻撃 cooldown 半分（エル・トール cooldown_by_hp も半分）。本番反映済み・二重適用しないこと。幻影・偽りの瞳は対象外。
 
-## メニュー「AI」（2026-12-16）
-- apps/worker/src/routes/assistant.ts: POST /api/v1/assistant。Claude（claude-opus-5-5, effort low, server-side fallback default）＋ツールループ（最大8回）。ツールはゲームの既存GET API（キャラ・進化・スキル・レシピ・図鑑・地図・ダンジョン）をプレイヤー本人のトークンで内部呼び出し＝見える範囲は画面と同じ。item_info は発見済み種族の敵のみ。
-- 制限: 1分5回・1日40回/ユーザー。質問600字、履歴12件。会話はクライアントのメモリのみ。
-- Worker Secret ANTHROPIC_API_KEY が未設定だと「AIはまだ設定されていません」。ANTHROPIC_BASE_URL は任意（ローカル試験でスタンドインサーバーに向けた）。
-- クライアント: apps/client/src/menu/assistant.ts、メニューに「AI」タブ。E2E に AI ステップ追加（本番は未設定メッセージで合格）。
-- 本番: 未設定（キー待ち）。実際の Claude 応答は未検証。
+## メニュー「AI」（2026-12-16）— オーナー判断で撤去済み
+- assistant.ts（Worker/クライアント）、@anthropic-ai/sdk、Env の ANTHROPIC_* を削除。代替が下の素材検索。
+
+## アイテムタブ「素材検索」（2026-12-16, オーナー特例）
+- packages/shared/src/rules/item-guide.ts: searchItems / itemGuide（全アイテム。未発見の敵・隠し進化・evolve_from_any を含む。evo_any_* は「すべての種族 → X」1行に集約）。
+- Worker: GET /api/v1/characters/:id/item-search（q, category, offset, limit≤60）, GET /api/v1/characters/:id/item-guide/:itemId。
+- クライアント: menu/character.ts renderItems に「所持品」「素材検索」サブタブ。詳細に落とす敵（種別/Lv/確率/個数/出現場所）・その他入手方法・使い道。
+- テスト: packages/shared/test/item-guide.test.ts、E2E に素材検索ステップ。

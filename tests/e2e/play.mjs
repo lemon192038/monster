@@ -10,13 +10,14 @@ const results = [];
 const step = async (name, fn) => {
   const t = Date.now();
   try { await fn(); results.push({ name, ok: true, ms: Date.now() - t }); console.log(`ok   ${name}`); }
-  catch (e) { results.push({ name, ok: false, error: String(e) }); console.log(`FAIL ${name}: ${e.message ?? e}`); throw e; }
+  catch (e) { await globalThis.__page?.screenshot({ path: `${OUT}/e2e-fail.png` }).catch(() => {}); results.push({ name, ok: false, error: String(e) }); console.log(`FAIL ${name}: ${e.message ?? e}`); throw e; }
 };
 
 const ipad = devices['iPad Pro 11 landscape'] ?? { ...devices['iPad Pro 11'], viewport: { width: 1194, height: 834 }, isMobile: true, hasTouch: true };
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ ...ipad, locale: 'ja-JP' });
 const page = await ctx.newPage();
+globalThis.__page = page;
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
@@ -142,9 +143,9 @@ try {
     await page.screenshot({ path: `${OUT}/e2e-attack-fx.png` });
     await page.getByRole('button', { name: '回避' }).tap();
   });
-  await step('menu tabs open (status, skills, evolution, items, bestiary, map, achievements, friends, profile, AI, settings)', async () => {
+  await step('menu tabs open (status, skills, evolution, items, bestiary, map, achievements, friends, profile, settings)', async () => {
     await page.getByRole('button', { name: 'メニュー' }).tap();
-    for (const t of ['ステータス', 'スキル', '進化', 'アイテム', '図鑑', 'マップ', '実績', 'フレンド', 'プロフィール', 'AI', '設定']) {
+    for (const t of ['ステータス', 'スキル', '進化', 'アイテム', '図鑑', 'マップ', '実績', 'フレンド', 'プロフィール', '設定']) {
       await page.locator('#menu-tabs button', { hasText: t }).tap();
       await page.waitForTimeout(400);
       const err = await page.locator('.overlay-panel .body .error').count();
@@ -158,6 +159,13 @@ try {
     await page.getByText(/細胞核×1/).first().waitFor();
     if (await page.getByText('未知の進化核').count()) throw new Error('core name still masked');
     await page.screenshot({ path: `${OUT}/e2e-evolution.png` });
+    // owner exception 2026-12-16: search any item, owned or not, with every source
+    await page.locator('#menu-tabs button', { hasText: 'アイテム' }).tap();
+    await page.getByRole('button', { name: '素材検索' }).tap();
+    await page.getByPlaceholder('名前・説明で検索').fill('忘却の水');
+    await page.locator('.overlay-panel .body .list li.click', { hasText: '忘却の水' }).first().tap({ timeout: 10000 });
+    await page.locator('.item-guide td', { hasText: /\d%$/ }).first().waitFor({ timeout: 10000 });
+    await page.screenshot({ path: `${OUT}/e2e-item-search.png` });
     // 資料20: SP skill list with 系統/分類/段階 filters and paging
     await page.locator('#menu-tabs button', { hasText: 'スキル' }).tap();
     await page.getByRole('button', { name: 'SP習得' }).tap();
@@ -184,13 +192,6 @@ try {
     const atlasText = await page.locator('.overlay-panel .body').textContent();
     if (atlasText.includes('沈み苔の湿原') || atlasText.includes('森林')) throw new Error('unvisited region leaked on the world map');
     await page.screenshot({ path: `${OUT}/e2e-atlas.png` });
-    // menu 「AI」: a question gets an answer (or, where no API key is set, the plain not-configured message)
-    await page.locator('#menu-tabs button', { hasText: 'AI' }).tap();
-    await page.locator('.ai-input').fill('今のレベルは？');
-    await page.locator('.ai-row').getByRole('button', { name: '送信' }).tap();
-    await page.locator('.ai-msg.user', { hasText: '今のレベルは？' }).waitFor({ timeout: 5000 });
-    await page.locator('.ai-msg.assistant .ai-text:not(.muted), .ai-msg.assistant.error').first().waitFor({ timeout: 90000 });
-    await page.screenshot({ path: `${OUT}/e2e-ai.png` });
     await page.locator('#menu-tabs button', { hasText: '設定' }).tap();
     await page.screenshot({ path: `${OUT}/e2e-settings.png` });
     await page.getByRole('button', { name: '操作説明・用語集' }).tap();
