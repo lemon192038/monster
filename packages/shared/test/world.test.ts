@@ -360,3 +360,19 @@ describe('world: combat state', () => {
     expect(p.st.dungeon_progress.cave_1?.highest_floor).toBe(2);
   });
 });
+
+describe('world: enemies do not warp home while fighting beside their target (owner fix 2026-12-16)', () => {
+  it('a minute of fighting never jumps a boss back to its start point', () => {
+    for (const id of ['enemy_crown_slime', 'enemy_cthulhu']) {
+      const t = setup();
+      const a = t.add('a');
+      a.st.pos = { x: 30.5, y: 34.5 }; // outside the base (no aggro inside it)
+      (a as unknown as { iframesUntil: number }).iframesUntil = Number.MAX_SAFE_INTEGER; // the player never dies here
+      const e = t.spawn(id, 35.5, 34.5);
+      let warps = 0, px = e.x, py = e.y;
+      for (let k = 0; k < 1200; k++) { t.step(50); if (Math.hypot(e.x - px, e.y - py) > 1.5) warps++; px = e.x; py = e.y; }
+      expect(warps).toBe(0);
+      expect(Math.hypot(e.x - a.st.pos.x, e.y - a.st.pos.y)).toBeLessThan(10);
+    }
+  });
+});

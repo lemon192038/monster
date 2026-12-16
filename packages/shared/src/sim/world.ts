@@ -226,6 +226,8 @@ interface EnemyEnt {
   phase: number;
   statuses: Map<StatusEffectId, StatusInst>;
   stuckSince: number;
+  /** set by moveEnemy when a move was attempted but terrain blocked it entirely (stuck recovery counts only these) */
+  moveBlocked?: boolean;
   lastX: number;
   lastY: number;
   contributors: Map<string, number>; // charId -> damage
@@ -2727,13 +2729,17 @@ export class World {
     const slow = this.enemyDebuff(e, 'move_speed');
     const step = Math.min(d, speed * (1 - slow / 100) * dt);
     const nx = e.x + (dx / d) * step, ny = e.y + (dy / d) * step;
+    if (step <= 0) return;
+    e.moveBlocked = false;
     if (this.walkable(null, nx, ny, traits)) { e.x = nx; e.y = ny; }
     else if (this.walkable(null, nx, e.y, traits)) e.x = nx;
     else if (this.walkable(null, e.x, ny, traits)) e.y = ny;
+    else e.moveBlocked = true;
     e.dir = snap4(dx, dy);
   }
 
   private thinkEnemy(e: EnemyEnt, dt: number) {
+    e.moveBlocked = false;
     const ai = e.def.ai_profile;
     const phaseSpeed = e.awake === 'awakened' && e.def.awakening ? e.def.awakening.phase.speed_multiplier : e.phase > 0 ? e.def.phases[e.phase - 1]!.speed_multiplier : 1;
     const frozen = e.statuses.has('freeze') || e.statuses.has('petrify');
@@ -2831,9 +2837,10 @@ export class World {
       default:
         break;
     }
-    // stuck recovery (経路詰まり回復)
-    if (e.state === 'chase' || e.state === 'return') {
-      if (Math.hypot(e.x - e.lastX, e.y - e.lastY) < 0.01) {
+    // stuck recovery (経路詰まり回復): only when movement was tried and blocked for 4 s — standing still next to the
+    // target between attacks is not stuck (owner fix 2026-12-16: bosses warped back to their start point). Bosses never warp.
+    if ((e.state === 'chase' || e.state === 'return') && !this.isBoss(e)) {
+      if (e.moveBlocked && Math.hypot(e.x - e.lastX, e.y - e.lastY) < 0.01) {
         if (!e.stuckSince) e.stuckSince = this.now;
         else if (this.now - e.stuckSince > 4000) { e.x = e.spawnX; e.y = e.spawnY; e.state = 'rest'; e.target = null; e.recoverUntil = this.now + 1500; e.stuckSince = 0; }
       } else e.stuckSince = 0;
