@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { World, newExplored, mulberry32, type ServerMsg, type SkillDef, DEFAULT_CONFIG, equipSkills, maxHpMp } from '../src/index.ts';
+import { World, newExplored, mulberry32, type ServerMsg, type SkillDef, DEFAULT_CONFIG, equipSkills, maxHpMp, skillDamageScale, skillTotalPower } from '../src/index.ts';
 import { bundle, ctx, emptyAccountRecords } from './helpers.ts';
 import { newCharacter } from '../src/index.ts';
 
@@ -36,12 +36,38 @@ const pulse = (t: ReturnType<typeof setup>) => {
 };
 
 describe('skills: owner buff 2026-12-16', () => {
-  it('skill damage is about ten times what it was', () => {
+  it('every skill use beats normal attacks without runaway numbers (cooldown-based scale)', () => {
+    const c = bundle();
+    let n = 0;
+    for (const sk of c.skill.values()) {
+      const t = skillTotalPower(sk);
+      if (!t) continue;
+      n++;
+      const perUse = t * skillDamageScale(sk, DEFAULT_CONFIG);
+      expect(perUse).toBeGreaterThan(5); // a normal hit is about 1.05 power
+      expect(perUse / (sk.cooldown_ms / 1000)).toBeLessThan(3.5); // a normal combo is about 2.5 power per second
+    }
+    expect(n).toBeGreaterThan(1000);
+  });
+
+  it('a skill hit on an enemy is several normal hits; config multiplier still scales it', () => {
     const base = pulse(setup(1));
-    const buffed = pulse(setup(10));
-    expect(base).toBeGreaterThan(0);
-    expect(buffed / base).toBeGreaterThan(8);
-    expect(buffed / base).toBeLessThan(12);
+    const doubled = pulse(setup(2));
+    expect(doubled / base).toBeGreaterThan(1.6);
+    expect(doubled / base).toBeLessThan(2.4);
+  });
+
+  it('skills aim themselves at the nearest enemy', () => {
+    const t = setup();
+    t.p.st.skills.skill_pulse = { method: 'sp', at: '' } as never;
+    t.p.st.equipped = ['skill_pulse', null, null, null];
+    t.p.st.mp = 999;
+    const e = t.spawn('enemy_crown_slime', 30.5, 32.5); // straight above
+    e.hp = e.maxHp = 1e9;
+    t.p.dir = 'down'; // facing away
+    t.w.handle('a', { t: 'skill', slot: 0, seq: 1 });
+    t.step(800);
+    expect(e.hp).toBeLessThan(1e9);
   });
 
   it('regen heals its whole amount at once', () => {

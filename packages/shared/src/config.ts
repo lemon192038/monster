@@ -70,8 +70,25 @@ export interface TunableConfig {
     build_duration_ms: number;
     /** charge attacks keep growing past their last level without limit; only the reach stops at this multiple */
     charge_range_max: number;
-    /** owner decision 2026-12-16: skills are the main damage source; every skill damage power is multiplied by this */
+    /** overall factor on skill damage after the cooldown-based scale below (owner decision 2026-12-16) */
     skill_power_multiplier: number;
+    /**
+     * owner decision 2026-12-16 (balance): one skill use hits about as hard as normal attacks over
+     * (cooldown_s * skill_cd_factor + skill_base_seconds) seconds, at skill_ref_dps normal power per second.
+     * Each skill's own power moves that by (power / skill_ref_power) ^ skill_power_spread, kept within the two clamps.
+     */
+    skill_ref_dps: number;
+    skill_cd_factor: number;
+    skill_base_seconds: number;
+    skill_ref_power: number;
+    skill_power_spread: number;
+    skill_power_min: number;
+    skill_power_max: number;
+    /** guard end bursts and evade counters: this share of a skill hit, relative to their reference power */
+    skill_secondary_share: number;
+    skill_secondary_ref_power: number;
+    /** passive bonus hits (n撃目の追撃, 交戦中の追撃) power multiplier */
+    passive_bonus_multiplier: number;
     /** owner decision 2026-12-16: every PvP / 決闘 hit is scaled by this percent */
     pvp_damage_percent: number;
   };
@@ -180,7 +197,17 @@ export const DEFAULT_TUNABLES: TunableConfig = {
     build_stat_k: 100,
     build_duration_ms: 4000,
     charge_range_max: 3,
-    skill_power_multiplier: 10,
+    skill_power_multiplier: 1,
+    skill_ref_dps: 2.5,
+    skill_cd_factor: 0.35,
+    skill_base_seconds: 2,
+    skill_ref_power: 1.68,
+    skill_power_spread: 0.4,
+    skill_power_min: 0.75,
+    skill_power_max: 1.35,
+    skill_secondary_share: 0.4,
+    skill_secondary_ref_power: 0.12,
+    passive_bonus_multiplier: 5,
     pvp_damage_percent: 30,
   },
   recovery: {

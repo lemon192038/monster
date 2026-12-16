@@ -9,6 +9,37 @@ export interface Defender {
   resistances: Partial<Record<Element, number>>;
 }
 
+/** total damage power of one use of a skill (multi-hit and ticks counted) */
+export function skillTotalPower(sk: { effects: readonly unknown[] }): number {
+  let t = 0;
+  for (const e of sk.effects as { type: string; power?: number; ticks?: number; mods?: { hits?: number } }[]) {
+    if (e.type === 'damage') t += (e.power ?? 0) * Math.max(1, Math.min(8, e.mods?.hits ?? 1));
+    if (e.type === 'area_damage') t += (e.power ?? 0) * Math.max(1, Math.min(20, e.ticks ?? 1));
+  }
+  return t;
+}
+
+/** owner decision 2026-12-16: what one skill use should deal, in normal-attack power, from its cooldown */
+function skillTarget(cooldownMs: number, cfg: GameConfig): number {
+  const c = cfg.combat;
+  return c.skill_ref_dps * ((Math.max(0, cooldownMs) / 1000) * c.skill_cd_factor + c.skill_base_seconds);
+}
+
+/** multiplier on every damage power of this skill (cooldown-based, outliers pulled in) */
+export function skillDamageScale(sk: { cooldown_ms: number; effects: readonly unknown[] }, cfg: GameConfig): number {
+  const c = cfg.combat;
+  const total = skillTotalPower(sk);
+  if (total <= 0) return c.skill_power_multiplier;
+  const spread = Math.min(c.skill_power_max, Math.max(c.skill_power_min, Math.pow(total / c.skill_ref_power, c.skill_power_spread)));
+  return ((skillTarget(sk.cooldown_ms, cfg) * spread) / total) * c.skill_power_multiplier;
+}
+
+/** multiplier on a defensive skill's extra hit (guard end burst, evade counter) */
+export function skillSecondaryScale(sk: { cooldown_ms: number }, cfg: GameConfig): number {
+  const c = cfg.combat;
+  return ((skillTarget(sk.cooldown_ms, cfg) * c.skill_secondary_share) / c.skill_secondary_ref_power) * c.skill_power_multiplier;
+}
+
 export function elementMultiplier(atkEl: Element, def: Defender, cfg: GameConfig, ignoreResist = 0): number {
   if (atkEl === 'none') return 1;
   let m = 1;

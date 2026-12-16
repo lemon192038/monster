@@ -6,7 +6,7 @@ import { shapeFromAsset } from '../art/creature.ts';
 import { generateMap, passable, TILE, exploreAround, maskTiles, type GeneratedMap } from '../mapgen.ts';
 import { facingFor, isMoveDir, moveVector, type MoveDir } from '../protocol.ts';
 import type { ClientMsg, Dir4, EnemySnap, Look, PlayerSnap, PoiSnap, SelfSnap, ServerMsg, TelegraphSnap } from '../protocol.ts';
-import { attackInterval, computeDamage, inShape, moveSpeed, type Defender } from '../rules/combat.ts';
+import { attackInterval, computeDamage, inShape, moveSpeed, skillDamageScale, skillSecondaryScale, type Defender } from '../rules/combat.ts';
 import {
   addItem, removeItem, die, grantExperience, maxHpMp, reviveWithItem, revivalOptions, respawnAfterDeath, useItem, discoverHiddenEvolutions, isoNow, grantMissingSpeciesSkills, SLOT_ITEM_PREFIX, isSlotItemKey, slotItemAllowed,
   type RuleCtx,
@@ -23,7 +23,7 @@ import {
   STAT_KEYS, STATUS_EFFECTS, BUILD_LABELS, isActive, type BuildKind, type ComboDef, type ComboStep, type AccountRecords, type CharacterState, type ContentBundle, type DungeonDef, type EnemyAttackDef, type AfterimageDef, type ChargeDef, type EnemyDef,
   type AccessRequirement, type EventDef, type MovementTrait, type PointDef, type RegionGimmick, type RegionDef, type ShapeDef, type SpawnRule, type Stats, type StatusEffectId,
   type Element, type DamageMods, type TriggerDef, type DreamFloorDef, type DreamAltarSlot, type RlyehFloorDef, type SanityDef,
-  type StatKey,
+  type StatKey, type SkillDef,
 } from '../types.ts';
 
 export type TransferDest =
@@ -828,6 +828,34 @@ export class World {
     this.host.markDirty(p.id, false);
   }
 
+  /** direction a skill is cast in: toward the nearest target it can reach, else the way the player faces */
+  private skillAim(p: PlayerEnt, sk: SkillDef): { x: number; y: number } {
+    const face = this.facing(p);
+    const offensive = sk.effects.some((e) => e.type === 'damage' || e.type === 'area_damage' || e.type === 'status_apply' || e.type === 'status_build' || e.type === 'enemy_debuff');
+    if (!offensive) return face;
+    const sh = sk.area_shape as { kind?: string; radius?: number; length?: number } | null;
+    const areaRange = Math.max(0, ...sk.effects.map((e) => (e.type === 'area_damage' ? e.range + ((e.shape as { radius?: number; length?: number }).radius ?? (e.shape as { length?: number }).length ?? 2) : 0)));
+    const reach = Math.min(12, Math.max(5, sk.range + (sh?.radius ?? sh?.length ?? 2) + 1, areaRange + 1));
+    const { x, y } = p.st.pos;
+    let best: { dx: number; dy: number; d: number } | null = null;
+    for (const e of this.enemies.values()) {
+      if (e.hp <= 0) continue;
+      const d = Math.hypot(e.x - x, e.y - y);
+      if (d <= reach && (!best || d < best.d)) best = { dx: e.x - x, dy: e.y - y, d };
+    }
+    for (const o of this.players.values()) {
+      if (!this.canHitPlayer(p, o)) continue;
+      const d = Math.hypot(o.st.pos.x - x, o.st.pos.y - y);
+      if (d <= reach && (!best || d < best.d)) best = { dx: o.st.pos.x - x, dy: o.st.pos.y - y, d };
+    }
+    if (!best || best.d < 0.05) return face;
+    const v = { x: best.dx / best.d, y: best.dy / best.d };
+    p.faceVec = v;
+    p.dir = Math.abs(v.x) >= Math.abs(v.y) ? (v.x > 0 ? 'right' : 'left') : v.y > 0 ? 'down' : 'up';
+    p.selfDirty = true;
+    return v;
+  }
+
   /** owner decision 2026-12-16: a recovery item equipped in a skill slot is used with the skill button */
   private useSlotItem(p: PlayerEnt, key: string) {
     const itemId = key.slice(SLOT_ITEM_PREFIX.length);
@@ -853,7 +881,8 @@ export class World {
   private resolveSkill(p: PlayerEnt, sid: string) {
     const sk = this.content.skill.get(sid);
     if (!sk || p.st.life_state !== 'alive') return;
-    const f = this.facing(p);
+    // owner decision 2026-12-16: skills aim themselves at the nearest enemy (or PvP / 決闘 opponent) in reach
+    const f = this.skillAim(p, sk);
     // 資料17 "次スキルの射程・範囲を拡張": consumed by the next skill that has a range or an area
     let range = sk.range;
     let shape = sk.area_shape;
@@ -870,7 +899,9 @@ export class World {
     const dmg = sk.effects.find((e) => e.type === 'damage') as { power?: number } | undefined;
     this.fxAll({ t: 'afx', kind: 'skill', src: p.id, x: ox, y: oy, fx: f.x, fy: f.y, shape, el: sk.attribute, range, ref: sk.skill_id, vfx: sk.vfx_id, heavy: (dmg?.power ?? 0) >= 3 });
     const prevElement = p.u.lastElement;
-    const SKM = this.cfg.combat.skill_power_multiplier ?? 1; // owner decision 2026-12-16: skills are the main damage source
+    // owner decision 2026-12-16 (balance): skill damage from its cooldown, so a skill always beats normal attacks without runaway numbers
+    const SKM = skillDamageScale(sk, this.cfg);
+    const SK2 = skillSecondaryScale(sk, this.cfg);
     for (const e of sk.effects) {
       switch (e.type) {
         case 'damage': {
@@ -935,7 +966,7 @@ export class World {
         }
         case 'guard': {
           const pct = e.percent + (e.env_bonus && this.envMatch(p, sk.attribute) ? e.env_bonus : 0);
-          p.u.guard = { percent: Math.min(80, pct), until: this.now + e.duration_ms, ranged: !!e.ranged_only, burst: (e.end_burst_power ?? 0) * SKM, el: sk.attribute };
+          p.u.guard = { percent: Math.min(80, pct), until: this.now + e.duration_ms, ranged: !!e.ranged_only, burst: (e.end_burst_power ?? 0) * SK2, el: sk.attribute };
           break;
         }
         case 'next_skill_boost':
@@ -943,7 +974,7 @@ export class World {
           break;
         case 'evade': {
           p.iframesUntil = Math.max(p.iframesUntil, this.now + e.duration_ms);
-          p.u.evade = { until: this.now + e.duration_ms, counter: (e.counter_power ?? 0) * SKM };
+          p.u.evade = { until: this.now + e.duration_ms, counter: (e.counter_power ?? 0) * SK2 };
           if (e.dash) {
             const dur = 150;
             p.dashVel = { x: (f.x * e.dash) / (dur / 1000), y: (f.y * e.dash) / (dur / 1000) };
@@ -1113,7 +1144,7 @@ export class World {
     const hw = this.trig(p, 'hits_weaken');
     if (hw && p.u.hits % hw.n === 0) this.debuffEnemy(e, hw.stat ?? 'attack', this.isBoss(e) ? hw.percent / 2 : hw.percent, hw.duration_ms);
     const eh = this.trig(p, 'every_hits');
-    if (eh && p.u.hits % eh.n === 0) this.bonusHit(p, e, eh.power, 'attack');
+    if (eh && p.u.hits % eh.n === 0) this.bonusHit(p, e, eh.power * this.cfg.combat.passive_bonus_multiplier, 'attack');
   }
 
   /** extra damage that does not count as a hit (no trigger recursion) */
@@ -1144,7 +1175,7 @@ export class World {
     const hw = this.trig(p, 'hits_weaken');
     if (hw && p.u.hits % hw.n === 0) this.debuffPlayer(o, hw.stat ?? 'attack', hw.percent, hw.duration_ms);
     const eh = this.trig(p, 'every_hits');
-    if (eh && p.u.hits % eh.n === 0) this.bonusHitPlayer(p, o, eh.power, 'attack');
+    if (eh && p.u.hits % eh.n === 0) this.bonusHitPlayer(p, o, eh.power * this.cfg.combat.passive_bonus_multiplier, 'attack');
   }
 
   /** extra PvP damage that does not count as a hit */
@@ -1224,9 +1255,9 @@ export class World {
       const o = e ? undefined : this.players.get(u.engage.target);
       if (o) {
         if (!this.canHitPlayer(p, o) || o.st.life_state !== 'alive' || this.now - p.lastPvpAt > 5000) u.engage = null;
-        else if (this.now - u.engage.since >= (u.engage.ticks + 1) * et.every_ms) { u.engage.ticks++; this.bonusHitPlayer(p, o, et.power, 'magic_attack'); }
+        else if (this.now - u.engage.since >= (u.engage.ticks + 1) * et.every_ms) { u.engage.ticks++; this.bonusHitPlayer(p, o, et.power * this.cfg.combat.passive_bonus_multiplier, 'magic_attack'); }
       } else if (!e || e.target !== p.id) u.engage = null;
-      else if (this.now - u.engage.since >= (u.engage.ticks + 1) * et.every_ms) { u.engage.ticks++; this.bonusHit(p, e, et.power, 'magic_attack'); }
+      else if (this.now - u.engage.since >= (u.engage.ticks + 1) * et.every_ms) { u.engage.ticks++; this.bonusHit(p, e, et.power * this.cfg.combat.passive_bonus_multiplier, 'magic_attack'); }
     }
     const cr = this.trig(p, 'calm_regen');
     if (cr && this.now - u.lastHurtAt >= cr.after_ms && this.now - u.lastRegenAt >= cr.after_ms) {
@@ -1297,7 +1328,11 @@ export class World {
     for (const o of this.players.values()) {
       const mode = this.canHitPlayer(p, o);
       if (!mode || !inShape(shape, ox, oy, fx, fy, o.st.pos.x, o.st.pos.y, 0.4)) continue;
-      if (this.now < o.iframesUntil) { this.fxAll({ t: 'fx', kind: 'miss', x: o.st.pos.x, y: o.st.pos.y, target: o.id }); continue; }
+      if (this.now < o.iframesUntil) {
+        this.fxAll({ t: 'fx', kind: 'miss', x: o.st.pos.x, y: o.st.pos.y, target: o.id });
+        if (o.u.evade && this.now < o.u.evade.until && o.u.evade.counter > 0) this.bonusHitPlayer(o, p, o.u.evade.counter, 'attack');
+        continue;
+      }
       const sp = this.content.species.get(o.st.species_id);
       const def: Defender = { stats: o.stats, primary: sp?.primary_attribute ?? 'none', weaknesses: sp?.weaknesses ?? [], resistances: sp?.resistances ?? {} };
       let power = atk.power;
