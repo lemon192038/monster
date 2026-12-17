@@ -198,6 +198,30 @@ const ART_LIMBS: Record<string, { arm?: [number, number, number, number, number,
   cthulhu: { arm: [16, 13, 21, 19, 16.5, 13.5], legs: [[6, 17, 11, 23], [13, 17, 19, 23]] },
 };
 const ART_ARM = [0, -2.3, 0.6, 0.25];
+/**
+ * owner request 2026-12-17: 暗き天を照らす者 is an eye in the middle with arms around it; while a charge attack is held
+ * the ring of arms turns around the eye (spin: step 0-15 of a full turn, -1 = still). The eye itself stays put.
+ */
+const SPIN_STEPS = 16;
+function spinArms(shape: string, art: string[], spin: number): string[] {
+  if (spin < 0 || !shape.startsWith('skyeye')) return art;
+  const H = art.length, W = art[0]!.length, cx = W / 2, cy = H / 2, eyeR = 5.2;
+  const th = (spin / SPIN_STEPS) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+  const get = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? art[y]![x]! : '.');
+  const out: string[] = [];
+  for (let y = 0; y < H; y++) {
+    let row = '';
+    for (let x = 0; x < W; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+      if (Math.hypot(dx, dy) <= eyeR) { row += art[y]![x]!; continue; } // the eye does not turn
+      const sx = Math.floor(cx + dx * c + dy * s), sy = Math.floor(cy - dx * s + dy * c);
+      row += Math.hypot(sx + 0.5 - cx, sy + 0.5 - cy) <= eyeR ? '.' : get(sx, sy);
+    }
+    out.push(row);
+  }
+  return out;
+}
+
 function animateArt(shape: string, art: string[], frame: number, unarmed: boolean, atk: number): string[] {
   const base = shape.replace(/_1$/, ''), L = ART_LIMBS[base];
   let rows = art.map((r) => r.split(''));
@@ -226,13 +250,13 @@ function animateArt(shape: string, art: string[], frame: number, unarmed: boolea
 }
 
 /** 16x16 sprite canvas for a shape/color/direction/frame (cached). */
-export function sprite(shape: string, color: string, dir: Dir, frame: number, unarmed = false, atk = 0): HTMLCanvasElement {
-  const key = `${shape}|${color}|${dir}|${frame}|${unarmed ? 1 : 0}|${atk}`;
+export function sprite(shape: string, color: string, dir: Dir, frame: number, unarmed = false, atk = 0, spin = -1): HTMLCanvasElement {
+  const key = `${shape}|${color}|${dir}|${frame}|${unarmed ? 1 : 0}|${atk}|${spin}`;
   let c = cache.get(key);
   if (c) return c;
   c = document.createElement('canvas');
   const art0 = (frame && PIXEL_ART[`${shape}_1`]) || PIXEL_ART[shape];
-  const art = art0 ? animateArt(shape, art0, frame, unarmed, atk) : undefined;
+  const art = art0 ? spinArms(shape, animateArt(shape, art0, frame, unarmed, atk), spin) : undefined;
   if (art) {
     c.width = art[0]!.length; c.height = art.length;
     const g = c.getContext('2d')!;

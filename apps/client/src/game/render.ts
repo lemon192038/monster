@@ -356,13 +356,13 @@ export class Renderer {
     }
     // other players (nameplates only nearby: the server omits names otherwise)
     for (const p of st.p) {
-      this.unit(p.x, p.y, p.look.shape, p.look.color, p.dir, frame, p.look.size, sx, sy, px, settings.showNames ? (p.name ?? '') : '', p.hp_pct, p.party ? '#6cbf7a' : '#6aa7d8', false, p.dead, p.id);
+      this.unit(p.x, p.y, p.look.shape, p.look.color, p.dir, frame, p.look.size, sx, sy, px, settings.showNames ? (p.name ?? '') : '', p.hp_pct, p.party ? '#6cbf7a' : '#6aa7d8', false, p.dead, p.id, !!p.chg);
       if (p.pvp && !p.dead) { g.fillStyle = '#d86a6a'; g.fillRect(sx(p.x) - 2, sy(p.y) - px * 0.9, 4, 4); }
     }
     // self
     const you = st.you;
     const blink = you.iframes_until > st.now && Math.floor(performance.now() / 60) % 2 === 0;
-    if (!blink) this.unit(you.x, you.y, this.selfLook.shape, this.selfLook.color, you.dir, frame, 0.4, sx, sy, px, '', -1, '#fff', false, you.dead, you.id);
+    if (!blink) this.unit(you.x, you.y, this.selfLook.shape, this.selfLook.color, you.dir, frame, 0.4, sx, sy, px, '', -1, '#fff', false, you.dead, you.id, you.charge_since !== undefined);
     if (you.charge_since !== undefined && !you.dead) { // 資料18 charge: the ring fills toward the next level; levels keep rising while held
       const lv = you.charge_level ?? 0, f = you.charge_frac ?? 0;
       const ring = (r: number, frac: number, color: string) => {
@@ -399,7 +399,7 @@ export class Renderer {
 
   private walk = new Map<string, { x: number; y: number; until: number }>();
 
-  private unit(x: number, y: number, shape: string, color: string, dir: any, frame: number, size: number, sx: (n: number) => number, sy: (n: number) => number, px: number, name: string, hp: number, nameColor: string, windup: boolean, dead = false, id = '') {
+  private unit(x: number, y: number, shape: string, color: string, dir: any, frame: number, size: number, sx: (n: number) => number, sy: (n: number) => number, px: number, name: string, hp: number, nameColor: string, windup: boolean, dead = false, id = '', charging = false) {
     const g = this.ctx;
     const scale = Math.max(0.6, Math.min(3, size / 0.4));
     const w = px * scale;
@@ -423,7 +423,7 @@ export class Renderer {
     if (shape.startsWith('asset:')) {
       const img = assetImage(shape.slice(6));
       if (img) g.drawImage(img, PX, PY, pw, ph); else g.drawImage(sprite('blob', color, dir, frame), PX, PY, pw, ph);
-    } else g.drawImage(sprite(hasShape(shape) ? shape : 'blob', color, dir, frame, !!pose?.armed, pose?.stage ?? 0), PX, PY, pw, ph);
+    } else g.drawImage(sprite(hasShape(shape) ? shape : 'blob', color, dir, frame, !!pose?.armed, pose?.stage ?? 0, charging && shape.startsWith('skyeye') ? Math.floor(performance.now() / 45) % 16 : -1), PX, PY, pw, ph);
     g.globalAlpha = 1;
     if (windup) { g.strokeStyle = '#ff7050'; g.lineWidth = Math.max(1, this.scale / 2); g.strokeRect(X, Y, w, w); }
     if (hp >= 0) {

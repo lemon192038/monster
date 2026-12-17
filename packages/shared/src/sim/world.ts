@@ -3707,6 +3707,7 @@ export class World {
       if (p.partyId && o.partyId === p.partyId) ps.party = true;
       if (o.duelId && o.duelId === p.duelId) ps.duel = true;
       if (o.statuses.size) ps.statuses = [...o.statuses.keys()];
+      if (o.chargeSince !== null && o.st.life_state === 'alive') ps.chg = true;
       players.push(ps);
     }
     const enemies: EnemySnap[] = [];
