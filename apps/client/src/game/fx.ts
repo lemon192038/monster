@@ -640,8 +640,8 @@ class Painter {
     const tipFlash = (x: number, rr: number) => { if (t > 0.5) this.flash({ x, y: 0 }, rr, p[4]!, p[1]!); };
     const sp = STYLE_PROP[style];
     if (sp) { // species-fitting weapon / tool / limb, with a light trail behind it
-      if (sp.motion === 'swing') { const half = Math.min(1.4, i.arc / 2 + 0.3), head = -half + 2 * half * e; this.arc(i.size * 0.85 + i.reach, Math.max(-half, head - 0.9), head, p[1]!, 1); }
-      drawProp({ dot: (x, y, c, s2) => this.dot(x, y, c, s2), wdot: (x, y, c, s2) => this.wdot(x, y, c, s2), ang: i.ang, pal: i.pal }, sp.prop, sp.motion, 1, t, Math.max(0.9, i.size * (i.scale ?? 1)), i.reach, 0);
+      if (sp.motion === 'swing') { const half = Math.min(1.4, i.arc / 2 + 0.3), head = -half + 2 * half * e; this.arc(1.4 * Math.max(0.8, Math.min(1.4, i.scale ?? 1)) + i.reach, Math.max(-half, head - 0.9), head, p[1]!, 1); }
+      drawProp({ dot: (x, y, c, s2) => this.dot(x, y, c, s2), wdot: (x, y, c, s2) => this.wdot(x, y, c, s2), ang: i.ang, pal: i.pal }, sp.prop, sp.motion, 1, t, 1.5 * Math.max(0.8, Math.min(1.4, i.scale ?? 1)), i.reach, 0); // fixed size: the body's tool does not grow on the last hit
       if (t > 0.5) tipFlash(i.size * 0.85 + i.reach, 0.2);
       return true;
     }

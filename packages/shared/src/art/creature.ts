@@ -185,10 +185,18 @@ const FEATS: Record<string, Feat> = {
   er: { layer: 'fx', color: C.main, mask: () => () => false }, eb: { layer: 'fx', color: C.main, mask: () => () => false }, ey: { layer: 'fx', color: C.main, mask: () => () => false }, fg: { layer: 'fx', color: C.main, mask: () => () => false },
 };
 
+/** face parts: shown only from the front / side (at the front edge in profile) */
+const FACE_FRONT = new Set(['bk', 'tk', 'tu', 'bd', 'tg', 'mk', 'sz', 'fg', 'gm', 'ck', 'ar', 'ir', 'nu', 'pc', 'em']);
+
 function hash(a: number, b: number) { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; }
 
 /** 24x24 pixel colors (null = transparent) for a creature shape, body color, facing and animation frame. */
 export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame: number): (string | null)[] {
+  if (dir === 'left' && spec.base !== 'fish') { // the left profile is the right profile mirrored, so held items stay in front
+    const r = creaturePixels(spec, main, 'right', frame), m: (string | null)[] = new Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) m[y * N + x] = r[y * N + N - 1 - x]!;
+    return m;
+  }
   const b = BASES[spec.base] ?? BASES.blob!;
   const feats = [...new Set([...(b.auto ?? []), ...spec.feats])].filter((f) => f in FEATS);
   const ctx: Ctx = { main, accent: spec.accent };
@@ -211,17 +219,31 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
       }
     }
   };
-  const body = shifted(b.mask);
+  // owner request 2026-12-17: each facing has its own look, not only the eyes
+  //  - left / right: side profile (narrower body, face parts at the front edge, tail and wings trailing behind)
+  //  - up: seen from behind (no face, back parts drawn over the body, darker back with a spine line)
+  const side = (dir === 'left' || dir === 'right') && spec.base !== 'fish' ? (dir === 'right' ? 1 : -1) : 0;
+  const back = dir === 'up';
+  const squash = (m: Mask, shift: number): Mask => (side ? (x, y) => m(12 + (x + 0.5 - 12 - side * shift) / 0.74 - 0.5, y) : m);
+  const body = shifted(squash(b.mask, 0.6));
   // clothing first so emblems (gem, clock) sit on top of it
   const layer = (kind: Feat['layer']) => feats.filter((k) => FEATS[k]!.layer === kind).sort((a, b) => Number(b === 'ar') - Number(a === 'ar'));
-  for (const k of layer('back')) paint(shifted(FEATS[k]!.mask(b, f)), FEATS[k]!.color(ctx), { outline: true });
-  paint(body, main, { outline: true });
+  const featMask = (k: string): Mask => shifted(squash(FEATS[k]!.mask(b, f), FACE_FRONT.has(k) ? 2.6 : FEATS[k]!.layer === 'back' ? -2.2 : 0.6));
+  const bodyColor = back ? shadeHex(main, -0.12) : main;
+  if (!back) for (const k of layer('back')) paint(featMask(k), FEATS[k]!.color(ctx), { outline: true });
+  paint(body, bodyColor, { outline: true });
+  if (back) {
+    // spine / back seam, then the back parts (wings, tail, cloak, mane) over the body
+    const ys = b.back[1] + f, ye = Math.min(N - 2, b.bottom - 2 + f);
+    for (let y = ys; y <= ye; y++) if (body(11, y) && body(12, y) && body(10, y) && body(13, y)) grid[y * N + 11] = shadeHex(main, -0.32);
+    for (const k of layer('back')) paint(featMask(k), FEATS[k]!.color(ctx), { outline: true });
+  }
   // face patterns under the front features, surface patterns (runes, scales, cracks...) over them
   const interior = (x: number, y: number) => body(x, y) && body(x - 1, y) && body(x + 1, y) && body(x, y - 1) && body(x, y + 1);
   const face = (k: string) => k === 'mk' || k === 'sz';
-  for (const k of layer('pattern').filter(face)) paint(shifted(FEATS[k]!.mask(b, f)), FEATS[k]!.color(ctx), { outline: false, within: interior });
-  for (const k of layer('front')) paint(shifted(FEATS[k]!.mask(b, f)), FEATS[k]!.color(ctx), { outline: true });
-  for (const k of layer('pattern').filter((k) => !face(k))) paint(shifted(FEATS[k]!.mask(b, f)), FEATS[k]!.color(ctx), { outline: false, within: interior });
+  if (!back) for (const k of layer('pattern').filter(face)) paint(featMask(k), FEATS[k]!.color(ctx), { outline: false, within: interior });
+  for (const k of layer('front')) if (!back || !FACE_FRONT.has(k)) paint(featMask(k), FEATS[k]!.color(ctx), { outline: true });
+  for (const k of layer('pattern').filter((k) => !face(k))) paint(featMask(k), FEATS[k]!.color(ctx), { outline: false, within: interior });
   if (feats.includes('au')) {
     const ring: number[] = [];
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -234,7 +256,7 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
     for (const i of ring) grid[i] = c;
   }
   for (const k of layer('fx')) {
-    const m = shifted(FEATS[k]!.mask(b, f)), c = FEATS[k]!.color(ctx);
+    const m = featMask(k), c = FEATS[k]!.color(ctx);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (m(x, y) && !grid[y * N + x]) grid[y * N + x] = c;
   }
   // per-species texture: a few deterministic speckles inside the body
@@ -251,9 +273,14 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
   if (dir !== 'up') {
     const eyeColor = feats.includes('er') ? '#ff4040' : feats.includes('eb') ? '#60d0ff' : feats.includes('ey') ? '#ffd040' : '#101010';
     const skull = feats.includes('sz');
-    const dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    const dx = side ? 0 : dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
     let eyes: P[] = b.eyes;
-    if (feats.includes('e1') && eyes.length) { const y = eyes[0]![1]; eyes = [[11, y]]; }
+    if (side && eyes.length >= 2) {
+      // profile: only the near eye, placed toward the front of the narrowed head
+      const near = eyes.reduce((a, e) => (side > 0 ? (e[0] > a[0] ? e : a) : (e[0] < a[0] ? e : a)));
+      eyes = [[Math.round(12 + (near[0] + 0.5 - 12) * 0.74 + side * 1.6 - 0.5), near[1]]];
+    }
+    if (feats.includes('e1') && eyes.length) { const y = eyes[0]![1]; eyes = [[11 + side * 2, y]]; }
     const put = (x: number, y: number, c: string) => { if (at(x, y)) grid[y * N + x] = c; };
     for (const [ex, ey] of eyes) {
       const x = ex + dx, y = ey + f;
@@ -267,8 +294,9 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
       for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (body(x, y) && body(x, y + 1) && body(x - 1, y) && body(x + 1, y)) cells.push(y * N + x);
       for (let j = 0; j < 4 && cells.length; j++) { const i = cells[hash(spec.variant + 7, j + 3) % cells.length]!; grid[i] = '#101010'; if (i + N < N * N) grid[i + N] = '#f0f0f0'; }
     }
-    if (feats.includes('fg') && eyes.length >= 2) { const y = eyes[0]![1] + 3 + f; put(10 + dx, y, '#f8f8f8'); put(13 + dx, y, '#f8f8f8'); }
-    if (b === BASES.eye) { put(11 + dx, 11 + f, '#101010'); put(12 + dx, 11 + f, '#101010'); put(11 + dx, 12 + f, '#101010'); put(12 + dx, 12 + f, '#101010'); }
+    if (feats.includes('fg') && eyes.length >= 1 && !side && b.eyes.length >= 2) { const y = eyes[0]![1] + 3 + f; put(10 + dx, y, '#f8f8f8'); put(13 + dx, y, '#f8f8f8'); }
+    if (b === BASES.eye && side) for (const [x, y] of [[12 + side * 3, 11], [12 + side * 3, 12], [12 + side * 4, 11], [12 + side * 4, 12]] as P[]) put(x, y + f, '#101010');
+    if (b === BASES.eye && !side) { put(11 + dx, 11 + f, '#101010'); put(12 + dx, 11 + f, '#101010'); put(11 + dx, 12 + f, '#101010'); put(12 + dx, 12 + f, '#101010'); }
   }
   return grid;
 }

@@ -181,8 +181,8 @@ const cache = new Map<string, HTMLCanvasElement>();
 function eyes(dir: Dir, shape: string): [number, number][] {
   const cy = shape === 'golem' ? 3 : shape === 'humanoid' ? 4 : shape === 'spirit' ? 7 : shape === 'beast' ? 6 : 8;
   switch (dir) {
-    case 'left': return [[4, cy], [6, cy]];
-    case 'right': return [[9, cy], [11, cy]];
+    case 'left': return [[5, cy]];
+    case 'right': return [[10, cy]];
     case 'up': return [];
     default: return [[6, cy], [9, cy]];
   }
@@ -201,11 +201,24 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number): H
     const pal: Record<string, string> = { O: shade(color, -0.75), B: color, L: shade(color, 0.3), D: shade(color, -0.35), T: shade(color, -0.45), w: shade(color, -0.35), W: '#463456', E: '#c8fa46', C: '#cec4a0',
       I: '#a848f0', J: '#6a20a8', P: '#14061e', G: '#f4e0ff', H: '#c8bcdc', h: '#8a7ca0', M: '#3a2050', m: '#583478', y: '#b070f0', V: '#c090b8',
       K: '#e8c0a0', k: '#c09078', A: '#e0b040', S: '#e0e0e8', s: '#b0b0c0', R: '#6a7a90', r: '#4a5868', N: '#7a8088', n: '#4a5058', Z: '#e8ffff', z: '#80e8f8', Q: '#60c0f0' };
+    // owner request 2026-12-17: hand-drawn bodies also turn: profile (narrower, mirrored for left) and back (no face, darker)
+    const W = art[0]!.length, side = dir === 'left' || dir === 'right', back = dir === 'up';
+    // seen from behind: the face turns into the back of the head / body (hair, scales, tentacle mass)
+    const BACK: Record<string, Record<string, string>> = {
+      thor: { K: 'S', k: 's', E: 'S', Z: 'S', z: 's', Q: 's', G: 'S' },
+      cthulhu: { E: 'B', C: 'B', y: 'B' },
+      skyeye: { G: 'm', H: 'm', h: 'M', I: 'M', J: 'M', P: 'M', y: 'm', V: 'm' },
+    };
+    const bm = BACK[shape.replace(/_1$/, '')] ?? {};
     art.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
-      const ch = row[x]!, col = pal[ch];
+      const ch0 = row[x]!, ch = back ? (bm[ch0] ?? ch0) : ch0;
+      let col = pal[ch];
       if (!col) continue;
+      if (back) col = shade(col, -0.1);
       const wing = shape === 'cthulhu' && frame && (x <= 7 || x >= row.length - 8) && y <= 14 && (ch === 'W' || ch === 'w' || ch === 'C' || ch === 'O'); // wing flap
-      g.fillStyle = col; g.fillRect(dir === 'left' ? row.length - 1 - x : x, wing ? y - 1 : y, 1, 1);
+      let dx = dir === 'left' ? row.length - 1 - x : x;
+      if (side) dx = Math.round(W / 2 + (dx + 0.5 - W / 2) * 0.78 + (dir === 'right' ? 0.6 : -0.6) - 0.5);
+      g.fillStyle = col; g.fillRect(dx, wing ? y - 1 : y, side ? 2 : 1, 1);
     } });
     cache.set(key, c);
     return c;
@@ -222,9 +235,11 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number): H
   }
   c.width = S; c.height = S;
   const g = c.getContext('2d')!;
-  const mask = SHAPES[shape] ?? SHAPES.blob!;
+  const mask0 = SHAPES[shape] ?? SHAPES.blob!;
+  const sideK = dir === 'right' ? 1 : dir === 'left' ? -1 : 0;
+  const mask = sideK ? (x: number, y: number, fr: number) => mask0(Math.round(8 + (x + 0.5 - 8 - sideK * 0.5) / 0.78 - 0.5), y, fr) : mask0;
   const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < S && y < S && mask(x, y, frame);
-  const base = color, light = shade(color, 0.35), dark = shade(color, -0.35), outline = shade(color, -0.7);
+  const base = dir === 'up' ? shade(color, -0.12) : color, light = shade(color, 0.35), dark = shade(color, -0.35), outline = shade(color, -0.7);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     if (inside(x, y)) {
       const edgeTL = !inside(x - 1, y) || !inside(x, y - 1);
