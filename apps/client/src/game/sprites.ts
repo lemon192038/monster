@@ -188,13 +188,51 @@ function eyes(dir: Dir, shape: string): [number, number][] {
   }
 }
 
+/**
+ * owner request 2026-12-17: hand-made limb animation for the hand-drawn bodies too. The striking arm (with its hand)
+ * turns about the shoulder: raised in the wind-up (stage 1), brought down in the strike (2), follow-through (3).
+ * Legs lift in turn while walking (frame 1 / 2). Box: x0, y0, x1, y1 of the part; px, py: the joint.
+ */
+const ART_LIMBS: Record<string, { arm?: [number, number, number, number, number, number]; legs?: [number, number, number, number][] }> = {
+  thor: { arm: [14, 4, 23, 12, 14.5, 9.5] },
+  cthulhu: { arm: [16, 13, 21, 19, 16.5, 13.5], legs: [[6, 17, 11, 23], [13, 17, 19, 23]] },
+};
+const ART_ARM = [0, -2.3, 0.6, 0.25];
+function animateArt(shape: string, art: string[], frame: number, unarmed: boolean, atk: number): string[] {
+  const base = shape.replace(/_1$/, ''), L = ART_LIMBS[base];
+  let rows = art.map((r) => r.split(''));
+  // the hammer leaves the hand while it is swung (the attack draws it)
+  if (unarmed && base === 'thor') rows = rows.map((r, y) => r.map((ch, x) => (x >= 16 && y <= 12 && ch !== 'K' && ch !== 'k' ? '.' : ch)));
+  if (!L) return rows.map((r) => r.join(''));
+  const H = rows.length, W = rows[0]!.length, get = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? rows[y]![x]! : '.');
+  if (L.legs && frame) { // the stepping leg lifts one pixel
+    const [x0, y0, x1, y1] = L.legs[frame === 1 ? 0 : 1]!;
+    const out = rows.map((r) => [...r]);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out[y]![x] = get(x, y + 1) === '.' && y === y1 ? '.' : get(x, y + 1);
+    rows = out;
+  }
+  if (L.arm && atk) {
+    const [x0, y0, x1, y1, px, py] = L.arm, th = ART_ARM[atk]!, c = Math.cos(th), s = Math.sin(th);
+    const inArm = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    const out = rows.map((r, y) => r.map((ch, x) => (inArm(x, y) ? '.' : ch)));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dx = x + 0.5 - px, dy = y + 0.5 - py;
+      const sx = Math.round(px + dx * c + dy * s - 0.5), sy = Math.round(py - dx * s + dy * c - 0.5);
+      if (inArm(sx, sy) && get(sx, sy) !== '.') out[y]![x] = get(sx, sy);
+    }
+    rows = out;
+  }
+  return rows.map((r) => r.join(''));
+}
+
 /** 16x16 sprite canvas for a shape/color/direction/frame (cached). */
-export function sprite(shape: string, color: string, dir: Dir, frame: number, unarmed = false): HTMLCanvasElement {
-  const key = `${shape}|${color}|${dir}|${frame}|${unarmed ? 1 : 0}`;
+export function sprite(shape: string, color: string, dir: Dir, frame: number, unarmed = false, atk = 0): HTMLCanvasElement {
+  const key = `${shape}|${color}|${dir}|${frame}|${unarmed ? 1 : 0}|${atk}`;
   let c = cache.get(key);
   if (c) return c;
   c = document.createElement('canvas');
-  const art = (frame && PIXEL_ART[`${shape}_1`]) || PIXEL_ART[shape];
+  const art0 = (frame && PIXEL_ART[`${shape}_1`]) || PIXEL_ART[shape];
+  const art = art0 ? animateArt(shape, art0, frame, unarmed, atk) : undefined;
   if (art) {
     c.width = art[0]!.length; c.height = art.length;
     const g = c.getContext('2d')!;
@@ -211,7 +249,6 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number, un
     };
     const bm = BACK[shape.replace(/_1$/, '')] ?? {};
     art.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
-      if (unarmed && shape.startsWith('thor') && x >= 16 && y <= 12 && row[x] !== 'K' && row[x] !== 'k') continue; // the hammer leaves the hand while it is swung
       const ch0 = row[x]!, ch = back ? (bm[ch0] ?? ch0) : ch0;
       let col = pal[ch];
       if (!col) continue;
@@ -229,7 +266,7 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number, un
     // composable species look (24x24)
     c.width = CREATURE_SIZE; c.height = CREATURE_SIZE;
     const g = c.getContext('2d')!;
-    const px = creaturePixels(spec, color, dir, frame, unarmed);
+    const px = creaturePixels(spec, color, dir, frame, unarmed, atk);
     for (let i = 0; i < px.length; i++) if (px[i]) { g.fillStyle = px[i]!; g.fillRect(i % CREATURE_SIZE, Math.floor(i / CREATURE_SIZE), 1, 1); }
     cache.set(key, c);
     return c;

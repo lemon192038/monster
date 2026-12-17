@@ -33,3 +33,19 @@ describe('owner fixes 2026-12-17', () => {
     expect(right).toBeGreaterThan(0); expect(leftHalf).toBeGreaterThan(0);
   });
 });
+
+describe('limb animation (owner request 2026-12-17)', () => {
+  it('the attacking arm moves through wind-up, strike and follow-through; legs step in turn; nothing squashes', () => {
+    const spec = parseCreatureShape('golem|50c0e0|rn|0')!;
+    const v = (dir: 'down' | 'right', f: number, a: number) => creaturePixels(spec, '#d0b070', dir, f, false, a).join();
+    for (const d of ['down', 'right'] as const) {
+      const stages = [0, 1, 2, 3].map((a) => v(d, 0, a));
+      expect(new Set(stages).size).toBe(4);
+      expect(v(d, 1, 0)).not.toBe(v(d, 0, 0));
+      expect(v(d, 2, 0)).not.toBe(v(d, 1, 0));
+      // the head and the top of the body stay where they are (limbs move, the body does not bounce)
+      const top = (s: string) => s.split(',').slice(0, 24 * 6).join();
+      expect(top(v(d, 1, 0))).toBe(top(v(d, 0, 0)));
+    }
+  });
+});

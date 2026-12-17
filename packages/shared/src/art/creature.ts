@@ -127,6 +127,48 @@ const SIDE: Record<string, Base> = {
   spirit: { mask: U(E(12.5, 8, 5.5, 6), (x, y) => y >= 12 && y <= 21 && Math.abs(x + 0.5 - 11 + (y - 12) * 0.35 - Math.sin(y * 0.7) * 0.6) <= 5.5 - (y - 12) * 0.5), head: [12, 2], eyes: [[15, 8]], back: [10, 9], chest: [13, 13], tail: [8, 21], hands: [[10, 15], [14, 15]], bottom: 21 },
 };
 const TAILS = new Set(['tl', 't2', 'sg']);
+
+/**
+ * owner request 2026-12-17: hand-made limb animation. Arms and legs are separate parts of the body:
+ * legs step in turn while walking, the attacking arm is raised in the wind-up and brought through in the strike.
+ * px/py: the joint (shoulder / hip) the part turns about; atk: the arm that strikes; fore: front legs of a four-legged body.
+ */
+interface Limb { m: Mask; px: number; py: number; atk?: boolean; fore?: boolean }
+interface Limbs { arms: Limb[]; legs: Limb[] }
+const legs2 = (a: [number, number, number, number], b: [number, number, number, number]): Limb[] => [a, b].map(([x0, y0, x1, y1]) => ({ m: R(x0, y0, x1, y1), px: (x0 + x1 + 1) / 2, py: y0 }));
+const legs4 = (...r: [number, number, number, number][]): Limb[] => r.map(([x0, y0, x1, y1], i) => ({ m: R(x0, y0, x1, y1), px: (x0 + x1 + 1) / 2, py: y0, fore: i >= 2 }));
+const LIMBS_FRONT: Record<string, Limbs> = {
+  humanoid: { arms: [{ m: R(7, 10, 8, 16), px: 8.5, py: 10.5 }, { m: R(15, 10, 16, 16), px: 15.5, py: 10.5, atk: true }], legs: legs2([9, 17, 10, 22], [13, 17, 14, 22]) },
+  naga: { arms: [{ m: R(7, 10, 8, 14), px: 8.5, py: 10.5 }, { m: R(15, 10, 16, 14), px: 15.5, py: 10.5, atk: true }], legs: [] },
+  giant: { arms: [{ m: E(4, 12, 2.2, 5), px: 5, py: 8 }, { m: E(19.5, 12, 2.2, 5), px: 19, py: 8, atk: true }], legs: legs2([7, 18, 10, 22], [13, 18, 16, 22]) },
+  golem: { arms: [{ m: R(2, 7, 5, 15), px: 5, py: 8 }, { m: R(18, 7, 21, 15), px: 19, py: 8, atk: true }], legs: legs2([7, 18, 10, 22], [13, 18, 16, 22]) },
+  beast: { arms: [], legs: legs4([6, 18, 7, 22], [16, 18, 17, 22], [9, 19, 10, 22], [13, 19, 14, 22]) },
+  dragon: { arms: [], legs: legs4([7, 18, 8, 22], [15, 18, 16, 22], [10, 19, 10, 22], [13, 19, 13, 22]) },
+  mammoth: { arms: [], legs: legs4([5, 17, 7, 22], [16, 17, 18, 22], [9, 18, 10, 22], [13, 18, 14, 22]) },
+  bird: { arms: [], legs: legs2([10, 19, 10, 22], [13, 19, 13, 22]) },
+};
+const LIMBS_SIDE: Record<string, Limbs> = {
+  humanoid: { arms: [{ m: R(12, 10, 13, 15), px: 12.5, py: 10.5, atk: true }], legs: legs2([9, 17, 11, 22], [13, 17, 15, 22]) },
+  naga: { arms: [{ m: R(12, 10, 13, 13), px: 12.5, py: 10.5, atk: true }], legs: [] },
+  giant: { arms: [{ m: E(15, 13, 2.2, 4.5), px: 15, py: 9.5, atk: true }], legs: legs2([8, 18, 11, 22], [13, 18, 16, 22]) },
+  golem: { arms: [{ m: R(14, 8, 17, 16), px: 15.5, py: 8.5, atk: true }], legs: legs2([7, 18, 10, 22], [13, 18, 16, 22]) },
+  beast: { arms: [], legs: legs4([5, 17, 6, 22], [8, 18, 9, 22], [14, 18, 15, 22], [16, 17, 17, 22]) },
+  mammoth: { arms: [], legs: legs4([5, 17, 7, 22], [9, 18, 10, 22], [13, 18, 14, 22], [16, 17, 18, 22]) },
+  dragon: { arms: [], legs: legs4([7, 18, 8, 22], [10, 19, 11, 22], [14, 18, 15, 22], [16, 19, 16, 22]) },
+  lizard: { arms: [], legs: legs4([7, 17, 8, 21], [7, 17, 8, 21], [14, 17, 15, 21], [14, 17, 15, 21]) },
+  frog: { arms: [], legs: legs4([5, 19, 9, 21], [5, 19, 9, 21], [13, 20, 16, 21], [13, 20, 16, 21]) },
+  bird: { arms: [], legs: legs2([11, 18, 11, 22], [13, 18, 13, 22]) },
+};
+/** turn a part about its joint by th radians (screen coordinates, y down) */
+const turn = (m: Mask, px: number, py: number, th: number): Mask => {
+  if (!th) return m;
+  const c = Math.cos(th), s = Math.sin(th);
+  return (x, y) => { const dx = x + 0.5 - px, dy = y + 0.5 - py; return m(Math.round(px + dx * c + dy * s - 0.5), Math.round(py - dx * s + dy * c - 0.5)); };
+};
+/** arm angle for an attack stage (1 wind-up, 2 strike, 3 follow-through): raised up / back, then brought through */
+const ARM_FRONT = [0, -2.4, 0.55, 0.25];
+const ARM_SIDE = [0, 2.5, -1.45, -0.7];
+const FORE_SIDE = [0, 0.5, -0.9, -0.35];
 const HELD = new Set(['sw', 'sp', 'sy', 'st', 'so', 'bl']);
 
 interface Feat { layer: 'back' | 'front' | 'pattern' | 'fx'; mask: (b: Base, f: number) => Mask; color: (c: Ctx) => string; outline?: boolean }
@@ -219,9 +261,9 @@ const FACE_FRONT = new Set(['bk', 'tk', 'tu', 'bd', 'tg', 'mk', 'sz', 'fg', 'gm'
 function hash(a: number, b: number) { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; }
 
 /** 24x24 pixel colors (null = transparent) for a creature shape, body color, facing and animation frame. */
-export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame: number, noWeapon = false): (string | null)[] {
+export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame: number, noWeapon = false, atk = 0): (string | null)[] {
   if (dir === 'left' && spec.base !== 'fish') { // the left profile is the right profile mirrored, so held items stay in front
-    const r = creaturePixels(spec, main, 'right', frame, noWeapon), m: (string | null)[] = new Array(N * N);
+    const r = creaturePixels(spec, main, 'right', frame, noWeapon, atk), m: (string | null)[] = new Array(N * N);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) m[y * N + x] = r[y * N + N - 1 - x]!;
     return m;
   }
@@ -231,7 +273,9 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
   // while attacking, the held weapon is drawn by the attack itself (it moves), so the body does not hold a second one
   const feats = [...new Set([...(front.auto ?? []), ...(b.auto ?? []), ...spec.feats])].filter((f) => f in FEATS && !(noWeapon && HELD.has(f)));
   const ctx: Ctx = { main, accent: spec.accent };
-  const f = frame ? 1 : 0;
+  // frame: 0 standing still, 1 / 2 the two steps of a walk. Bodies with legs step; legless bodies dip one pixel instead.
+  const limbs = (profile ? LIMBS_SIDE : LIMBS_FRONT)[spec.base];
+  const f = (!limbs || !limbs.legs.length) && frame === 1 ? 1 : 0; // no legs (slimes, snake bodies): a one-pixel slide
   const grid: (string | null)[] = new Array(N * N).fill(null);
   const at = (x: number, y: number) => x >= 0 && y >= 0 && x < N && y < N;
   // bob: the whole sprite drops one pixel on frame 1
@@ -260,7 +304,20 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
   const flipAt = (m: Mask, cx: number): Mask => (x, y) => m(Math.round(2 * cx - x), y);
   const back = dir === 'up';
   const squash = (m: Mask, shift: number): Mask => (side ? (x, y) => m(12 + (x + 0.5 - 12 - side * shift) / 0.74 - 0.5, y) : m);
-  const body = shifted(squash(b.mask, 0.6));
+  const parts = limbs ? [...limbs.arms, ...limbs.legs] : [];
+  const body = shifted(squash(parts.length ? sub(b.mask, U(...parts.map((p) => p.m))) : b.mask, 0.6));
+  const limbMask = (p: Limb, isArm: boolean, i: number): Mask => {
+    let th = 0;
+    if (isArm && p.atk && atk) th = (profile ? ARM_SIDE : ARM_FRONT)[atk]!;
+    else if (isArm && profile && frame) th = frame === 1 ? 0.35 : -0.35; // arms swing with the walk
+    else if (!isArm && p.fore && atk && profile) th = FORE_SIDE[atk]!; // a four-legged body strikes with its front legs
+    else if (!isArm && frame) {
+      const odd = i % 2 === 1, stepA = frame === 1 ? !odd : odd;
+      if (profile) th = stepA ? 0.4 : -0.4; // legs stride forward / back
+      else if (stepA) return squash((x, y) => p.m(x, y + 1), 0.6); // seen from the front: the stepping leg lifts
+    }
+    return squash(turn(p.m, p.px, p.py, th), 0.6);
+  };
   // clothing first so emblems (gem, clock) sit on top of it
   const layer = (kind: Feat['layer']) => feats.filter((k) => FEATS[k]!.layer === kind).sort((a, b) => Number(b === 'ar') - Number(a === 'ar'));
   const featMask = (k: string): Mask => {
@@ -274,7 +331,10 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
   };
   const bodyColor = back ? shadeHex(main, -0.12) : main;
   if (!back) for (const k of layer('back')) paint(featMask(k), FEATS[k]!.color(ctx), { outline: true });
+  if (limbs) limbs.legs.forEach((p, i) => paint(limbMask(p, false, i), bodyColor, { outline: true }));
+  if (limbs && back) limbs.arms.filter((p) => p.atk).forEach((p, i) => paint(limbMask(p, true, i), shadeHex(bodyColor, -0.08), { outline: true })); // seen from behind, the striking arm swings out of sight behind the body
   paint(body, bodyColor, { outline: true });
+  if (limbs) limbs.arms.filter((p) => !back || !p.atk).forEach((p, i) => paint(limbMask(p, true, i), bodyColor, { outline: true }));
   if (back) {
     // spine / back seam, then the back parts (wings, tail, cloak, mane) over the body
     const ys = b.back[1] + f, ye = Math.min(N - 2, b.bottom - 2 + f);

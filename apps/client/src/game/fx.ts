@@ -88,18 +88,17 @@ export class FxEngine {
   private recent = new Map<string, number>();
   /** owner fix 2026-12-17: the attacker's body moves with its attack (wind-up, lunge, squash and stretch) */
   private poses = new Map<string, { born: number; dur: number; fx: number; fy: number; heavy: boolean; armed: boolean }>();
-  pose(id: string, now = performance.now()): { dx: number; dy: number; sx: number; sy: number; dir: 'up' | 'down' | 'left' | 'right'; armed: boolean } | null {
+  pose(id: string, now = performance.now()): { dx: number; dy: number; sx: number; sy: number; dir: 'up' | 'down' | 'left' | 'right'; armed: boolean; stage: number } | null {
     const p = this.poses.get(id);
     if (!p) return null;
     const t = (now - p.born) / p.dur;
     if (t >= 1) { this.poses.delete(id); return null; }
-    const k = p.heavy ? 1.5 : 1;
-    let a: number, sx: number, sy: number;
-    if (t < 0.3) { const u = t / 0.3; a = -0.07 * u * k; sx = 1 + 0.08 * u; sy = 1 - 0.08 * u; } // wind-up: lean back, crouch
-    else if (t < 0.5) { const u = (t - 0.3) / 0.2; a = (-0.07 + 0.25 * u) * k; sx = 1.08 - 0.14 * u; sy = 0.92 + 0.16 * u; } // strike: lunge forward, stretch
-    else { const u = (t - 0.5) / 0.5; a = 0.18 * k * (1 - u); sx = 0.94 + 0.06 * u; sy = 1.08 - 0.08 * u; } // recover
+    // owner request 2026-12-17: no squash and stretch; the limbs move (stage 1 wind-up, 2 strike, 3 follow-through)
+    // and the body only steps a little into the strike
+    const stage = t < 0.3 ? 1 : t < 0.5 ? 2 : 3;
+    const a = stage === 1 ? 0 : stage === 2 ? 0.06 * ((t - 0.3) / 0.2) : 0.06 * (1 - (t - 0.5) / 0.5);
     const dir = Math.abs(p.fx) >= Math.abs(p.fy) ? (p.fx >= 0 ? 'right' : 'left') : p.fy >= 0 ? 'down' : 'up';
-    return { dx: p.fx * a, dy: p.fy * a - (p.heavy ? Math.sin(Math.PI * Math.min(1, t * 1.6)) * 0.06 : 0), sx, sy, dir, armed: p.armed };
+    return { dx: p.fx * a, dy: p.fy * a, sx: 1, sy: 1, dir, armed: p.armed, stage };
   }
   private posePush(src: string, fx: number, fy: number, dur: number, heavy: boolean, armed = false) {
     const d = Math.hypot(fx, fy) || 1;
