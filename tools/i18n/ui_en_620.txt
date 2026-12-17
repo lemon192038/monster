@@ -1,0 +1,502 @@
+You are already friends
+They already sent you a request. Accept it from your received list
+Request already sent
+Request not found
+Enter a name of 1–16 characters
+You cannot block yourself
+Party not found
+Not connected to the world
+Recipient
+Invalid chat channel
+Invalid direction
+This region is crowded. Please try again later
+WebSocket required
+Region not found
+Invalid skill slot
+This operation is server-internal only
+Invalid floor
+The operators set the terms of service in the admin settings (client.terms_text). Data started as a guest is tied to this device's login, so it cannot be carried over if you log out or change devices without linking an account. Do not harass other players in chat.
+Login required
+Your credentials are invalid. Please log in again
+This operation is not allowed
+Target not found
+Please check your input
+This cannot be done in the current state
+Not enough items
+Not enough MP
+On cooldown
+Evolution conditions not met
+Not shown because it is undiscovered
+Too many actions. Please wait a moment
+Data was updated. Loaded the latest state
+Temporarily unavailable
+You do not own this title
+Up to {} sub titles
+You do not own this decoration
+Normal
+Strong
+Rare
+Region boss
+Roaming boss
+Hidden boss
+Dungeon boss
+Mythic
+Divine
+Creation
+Transcendent
+World boss
+{} only
+When {}
+Boss spawn point
+Floors {}–{}
+Floor {} boss
+Rare
+First kill
+Conditional
+Hidden
+Admin
+Operator
+Enter a name
+Names are at most {} characters
+Contains characters that cannot be used
+Contains words that cannot be used
+The starting region is not published
+Only available at a base
+Unknown stat: {}
+Invalid allocation
+Specify points to allocate
+Not enough unspent points
+Not a reallocation item
+You can only return to species you have evolved into before
+Cannot grade down any further
+This skill cannot be learned
+Not enough skill points
+There are 4 slots
+This item cannot go in a skill slot
+You do not have this item
+The same item cannot be equipped twice
+You do not have this skill
+The same skill cannot be equipped twice
+Choose a recipe
+Only usable at a base
+HP is full
+MP is full
+Only usable in dungeons
+This item cannot be used directly
+You are not dead
+Invalid command_id
+Invalid expected_version
+Can be synthesized at night
+Can be synthesized in matching weather
+Can be synthesized in a region with matching terrain
+Can only be synthesized at night
+Can only be synthesized in matching weather
+Can only be synthesized in a region with matching terrain
+Give 2 cores (same rank) or 1 core (one rank higher)
+That core cannot be exchanged
+Includes a core that cannot be given
+You cannot give the same core you receive
+Not enough {}
+When giving 2, they must be the same rank as the core you receive
+When giving 1, it must be one rank above the core you receive
+Water drops
+Footsteps
+East moon
+West moon
+South moon
+North moon
+is not reflected on the water
+casts no shadow at your feet
+moves against the clouds
+Three o'clock
+Five o'clock
+Seven o'clock
+Ten o'clock
+Pedestal of memory
+Pedestal of time
+Pedestal of shadow
+Pedestal of reality
+Echoing melody
+Time on the reversed clock
+Crest of the true moon
+Fragment of reality
+The moon is reflected on the water, casts a shadow at your feet and drifts the same way as the clouds.
+Nothing seems inconsistent.
+Look closely: this moon {}.
+Died {v} times or fewer in this form
+Won {v} or more duels
+Defeated {v} or more bosses
+{v} or more successful parries
+Used skills {v} or more times
+or more
+greater than
+or less
+less than
+exactly
+Lv.{} or higher
+In {}
+Has reached {}
+Time of day is {}
+Weather is {}
+Defeat {} ×{}
+{}
+Use {} {} times
+{} {}{}
+Special condition
+Any of: {}
+Cures status
+Grants trait
+{} (boss)
+{} floor {} (boss)
+Treasure chest
+Hidden spot
+Clear reward (every time)
+Exploration reward
+Event reward
+All species → {}
+{} (skills used: {})
+Thin, swaying waves
+Thick, rough waves
+A flat line
+Waves curling inward
+The channel water began to flow in thin, swaying waves
+The channel water surged out thick and rough
+The flow in the channel stopped dead
+The channel water flowed backward, curling inward
+North
+East
+South
+West
+Ring crest
+Spiral crest
+Polygon crest
+Ripple crest
+Spiral
+Triangle
+Still
+Ebb
+Backflow
+Tide anchor
+Star anchor
+Memory anchor
+Tidal engine record
+Star observation record
+Perception corrector
+The waveforms on the wall, from left:
+Open the control panel valves in the order that matches these waveforms.
+Completing the broken star chart shows the first reflector should send light {}.
+Light from the hole in the ceiling reaches the floor star only when the second reflector faces {}.
+Tracing the floor constellation backward, the third reflector should face {}.
+From here the wall patterns join into one line leading to the edge of the {} door.
+left
+right
+Bubbles rise straight up only in front of the {} door too.
+Ripple record carved on the tablet:
+It reads: activate the resonance stones in the order of shape and sign.
+Normal
+Uneasy
+Mind erosion
+Deep madness
+Near collapse
+Insanity
+Left lamp
+Center lamp
+Right lamp
+East shadow passage
+Center shadow passage
+West shadow passage
+Violet ring star
+White hook star
+Twin-eye star
+Silent star
+Backlit star
+Stable
+Observation taint
+Perception inversion
+Abyss approach
+Observation limit
+This lamp is clearly reflected on the rippling water.
+The lamp is bright, yet nothing is reflected on the water below.
+When you step, the wall shadow leans the same way. It also matches the light source.
+The shadow lags behind you and leans the opposite way.
+Even when you move, the wall shadow stays still.
+Remember the lamp that was reflected on the water at the beach.
+The lamp that cast no reflection was a fake made by the void.
+Remember the shadow in the corridor that leaned the same way you moved.
+The still shadow and the reversed shadow were both false passages.
+Remember the order the star dial projected in the observation tower.
+The pedestal wants the last star of the projected order.
+Unknown evolution core
+Learned unique skill {}
+Left combat
+You cannot leave during combat. Return to the entrance or use an escape item
+You can only rest at a base
+Rested and recovered. Saved
+Manual saves are made at a base
+Saved
+No skill equipped
+This is a passive skill
+You cannot use skills while silenced
+Usable only when a target is nearby
+This item cannot be used from a skill slot
+No {}
+Endured lethal damage
+Dream shift
+Already registered as a fragment of reality.
+Registered a fragment of reality (layer {})
+The hand stays pointing at {}.
+Remembered this time as a clue.
+Dream echo
+Sounds of those who passed before echo in order (captions).
+Step on the floor patterns in this order to open the passage.
+The patterns are already quiet
+The "{}" pattern glowed faintly ({}/{})
+Solved the dream echo (awakening 1/4)
+The patterns clouded and you were pulled back to the entrance. Listen to the echo again
+Leave
+Choose this moon crest
+The clue rests here, glowing softly.
+Too far from the moon
+You took the crest of the true moon. The moon palace seal is broken (awakening 2/4)
+The moonlight dimmed and pushed you back to the entrance. Look for the moon with no contradictions
+Too far from the pedestal
+The pedestal rejected the clue. You were pushed out of the altar
+Placed a clue on {} ({}/4)
+The altar of sleep is full (awakening 3/4)
+Projected star order:
+The order changes every attempt.
+Examined {}
+Lightning rod
+Lightning still clings to the rod. Usable in {} s.
+Discharged lightning into the rod ({} {} → {})
+Already recorded.
+Recorded {} (city records {}/3)
+Valve {}
+The tidal memory engine is already running.
+The valve base is marked "{}". Opening it makes the channel flow like this waveform.
+Operated: {}/4
+Open valve
+Reflector {}
+The three beams meet at the center of the altar.
+Facing: {}
+Not set
+Rotate the reflector to choose where it sends light. Align all three and the light will run.
+Face {}
+Left door
+Right door
+The corridor distortion has been corrected.
+Passages that look like the same room continue. Watch the floor patterns and bubbles before going on.
+Go through this door
+The anchor is stable.
+There is a slot for "{}". You do not have it yet.
+Activate it the moment the flow stops to fix the anchor.
+Current tide: {}
+Unknown
+Activate
+Activate it the moment the three lights line up to fix the anchor.
+Current lights: {}
+Lined up
+Holding up the perception corrector, four crests appear.
+Its outline does not waver at all
+Its outline wavers slightly
+Choose {}
+Seal pillar
+The seal pillar is stopped.
+Activated a seal pillar ({}/{})
+The seal is broken
+This seal pillar is active
+The resonance stone is quiet
+The "{}" resonance stone sent out ripples ({}/{})
+You answered the call of the abyss. The hidden room is unsealed
+The resonance stones clouded and the input was reset. Something is approaching
+Sealed door
+A door carved with ripples. It seems to open for those who answer the call of the abyss.
+Already unsealed
+The lamp observation is done.
+Only the lamp reflected on the water is real.
+Observe this lamp
+You already found the right passage.
+The shadow of the real passage turns consistently with your movement.
+Take this passage
+The observation device glows quietly
+The {} observation device activated ({}/{})
+The devices activated in the star dial order. The arms' watch range will be visible in the next section
+The {} device returned a murky light. Input reset. Look at the star dial projection again
+Central observation device
+The device is already active.
+Activated the central device. The arms' watch weakened and the way to the altar opened
+Pedestal of reflection
+Pedestal of stars
+A violet light rests on the pedestal.
+Which lamp was reflected on the water?
+In which passage did the shadow follow your movement?
+Which star did the star dial show last?
+Observation stabilizer
+This section's device is used. Re-enter the section to use it again.
+The stabilizer calmed the flicker of the stars
+Safe zone
+An observation floor with faint starlight. Waiting inside the circle slowly lowers SAN.
+Correct observation
+Too far from the lamp
+Observation log: reflections cannot deceive the void
+The light vanished the moment you touched it. It was a false lamp
+Too far from the passage
+You passed through the shadow passage. The way deeper into the corridor opened
+It was a false passage
+The passage led back to the corridor entrance. No progress was lost
+The pedestal's light flickered and rejected the answer
+A violet light settled on the pedestal
+A violet ring opened above the altar. You can go on to the final section
+Too far from the valve
+The tidal memory engine restarted. Got "Tidal engine record"
+A light on the control panel came on ({}/{})
+The flow went wild and surged backward. The panel lights went out. Look at the wall waveforms again
+Too far from the reflector
+Turned reflector {} to face {} ({}/{})
+The three beams met at the center of the altar. Got "Star observation record"
+The light strayed and the guardian statue woke. The reflectors reset
+Too far from the door
+You passed through the passage where the patterns join. Got "Perception corrector"
+The door led back to the corridor entrance. Items and progress were not lost
+Too far from the anchor
+"{}" is required
+The flow is too strong to fix the anchor. Activate it the moment the flow stops
+The lights are off-line and the anchor will not fix. Activate it the moment they line up
+The crest wavered and the anchor did not respond
+{} stabilized
+The three anchors are stable and the path to the altar is fixed
+Shook off the mental interference
+SAN {}: {}
+Observation broke off. Trial failed. You were pushed out of the Black Sky Observatory
+You went mad, unable to fully perceive the god. Trial failed
+You saw {}. The more you try to understand, the more your mind wears away
+{} lost its balance badly
+The abyss gatekeeper collapsed and the seal pillars stopped
+Cthulhu sank to the sea floor
+First clear reward
+Clear reward
+Could not receive {} because you are at the carry limit
+Got {}
+The eye of the One Who Lights the Dark Sky closed and starlight returned
+Achievement "{}" unlocked
+Lost skill "{}" on death
+No skill to lose
+Lost some items from dying in a dungeon
+Revived
+Restarted at base
+Revived by an ally
+Opponent not found
+One of you is already dueling
+The opponent is too far away
+You cannot request during combat
+Challenged {} to a duel
+Duel request not found
+No one to revive
+The target is too far away
+This dungeon is not published
+This is a base. From the menu you can evolve, learn skills, synthesize, equip and save
+Defeat this floor's master to open the stairs
+The way is closed
+Broke through {}
+Nothing nearby to examine
+You cannot exchange while dead
+Exchange near the core exchange
+You cannot exchange in combat
+You cannot carry any more {}
+Gave {} and received {}
+Got: {}
+It was empty
+Too far from the entrance
+You cannot withstand the divine pressure. Magic defense {} or higher is required (now {})
+You cannot start from that floor
+This is the bottom floor
+{}'s {}
+{} hit its limit (overcharge). Each dodge discharges around you. Discharge at a lightning rod
+Time ran out before the storm calmed. Trial failed
+The temporary movement effect wore off
+Discovered {}
+Got {} ×{}
+You cannot change areas during combat
+Unexplored land
+Boss
+Back to entrance
+Upstairs
+{} pattern
+Resonance stone ({})
+Lamp
+Shadow passage
+Observation device ({})
+Next floor
+Seal (activate all seal pillars to remove the shield)
+Registered "{}" in the bestiary
+Not enough memory clues. Solve the dream echo in the Corridor of Oblivion
+Not enough time clues. Examine the stopped clock at the Lake of Reversed Clocks
+Not enough shadow clues. Find the true moon in the False Moon Palace
+Not enough reality clues. Collect the 4 fragments of reality from each layer
+Ever-falling stone
+Pedestal of memory: what sound did the echo play first?
+Pedestal of time: what time did the reversed clock show?
+Pedestal of shadow: which true moon cast a shadow?
+Pedestal of reality: what unchanging thing did you find in the Drowsy Garden?
+Flower blooming upside down
+Shape-shifting mist
+Door back to the same room
+Attacking a god
+A god's attack
+Phantom
+Mental taint
+Divine domain
+Seeing a god
+Examining a stele
+Wrong observation
+False weak point
+Ancient
+Myth
+Divine
+Creation
+Transcendence
+Neutral
+Paralysis
+Corrosion
+Bleed
+Holy
+God
+Blessing
+Demon
+Curse
+Death
+Plant
+Life
+Beast
+Insect
+Metal
+Sand
+Time
+Gravity
+Fate
+Chaos
+Void
+Eternity
+Freeze
+Burn
+Petrify
+Silence
+Fear
+Ground
+Water walking
+Underwater
+Wall passing
+Obstacle passing
+Flying
+Burrowing
+Morning
+Evening
+Clear
+Cloudy
+Heavy rain
+Thunderstorm
+Sandstorm
+Shock
+Slow
+Bind
+Flinch

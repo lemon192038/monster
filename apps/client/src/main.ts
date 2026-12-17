@@ -2,6 +2,7 @@
 import { api, ApiError } from './api.ts';
 import { initAuth, currentSession } from './auth.ts';
 import { applyScales } from './settings.ts';
+import { initI18n } from './i18n/index.ts';
 import { h, mount, toast } from './ui/dom.ts';
 import { APP_VERSION } from '@monster/shared';
 import { showTitle } from './screens/title.ts';
@@ -85,4 +86,4 @@ document.addEventListener('touchend', (e) => {
   lastTouchEnd = now;
 }, { passive: false });
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
-void start();
+void initI18n().finally(() => void start());

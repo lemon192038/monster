@@ -1,0 +1,300 @@
+Could not connect. Check your connection
+A server error occurred
+Wrong email address or password
+This email address is already registered
+Guest start is not available right now
+Password is too short
+Too many attempts. Please wait a moment
+Authentication failed
+Message
+Send
+Area
+Private
+Friends
+No friends
+Not connected
+Choose a recipient
+Normal slash
+Heavy slash
+Thrust / charge
+Strike / punch
+Projectile
+Boss effect
+Game screen
+Minimap
+Boss HP
+Awakening conditions
+Menu
+Chat
+Move stick
+Normal attack
+Attack
+Dodge
+Skill {}
+Examine
+Flee
+Rest
+Leave dungeon
+Surrender
+Connecting to the world
+Reconnect
+Back to character select
+{} Floor {} / Best floor {}
+Moving
+Could not use it
+Reconnecting
+Connecting
+Disconnected
+Loading the world
+Reconnecting{}
+Connecting to the server
+Friend request from {}
+You fell in the dungeon. Unless you use a revival item, you lose one learned skill at random and some unprotected items.
+You fell. Unless you use a revival item, you lose one learned skill at random.
+If you do not choose within {} seconds, it is handled automatically.
+Revival items you can use:
+You have no revival items.
+Use {}
+Restart at base
+You lose one learned skill at random and some unprotected items, and restart at base. Species skills, level, stat allocation, bestiary and achievements stay.
+You lose one learned skill at random and restart at base. Species skills, level, stat allocation, items, bestiary and achievements stay.
+Restart
+Duel request
+{} challenges you to a duel.
+Duels have no penalty. Losing costs no items, experience or growth.
+Decline
+Accept
+Duel with {} started (no penalty)
+You won the duel
+The duel ended
+{} declined the duel
+Party invite
+{} invited you to a party.
+Join
+You joined the party
+You have no evolution cores to exchange. Trade 2 cores of a rank, or 1 core one rank higher, for any 1 core of that rank.
+Close
+Give 2 cores of the same rank
+Give 1 core one rank higher
+{} owned {}
+Second core
+Filter cores to receive by name
+An N-rank core cannot be exchanged alone. Give two.
+You need 1 more core of the same rank ({}).
+You can receive a {}-rank core ({} kinds).
+Give 2 evolution cores of the same rank, or 1 core one rank higher, and receive any 1 core of that rank. Divine cores cannot be exchanged.
+How to pay
+Cores to give
+Core to receive
+Cancel
+Exchange
+Choose the cores to exchange
+{} floors / Best reached floor {}
+There is no recovery point inside a dungeon. Leave by returning to the entrance, an escape item, a transfer ability or a special exit.
+Enter from floor {}
+Return to the entrance.
+Leave
+Surrender the duel (no penalty).
+Surrender
+Passive skills are always active
+Challenge to a duel
+Challenge {} to a duel?
+It starts once they accept. Duels have no penalty.
+Challenge
+Connecting is taking a while
+In combat
+Base
+Dueling: {}
+Unknown boss
+State: {}{}
+Immortal
+(HP locked at 1. Cannot be defeated until the awakening conditions are met)
+Awakening  Echo {} / Moon {} / Altar {} / Shards of reality {}/{}
+Done
+Not yet
+Done
+Records {}/{}
+Tidal engine {}
+Stars {}
+Perception {}
+Anchors tide {} / star {} / memory {}
+(Overcharged: dodging discharges)
+(High: more lightning damage taken)
+Storm wedges {}/{}
+Time left {}:{}
+Tide: {}{}
+(soon {})
+Light: {}
+Aligned
+Misaligned
+Seal pillars: inactive
+ Magic defense too low
+ One Who Beheld a God: active
+ Last: {}
+Empty
+{}s
+{} left
+Always
+Not enough MP
+Enter
+Next floor
+Open
+Special exit
+Talk
+No response
+Logged in from another connection
+Disconnected because of a service change
+Disconnected
+Parry
+Miss
+Level up
+Charge {}
+Retry
+Unavailable
+This account is not available right now.
+Connecting
+Cannot connect
+Could not connect to the server.
+Under maintenance
+Please wait a moment.
+Update required
+Reload the page to get the latest version.
+A new version is available. Reload to update.
+Defense
+Magic attack
+Magic defense
+Speed
+Luck
+Not possible while dead
+Not possible in combat
+{} is done at base
+Unused points {}
+Confirm allocation
+Stats allocated
+Use a reallocation item ({})
+Reallocate
+Stat reallocation
+Returns all allocated points to unused. Uses one item.
+Allocation reset
+Turn PvP OFF
+Turn PvP ON
+PvP: {} (all regions)
+Save
+Max
+Skill points
+Exploring
+Stored
+・
+Players with PvP OFF cannot be targeted in normal PvP. Cannot be switched in combat.
+Stats
+Base
+Allocated
+Current
+With bonuses
+Owned skills
+Equipped (4 slots)
+Learn with SP
+Synthesis
+Recipe list
+Species skills
+Items
+Events
+Achievements
+Search by name
+All categories
+Select a skill to see details
+Slot {}
+How to obtain
+Element
+MP cost
+Cooldown
+Range
+Cast
+Passive
+Active
+Discontinued (cannot be used)
+Usable
+{} (owned {})
+Item (owned 0)
+Save 4 slots
+Equip skills
+Equipped skills updated
+The same skill cannot be equipped in more than one slot. Recovery items usable in combat, such as Healing Herb, Greater Healing Herb and Mana Drop, can also go in a slot; the skill button uses one. All 4 slots are updated together.
+All systems
+All classes
+All grades
+No learnable skills match.
+Learn (SP {})
+Learn skill
+Learned {}
+ MP {} / cooldown {}s
+{}-{} / {} results
+0 results
+Skill points: {}
+{} (owned {}){}
+No condition
+・{}{}
+(not possible now)
+You have no recipes
+Uses skills: {}
+(not learned)
+{} materials selected ({}-{})
+Selected
+Synthesize
+Skill synthesis
+Choose at least {} materials
+Materials: {}
+Material skills are not consumed. One recipe is used only on success. Nothing is consumed on failure.
+Synthesis succeeded
+Synthesis failed (nothing consumed)
+Recipe
+Search skill name (result or material)
+All recipes
+Owned recipes only
+Materials ready
+No recipes match.
+{} ・ {} owned {}{}
+ learned
+ ・ {}
+(learned)
+Materials ready
+Materials missing
+Recipes drop from enemies. Synthesis needs the recipe and all the skills it uses learned.
+This species has no evolutions.
+Evolution unlocks at Lv.{} (now Lv.{}). You can already check the evolutions and their conditions.
+{} evolutions ({} conditions met)
+Evolve into this species
+Conditions not met
+Evolve into {}
+Stat allocation
+Reset (start the new species fresh, unused points included)
+Skills kept
+SP-learned and synthesized skills: {}
+Skills not kept
+{} (species skills etc.)
+Required items
+{}×{} (consumed)
+Items
+Everything except evolution materials is kept
+Evolve
+Evolved into {}
+Hidden evolution
+{} / {} / Main element {}
+Conditions
+Not met
+Return to a past species
+Return to any species you have evolved into before, at Lv.1, whatever your level. No items are needed.
+Return to this species
+Return to {}
+Reset
+Skills
+Same as evolution (SP-learned and synthesized skills are kept)
+Back
+Returned to {}
+HP recovery
+MP recovery
+Revival
+Evolution material
+Skill recipe
+Escape
+Key

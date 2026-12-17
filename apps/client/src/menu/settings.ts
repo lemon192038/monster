@@ -23,6 +23,15 @@ function toggle(label: string, value: boolean, onChange: (v: boolean) => void) {
   return h('label', { class: 'row', style: 'color:var(--text)' }, cb, label);
 }
 
+/** Language: the page reloads so every screen is rebuilt in the chosen language. */
+function langSelect() {
+  const sel = h('select', { 'data-notr': '', 'aria-label': '言語' },
+    h('option', { value: 'ja' }, '日本語'), h('option', { value: 'en' }, 'English')) as HTMLSelectElement;
+  sel.value = settings.lang;
+  sel.onchange = () => { settings.lang = sel.value === 'en' ? 'en' : 'ja'; saveSettings(); location.reload(); };
+  return h('label', { class: 'row' }, h('span', null, '表示言語'), sel);
+}
+
 export function renderSettings(el: HTMLElement) {
   const vol = settings.volume;
   const exportBtn = h('button', null, 'データをダウンロード');
@@ -48,6 +57,8 @@ export function renderSettings(el: HTMLElement) {
       slider('効果音', vol.sfx, 0, 1, 0.05, (v) => { vol.sfx = v; saveSettings(); audio.sfx('hit'); }),
       slider('環境音', vol.ambient, 0, 1, 0.05, (v) => { vol.ambient = v; saveSettings(); }),
       slider('UI音', vol.ui, 0, 1, 0.05, (v) => { vol.ui = v; saveSettings(); audio.ui(); }),
+      h('h3', { style: 'margin-top:1em' }, '言語'),
+      langSelect(),
       h('h3', { style: 'margin-top:1em' }, 'HUD・操作・表示'),
       slider('HUDの大きさ', settings.hudScale, 0.7, 1.6, 0.1, (v) => { settings.hudScale = v; saveSettings(); }),
       slider('操作ボタンの大きさ', settings.controlScale, 0.7, 1.5, 0.1, (v) => { settings.controlScale = v; saveSettings(); }),

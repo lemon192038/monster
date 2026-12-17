@@ -4,6 +4,7 @@ import { moveVector, facingFor, passable, type MoveDir, type MovementTrait, type
 import { FxEngine } from './fx.ts';
 import { S, assetImage, hasShape, shade, sprite, tileImage } from './sprites.ts';
 import { settings } from '../settings.ts';
+import { tr } from '../i18n/index.ts';
 
 export interface Snap { now: number; you: SelfSnap; p: PlayerSnap[]; e: EnemySnap[]; dr: DropSnap[]; tg: TelegraphSnap[] }
 interface Fx { kind: string; x: number; y: number; text: string; color: string; born: number }
@@ -326,7 +327,7 @@ export class Renderer {
       } else if (p.kind !== 'boss') {
         g.strokeRect(X + 1, Y + 1, px - 2, px - 2);
       }
-      this.label(p.label, X + px / 2, Y - 2, '#e6e8ec');
+      this.label(tr(p.label), X + px / 2, Y - 2, '#e6e8ec');
     }
     // telegraphs (attack previews) drawn under units, clearly red/orange and fill as the hit approaches
     this.telegraphs(st, sx, sy, px, false);
@@ -352,7 +353,7 @@ export class Renderer {
     }
     for (const e0 of st.e) {
       const e = sanFx >= 3 ? { ...e0, x: e0.x + Math.sin(tNow * 3.1 + e0.x) * 0.25, y: e0.y + Math.cos(tNow * 2.7 + e0.y) * 0.25 } : e0;
-      if (e.faint) this.ctx.globalAlpha = 0.4; this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${e.name} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup', false, e.id); this.ctx.globalAlpha = 1;
+      if (e.faint) this.ctx.globalAlpha = 0.4; this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${tr(e.name)} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup', false, e.id); this.ctx.globalAlpha = 1;
     }
     // other players (nameplates only nearby: the server omits names otherwise)
     for (const p of st.p) {
@@ -385,7 +386,7 @@ export class Renderer {
     for (const f of this.fx) {
       const age = (now - f.born) / 900;
       g.globalAlpha = 1 - age;
-      this.label(f.text, sx(f.x), sy(f.y) - px * (0.8 + age), f.color, true);
+      this.label(tr(f.text), sx(f.x), sy(f.y) - px * (0.8 + age), f.color, true);
       g.globalAlpha = 1;
     }
     // day/night tint (subtle; never hides telegraphs because they are drawn with strong outlines)

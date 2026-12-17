@@ -1,0 +1,320 @@
+Discontinued
+Material search
+Search by name or description
+Select a material to see every way to get it and every use
+Category
+Rarity
+Owned
+Kept on death
+Yes
+Evolves to
+Dropped by
+Enemy
+Drop
+Chance
+Found in
+Not found anywhere
+Other ways to get it
+Method
+Place
+Uses
+Use
+Details
+Required
+Own {}
+Not owned
+No matching materials
+All
+Select an item to see details
+Use
+Qty: 1 / Target: self / Owned {}
+Used {}
+Choose and use it when you die
+Used for skill synthesis
+Consumed on evolution
+Cannot be used right now
+Cannot be used in combat
+No items
+Status
+Bestiary
+Map
+Profile
+Settings
+Admin
+Reload
+Download data
+Delete account
+Type DELETE
+Delete account
+Permanently deletes the account, including all characters, the bestiary and friends. This cannot be undone.
+Delete
+Volume
+Sound effects
+Ambient
+UI sounds
+HUD, controls and display
+HUD size
+Button size
+Text size
+HP/MP/level display
+Chat box
+Nearby player names
+Controls and glossary
+You are playing as a guest.
+Account linked.
+Character select
+If you log out as a guest, you cannot return to this data. Link an account first.
+Logging out.
+Data
+Client 1.0.0 / Content {}
+Away
+In a boss fight
+In PvP
+Dungeon
+Exploring with a party
+Block
+Search by character name
+Request
+Friend request sent
+Block {}? Chat, invites and requests from them will stop, and you will no longer be friends.
+Blocked
+Not found
+Invite
+Remove
+Remove friend
+Remove {} from your friends.
+Floor {}
+(No name)
+Friends {} / {}
+No friends yet
+Only online status, area name and dungeon floor are shown.
+Received requests
+You are now friends
+Decline
+Sent requests
+Cancel
+Player search
+Invite sent
+Create party
+You are not in a party.
+Up to {} players. Kill experience is shared equally among nearby members.
+Leave
+Leave party
+If the leader leaves, leadership passes to another member.
+Leave the party.
+Disband
+Disband party
+Remove everyone from the party.
+Party {} / {}
+Kick
+Remove {} from the party.
+Members
+(Leader)
+Invite players from your friend list.
+Unblocked
+You have not blocked anyone
+Unblocking does not restore past requests or chat.
+Search discovered species
+Select a species to see details
+{} / {} / Rank {}
+Main element
+Sub element
+Weakness
+Resistance
+Movement
+Size
+Kills
+Base stats / growth
+Growth
+Class
+{} (dungeon)
+Does not appear in the wild
+Evolution paths (discovered)
+{} species discovered
+Current location
+World map
+You have not visited any region yet.
+{} (current)
+From
+To
+Tap a region on the map or pick a destination to see the route.
+The route from {} to {} is not known yet.
+Only connections between visited regions are shown.
+Route
+Via
+None (direct)
+Moves
+{} moves
+Requirement: {}
+{} regions visited. Dotted lines are paths with requirements. {}
+{} exits lead somewhere still unknown.
+{} floor {}
+Only explored terrain is shown. Unexplored areas are black.
+Discovered dungeons
+Deepest
+Loss on death
+{} / {} floors
+You have not found any dungeons yet.
+Time and weather
+Dawn
+Day
+Evening
+Night
+Completed ({})
+None yet
+Hidden achievements appear once completed. Rewards are titles and profile decorations only.
+Records
+Bosses defeated
+Evolutions
+Deaths
+Syntheses
+Duels
+{}W {}L
+Title "{}"
+Decoration "{}"
+Reward: {}
+Save titles
+Titles updated
+Frame
+Background
+Nameplate
+Save decorations
+Decorations updated
+Upload image
+Choose an image
+Uploaded. It will appear after an admin approves it
+Delete image
+Image deleted
+Not set (default image)
+Pending review (visible only to you)
+Removed (default image)
+Image: {}
+Evolution history
+Start
+Grade down
+New individual
+Back to a past species
+Kills {} / Achievements {}
+Titles
+Main title
+Sub titles (up to 3)
+Decorations
+Character select
+Read-only mode. You cannot start or progress the game right now.
+Active
+Create a new character
+1–16 characters
+Create
+Create character
+Starting species
+Primordial life (same for everyone)
+You choose only a name and body color. Body color is cosmetic and does not affect abilities.
+Body color
+Terms of service (version {})
+Start as guest
+Creature Evolution
+A 2D top-down RPG where you raise and evolve life that starts as a microbe
+Create account
+Guest data is saved in this device's login. To carry it over, link an account in the in-game settings.
+Agree and start
+Create
+Confirmation email sent. Log in after confirming via the link in the email.
+This account is already linked.
+Register a new account with this data
+Account linked
+Confirmation email sent. Confirm via the link, then press this button again.
+Move to existing account
+Moved ({} characters)
+The target account already has characters, so nothing was overwritten. Your guest data is unchanged.
+Link your guest data to an email account.
+OK
+Cancel
+Stick at lower left (keyboard: WASD / arrows)
+Attack button. Hold to keep attacking (J / Space)
+Dodge button. Brief invincibility (K / Shift)
+Four slots at lower right. Cost MP and cooldown (1–4)
+There is no dedicated button. It triggers when you attack just before an enemy attack lands
+Examine / Enter
+Appears at lower right when something is nearby (E)
+Status, skills, evolution, items, bestiary and more (M)
+Area, private, party (Enter)
+Eight stats: HP, MP, attack, defense, magic attack, magic defense, speed and luck. Each level gives 10 stat points to allocate.
+You get 3 per level and spend them to learn skills.
+Unlocked at Lv.50. Only candidates that meet the conditions are shown. After evolving you return to Lv.1, allocations reset, and only skills learned with skill points and synthesized skills carry over.
+Returns to a lower species. Part of your current abilities carries over.
+Properties of attacks and species. Matchups raise or lower damage.
+Recipes and synthesis
+With a recipe you can synthesize 2–5 skills. Material skills are not consumed, and failure costs nothing.
+Status effects
+Temporary effects such as poison or paralysis. Shown on the HUD and removed over time or with items.
+Death and revival
+You die at 0 HP. With a revival item you can choose how to revive. Without one, you lose one random learned skill and restart at base. Level, stats, items and the bestiary remain.
+Items dropped by enemies go to the first player who touches them.
+Up to 4 players. Nearby members share experience equally.
+Only players who both turn it on can fight. Toggle it at a base.
+Starts when the other player accepts. Winning or losing changes no experience or items.
+Species you meet are registered. Undiscovered species are not shown.
+A safe place to rest, save manually and toggle PvP.
+Glossary
+Getting started
+Move with the stick at lower left; use the buttons at lower right to attack, dodge and use skills.
+You can see full instructions any time under Settings in the menu.
+Learn more
+Choose a body color
+You cannot change PvP settings in combat
+You have reached the character limit
+Friend limit reached (100)
+Snapshot integrity check failed
+Snapshot schema version differs from the current one
+Cannot restore a snapshot from before a confirmed death
+Disconnected for maintenance
+Disconnected because the game switched to read-only mode
+This region is not published
+This dungeon is not published
+Chat must be 1–{} characters
+Changed by the operators
+Granted by the operators
+You are already in a party
+You are not in a party
+Only the leader can invite
+Parties have at most 4 players
+Could not invite
+Invite not found
+Only the leader can kick
+Only the leader can disband
+You cannot message this player
+Request too large
+Invalid {}
+{} not found
+Method not allowed
+Under maintenance
+Read-only mode right now
+Character not found
+Start as a guest or log in
+This account cannot be used
+The terms of service were updated. Please review them again
+Terms of service version mismatch
+Log in with email before linking
+Guest session is invalid
+Not a guest account
+Character
+Not registered in the bestiary
+Enter the confirmation text
+Discontinued skill
+Discontinued item
+Not allowed: {}
+Item not found
+File too large
+No file
+File is empty
+File storage (R2) is not configured
+Only PNG, JPEG and WebP images can be used
+Images must be 16–{} px
+Only PNG/WebP images and OGG/MP3/WAV audio can be registered
+asset_id must use lowercase letters, digits and _
+{} is required (license check)
+license_verified_at must be YYYY-MM-DD
+source_url must be an https URL
+Player not found
+You cannot send a request to yourself
+Cannot send request

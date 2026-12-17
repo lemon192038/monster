@@ -1,0 +1,1077 @@
+Range, recovery and attack speed are set per species.
+{n}% of magic attack.
+{n}% of attack.
+Higher power in exchange for a slightly longer cooldown.
+Good range and accuracy; easy to hit weak points.
+Standard output and easy to use.
+Short recovery after use; easy to chain into the next action.
+Wide area, but standard power against a single target.
+Roar
+Reduces damage taken by {n}%.
+{n} s.
+{n}% of attack or magic attack, whichever is higher.
+Evasion lasts {n} s.
+Fire
+Beastfolk
+Plants and spirits
+Dragons and phantom beasts
+Giants and oni
+Undead
+Slimes and aberrations
+Yokai
+Humans and demi-humans
+All-round, technique, magic
+Swordplay
+Mana control
+Body boost
+Fast melee, pursuit
+Claw
+Beast dash
+Aquatic, reptiles and insects
+Status effects, armor, underwater combat
+Poison sting
+Shell guard
+Healing, binding, area attacks
+Vine bind
+Pollen
+Life control
+Fiends
+High damage, curses
+Demon flame
+Curse bind
+Abyss wave
+Angels and the holy
+Support, purification, light attacks
+Holy light
+Guardian ward
+Purifying wave
+High durability, breath, big moves
+Dragon breath
+Dragon scale barrier
+Heavy attacks, endurance
+Stomp
+Mighty arm
+Rock crusher
+Weakening, staying power
+Spirit bolt
+Corrosive mist
+Shape-shifting, area, resistance
+Gel shot
+Acid mist
+Form change
+Illusion, ambush, special effects
+Yokai bolt
+Illusion
+Transformation
+Artificial life, cosmic and conceptual
+Machinery, space, concept arts
+Beam
+Space warp
+Calculated barrier
+{n}% of attack ×{n} hits.
+The last hit causes a small flinch.
+Fires a precise flurry forward with any weapon.
+Each hit raises the next hit's power, and the last hit breaks the target's stance.
+Extends the next skill's range or area by {n}%.
+Lasts {n} s.
+Rearranges the surrounding mana to extend the range or area of the next skill.
+What gets extended is chosen automatically by the skill used.
+Each different element taken grants +{n}% resistance to it.
+Up to {n} elements.
+The more different attack elements you take, the more resistance to them you gain for that battle.
+Resistance to the same element does not stack.
+{n}% of attack + target's lost HP ratio ×{n}%.
+Closes in fast on the target and claws it.
+The follow-up part gets stronger the lower the target's HP.
+Dodge distance +{n}%.
+Next attack after success +{n}%.
+Reads enemy attack motions for a short time to improve evasion.
+A successful dodge during the effect strengthens your next normal attack.
+{n} time(s) per battle, restores {n}% of max HP.
+Speed +{n}% for {n} s.
+Once, when HP drops below a threshold, recovers naturally and briefly gains movement speed.
+Status buildup {n}.
+Fires water blades, poison stings, scale shots, jaw strikes and more, depending on the species.
+Inflicts a brief elemental status on enemies hit.
++{n}% more in a matching environment.
+Absorbs energy from water, wetlands, poison zones and more to briefly reduce damage taken.
+Every {n} hits, bonus damage of {n}% attack.
+Hitting the same enemy repeatedly builds a bio-reaction that triggers an extra effect every few hits.
++{n}% more on matching terrain.
+Makes roots, petals, spores or elements erupt from the ground to hit enemies in the area.
+The extra effect changes with the terrain.
+Heals allies for {n}% of max HP.
+Enemy movement speed -{n}%.
+Creates a small nature field that heals allies inside and slows enemies.
+Every {n} skill uses, restores {n}% of max HP and MP.
+Each skill use stores natural energy; at a set amount it restores HP or MP.
++{n}% power per debuff on the target (up to {n}).
+Slams condensed mana into an enemy to deal damage.
+The more debuffs on the target, the higher the power.
+Spends {n}% of max HP for a barrier worth {n}% of max HP.
+Spends a little HP to gain a mana barrier.
+While the barrier holds, status resistance rises.
+{n} hits lower enemy attack by {n}% for {n} s.
+Halved against bosses.
+Hitting strong enemies builds up dread.
+At max buildup, enemy attack drops for a short time.
++{n}% more against weakened enemies.
+Pierces the target with holy light.
+Deals bonus damage if the enemy has a status effect or debuff.
+Absorbs the next attack up to {n}% of max HP.
+Lasts {n} s.
+Spreads holy wings to grant you and nearby allies a blessing that blocks one attack.
+Attacks within {n} s after dodging +{n}%.
+Healing +{n}%.
+Senses dangerous enemy wind-ups, slightly boosting counterattacks after dodging and allies' healing.
+Elemental buildup {n}.
+Breathes the species' element in a straight line.
+Builds elemental buildup on enemies hit.
+Moves about {n} m.
+Evasion window {n} s.
+Repositions with species movement such as wings, teleporting or gliding, briefly becoming harder to hit.
+Next elemental attack +{n}%.
+CT {n} s.
+Once, absorbs the impact of a big attack and strengthens the next breath or elemental attack.
+Ignores {n}% of defense.
+Steps in deep and smashes the area ahead.
+The higher the enemy's defense, the more of it is ignored.
+Damage taken -{n}%.
+At the end, an area attack of {n}% attack.
+Plants your feet to withstand impacts.
+No knockback during the effect; releases a shockwave around you at the end.
+Damage from close-range normal attacks -{n}%.
+Next attack after being hit +{n}%.
+Reduces small attacks from nearby enemies and strengthens the counter right after a heavy hit.
+Heals {n}% of damage dealt.
+Releases an attack wrapped in spirit or death.
+Converts part of the damage dealt into your own HP.
+Enemy movement speed -{n}% for {n} s.
+Briefly thins your body to slip through attacks.
+At the end, inflicts fear or slow on nearby enemies.
+{n} time(s) per battle, survive lethal damage with {n} HP.
+Healing -{n}% for {n} s.
+Once, when an attack would drop your HP to zero, you survive with {n} HP.
+Healing is weakened for a while afterward.
+Converts the last element taken into {n}% extra elemental damage.
+Turns part of the body into blades, spears, tentacles or projectiles to attack.
+Partly reflects the element last taken.
+The counter deals {n}% of attack.
+Liquefies, splits or warps the body to deflect attacks, then counters with a split body after dodging.
++{n}% damage per hit on the same target, up to {n} stacks.
+Absorbs a trace of life data on hit, gradually strengthening attacks on the same enemy.
+Enemy accuracy -{n}% for {n} s.
+Gives form to yokai energy, causing species phenomena such as illusions, fireballs or wind blades.
+Throws off the aim of enemies hit.
+Projectile damage -{n}%.
+Barrier lasts {n} s.
+Raises an apparition barrier around you.
+Weakens enemy projectiles; dodging inside the barrier teleports you a short distance.
+Every {n} s fighting the same enemy, bonus damage of {n}% magic attack.
+The longer you fight the same enemy, the more yokai energy builds, triggering small extra effects over time.
+Ignores {n}% of the target's resistance.
+Analyzes the target's movement and picks whichever of physical or magic attack works best.
+Avoids the same method as the attack just used.
+Enemy movement speed -{n}%, your action speed +{n}%.
+Briefly changes the local laws around you.
+Changes gravity, time, space or matter depending on the species.
+After {n} s without being hit, restores {n}% of max HP and MP.
+After a while without taking damage, repairs its structure or existence data to restore HP and MP.
+Steam Burst
+Holding it alone does not cause evolution.
+A collectible.
+Movement is slow while charging.
+Thunder sigils are carved into the wedge.
+Builds up bleed and flinch.
+Restores {n}% of max HP.
+On the sea floor lies a city that has not yet ended.
+Hypnos
+Less effective against strong enemies.
+Cthulhu
+Builds up a status effect matching its element.
+Humans and demi-humans
+Aquatic, reptiles and insects
+Demons
+Angels and the divine
+Artificial, cosmic and conceptual
+The formless primordial life every individual first inhabits.
+Life even smaller than primordial life, hard to see with the naked eye.
+Life complete in a single cell, skilled at dividing and clinging.
+Life adapted to the waterside, deflecting impacts with its sticky body.
+A small slime common across the grassland.
+A slime that stores heat inside its body.
+Touching it causes burns.
+A large slime that leads a herd deep in the grassland.
+A spirit dwelling in the cave's soil.
+A rock ogre guarding the depths of the cave.
+Releases a small shock around you.
+Species exclusive
+Strikes forward repeatedly with a split body.
+Split Strike
+Raises defense for a while.
+Mucous Guard
+Moves forward quickly and avoids attacks briefly.
+Movement and exploration
+Charge
+Deals a strong blow to the enemy ahead.
+Physical
+Heavy Blow
+Healing
+Self-regeneration
+Fires a water bullet forward.
+Elemental attack
+Water Shot
+Scorches the area ahead and may inflict burn.
+Sparks
+Searches the terrain around you to find hidden places.
+Sense
+Defense is always {n}% higher (while equipped).
+Hardening
+Attacks the surroundings with an explosion of water and fire.
+Revives a fallen ally nearby.
+Rouse Ally
+Teleports out of the dungeon to outside the entrance.
+Memory of the Way Home
+Restores {n} HP.
+Healing Herb
+Great Healing Herb
+Restores {n} MP.
+Mana Drop
+Removes all status effects.
+Purifying Fruit
+Cannot be used right now ({n}-{n}-{n} operator decision: the only revival item is the Core of Full Regeneration).
+Regeneration Shard
+Regeneration Crystal
+Regeneration Core
+Used on death.
+Fully restores you to your state just before death.
+Core of Full Regeneration
+Returns all allocated stat points to unspent.
+Use at a base.
+Water of Oblivion
+Escapes from the dungeon to outside the entrance.
+Escape Feather
+You must find the combination of materials yourself.
+Evolution material.
+Required to evolve into Single-celled Life.
+Cell Nucleus
+A record key found in the depths of the cave.
+Old Cave Key
+Lesser Revival
+Middle Revival
+Full Revival
+The Crown Slime called its allies
+The Rock Ogre's body began to glow red-hot
+Hollow in the grass
+Core Exchange
+Shallow Cave
+Awakened Life
+Transformer
+Crown Breaker
+Moss Trim
+Stone Nameplate
+Signs of Growth
+Reach level {n}
+First Evolution
+Evolve once
+A Hundred Battles
+Defeat {n} enemies
+End of the Crown
+Defeat the Crown Slime
+Bottom of the Cave
+Reach floor {n} of the Shallow Cave
+Moss
+Sea
+Violet
+Ash
+Rose
+Snow
+A heavy slime coated in mud.
+Slow, but its body slam hits hard.
+Lurks at the water's edge and charges straight at prey it spots.
+An aquatic insect that shoots poison needles from the water.
+Spreads a faint glowing mist that hides nearby allies.
+A beetle that stops frontal attacks with its hard front shell.
+Weak from behind.
+A huge mass of mud living deep in the wetland.
+Spits poison mud.
+A firefly with moon-shaped spots that appears only in night mist.
+Lord of the rotting swamp.
+Marks its target with bubbles, then spreads a poison swamp.
+The poison swamp is spreading
+Moves through the sand and bursts out from underfoot.
+Mimics a rock and bites anyone who comes near.
+Dives from the sky and slashes.
+A desert scorpion that brings down its poison tail.
+Its body is made of packed sand.
+Slow but extremely hard.
+A golden sand burrower that shows itself on the sand only at noon on clear days.
+A shadow that keeps walking through the sandstorm.
+Whips up whirlpools of sand.
+King of the sand sea.
+Shows where it will emerge with rising ground, then blasts up sand pillars.
+Sand pillars erupt one after another
+A seaside slime that fires foam bullets.
+Pinches with its big claws.
+Leaps from the shallows to slam into you.
+Drops shells from the sky.
+Stretches its tentacles to entangle prey.
+A hard crab with a lapis-colored shell.
+Its shell reflects attacks.
+A jellyfish that glows in tide pools at night.
+Touching it causes numbness.
+Great guardian of the breaking waves.
+Controls the tide and sweeps the battlefield with waves.
+The tide is rising
+A mountain goat that charges with hard horns.
+Flies in flocks and fires wind blades.
+Moves along cliffs and binds movement with silk.
+Spits rock bullets from its mouth.
+Dives with thunder-clad wings.
+A white-horned beast that lives only on high ground.
+An eagle crowned with thunder that appears only on stormy days.
+Colossus of the cliffs.
+Raises the ground and rains down rocks.
+The cliff began to collapse
+Charges straight ahead with its long body.
+Fires sonic bullets with crystal wings.
+Curls up and spins, sweeping everything around it.
+Digs underground and ambushes from below.
+A slime that absorbs the power of nearby crystals.
+A bug that keeps changing element with rainbow crystals.
+An old guardian protecting the leylines by the underground lake.
+Lord of the cavern.
+Changes its attack element with the power of the crystal pillars.
+The crystal pillars are resonating
+Moss-covered islet
+Sunken Moss Wetland
+There is a building buried in sand.
+Finding a clue might let you inside
+Stone pillar buried in sand
+It is the entrance to a royal tomb buried in sand.
+Examining the stone pillar might show how to clear the sand
+Great Wind-ripple Sand Sea
+To dive into the undersea cave, examine the back of the sea cave, then use the ability to move underwater or a Diving Bubble
+Back of the sea cave
+The sunken ship lies in the sea.
+An entrance may appear when the tide goes out
+Breaking Wave Coast
+Low tide
+The tide is going out
+Low tide revealed a path to the sunken ship
+The tide came in and the path sank
+Wind Cave Ledge
+The shaft entrance is blocked by rock.
+A lightning strike might open it
+Thunder never stops above the cliff.
+The Rift of Roaring Heaven, tearing the clouds, has opened.
+Roaring Cliffs
+Underground lake crystal pool
+The crystal pillars do not respond.
+Examining the underground lake crystal pool might reveal something
+Great Leyline Cavern
+Diving Bubble
+When used, lets you move underwater for {n} minutes.
+Used to dive into deep water or the sea floor.
+Fires its spines like bullets.
+Blinds with ink and fires light bullets.
+Charges wrapped in electricity.
+Protects itself with a shell of ship timbers.
+Charges at high speed but is wide open afterward.
+A jellyfish that twinkles like a star, appearing only in dark hours.
+A black eel that rises from the depths after a thunderstorm.
+Watcher of the trench.
+Controls the currents and runs glowing lines through the darkness.
+The light vanished and the sea went dark
+Rolls toward you, gathering snow.
+Circles around quickly and bites.
+Stomps with its huge body.
+Fires ice shards downward.
+An extremely hard body made of frozen earth.
+A white wolf seen only on blizzard nights.
+A mammoth like an avatar of winter, walking around the frozen lake.
+King of the snowfield.
+Drops icicles and spreads frozen floors with blizzards.
+The blizzard grew fierce
+Fires ice bullets that crawl along the floor.
+Mimics ice and lies in ambush.
+Reflects attacks with its shell for a short time.
+A giant trapped in ice that wakes when you come near.
+A mist spirit that fires freezing bullets.
+A strange ice crystal bug that slows time around it.
+An ancient beast that slept in the deepest level.
+The sealed beast.
+Raises ice walls to split the battlefield.
+Ice walls rise up
+Spits fireballs.
+Dives out of the ash.
+A mass of lava that burns on touch.
+A scorpion with black iron armor.
+A lava colossus whose defense drops when it cools.
+A lizard that fires blue, white-hot bullets.
+A beast that forges metal, appearing right after an eruption.
+Ruler of the crater.
+Switches between fire breath, lava waves and steam attacks.
+The crater erupts violently
+Shoots intruders with light bullets.
+An old weapon good at melee and defense.
+Charges in a straight line and slashes.
+A parasite that strengthens nearby enemies.
+A stone statue that activates when you come near.
+A copper execution machine patrolling the alarm sector.
+An observation machine that follows you without a sound.
+Guardian machine of the city core.
+Uses lasers, homing shots and floor-panel attacks.
+Alarms are blaring
+A pale blue fire that steals the MP of anyone who touches it.
+Hard in front but weak at the sides.
+Darts quickly from shadow to shadow.
+Scatters cursed powder.
+Spirit-possessed armor that stops when its core breaks.
+A mourner who appears before those who examine the stone coffins.
+A blue-flamed gravekeeper that walks the graveyard only on foggy nights.
+King of the graveyard.
+Lights soul fires to grow stronger.
+The soul fires blaze up at once
+Fires wind blades.
+Changes the weight around it to slow movement.
+Reflects attacks with a wind-clad shell.
+Charges with a thunder-charged tail.
+Hurls floating rocks.
+A rainbow bird that crosses the islands only on clear mornings.
+A giant bird that appears in the stormy sea of clouds.
+Lord bird of the sea of clouds.
+Sweeps you away with wind pressure and calls thunderclouds.
+Thunderclouds swirl
+Fires light bullets from its halo.
+Fires petrifying beams.
+Charges with a holy crystal lance.
+Heals allies' wounds with prayer.
+Lunges when it senses a skill.
+A one-winged guardian whose attacks differ left and right.
+An angel statue that appears before those who reach the altar without a single wound.
+The Judge.
+Creates light clones and inverts elements.
+Light clones appeared
+A strange beast that seems to move backward.
+Tentacles stretching from cracks in the floor.
+Scatters small black bullets.
+Closes in while teleporting short distances.
+Its elemental resistances keep changing.
+It is always watching something.
+Starts moving when conditions are met.
+A void-eating monster lurking in a certain sector.
+The Gatekeeper.
+Confuses you by swapping the entrances and exits of space.
+Space turned inside out
+Moves by retracing where it was a moment ago.
+Returns to its original position after attacking.
+A gear shell that delays skill cooldowns.
+Devours time and flies around at high speed.
+Shows where it will strike before firing.
+A being that appears in different layers of time at once.
+Appears before those who keep switching time successfully.
+The Administrator.
+Switches time layers and combines mechanisms from different layers.
+The time layer switched
+Keeps changing its shape.
+Its resistances change for a short time.
+A core that spawns small enemies.
+Invisible, but particles show where it is.
+Changes its attack in response to your element.
+A being not found in any record.
+Defeating one changes how the other acts.
+The Primeval One.
+Fights in three stages: creation, change and erasure.
+The world is being rewritten
+Everything is about to be erased
+Ghost of the admiral who led the sunken fleet.
+Orders a barrage of cannon fire.
+The admiral gave the order
+Lord of the Thunder Shaft.
+Dives down with thunder wrapped around its wings.
+Thunder echoes through the shaft
+Sunken ship's record box
+To dive to the bottom of the trench, you need the ability to move underwater or a Diving Bubble
+To dive to the Silent Depths, you need the ability to move underwater or a Diving Bubble
+The sounds of the sea faded for a moment, and a huge outline appeared in the distance.
+Bubbles and points of light drift deeper into the trench.
+(The Silent Depths was added to the map)
+Blue-dark Deep Sea
+A thick ice wall blocks the way.
+The ability to pass walls might get you through.
+You could also look for another crevice
+Covered in snow; you cannot see ahead.
+There may be a clue nearby
+Snowfield crevice
+White Breath Snowfield
+Frozen lake
+The lake ice began to creak
+The lake froze and you can walk on it
+The lake ice melted
+Icicle where time stopped
+The ancient observatory is sealed by an ice wall.
+The ability to pass walls, or a clue deep in the ice, might get you through
+Permafrost Layer
+Ice wall growth
+The ice creaks
+Ice walls rose and the passage was split
+The ice walls collapsed
+Back of the fumarole
+There seems to be a crack at the back of the fumarole, but you cannot get close yet
+Crimson Crater Field
+Lava wave
+The ground began to glow red.
+Lava is coming
+Lava flowed in
+The lava cooled and hardened
+Rows of grave markers line the outer edge.
+The path may appear at night
+The spacetime device is silent.
+Gathering traces of time from each region might make it respond
+Record of the stopped clock tower
+Forgotten Machine City
+Bulkhead A
+You hear the bulkheads moving
+The bulkheads switched
+Bulkhead B
+Row of stone coffins
+There is a door beyond the coffins, but it will not open now
+Ashen Spirit Tomb
+The road of light is closed.
+Recording the responses of the island altars might open it
+East Wind Altar
+West Wind Altar
+Thunder Altar
+Altar of Light
+One star in the sky has vanished.
+At the edge of the floating islands, an observation point that returns no light appeared.
+Sky-soaring Floating Islands
+Cloud bridge
+Clouds began to gather
+A cloud bridge formed
+The cloud bridge scattered
+Light trace of creation
+White Light Canopy Temple
+Light corridor A
+The corridor of light is wavering
+The corridor of light rearranged
+Light corridor B
+Traces of backward-flowing time
+Trace of creation blooming in the void
+Spatial rift
+Space is twisted and you cannot enter.
+Finding two spatial rifts might open the way
+Bottomless Otherworld
+Space inversion A
+Space began to warp
+Space turned inside out and the paths swapped
+Space inversion B
+The way ahead is sealed by formless light.
+Traces of creation from each region seem to be the key
+Trace of creation behind the frozen waterfall
+The archive device is asleep.
+Traces of time from three regions are needed
+Rift of Time
+Past phase
+The flow of time is wavering
+Future phase
+Half-formed outline
+Colorless spring
+Fading footprints
+The corridor has no form.
+Finding traces of creation from three lines might give it form
+Unborn Wilds
+Formation and vanishing
+The ground is trying to change shape
+A structure formed
+The structure vanished
+Mud-bottom Sediment Labyrinth
+Royal Tomb Sinking in Sand
+Graveyard of the Sunken Fleet
+Bottomless Pit of the Trench
+Thunder Shaft
+Permafrost Research Zone
+Crater Innards Cave
+Leyline Crystal Labyrinth
+Central Tower of the Machine
+Soulfire Ossuary Corridor
+Wind Ring Corridor above the Clouds
+Seven Trial Seats of the Temple
+Inverted Labyrinth of the Void
+Archive of the Time Fault
+Corridor of Unborn Creation
+A creature that lives in this land.
+A greater creature that lives deep in this land.
+A creature that rarely appears in hidden places of this land.
+A creature that rarely appears in hidden places of the forest.
+A divine core left behind when the awakened Hypnos is defeated.
+Used to evolve into the Dream Realm God; {n} is consumed when evolution succeeds.
+A divine species ruling sleep, dreams and consciousness.
+Hypnos is one of this species.
+Hard to affect with dreams and illusions; resistant to mind-disturbing status effects.
+Dream Domain
+Spreads a small dream realm around you that disrupts the footing and aim of enemies inside.
+Dream Made Real
+Shapes dream fragments into blades and bird shadows and fires them forward in succession.
+Deep Sleep
+Repeated attacks on the same target build drowsiness, briefly slowing it.
+Identical clones appeared.
+Only the real one casts a correct shadow on the water
+Hypnos's fingertips twitched, then went still again.
+Dream threads wrap its body; its HP is stuck at {n} (immortal).
+Awaken it with the dream echo, the false moon, the altar of sleep and the fragments of reality
+The dream threads snapped and Hypnos opened its eyes.
+Its immortality is gone; attacks now land
+Awakening
+A pale butterfly drifting in the dream garden.
+It moves away when you approach.
+Lurks behind corridor doors and skims the memories of passersby.
+A fish shaped like a clock hand.
+It swims backward above the lake.
+A stone statue guarding the False Moon Palace.
+It watches only where the moonlight reaches.
+A clone created by Hypnos.
+Only the real one casts a correct shadow on the water.
+Hypnos absorbs any remaining phantoms to recover.
+Dream Realm of Hypnos
+Drowsy Garden
+The sleep does not end.
+You who wish to wake, prove your own reality deep in the dream.
+Dream signpost
+The scenery of the dream realm keeps changing.
+But shadows, reflections, sounds and the positions of small objects do not lie.
+Each layer holds one "fragment of reality" that looks the same from every angle.
+Water flowing upside down
+The water flows upward.
+Only the reflection on the water shows the true direction.
+The stone keeps falling but never gets closer to the ground.
+No matter how often you look, it falls at the same speed.
+Corridor of Oblivion
+The doors lead back to the same room.
+Step on the floor patterns in the order of the dream echo
+A corridor lined with countless doors.
+Every door leads back to the same room.
+Soundless bell
+The bell swings but makes no sound.
+Remember the order the echo shows, not what your ears hear.
+Bell
+Wind
+Metal shard with the same scratch
+A metal shard with the same scratch in the same place from every angle.
+The only thing in this corridor that never changes shape.
+Lake of Reversed Clocks
+There is a lake in the sky, and clock hands swim in the water.
+Reversed clock
+A great clock sunk to the bottom of the lake.
+Its face is upside down and the hands do not move.
+Lagging shadow
+Where the shadow moves before the body, the passage is an illusion.
+Only the path where shadow and body match continues.
+Ever-flowing sand
+The sand keeps flowing in one direction.
+Even when the lake's time flows backward, only this sand stays the same.
+False Moon Palace
+The moon palace seal is closed.
+Find the true moon with no contradictions
+A huge moon and a temple.
+Many moons float, and their positions and shadows do not agree.
+Moon palace inscription
+A false moon either is not reflected on the water, casts no shadow, or does not drift with the clouds.
+Frozen water drop
+A water drop stopped mid-fall.
+Even when the moonlight changes color, its shape and shine never change.
+Altar of Sleep
+A circular altar floating on black water.
+Hypnos sleeps at its center.
+Trial of Hypnos
+The Drowsy Rift appeared in the White Light Canopy Temple.
+The sounds around you fade, and only the shadows move a moment late
+An Old God's core left behind each time Cthulhu is defeated.
+Unlocks the special evolution into the Old God; {n} is consumed when evolution succeeds.
+Fragment of R'lyeh
+A stone fragment carved with records of the sunken city R'lyeh.
+The species of the Old God sleeping in the depths of the sunken city R'lyeh.
+Cthulhu is one of this species.
+It has a huge humanoid upper body, a wing-like mantle and many tentacles.
+Abyssal Tentacle
+Slams a tentacle onto the floor ahead, striking in a straight line.
+Tidal Crush
+Swirls the surrounding water as if to crush it, slowing nearby enemies.
+Glance of the Old God
+Repeated attacks on the same target weaken its attacks for a while.
+One Who Has Beheld a God
+A special mental power that keeps the self intact while perceiving the essence of divine beings.
+Only those who have overcome the fear of perceiving a god can obtain it.
+Works just by being learned: attacking Cthulhu does not raise SAN / SAN gain from divine mental interference -{n}% / you can tell phantoms from the real body / perception anomalies from SAN start {n} later.
+SAN gain from Cthulhu's special abilities and the divine domain cannot be fully prevented.
+Form {n}: Sleeper of the Abyss
+Form {n}: The Awakened Old God
+Form {n}: Manifestation of the Abyss
+Its divinity was rebuilt, and Cthulhu awoke.
+Otherworldly attacks and phantoms appear (Form {n}: The Awakened Old God)
+The abyss itself has manifested.
+Only the closed ring of ripples is a true safe zone (Form {n}: Manifestation of the Abyss)
+A glowing creature patrolling the trench.
+Its body flashes brightly just before it charges.
+A guardian statue protecting its front with a stone shell.
+Its floor shock is wide, but its back is wide open after attacking.
+Spits bubble bullets that slow whoever they hit.
+Its cheeks puff up before it spits.
+A beast that reads the positions of the stars.
+Draws a target on the floor, then drops a light bullet when it locks on.
+A giant guardian protecting the gate of the abyss.
+After a big swing, its back is a weak point.
+Late in the fight it strengthens its guard with the seal pillars.
+The gatekeeper created water current lanes on the floor.
+Ride the current to escape the danger zone
+The gatekeeper wrapped itself in the power of the seal pillars
+The gatekeeper strengthened its guard with the seal pillars.
+Its HP no longer drops.
+Activate {n} seal pillars
+The seal pillars lost their light and the gatekeeper's guard broke
+Stance
+Current lanes
+Seal guard
+The Silent Depths
+Tilted signpost
+Carved: "The tide remembers, the stars guide, the eye is deceived."
+Moss-covered signpost
+An arrow pointing to the distant ruins.
+Only where the arrow points do bubbles flow backward.
+Broken signpost
+"Fix the way with three anchors."
+Three anchors are drawn side by side.
+The Silent Trench
+A weak sideways current runs through the dark trench.
+The signposts cannot be read.
+Examine the {n} signposts in the trench
+City mural
+Before a huge shadow, people operate three devices: tide, stars and crest.
+Abyssal tablet
+A tablet placed in a hidden room.
+Sunken City Nemea
+A sunken city of crumbled buildings and murals.
+Guardian creatures patrol it.
+The gate deeper into the city is closed.
+Find {n} kinds of city records
+Tide record
+A diagram of channels.
+Four valves and wave shapes are drawn.
+Star record
+A star chart.
+Three beams meet at one point.
+Crest record
+A diagram of crests.
+Only one has thicker lines.
+Wall waveforms
+Four waveforms are carved from left to right.
+Tidal Engine District
+Four channels and a central control panel.
+An engine that remembers the direction of flow, not the water level.
+The channel gates are closed.
+Restart the tidal memory engine
+Broken star chart
+Part of the star chart on the floor is missing.
+Hole in the ceiling
+A thin beam of light shines through a hole in the ceiling.
+Floor reflection
+A constellation is reflected upside down on the polished floor.
+Corridor viewpoint
+A corridor with two doors side by side.
+Changing where you stand changes how the floor patterns connect.
+Star Observatory
+An observatory lined with star charts and reflective surfaces.
+A corridor that looks vertically misaligned continues deeper.
+The back of the observatory will not open.
+Solve both the star reflectors and the misaligned corridor
+Gate inscription
+The gatekeeper strengthens its guard with the seal pillars.
+Activating all the pillars breaks the guard.
+After a big swing, its back is open.
+Gate of the Abyss
+Before the gate lined with seal pillars.
+The gatekeeper waits beyond a strong backflow.
+Defeat the gatekeeper to open the gate
+Resonance floor
+Three resonance stones stand in a row.
+Activating them as recorded on the abyssal tablet seems to open something (optional).
+Outskirts of R'lyeh
+Huge structures stand in rows, and their outlines seem to change as you approach.
+Fix the path to the altar with three anchors (in any order).
+The path to the altar is wavering.
+Stabilize the three anchors: tide, star and memory
+Ring
+Altar of the Old God
+A tidal lane circles the round altar.
+Cthulhu waits at the center.
+The tide phase and SAN are shown at the top of the screen.
+The gaze of the abyss does not reach behind the stone pillars.
+Trial of Cthulhu
+Monster House
+Dark Sky Divine Core
+A divine core left behind each time the One Who Lights the Dark Sky is defeated.
+At Lv.{n} or higher, lets you choose evolution into the One Who Lights the Dark Sky.
+A god with a single huge eye floating in dark space.
+Countless arms large and small surround the eye, and its violet pupil illuminates the meaning of what it sees.
+Those who see its light find it hard to tell reality from illusion.
+Violet Sky Beam
+Focuses its pupil and fires a long violet beam forward.
+A thin warning line runs just before the beam.
+Countless Observing Hands
+Summons arms around you to observe the area.
+Strikes enemies in range and binds their movement for a while.
+Void Regeneration
+After a while without being attacked, light returns to the eye and it slowly recovers.
+Recovery stops while it keeps being attacked.
+Violet Sky Beam (Charge)
+Hold the attack button to focus the eye, then release to fire a violet beam.
+The longer you charge, the farther and stronger it gets.
+Phase {n}: Observation Begins
+Phase {n}: Perception Taint
+Phase {n}: Black Sky Unfolds
+Phase {n}: True Beam
+More halos appeared deep in the eye.
+False eyes appear.
+Only the eye that matches the floor reflection is real
+A black sky spread, and countless arms surrounded the observation floor.
+Look for the gaps between the arms
+The eye opened completely.
+Only the places where the floor ring lights up are safe
+A shadow seeping from where a star vanished.
+Drawn out by wrong observations.
+Pale arms growing from walls and floors.
+They observe where their fingertips point at regular intervals.
+When attacked, they close their fingers for a while.
+Black Sky Observatory
+Shoreline monument
+Carved: "The void can fake light.
+But it cannot fake what is reflected on the water."
+Beach of Vanished Stars
+The stars in the sky vanished one by one, and at the end a small violet eye appeared for an instant.
+"Do not trust what you see.
+But you cannot go on without seeing.
+" Three lamps flicker on the beach.
+It is too dark to go on.
+Observe the real lamp
+Corridor light source
+High on the ceiling there is a single violet light source.
+Real shadows never contradict this light.
+Backlit Corridor
+The shadows of three passages are cast on the wall.
+Move and check how the shadows change direction.
+You cannot go deeper into the corridor.
+Find the passage with the real shadow
+Star dial
+A star order was projected on the wall.
+Silent Observation Tower
+The star dial at the top of the tower projects a star order on the wall.
+Activate the floor devices in the same order.
+The tower door is closed.
+Activate the observation devices in the star dial order
+Countless Hands
+Arms growing from walls and floors observe their surroundings at regular intervals.
+Cut off their observation behind pillars and head for the central device.
+When attacked, the arms close their fingers for a while.
+You cannot go deeper into the garden.
+Activate the central observation device
+Black Sky Altar
+"What is reflected, what follows, what lights up last.
+When all three are present, the eye of heaven opens."
+Three pedestals surround the altar.
+The beach's reflection, the corridor's shadow, the order of the stars.
+Show the three observations to the altar.
+The altar's ring is closed.
+Show your observations on the three pedestals
+Center of the Dark Sky
+An observation floor floating in a pitch-black starry sky.
+A huge single eye floats at the center.
+When you stop attacking, light returns to the eye and it recovers.
+Only the eye that matches the floor reflection is real.
+Trial of the One Who Lights the Dark Sky
+Royal Thunder Core
+A thunder core left behind each time Thor is defeated.
+At Lv.{n} or higher, lets you choose evolution into Thor.
+Unbreakable Thunder Iron
+An iron shard that never breaks, rarely found at the Throne of the Thunderstorm.
+Echo of the Storm King
+A fragment of thunder left after the storm king departs.
+Put your ear close and you hear distant thunder.
+One Who Crossed the Storm
+Beyond the Storm
+Defeat Thor at the Throne of the Thunderstorm
+A northern war god ruling thunder and storms.
+Long silver and gold hair and a braided beard; navy and iron armor with gold trim and a blue-gray cloak.
+Its great hammer, holding a white-glowing thunder core, always returns to its hand when thrown.
+Vessel of the Thunder God
+A vessel for holding thunder.
+Slightly raises attack and speed.
+Thunder Hammer Summon
+Throws the thunder hammer forward.
+The hammer hits enemies in its line twice, going out and coming back.
+Thunder Flash
+Becomes lightning and moves a short distance in an instant.
+You take no attacks while moving.
+Returning Thunder Hammer
+Calls back the thrown hammer, hitting enemies on its return path again.
+Thundershadow Clone
+Leaves a thunder afterimage.
+The afterimage attacks around you, tracing your moves a moment later.
+Twin Hammer Whirl
+Wields two thunder hammers and spins, striking all around repeatedly.
+Thunder Spear Array
+Fires thunder spears around you, which may paralyze enemies in range.
+Godspeed Barrage
+Greatly raises speed for a while.
+Judgment of Heaven's Thunder
+Drops a huge lightning bolt on the target spot after a short delay.
+It does not kill instantly.
+Heart of the Storm
+A storm beats deep in the chest.
+Raises attack and magic attack.
+Royal Thunder Release
+Releases all stored thunder to strike everything around.
+Thunder Hammer Barrage
+Chains a thunder hammer sweep into an overhead strike.
+The second hit carries thunder, striking nearby enemies and building paralysis.
+Thundershadow Acceleration (afterimages grew stronger)
+Godspeed Barrage (attacks got faster)
+Form {n}: War God of the Thunder Hammer
+Form {n}: War God of the Thundershadow
+Form {n}: War God of the Storm
+Form {n}: War God of Royal Thunder
+Lightning burst, and a thunder afterimage stood behind Thor.
+The afterimage traces the previous attack.
+When a mark appears at your feet, move away
+The storm engulfed the throne.
+Thor starts using thunder skills.
+The twin hammer whirl and the thunder spear burst always have gaps
+Royal thunder gathers in the hammer.
+When you see the El Thor warning (a huge circle ahead), get out of the circle at once.
+A hit means instant death
+A small ball of thunder drifting in the storm rift.
+It discharges at anyone who comes near.
+Stone pillars guarding the thunder sigils carved in the floor.
+They call lightning where the sigils glow.
+Read the order of the lights and you can avoid it.
+The ghost of a warrior possessing the thunder god's hammer.
+The thrown hammer always returns to its hand along a slightly outer path.
+It is defenseless until the hammer returns.
+A warrior wrapped in lightning afterimages.
+After each attack, an afterimage repeats the same attack a moment later.
+Throne of the Thunderstorm
+Thunder Charge
+First storm wedge
+"Lightning falls in the order of the lights.
+Move away from the place that glowed first."
+Second storm wedge
+"A thrown hammer circles a little outside and always returns"
+Third storm wedge
+"The shadow of thunder repeats the same move a moment later"
+Rift of Roaring Heaven
+A rift in the cliff that reaches above the clouds.
+Three storm wedges pin the lightning to the ground.
+Examine the wedges and read the thunder sigils carved on them.
+A wall of lightning blocks the way.
+Examine all three storm wedges
+Thunder sigil monument
+"The higher your thunder charge, the deeper lightning burns you.
+Touch a lightning rod to discharge it."
+Reading the Thunder Sigils
+A hall with thunder sigils glowing across the floor.
+The sigil pillars drop lightning on the glowing spots in order.
+Read the order of the lights and dodge.
+The more lightning hits you, the more thunder charge builds.
+The sigil pillars block the way.
+Defeat the pillars
+The Returning Hammer
+A corridor where the hammer wraith waits.
+The thrown hammer hits twice, going and returning.
+The wraith is defenseless until the hammer returns.
+The hammer wraith blocks the way.
+Defeat the wraith
+Afterimage
+The thundershadow warrior's attacks are traced by an afterimage a moment later.
+Even if you dodge once, it comes again right away.
+The thundershadow warrior blocks the way.
+Defeat the warrior
+Throne of the Storm
+A throne floating above the thunderclouds.
+Thor rose with hammer in hand.
+Time limit: {n} minutes.
+Fight while discharging your thunder charge at the lightning rods in the four corners.
+Trial of Thor
+Combo (chop, punch, kick)
+A fast close-range combo.
+The final roundhouse kick builds flinch.
+Thrust, sweep, wind slash
+Quick thrusts and sweeps.
+The final hit sends a wind slash wave to mid range, building slow.
+Shadow Thrust
+Stabs sharply while stepping back.
+On hit, a shadow afterimage follows up and builds bleed.
+Heavy blow, ground tremor
+A heavy blow with your weight lowered.
+The second hit sends a shock through the ground that engulfs the area, building flinch and slow.
+Claw and fang combo, pounce
+A fast combo of claws and fangs.
+The last hit closes the distance and builds bleed.
+Mighty Arm Strike (Charge)
+Hold the attack button to charge, release to strike.
+The longer you charge, the more power, area and knockback.
+Stretch Strike
+Stretches the body to strike and crush.
+Easy to redirect; builds flinch.
+Acid Stretch Strike
+Stretches an acid-coated body to strike.
+On hit it builds corrosion and lowers defense.
+Quick slash and thrust
+Fast slashes and thrusts from small steps.
+Little opening; builds a little bleed.
+Charge, sweep
+A body slam while advancing and a heavy sweep.
+Pushes enemies back and builds flinch.
+Vampire Claw
+A fast double strike with darkness-clad claws.
+Absorbs part of the damage dealt and builds bleed.
+Bone thrust, bone shard shot
+Stabs straight with a bone arm; the second hit fires bone shards.
+Spirit palm, spirit wave
+A piercing palm strike up close; the second hit sends a thin spirit wave to mid range.
+Builds fear.
+Elemental Breath (Charge)
+Hold the attack button to charge, release to breathe.
+The longer you charge, the more power and range.
+Light Spear
+Fires a spear of light forward that bursts into a small area after a set distance.
+Builds purification; bonus damage to dark and cursed enemies.
+Dark slash, feather blades
+A darkness-clad slash and feather blades shot from the wings.
+Builds curse; the final hit also builds a little fear.
+Claw strike, foxfire
+After a claw combo, a small foxfire homes in for bonus damage and builds burn.
+Elemental bullet, elemental wave
+Fires the elements that make up its body as bullets and waves.
+Fast jaw and sting attack
+A quick three-hit combo with jaws and stinger.
+Builds bleed.
+Fast poison sting attack
+A quick three-hit combo with jaws and poison stinger.
+Builds poison.
+Mechanical strike, launch
+Precise strikes with mechanical arms and launches from built-in mechanisms.
+Steady combo timing; builds flinch.
+Crystal spike, crystal scatter
+Extends crystal spikes; the second hit shatters them across the area.
+Slow but wide.
+Builds petrify and slow.
+Vine lash, root
+A vine whip and roots thrusting from the ground a little away.
+Builds bind.
+Ambush bite, tongue lash
+Suddenly opens its body to bite; the second hit strikes with an extended tongue.
+Shadow blade, shadow spear
+Slashes with a shadow blade; the second hit thrusts a spear from a shadow a little away.
+Builds curse and bind.
+Claw, fang and tail combo
+Attacks by linking its organs in order: claws, fangs, then tail.

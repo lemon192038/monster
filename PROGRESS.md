@@ -337,3 +337,11 @@
 - sprites.ts spinArms: 中央の眼（半径5.2）は固定、周りの腕を16段階で回転。溜め中のみ
 - 他プレイヤーの溜めも見えるよう PlayerSnap.chg を追加（world.ts）
 - 単体266件成功、本番E2E 17/17
+
+## 英語対応（2026-12-17）— 作業途中・未デプロイ（ユーザー指示で一時中断）
+- 範囲: 画面＋中身すべて（ユーザー選択）。既定は日本語、設定「表示言語」で English → 再読み込み。
+- apps/client/src/i18n/translate.ts: 純関数の翻訳器（完全一致→数字正規化→文分割→テンプレート `{}`/`{n}`/`{1}`→名前置換）。
+- apps/client/src/i18n/index.ts: en.json を読み込み、MutationObserver で DOM テキスト・placeholder/title/aria-label を翻訳。`data-notr` で除外（プレイヤーチャット）。canvas の POI ラベル・浮遊文字・敵名も tr()。
+- tools/i18n: extract.mjs（UI文字列抽出→ui_keys.json 1122件）、ui_en_000/300/620.txt（UI英訳 全1122件）、content/*.tsv・30_misc.ja/en.txt（中身の英訳）、build.ts（`npx tsx tools/i18n/build.ts --coverage <out>` → apps/client/public/i18n/en.json）。
+- 中身のカバレッジ: 27,678/27,678 文字列が英語化（パック生成スキル・レシピ含む）。
+- 残作業: typecheck/lint/テスト、実画面での確認（未翻訳の連結文字列、ボタン幅のはみ出し）、build に en.json 生成を組み込む、デプロイ。

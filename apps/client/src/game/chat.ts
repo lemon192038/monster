@@ -65,7 +65,7 @@ export class ChatBox {
 
   private renderLines() {
     const show = this.lines.filter((l) => l.channel === this.tab || l.channel === 'system');
-    mount(this.msgs, show.slice(-60).map((l) => h('div', null, h('span', { class: 'muted' }, `${l.name}: `), l.text)));
+    mount(this.msgs, show.slice(-60).map((l) => h('div', l.channel === 'system' ? null : { 'data-notr': '' }, h('span', { class: 'muted' }, `${l.name}: `), l.text)));
     this.msgs.scrollTop = this.msgs.scrollHeight;
   }
 

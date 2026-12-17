@@ -1,0 +1,339 @@
+確かなる{}	Steady {}
+強き{}	Strong {}
+広がる{}	Wide {}
+疾き{}	Swift {}
+{}の脈動	{} Pulse
+{}の奔流	{} Torrent
+{}の障壁	{} Barrier
+{}の刻印	{} Brand
+{}の領域	{} Field
+{}の追尾	{} Seeker
+{}の分岐	{} Fork
+{}の蓄積	{} Charge
+{}の反響	{} Echo
+{}の再生	{} Renewal
+周囲に{}の波動を繰り返し放つ。	Repeatedly sends out waves of {} around you.
+前方へ{}の奔流を放つ。	Unleashes a torrent of {} forward.
+{}の障壁をまとい、受けるダメージを和らげる。	Wraps you in a barrier of {} that softens incoming damage.
+前方の敵に{}の刻印を刻み、守りを弱める。	Carves a brand of {} on enemies ahead, weakening their defense.
+前方に{}の領域を広げ、中の敵を攻撃し続ける。	Spreads a field of {} ahead that keeps hitting enemies inside.
+{}の弾で前方の敵一体を狙い撃つ。	Fires a bolt of {} at one enemy ahead.
+{}の力を枝分かれさせ、近くの敵を何体か攻撃する。	Splits the power of {} to strike several nearby enemies.
+{}の力を溜め、しばらく攻撃と魔法攻撃が上がる。	Gathers the power of {}, raising attack and magic attack for a while.
+周囲に{}の衝撃を放ち、少し遅れてもう一度響かせる。	Releases a shock of {} around you that echoes again a moment later.
+{}の力で自分と近くの仲間をすぐに癒やす。	Instantly heals you and nearby allies with the power of {}.
+{}の力を放つ。	Releases the power of {}.
+弱った相手によく効く。	Especially effective against weakened foes.
+弱った相手によく効く。	Especially effective against weakened foes.
+環境が合うと威力が増す。	Stronger in a matching environment.
+環境が合うと威力が増す。	Stronger in a matching environment.
+近くに敵がいるときだけ使える。	Usable only when an enemy is nearby.
+近くに敵がいるときだけ使える。	Usable only when an enemy is nearby.
+素材の組み合わせは自分で見つける必要があります。	You must find the combination of materials yourself.
+素材の組み合わせは自分で見つける必要があります。	You must find the combination of materials yourself.
+対応属性の環境で合成可能	Can be synthesized in an environment of the matching element
+対応属性の環境で合成可能。	Can be synthesized in an environment of the matching element.
+夜間に合成可能	Can be synthesized at night
+夜間に合成可能。	Can be synthesized at night.
+特定地形で合成可能	Can be synthesized on specific terrain
+特定地形で合成可能。	Can be synthesized on specific terrain.
+天候条件を問わず合成可能	Can be synthesized in any weather
+天候条件を問わず合成可能。	Can be synthesized in any weather.
+通常環境で合成可能	Can be synthesized in a normal environment
+通常環境で合成可能。	Can be synthesized in a normal environment.
+環境が合うと周囲に追加の効果が出る。	In a matching environment, an extra effect spreads around.
+環境が合うと周囲に追加の効果が出る。	In a matching environment, an extra effect spreads around.
+二つの力を重ね、周囲を巻き込む。	Layers two powers to engulf the surroundings.
+二つの力を重ね、周囲を巻き込む。	Layers two powers to engulf the surroundings.
+異なる力をひとつの属性に変えて解き放つ。	Turns different powers into one element and unleashes it.
+異なる力をひとつの属性に変えて解き放つ。	Turns different powers into one element and unleashes it.
+二つの力が響き合い、続けて襲いかかる。	Two powers resonate and strike in succession.
+二つの力が響き合い、続けて襲いかかる。	Two powers resonate and strike in succession.
+二つの力を時間差で交互に放つ。	Releases two powers alternately with a delay.
+二つの力を時間差で交互に放つ。	Releases two powers alternately with a delay.
+融け合った力が敵から敵へ連なる。	The fused power chains from enemy to enemy.
+融け合った力が敵から敵へ連なる。	The fused power chains from enemy to enemy.
+二つの力を合わせて放つ。	Combines two powers and releases them.
+二つの力を合わせて放つ。	Combines two powers and releases them.
+レシピ: {}	Recipe: {}
+合成で「{}」を習得するためのレシピ。	A recipe for learning "{}" through synthesis.
+火炎	Flame
+水流	Stream
+大地	Earth
+風圧	Gale
+雷光	Lightning
+氷晶	Ice Crystal
+樹木	Timber
+岩石	Boulder
+光輝	Radiance
+宵闇	Dusk
+星辰	Stars
+月影	Moonshadow
+太陽	Sun
+霧幻	Phantom Mist
+音律	Melody
+毒花	Poison Flower
+聖域	Sanctuary
+冥府	Underworld
+磁界	Magnetism
+結晶	Crystal
+泡沫	Foam
+砂塵	Dust
+潮汐	Tide
+菌糸	Mycelium
+血潮	Bloodtide
+霊気	Spirit Aura
+鋼鉄	Steel
+蒸気	Steam
+音波	Sound Wave
+重力	Gravity
+空間	Space
+時間	Time
+夢幻	Dream
+記憶	Memory
+本能	Instinct
+進化	Evolution
+共生	Symbiosis
+捕食	Predation
+殻甲	Carapace
+翼翔	Flight
+水棲	Aquatic
+砂漠	Desert
+雪原	Snowfield
+森林	Forest
+草原	Grassland
+洞窟	Cavern
+火山	Volcano
+深海	Deep Sea
+雷雲	Thundercloud
+極光	Aurora
+無属性	Neutral
+溶岩	Lava
+珊瑚	Coral
+真珠	Pearl
+水晶	Quartz
+琥珀	Amber
+翡翠	Jade
+黒曜	Obsidian
+白銀	Silver
+黄金	Gold
+銅鐘	Bronze Bell
+硝子	Glass
+磁鉄	Lodestone
+綿毛	Down
+羽根	Feather
+鱗片	Scale
+牙	Fang
+花弁	Petal
+蔦	Ivy
+胞子	Spore
+樹液	Sap
+雨滴	Raindrop
+雹霰	Hail
+雪華	Snowflake
+霜柱	Frost Pillar
+旋風	Whirlwind
+突風	Gust
+気泡	Bubble
+渦潮	Whirlpool
+深淵	Abyss
+泡影	Bubble Shade
+残光	Afterglow
+閃光	Flash
+燐光	Phosphor
+影絵	Shadow Play
+幻燈	Magic Lantern
+夢喰	Dream Eater
+符文	Rune Script
+魔紋	Sigil
+古代	Ancient
+原初	Primeval
+虚無	Void
+混沌	Chaos
+秩序	Order
+因果	Causality
+運命	Fate
+生命樹	Tree of Life
+精霊	Spirit
+妖精	Fairy
+幻獣	Phantom Beast
+静かなる{}	Silent {}
+猛き{}	Fierce {}
+深き{}	Deep {}
+遥かなる{}	Distant {}
+鋭き{}	Keen {}
+古の{}	Ancient {}
+揺らぐ{}	Wavering {}
+澄んだ{}	Clear {}
+荒ぶる{}	Raging {}
+秘めたる{}	Hidden {}
+眠れる{}	Sleeping {}
+目覚めし{}	Awakened {}
+果てなき{}	Endless {}
+儚き{}	Fleeting {}
+気高き{}	Noble {}
+渦巻く{}	Swirling {}
+舞い散る{}	Scattering {}
+交わる{}	Crossing {}
+砕ける{}	Shattering {}
+満ちる{}	Brimming {}
+煌めく{}	Glittering {}
+翳る{}	Shadowed {}
+響く{}	Resounding {}
+尽きぬ{}	Unending {}
+還る{}	Returning {}
+紅蓮	Crimson
+焔	Blaze
+灼熱	Scorching Heat
+陽炎	Heat Haze
+煉獄	Purgatory
+火輪	Fire Wheel
+熾火	Embers
+業火	Hellfire
+火焔	Inferno
+烈火	Raging Fire
+炎環	Flame Ring
+残り火	Cinders
+炎舞	Flame Dance
+緋	Scarlet
+朱炎	Vermilion Flame
+篝火	Bonfire
+火柱	Fire Pillar
+炎刃	Flame Blade
+火花	Sparks
+炎嵐	Firestorm
+蒼波	Azure Wave
+水鏡	Water Mirror
+潮騒	Surf
+清流	Clear Stream
+渦潮	Maelstrom
+霧雨	Drizzle
+深海	Deep Sea
+水泡	Water Bubble
+雫	Droplet
+激流	Rapids
+水面	Water Surface
+波濤	Billow
+水環	Water Ring
+湧水	Spring
+滝	Waterfall
+潮流	Current
+水刃	Water Blade
+碧水	Jade Water
+白波	Whitecap
+雨垂れ	Raindrip
+星火	Starfire
+光輪	Halo
+影	Shadow
+嵐	Storm
+雷鳴	Thunder
+大地	Earth
+樹海	Sea of Trees
+結晶	Crystal
+鋼	Steel
+砂塵	Dust
+霜	Frost
+霊	Spirit
+夢	Dream
+刻	Moment
+虚空	Void
+天球	Celestial Sphere
+花	Flower
+風花	Windblown Snow
+月	Moon
+陽	Sunlight
+{}の陣	{} Formation
+{}の結界	{} Ward
+{}の庭	{} Garden
+{}の円環	{} Circle
+{}の聖域	{} Sanctum
+{}の檻	{} Cage
+{}の渦域	{} Vortex
+{}の帳	{} Veil
+{}の野	{} Wilds
+{}の転化	{} Conversion
+{}の変成	{} Transmutation
+{}の反転	{} Reversal
+{}の昇華	{} Sublimation
+{}の転生	{} Rebirth
+{}の変容	{} Metamorphosis
+{}の溶解	{} Dissolution
+{}の反応	{} Reaction
+{}の錬成	{} Alchemy
+{}の転移	{} Transfer
+{}の共鳴	{} Resonance
+{}の和音	{} Chord
+{}の呼応	{} Response
+{}の響き	{} Reverberation
+{}の合唱	{} Chorus
+{}の律動	{} Rhythm
+{}の交響	{} Symphony
+{}の調べ	{} Melody
+{}の共振	{} Sympathetic Vibration
+{}の余韻	{} Lingering Note
+{}の交差	{} Cross
+{}の双撃	{} Twin Strike
+{}の輪舞	{} Rondo
+{}の連舞	{} Dance Chain
+{}の往復	{} Round Trip
+{}の双閃	{} Twin Flash
+{}の交響撃	{} Symphonic Strike
+{}の二重奏	{} Duet
+{}の対舞	{} Paired Dance
+{}の双波	{} Twin Wave
+{}の連鎖	{} Chain
+{}の連環	{} Linked Ring
+{}の融合	{} Fusion
+{}の連撃	{} Combo
+{}の波及	{} Ripple
+{}の伝播	{} Propagation
+{}の連星	{} Binary Star
+{}の鎖	{} Shackle
+{}の連結	{} Link
+{}の奔連	{} Surge Chain
+{}・万象技巧	{}: Universal Artistry
+{}・魔力構築	{}: Mana Construct
+{}・適応進化	{}: Adaptive Evolution
+{}・獣王の追撃	{}: Beast King Pursuit
+{}・野生本能	{}: Wild Instinct
+{}・群獣の生命力	{}: Pack Vitality
+{}・生態武装	{}: Living Armament
+{}・環境適応殻	{}: Adaptive Shell
+{}・生体連鎖	{}: Bio Chain
+{}・自然顕現	{}: Nature Manifest
+{}・生命圏	{}: Biosphere
+{}・循環再生	{}: Cycle of Renewal
+{}・魔蝕の一撃	{}: Corrupting Blow
+{}・深淵契約	{}: Abyssal Pact
+{}・畏怖の権能	{}: Dread Authority
+{}・聖光裁定	{}: Holy Judgment
+{}・守護の翼	{}: Guardian Wings
+{}・神託の導き	{}: Oracle's Guidance
+{}・竜種ブレス	{}: Dragon Breath
+{}・幻獣転位	{}: Phantom Shift
+{}・竜鱗・霊核	{}: Dragon Scale Spirit Core
+{}・剛腕粉砕	{}: Mighty Crush
+{}・不動の構え	{}: Immovable Stance
+{}・巨躯の威圧	{}: Towering Intimidation
+{}・冥府の一閃	{}: Underworld Flash
+{}・霊体化	{}: Spirit Form
+{}・不死の残滓	{}: Undying Remnant
+{}・形質変換	{}: Trait Conversion
+{}・流動回避	{}: Fluid Evasion
+{}・捕食適応	{}: Predatory Adaptation
+{}・妖術・変化	{}: Yokai Arts: Transformation
+{}・怪異結界	{}: Apparition Barrier
+{}・因縁の怪	{}: Fated Apparition
+{}・存在演算	{}: Existence Calculus
+{}・法則改変	{}: Law Rewrite
+{}・自己修復機構	{}: Self-repair System
+{}「強化型」	{} (Enhanced)
+{}「拡張制御」	{} (Extended Control)
+{}「生存特性」	{} (Survival Trait)
+{}「精密型」	{} (Precision)
+{}「基礎型」	{} (Basic)
+{}「高速型」	{} (Rapid)
+{}「広域型」	{} (Wide Area)
+{}の進化核	{} Evolution Core
+{}への進化に使う核。	A core used to evolve into {}.
+進化に成功したときに{n}個消費する。	{n} is consumed when evolution succeeds.
