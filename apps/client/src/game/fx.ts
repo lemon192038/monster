@@ -84,6 +84,8 @@ export class FxEngine {
   private list: Inst[] = [];
   private hammers: { x: number; y: number; ang: number; len: number; offset: number; born: number; dur: number }[] = [];
   private recent = new Map<string, number>();
+  /** a caster whose hammer is in the air: its later hits of the same skill draw no second hammer */
+  private thrownUntil = new Map<string, number>();
   shakeUntil = 0;
   /** drawn (interpolated / predicted) position of a unit, set by the renderer every frame */
   anchor: ((id: string) => { x: number; y: number } | null) | null = null;
@@ -107,6 +109,7 @@ export class FxEngine {
     const bm = m.boomerang ?? (m.ref && HAMMER_SKILLS[m.ref] ? { ...HAMMER_SKILLS[m.ref]!, len: m.shape?.kind === 'line' ? m.shape.length : 7 } : undefined);
     // a thrown skill starts at the caster, not at the far end of its range
     const back = m.kind === 'skill' ? (m.range ?? 0) : 0;
+    if (bm) this.thrownUntil.set(m.src, performance.now() + bm.ms + 900);
     if (bm) this.hammers.push({ x: m.x - (m.fx || 0) * back, y: m.y - (m.fy || 0) * back, ang, len: bm.len, offset: bm.offset, born: performance.now(), dur: bm.ms });
     const size = m.shape ? (m.shape.kind === 'line' ? m.shape.length : m.shape.radius) : 1.2;
     if (m.kind === 'combo') {
@@ -122,9 +125,10 @@ export class FxEngine {
       const dur = heavy ? Math.min(450, 300 + (slow ? 60 : 0) + level * 40) : Math.min(280, 200 + (m.last ? 40 : 0) + (slow ? 40 : 0));
       // §4: large species 1.2-1.8x, tiny 0.65-0.9x (decorations only: the trail keeps the real hit area)
       const scale = Math.max(0.65, Math.min(1.8, (m.bs ?? 0.55) / 0.55));
+      const durR = style && STYLE_PROP[style] ? Math.max(dur, 340) : dur; // a weapon swing needs time to read
       const mp = m.motif ? MOTIF_PAL[m.motif] : undefined;
       const mpal: [string, string, string, string] | undefined = mp ? [mp[0], mp[1], mp[2], m.el2 && ELEMENT_TINT[m.el2] ? ELEMENT_TINT[m.el2]![1] : mp[3]] : undefined;
-      const ci: Inst = { def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1, motif: mp ? m.motif : undefined, tier: m.tier ?? 1, scale, mpal, vs: m.vs ?? 0,
+      const ci: Inst = { def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur: durR, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1, motif: mp ? m.motif : undefined, tier: m.tier ?? 1, scale, mpal, vs: m.vs ?? 0,
         size, reach, arc, pal: [tint2[0], tint2[1], tint2[2], tint2[2], '#ffffff', tint2[1]], seed: Math.random() * 1e9, step: m.step ?? 0, last: !!m.last, heavy,
         ground: form === 'crack' || form === 'pillar' || (m.fy || 0) < -0.6, style, level }; // facing away: drawn behind the body
       this.follow(ci, m.src, 0, m.fx, m.fy);
@@ -134,7 +138,9 @@ export class FxEngine {
     }
     const name = m.nm ?? (m.kind === 'enemy' ? m.ref : undefined);
     const def = chooseFx({ vfx: m.vfx, element: m.el, shape: m.shape, range: m.range, ref: m.ref, heavy: m.heavy, name });
-    const prop = bm ? null : propFor(name);
+    const thrown = (this.thrownUntil.get(m.src) ?? 0) > performance.now();
+    const prop0 = bm ? null : propFor(name);
+    const prop = prop0 && thrown && prop0.prop === 'hammer' ? null : prop0;
     const big = m.heavy || def.priority >= 3 || def.use === 'ボス演出';
     const form = def.form;
     const reach = m.kind === 'skill' ? 0 : m.shape?.kind === 'circle' ? (m.shape.offset ?? 0) : 0;

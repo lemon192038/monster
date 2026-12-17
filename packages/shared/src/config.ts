@@ -41,6 +41,8 @@ export interface TunableConfig {
     attack_interval_min_ms: number;
     attack_interval_max_ms: number;
     speed_interval_factor: number; // fraction of recovery removed per speed point
+    /** owner request 2026-12-17: speed shortens the recovery by at most this fraction (normal attacks read as real swings) */
+    speed_interval_max_reduction: number;
     dodge_distance: number;
     dodge_invulnerability_ms: number;
     dodge_cooldown_ms: number;
@@ -167,9 +169,10 @@ export const DEFAULT_TUNABLES: TunableConfig = {
   combat: {
     tick_hz: 20,
     combo_input_window_ms: 600,
-    attack_interval_min_ms: 180,
+    attack_interval_min_ms: 340,
     attack_interval_max_ms: 900,
     speed_interval_factor: 0.004,
+    speed_interval_max_reduction: 0.5,
     dodge_distance: 3,
     dodge_invulnerability_ms: 300,
     dodge_cooldown_ms: 800,

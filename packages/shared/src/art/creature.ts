@@ -102,6 +102,32 @@ const BASES: Record<string, Base> = {
   mammoth: { mask: U(E(12, 13, 9, 6.5), R(5, 17, 7, 22), R(9, 18, 10, 22), R(13, 18, 14, 22), R(16, 17, 18, 22), E(12, 8, 5, 4)), head: [12, 4], eyes: [[9, 8], [14, 8]], back: [12, 9], chest: [12, 14], tail: [20, 13], hands: [[5, 20], [17, 20]], bottom: 22, auto: ['tk', 'tu'] },
 };
 
+/**
+ * owner request 2026-12-17: real side views (facing right; left is mirrored) for the bodies whose profile differs
+ * from the front: head and snout forward, one eye, legs seen from the side. Object-like bodies keep the narrowed front.
+ */
+const SIDE: Record<string, Base> = {
+  humanoid: { mask: U(E(12.5, 5.5, 3.4, 3.6), R(15, 5, 16, 6), R(10, 9, 14, 16), R(12, 10, 14, 15), R(9, 17, 11, 22), R(13, 17, 15, 22)), head: [12, 2], eyes: [[14, 5]], back: [10, 10], chest: [13, 12], tail: [9, 17], hands: [[12, 15], [14, 15]], bottom: 22 },
+  naga: { mask: U(E(12.5, 5, 3.2, 3.3), R(15, 5, 15, 6), R(10, 9, 14, 14), sub(E(11, 18.5, 8, 4), E(11, 18.5, 3.5, 1))), head: [12, 2], eyes: [[14, 5]], back: [10, 10], chest: [13, 11], tail: [4, 19], hands: [[12, 13], [14, 13]], bottom: 22 },
+  giant: { mask: U(E(14, 4.5, 3, 3), R(16, 4, 17, 5), E(12, 13, 6, 6), E(15, 13, 2.2, 4.5), R(8, 18, 11, 22), R(13, 18, 16, 22)), head: [14, 1], eyes: [[16, 4]], back: [8, 9], chest: [14, 12], tail: [6, 16], hands: [[15, 16], [16, 16]], bottom: 22 },
+  golem: { mask: U(R(11, 1, 16, 6), R(7, 7, 17, 17), R(13, 8, 18, 16), R(7, 18, 10, 22), R(13, 18, 16, 22)), head: [13, 1], eyes: [[15, 3]], back: [8, 8], chest: [14, 12], tail: [6, 16], hands: [[15, 15], [17, 15]], bottom: 22 },
+  beast: { mask: U(E(11, 14, 7.5, 4.2), L(15, 12, 17, 10, 2), E(18, 8.5, 3.6, 3.3), R(20, 9, 22, 11), R(5, 17, 6, 22), R(8, 18, 9, 22), R(14, 18, 15, 22), R(16, 17, 17, 22)), head: [18, 5], eyes: [[19, 7]], back: [10, 10], chest: [16, 14], tail: [3, 13], hands: [[15, 20], [17, 20]], bottom: 22 },
+  mammoth: { mask: U(E(11, 13, 8, 6), E(18, 9, 4, 4), L(21, 11, 22, 18, 1), R(5, 17, 7, 22), R(9, 18, 10, 22), R(13, 18, 14, 22), R(16, 17, 18, 22)), head: [17, 5], eyes: [[19, 8]], back: [10, 8], chest: [16, 14], tail: [3, 12], hands: [[14, 20], [17, 20]], bottom: 22 },
+  dragon: { mask: U(E(11, 15, 6.5, 4.5), L(14, 13, 17, 8, 1.8), E(18, 6.5, 3.4, 2.9), R(20, 6, 22, 8), R(7, 18, 8, 22), R(10, 19, 11, 22), R(14, 18, 15, 22), R(16, 19, 16, 22)), head: [18, 3], eyes: [[19, 5]], back: [10, 11], chest: [15, 15], tail: [4, 15], hands: [[14, 20], [16, 20]], bottom: 22 },
+  lizard: { mask: U(E(11, 15, 6, 3.2), E(17.5, 12.5, 3.2, 2.6), R(19, 12, 21, 13), R(7, 17, 8, 21), R(14, 17, 15, 21)), head: [17, 10], eyes: [[18, 11]], back: [10, 13], chest: [14, 15], tail: [5, 16], hands: [[7, 20], [14, 20]], bottom: 21 },
+  turtle: { mask: U((x, y) => E(11, 14, 7.5, 6)(x, y) && y <= 16, E(18.5, 13, 2.8, 2.4), R(6, 17, 8, 19), R(14, 17, 16, 19)), head: [18, 11], eyes: [[19, 12]], back: [11, 11], chest: [16, 14], tail: [4, 15], hands: [[6, 18], [14, 18]], bottom: 19 },
+  frog: { mask: U(E(11, 16, 7, 5.5), E(16, 11, 3.2, 2.8), R(5, 19, 9, 21), R(13, 20, 16, 21)), head: [15, 8], eyes: [[16, 10]], back: [10, 12], chest: [15, 17], tail: [5, 18], hands: [[14, 20], [16, 20]], bottom: 22 },
+  bird: { mask: U(E(11, 13, 5.5, 4.6), E(15, 7, 3.2, 3.1), T(5, 12, 7, 14, 2, 15), R(11, 18, 11, 22), R(13, 18, 13, 22)), head: [15, 4], eyes: [[16, 6]], back: [10, 11], chest: [14, 14], tail: [5, 14], hands: [[10, 13], [12, 13]], bottom: 22, auto: ['bk'] },
+  bat: { mask: U(E(12, 12.5, 3, 4), E(13.5, 7.5, 2.8, 2.5), T(12, 6, 14, 6, 13, 3)), head: [13, 4], eyes: [[15, 7]], back: [11, 11], chest: [13, 13], tail: [11, 17], hands: [[11, 14], [13, 14]], bottom: 17, auto: ['wb'] },
+  insect: { mask: U(E(9, 15, 5, 3.2), E(14.5, 14, 2.6, 2.4), E(18, 13, 2.4, 2.2), L(9, 17, 7, 21, 0.6), L(13, 16, 13, 21, 0.6), L(15, 16, 17, 21, 0.6)), head: [18, 10], eyes: [[19, 12]], back: [12, 12], chest: [15, 14], tail: [4, 15], hands: [[13, 20], [17, 20]], bottom: 21 },
+  spider: { mask: U(E(9, 14, 5, 4), E(15, 13.5, 3, 2.5), L(8, 16, 4, 21, 0.6), L(11, 17, 9, 22, 0.6), L(13, 15, 16, 21, 0.6), L(15, 15, 20, 20, 0.6)), head: [15, 11], eyes: [[17, 12], [16, 12]], back: [9, 11], chest: [13, 15], tail: [4, 13], hands: [[16, 20], [19, 20]], bottom: 22 },
+  serpent: { mask: U(sub(E(11, 18, 8.5, 4), E(11, 18, 4.5, 1.6)), L(16, 16, 16, 10, 1.6), E(17, 8, 3.4, 2.6), R(19, 8, 21, 9)), head: [17, 5], eyes: [[18, 7]], back: [12, 13], chest: [16, 12], tail: [3, 19], hands: [[5, 18], [17, 18]], bottom: 22 },
+  slime: { mask: U((x, y) => E(11.5, 16, 7.5, 7)(x, y) && y >= 10, E(12.5, 11.5, 4, 3.5), E(13.5, 8, 1.4, 2.6)), head: [13, 6], eyes: [[15, 14]], back: [9, 12], chest: [13, 19], tail: [5, 20], hands: [[5, 17], [18, 17]], bottom: 22 },
+  blob: { mask: E(11.5, 14, 7, 6.5), head: [12, 8], eyes: [[15, 12]], back: [9, 12], chest: [13, 16], tail: [5, 18], hands: [[6, 15], [17, 15]], bottom: 20 },
+  spirit: { mask: U(E(12.5, 8, 5.5, 6), (x, y) => y >= 12 && y <= 21 && Math.abs(x + 0.5 - 11 + (y - 12) * 0.35 - Math.sin(y * 0.7) * 0.6) <= 5.5 - (y - 12) * 0.5), head: [12, 2], eyes: [[15, 8]], back: [10, 9], chest: [13, 13], tail: [8, 21], hands: [[10, 15], [14, 15]], bottom: 21 },
+};
+const TAILS = new Set(['tl', 't2', 'sg']);
+
 interface Feat { layer: 'back' | 'front' | 'pattern' | 'fx'; mask: (b: Base, f: number) => Mask; color: (c: Ctx) => string; outline?: boolean }
 interface Ctx { main: string; accent: string }
 
@@ -186,6 +212,7 @@ const FEATS: Record<string, Feat> = {
 };
 
 /** face parts: shown only from the front / side (at the front edge in profile) */
+const HEAD_PARTS = new Set(['hn', 'hb', 'h1', 'cr', 'el', 'ce', 'hm', 'hd', 'lf', 'an', 'mn', 'fl', 'ha', 'mk', 'sz']);
 const FACE_FRONT = new Set(['bk', 'tk', 'tu', 'bd', 'tg', 'mk', 'sz', 'fg', 'gm', 'ck', 'ar', 'ir', 'nu', 'pc', 'em']);
 
 function hash(a: number, b: number) { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; }
@@ -197,8 +224,10 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) m[y * N + x] = r[y * N + N - 1 - x]!;
     return m;
   }
-  const b = BASES[spec.base] ?? BASES.blob!;
-  const feats = [...new Set([...(b.auto ?? []), ...spec.feats])].filter((f) => f in FEATS);
+  const front = BASES[spec.base] ?? BASES.blob!;
+  const profile = dir === 'right' ? SIDE[spec.base] : undefined;
+  const b = profile ?? front;
+  const feats = [...new Set([...(front.auto ?? []), ...(b.auto ?? []), ...spec.feats])].filter((f) => f in FEATS);
   const ctx: Ctx = { main, accent: spec.accent };
   const f = frame ? 1 : 0;
   const grid: (string | null)[] = new Array(N * N).fill(null);
@@ -222,13 +251,25 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
   // owner request 2026-12-17: each facing has its own look, not only the eyes
   //  - left / right: side profile (narrower body, face parts at the front edge, tail and wings trailing behind)
   //  - up: seen from behind (no face, back parts drawn over the body, darker back with a spine line)
-  const side = (dir === 'left' || dir === 'right') && spec.base !== 'fish' ? (dir === 'right' ? 1 : -1) : 0;
+  const side = (dir === 'left' || dir === 'right') && spec.base !== 'fish' && !profile ? (dir === 'right' ? 1 : -1) : 0;
+  // in a real profile, head parts move with the head and tails turn to trail behind
+  const hx = profile ? profile.head[0] - 12 : 0, bx = profile ? profile.back[0] - 12 : 0;
+  const move = (m: Mask, dx: number): Mask => (dx ? (x, y) => m(x - dx, y) : m);
+  const flipAt = (m: Mask, cx: number): Mask => (x, y) => m(Math.round(2 * cx - x), y);
   const back = dir === 'up';
   const squash = (m: Mask, shift: number): Mask => (side ? (x, y) => m(12 + (x + 0.5 - 12 - side * shift) / 0.74 - 0.5, y) : m);
   const body = shifted(squash(b.mask, 0.6));
   // clothing first so emblems (gem, clock) sit on top of it
   const layer = (kind: Feat['layer']) => feats.filter((k) => FEATS[k]!.layer === kind).sort((a, b) => Number(b === 'ar') - Number(a === 'ar'));
-  const featMask = (k: string): Mask => shifted(squash(FEATS[k]!.mask(b, f), FACE_FRONT.has(k) ? 2.6 : FEATS[k]!.layer === 'back' ? -2.2 : 0.6));
+  const featMask = (k: string): Mask => {
+    const raw = FEATS[k]!.mask(b, f);
+    if (profile) {
+      if (TAILS.has(k)) return shifted(flipAt(raw, b.tail[0]));
+      const onHead = FACE_FRONT.has(k) || HEAD_PARTS.has(k);
+      return shifted(move(raw, onHead ? hx + (FACE_FRONT.has(k) ? 1 : 0) : FEATS[k]!.layer === 'back' ? bx : 0));
+    }
+    return shifted(squash(raw, FACE_FRONT.has(k) ? 2.6 : FEATS[k]!.layer === 'back' ? -2.2 : 0.6));
+  };
   const bodyColor = back ? shadeHex(main, -0.12) : main;
   if (!back) for (const k of layer('back')) paint(featMask(k), FEATS[k]!.color(ctx), { outline: true });
   paint(body, bodyColor, { outline: true });
@@ -275,12 +316,13 @@ export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame
     const skull = feats.includes('sz');
     const dx = side ? 0 : dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
     let eyes: P[] = b.eyes;
-    if (side && eyes.length >= 2) {
+    if (profile) eyes = b.eyes;
+    else if (side && eyes.length >= 2) {
       // profile: only the near eye, placed toward the front of the narrowed head
       const near = eyes.reduce((a, e) => (side > 0 ? (e[0] > a[0] ? e : a) : (e[0] < a[0] ? e : a)));
       eyes = [[Math.round(12 + (near[0] + 0.5 - 12) * 0.74 + side * 1.6 - 0.5), near[1]]];
     }
-    if (feats.includes('e1') && eyes.length) { const y = eyes[0]![1]; eyes = [[11 + side * 2, y]]; }
+    if (feats.includes('e1') && eyes.length) { const y = eyes[0]![1]; eyes = [[profile ? eyes[0]![0] : 11 + side * 2, y]]; }
     const put = (x: number, y: number, c: string) => { if (at(x, y)) grid[y * N + x] = c; };
     for (const [ex, ey] of eyes) {
       const x = ex + dx, y = ey + f;

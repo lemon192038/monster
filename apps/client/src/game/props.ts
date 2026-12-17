@@ -321,7 +321,7 @@ export function propLength(id: PropId, motion: PropMotion, effectSize: number): 
   switch (motion) {
     case 'swing': case 'thrust': return weapon ? Math.max(1.3, Math.min(3, effectSize * 0.9)) : Math.max(0.9, Math.min(1.8, effectSize * 0.5));
     case 'fly': return weapon ? 2 : id === 'arrow' ? 1.2 : 1;
-    case 'fall': return weapon ? 3 : 1.9;
+    case 'fall': return weapon ? 1.8 : 1.6; // owner fix 2026-12-17: no giant hammer popping in
     case 'rise': return 1.6;
     case 'spin': case 'orbit': return weapon ? 1.4 : 0.8;
     default: return 1.6;

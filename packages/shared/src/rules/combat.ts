@@ -71,7 +71,7 @@ export function computeDamage(
 
 /** §39: speed shortens recovery, clamped to configured bounds. */
 export function attackInterval(baseRecoveryMs: number, speed: number, cfg: GameConfig): number {
-  const v = baseRecoveryMs * (1 - Math.min(0.8, speed * cfg.combat.speed_interval_factor));
+  const v = baseRecoveryMs * (1 - Math.min(cfg.combat.speed_interval_max_reduction ?? 0.8, speed * cfg.combat.speed_interval_factor));
   return Math.round(Math.min(cfg.combat.attack_interval_max_ms, Math.max(cfg.combat.attack_interval_min_ms, v)));
 }
 
