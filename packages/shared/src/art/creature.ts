@@ -127,6 +127,7 @@ const SIDE: Record<string, Base> = {
   spirit: { mask: U(E(12.5, 8, 5.5, 6), (x, y) => y >= 12 && y <= 21 && Math.abs(x + 0.5 - 11 + (y - 12) * 0.35 - Math.sin(y * 0.7) * 0.6) <= 5.5 - (y - 12) * 0.5), head: [12, 2], eyes: [[15, 8]], back: [10, 9], chest: [13, 13], tail: [8, 21], hands: [[10, 15], [14, 15]], bottom: 21 },
 };
 const TAILS = new Set(['tl', 't2', 'sg']);
+const HELD = new Set(['sw', 'sp', 'sy', 'st', 'so', 'bl']);
 
 interface Feat { layer: 'back' | 'front' | 'pattern' | 'fx'; mask: (b: Base, f: number) => Mask; color: (c: Ctx) => string; outline?: boolean }
 interface Ctx { main: string; accent: string }
@@ -218,16 +219,17 @@ const FACE_FRONT = new Set(['bk', 'tk', 'tu', 'bd', 'tg', 'mk', 'sz', 'fg', 'gm'
 function hash(a: number, b: number) { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; }
 
 /** 24x24 pixel colors (null = transparent) for a creature shape, body color, facing and animation frame. */
-export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame: number): (string | null)[] {
+export function creaturePixels(spec: CreatureSpec, main: string, dir: Dir, frame: number, noWeapon = false): (string | null)[] {
   if (dir === 'left' && spec.base !== 'fish') { // the left profile is the right profile mirrored, so held items stay in front
-    const r = creaturePixels(spec, main, 'right', frame), m: (string | null)[] = new Array(N * N);
+    const r = creaturePixels(spec, main, 'right', frame, noWeapon), m: (string | null)[] = new Array(N * N);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) m[y * N + x] = r[y * N + N - 1 - x]!;
     return m;
   }
   const front = BASES[spec.base] ?? BASES.blob!;
   const profile = dir === 'right' ? SIDE[spec.base] : undefined;
   const b = profile ?? front;
-  const feats = [...new Set([...(front.auto ?? []), ...(b.auto ?? []), ...spec.feats])].filter((f) => f in FEATS);
+  // while attacking, the held weapon is drawn by the attack itself (it moves), so the body does not hold a second one
+  const feats = [...new Set([...(front.auto ?? []), ...(b.auto ?? []), ...spec.feats])].filter((f) => f in FEATS && !(noWeapon && HELD.has(f)));
   const ctx: Ctx = { main, accent: spec.accent };
   const f = frame ? 1 : 0;
   const grid: (string | null)[] = new Array(N * N).fill(null);

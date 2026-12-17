@@ -352,17 +352,17 @@ export class Renderer {
     }
     for (const e0 of st.e) {
       const e = sanFx >= 3 ? { ...e0, x: e0.x + Math.sin(tNow * 3.1 + e0.x) * 0.25, y: e0.y + Math.cos(tNow * 2.7 + e0.y) * 0.25 } : e0;
-      if (e.faint) this.ctx.globalAlpha = 0.4; this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${e.name} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup'); this.ctx.globalAlpha = 1;
+      if (e.faint) this.ctx.globalAlpha = 0.4; this.unit(e.x, e.y, e.look.shape, e.look.color, e.dir, frame, e.look.size, sx, sy, px, e.name ? `${e.name} Lv.${e.level}` : `Lv.${e.level}`, e.hp_pct, e.boss ? '#d86a6a' : '#c8a050', e.state === 'windup', false, e.id); this.ctx.globalAlpha = 1;
     }
     // other players (nameplates only nearby: the server omits names otherwise)
     for (const p of st.p) {
-      this.unit(p.x, p.y, p.look.shape, p.look.color, p.dir, frame, p.look.size, sx, sy, px, settings.showNames ? (p.name ?? '') : '', p.hp_pct, p.party ? '#6cbf7a' : '#6aa7d8', false, p.dead);
+      this.unit(p.x, p.y, p.look.shape, p.look.color, p.dir, frame, p.look.size, sx, sy, px, settings.showNames ? (p.name ?? '') : '', p.hp_pct, p.party ? '#6cbf7a' : '#6aa7d8', false, p.dead, p.id);
       if (p.pvp && !p.dead) { g.fillStyle = '#d86a6a'; g.fillRect(sx(p.x) - 2, sy(p.y) - px * 0.9, 4, 4); }
     }
     // self
     const you = st.you;
     const blink = you.iframes_until > st.now && Math.floor(performance.now() / 60) % 2 === 0;
-    if (!blink) this.unit(you.x, you.y, this.selfLook.shape, this.selfLook.color, you.dir, frame, 0.4, sx, sy, px, '', -1, '#fff', false, you.dead);
+    if (!blink) this.unit(you.x, you.y, this.selfLook.shape, this.selfLook.color, you.dir, frame, 0.4, sx, sy, px, '', -1, '#fff', false, you.dead, you.id);
     if (you.charge_since !== undefined && !you.dead) { // 資料18 charge: the ring fills toward the next level; levels keep rising while held
       const lv = you.charge_level ?? 0, f = you.charge_frac ?? 0;
       const ring = (r: number, frac: number, color: string) => {
@@ -397,18 +397,23 @@ export class Renderer {
     return st;
   }
 
-  private unit(x: number, y: number, shape: string, color: string, dir: any, frame: number, size: number, sx: (n: number) => number, sy: (n: number) => number, px: number, name: string, hp: number, nameColor: string, windup: boolean, dead = false) {
+  private unit(x: number, y: number, shape: string, color: string, dir: any, frame: number, size: number, sx: (n: number) => number, sy: (n: number) => number, px: number, name: string, hp: number, nameColor: string, windup: boolean, dead = false, id = '') {
     const g = this.ctx;
     const scale = Math.max(0.6, Math.min(3, size / 0.4));
     const w = px * scale;
     const X = sx(x) - w / 2, Y = sy(y) - w * 0.65;
+    // attack pose: the body winds up, lunges and stretches with its attack, facing where it strikes
+    const pose = id && !dead ? this.fxe.pose(id) : null;
+    if (pose) dir = pose.dir;
+    const pw = w * (pose?.sx ?? 1), ph = w * (pose?.sy ?? 1);
+    const PX = X + (w - pw) / 2 + (pose ? pose.dx * px : 0), PY = Y + (w - ph) + (pose ? pose.dy * px : 0);
     g.fillStyle = 'rgba(0,0,0,0.25)';
     g.beginPath(); g.ellipse(sx(x), sy(y) + w * 0.3, w * 0.35, w * 0.12, 0, 0, Math.PI * 2); g.fill();
     if (dead) g.globalAlpha = 0.4;
     if (shape.startsWith('asset:')) {
       const img = assetImage(shape.slice(6));
-      if (img) g.drawImage(img, X, Y, w, w); else g.drawImage(sprite('blob', color, dir, frame), X, Y, w, w);
-    } else g.drawImage(sprite(hasShape(shape) ? shape : 'blob', color, dir, frame), X, Y, w, w);
+      if (img) g.drawImage(img, PX, PY, pw, ph); else g.drawImage(sprite('blob', color, dir, frame), PX, PY, pw, ph);
+    } else g.drawImage(sprite(hasShape(shape) ? shape : 'blob', color, dir, frame, !!pose?.armed), PX, PY, pw, ph);
     g.globalAlpha = 1;
     if (windup) { g.strokeStyle = '#ff7050'; g.lineWidth = Math.max(1, this.scale / 2); g.strokeRect(X, Y, w, w); }
     if (hp >= 0) {

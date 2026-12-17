@@ -10,6 +10,8 @@ import { drawProp } from './props.ts';
 const S = 16; // art pixels per tile (matches sprites)
 const MAX_ACTIVE = 28;
 const DEDUPE_MS = 80;
+/** normal-attack styles that swing a held weapon (the body's own weapon is hidden while it is swung) */
+const WEAPON_STYLES = new Set(['hammer', 'sword', 'scythe', 'toolstrike']);
 
 export type OwnKind = 'combo' | 'hit' | 'crit' | 'parry' | 'dodge' | 'miss';
 
@@ -84,6 +86,26 @@ export class FxEngine {
   private list: Inst[] = [];
   private hammers: { x: number; y: number; ang: number; len: number; offset: number; born: number; dur: number }[] = [];
   private recent = new Map<string, number>();
+  /** owner fix 2026-12-17: the attacker's body moves with its attack (wind-up, lunge, squash and stretch) */
+  private poses = new Map<string, { born: number; dur: number; fx: number; fy: number; heavy: boolean; armed: boolean }>();
+  pose(id: string, now = performance.now()): { dx: number; dy: number; sx: number; sy: number; dir: 'up' | 'down' | 'left' | 'right'; armed: boolean } | null {
+    const p = this.poses.get(id);
+    if (!p) return null;
+    const t = (now - p.born) / p.dur;
+    if (t >= 1) { this.poses.delete(id); return null; }
+    const k = p.heavy ? 1.5 : 1;
+    let a: number, sx: number, sy: number;
+    if (t < 0.3) { const u = t / 0.3; a = -0.07 * u * k; sx = 1 + 0.08 * u; sy = 1 - 0.08 * u; } // wind-up: lean back, crouch
+    else if (t < 0.5) { const u = (t - 0.3) / 0.2; a = (-0.07 + 0.25 * u) * k; sx = 1.08 - 0.14 * u; sy = 0.92 + 0.16 * u; } // strike: lunge forward, stretch
+    else { const u = (t - 0.5) / 0.5; a = 0.18 * k * (1 - u); sx = 0.94 + 0.06 * u; sy = 1.08 - 0.08 * u; } // recover
+    const dir = Math.abs(p.fx) >= Math.abs(p.fy) ? (p.fx >= 0 ? 'right' : 'left') : p.fy >= 0 ? 'down' : 'up';
+    return { dx: p.fx * a, dy: p.fy * a - (p.heavy ? Math.sin(Math.PI * Math.min(1, t * 1.6)) * 0.06 : 0), sx, sy, dir, armed: p.armed };
+  }
+  private posePush(src: string, fx: number, fy: number, dur: number, heavy: boolean, armed = false) {
+    const d = Math.hypot(fx, fy) || 1;
+    this.poses.set(src, { born: performance.now(), dur: Math.max(260, Math.min(520, dur)), fx: fx / d, fy: fy / d, heavy, armed });
+    if (this.poses.size > 300) for (const [k, v] of this.poses) if (performance.now() - v.born > v.dur) this.poses.delete(k);
+  }
   /** a caster whose hammer is in the air: its later hits of the same skill draw no second hammer */
   private thrownUntil = new Map<string, number>();
   shakeUntil = 0;
@@ -128,10 +150,11 @@ export class FxEngine {
       const durR = style && STYLE_PROP[style] ? Math.max(dur, 340) : dur; // a weapon swing needs time to read
       const mp = m.motif ? MOTIF_PAL[m.motif] : undefined;
       const mpal: [string, string, string, string] | undefined = mp ? [mp[0], mp[1], mp[2], m.el2 && ELEMENT_TINT[m.el2] ? ELEMENT_TINT[m.el2]![1] : mp[3]] : undefined;
-      const ci: Inst = { def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur: durR, frames: heavy ? 8 : 6, prio: isSelf ? 2 : 1, motif: mp ? m.motif : undefined, tier: m.tier ?? 1, scale, mpal, vs: m.vs ?? 0,
+      const ci: Inst = { def: null, own: 'combo', form, x: m.x, y: m.y, ang, born: performance.now(), dur: durR, frames: style && STYLE_PROP[style] ? 12 : heavy ? 8 : 6, prio: isSelf ? 2 : 1, motif: mp ? m.motif : undefined, tier: m.tier ?? 1, scale, mpal, vs: m.vs ?? 0,
         size, reach, arc, pal: [tint2[0], tint2[1], tint2[2], tint2[2], '#ffffff', tint2[1]], seed: Math.random() * 1e9, step: m.step ?? 0, last: !!m.last, heavy,
         ground: form === 'crack' || form === 'pillar' || (m.fy || 0) < -0.6, style, level }; // facing away: drawn behind the body
       this.follow(ci, m.src, 0, m.fx, m.fy);
+      this.posePush(m.src, m.fx || 0, m.fy || 0, durR, heavy, !!(style && STYLE_PROP[style] && WEAPON_STYLES.has(style)));
       this.push(ci, `combo:${m.src}:${style ?? ''}`);
       if (heavy && isSelf) this.shakeUntil = performance.now() + 90 + level * 40;
       return null;
@@ -151,6 +174,7 @@ export class FxEngine {
       prop, back, noBody: !!bm || (!!prop && (form === 'beam' || form === 'lance' || form === 'projectile' || form === 'bolt' || form === 'slash' || form === 'heavy')) };
     const key = `${def.id}:${Math.round(m.x * 2)}:${Math.round(m.y * 2)}`;
     this.follow(si, m.src, back, m.fx, m.fy);
+    if (si.src) this.posePush(m.src, m.fx || 0, m.fy || 0, 420, big);
     this.push(si, key);
     if (big && (form === 'heavy' || form === 'fall' || form === 'pillar' || form === 'impact') && isSelf) this.shakeUntil = performance.now() + 120;
     return def;
@@ -225,7 +249,7 @@ export class FxEngine {
     if (!ground) this.drawHammers(g, v, now);
     this.list = this.list.filter((i) => now - i.born < i.dur);
     for (const i of this.list) {
-      if (i.src && this.anchor) { const a = this.anchor(i.src); if (a) { i.x = a.x + (i.dx ?? 0); i.y = a.y + (i.dy ?? 0); } }
+      if (i.src && this.anchor) { const a = this.anchor(i.src); if (a) { const ps = this.pose(i.src, now); i.x = a.x + (i.dx ?? 0) + (ps?.dx ?? 0); i.y = a.y + (i.dy ?? 0) + (ps?.dy ?? 0); } }
       if (i.ground !== ground && !(i.prop && i.ground && !ground)) continue; // ground effects still draw their object above units
       // off-screen effects are not drawn (§13-5)
       const m = i.size + i.reach + 3;
@@ -646,9 +670,11 @@ class Painter {
     const tipFlash = (x: number, rr: number) => { if (t > 0.5) this.flash({ x, y: 0 }, rr, p[4]!, p[1]!); };
     const sp = STYLE_PROP[style];
     if (sp) { // species-fitting weapon / tool / limb, with a light trail behind it
-      if (sp.motion === 'swing') { const half = Math.min(1.4, i.arc / 2 + 0.3), head = -half + 2 * half * e; this.arc(1.4 * Math.max(0.8, Math.min(1.4, i.scale ?? 1)) + i.reach, Math.max(-half, head - 0.9), head, p[1]!, 1); }
-      drawProp({ dot: (x, y, c, s2) => this.dot(x, y, c, s2), wdot: (x, y, c, s2) => this.wdot(x, y, c, s2), ang: i.ang, pal: i.pal }, sp.prop, sp.motion, 1, t, 1.5 * Math.max(0.8, Math.min(1.4, i.scale ?? 1)), i.reach, 0); // fixed size: the body's tool does not grow on the last hit
-      if (t > 0.5) tipFlash(i.size * 0.85 + i.reach, 0.2);
+      // owner fix 2026-12-17: the tool is sized to the body that holds it (about 0.6 of its height) and held at the hand
+      const len = (sp.prop === 'tentacle' ? 1.1 : 0.62) * Math.max(0.8, Math.min(1.4, i.scale ?? 1)), hand = 0.22;
+      if (sp.motion === 'swing' && t > 0.3 && t < 0.6) { const s2 = clamp01((t - 0.3) / 0.2), head = -2.2 + 3.1 * s2 * s2; this.arc(len + hand, Math.max(-2.2, head - 1.2), head, p[1]!, 1); } // strike trail only
+      drawProp({ dot: (x, y, c, s2) => this.dot(x, y, c, s2), wdot: (x, y, c, s2) => this.wdot(x, y, c, s2), ang: i.ang, pal: i.pal }, sp.prop, sp.motion, 1, t, len, hand, 0, len);
+      if (t > 0.5) tipFlash(0.85 * Math.max(0.8, Math.min(1.4, i.scale ?? 1)), 0.15);
       return true;
     }
     switch (style) {

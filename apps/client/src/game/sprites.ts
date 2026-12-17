@@ -189,8 +189,8 @@ function eyes(dir: Dir, shape: string): [number, number][] {
 }
 
 /** 16x16 sprite canvas for a shape/color/direction/frame (cached). */
-export function sprite(shape: string, color: string, dir: Dir, frame: number): HTMLCanvasElement {
-  const key = `${shape}|${color}|${dir}|${frame}`;
+export function sprite(shape: string, color: string, dir: Dir, frame: number, unarmed = false): HTMLCanvasElement {
+  const key = `${shape}|${color}|${dir}|${frame}|${unarmed ? 1 : 0}`;
   let c = cache.get(key);
   if (c) return c;
   c = document.createElement('canvas');
@@ -211,6 +211,7 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number): H
     };
     const bm = BACK[shape.replace(/_1$/, '')] ?? {};
     art.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
+      if (unarmed && shape.startsWith('thor') && x >= 16 && y <= 12 && row[x] !== 'K' && row[x] !== 'k') continue; // the hammer leaves the hand while it is swung
       const ch0 = row[x]!, ch = back ? (bm[ch0] ?? ch0) : ch0;
       let col = pal[ch];
       if (!col) continue;
@@ -228,7 +229,7 @@ export function sprite(shape: string, color: string, dir: Dir, frame: number): H
     // composable species look (24x24)
     c.width = CREATURE_SIZE; c.height = CREATURE_SIZE;
     const g = c.getContext('2d')!;
-    const px = creaturePixels(spec, color, dir, frame);
+    const px = creaturePixels(spec, color, dir, frame, unarmed);
     for (let i = 0; i < px.length; i++) if (px[i]) { g.fillStyle = px[i]!; g.fillRect(i % CREATURE_SIZE, Math.floor(i / CREATURE_SIZE), 1, 1); }
     cache.set(key, c);
     return c;
