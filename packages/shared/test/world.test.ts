@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { World, newExplored, mulberry32, type ServerMsg, type TransferDest, expToNext, grantExperience, addItem, type CharacterState, INTERACT_RADIUS } from '../src/index.ts';
+import { World, newExplored, mulberry32, TILE, type ServerMsg, type TransferDest, expToNext, grantExperience, addItem, type CharacterState, INTERACT_RADIUS } from '../src/index.ts';
 import { bundle, cfg, ctx, emptyAccountRecords } from './helpers.ts';
 import { newCharacter } from '../src/index.ts';
 
@@ -398,5 +398,28 @@ describe('world: 逃走 then attacking makes the enemy hostile again (owner fix 
     expect(e.target).toBe('a');
     expect(e.state).not.toBe('return');
     expect(e.state).not.toBe('flee');
+  });
+});
+
+describe('world: enemies go around walls instead of freezing at the edge (owner fix 2026-12-18)', () => {
+  it('a chasing enemy reaches a player behind a wall, and an attacker past the territory edge is still chased', () => {
+    for (const id of ['enemy_fire_slime', 'enemy_crown_slime']) {
+      const t = setup();
+      const map = (t.w as unknown as { map: { width: number; tiles: Uint8Array } }).map;
+      for (let y = 22; y < 48; y++) for (let x = 26; x < 42; x++) map.tiles[y * map.width + x] = x === 33 && y < 44 ? TILE.wall : TILE.floor;
+      const a = t.add('a');
+      a.st.pos = { x: 30.5, y: 34.5 };
+      (a as unknown as { iframesUntil: number }).iframesUntil = Number.MAX_SAFE_INTEGER;
+      const e = t.spawn(id, 36.5, 34.5) as unknown as { x: number; y: number; target: string | null; state: string; lastHitAt?: number };
+      e.target = 'a'; e.state = 'chase';
+      let reached = false;
+      for (let k = 0; k < 400 && !reached; k++) {
+        t.step(50);
+        e.lastHitAt = t.now; // the player keeps hitting it
+        if (Math.hypot(e.x - a.st.pos.x, e.y - a.st.pos.y) < 3 && e.x < 33) reached = true; // on the player side of the wall
+      }
+      expect(reached, `${id} ended at ${e.x.toFixed(1)},${e.y.toFixed(1)} ${e.state}`).toBe(true);
+      expect(e.target).toBe('a');
+    }
   });
 });

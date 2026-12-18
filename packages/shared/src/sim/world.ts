@@ -230,6 +230,11 @@ interface EnemyEnt {
   stuckSince: number;
   /** set by moveEnemy when a move was attempted but terrain blocked it entirely (stuck recovery counts only these) */
   moveBlocked?: boolean;
+  /** owner fix 2026-12-18: route around walls (tile centres), recomputed while the straight line is blocked */
+  path?: { x: number; y: number }[];
+  pathUntil?: number;
+  /** moveEnemy ran this think (standing still on purpose — winding up, a form change — is never "stuck") */
+  moveTried?: boolean;
   lastX: number;
   lastY: number;
   contributors: Map<string, number>; // charId -> damage
@@ -1472,16 +1477,16 @@ export class World {
   }
 
   /** 夢界転移: reappear two tiles from the target on a walkable tile */
-  private blinkNear(e: EnemyEnt, t: PlayerEnt) {
+  private blinkNear(e: EnemyEnt, t: PlayerEnt, label = '夢界転移') {
     const start = this.rng() * Math.PI * 2;
     for (let i = 0; i < 8; i++) {
       const a = start + (i * Math.PI) / 4;
       const x = t.st.pos.x + Math.cos(a) * 2, y = t.st.pos.y + Math.sin(a) * 2;
       if (x < 1 || y < 1 || x >= this.map.width - 1 || y >= this.map.height - 1) continue;
       if (!this.walkable(null, x, y)) continue;
-      this.fxAll({ t: 'fx', kind: 'skill', x: e.x, y: e.y, target: e.id, text: '夢界転移' });
+      this.fxAll({ t: 'fx', kind: 'skill', x: e.x, y: e.y, target: e.id, text: label });
       e.x = x; e.y = y;
-      this.fxAll({ t: 'fx', kind: 'skill', x, y, target: e.id, text: '夢界転移' });
+      this.fxAll({ t: 'fx', kind: 'skill', x, y, target: e.id, text: label });
       return;
     }
   }
@@ -2872,11 +2877,48 @@ export class World {
     return Math.hypot(p.st.pos.x - x, p.st.pos.y - y) <= this.cfg.world.interest_radius;
   }
 
+  /** breadth-first route over tiles from the enemy to (tx, ty); null when there is none within reach */
+  private findPath(e: EnemyEnt, tx: number, ty: number, traits: MovementTrait[]): { x: number; y: number }[] | null {
+    const w = this.map.width, h = this.map.height;
+    const sx = Math.floor(e.x), sy = Math.floor(e.y), gx = Math.floor(tx), gy = Math.floor(ty);
+    if (sx === gx && sy === gy) return null;
+    const R = 28;
+    const ok = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && Math.abs(x - sx) <= R && Math.abs(y - sy) <= R && passable(this.map.tiles[y * w + x]!, traits);
+    if (!ok(gx, gy)) return null;
+    const prev = new Map<number, number>();
+    const start = sy * w + sx, goal = gy * w + gx;
+    prev.set(start, -1);
+    const q = [start];
+    for (let qi = 0; qi < q.length && qi < 4000; qi++) {
+      const cur = q[qi]!;
+      if (cur === goal) break;
+      const cx = cur % w, cy = (cur - cx) / w;
+      for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+        const nx = cx + ox, ny = cy + oy, k = ny * w + nx;
+        if (prev.has(k) || !ok(nx, ny)) continue;
+        if (ox && oy && (!ok(cx + ox, cy) || !ok(cx, cy + oy))) continue; // no cutting wall corners
+        prev.set(k, cur);
+        q.push(k);
+      }
+    }
+    if (!prev.has(goal)) return null;
+    const out: { x: number; y: number }[] = [];
+    for (let k = goal; k !== start && k !== -1; k = prev.get(k)!) out.push({ x: (k % w) + 0.5, y: Math.floor(k / w) + 0.5 });
+    return out.reverse();
+  }
+
   private moveEnemy(e: EnemyEnt, tx: number, ty: number, speed: number, dt: number) {
+    const traits = ['ground', ...(this.content.species.get(e.def.species_id)?.movement_traits ?? [])] as MovementTrait[];
+    const goalX = tx, goalY = ty;
+    e.moveTried = true;
+    // follow the route around a wall while one is active (owner fix 2026-12-18: enemies froze at wall edges)
+    if (e.path?.length) {
+      while (e.path.length && Math.hypot(e.path[0]!.x - e.x, e.path[0]!.y - e.y) < 0.25) e.path.shift();
+      if (e.path.length) { tx = e.path[0]!.x; ty = e.path[0]!.y; }
+    }
     const dx = tx - e.x, dy = ty - e.y;
     const d = Math.hypot(dx, dy);
     if (d < 0.05) return;
-    const traits = ['ground', ...(this.content.species.get(e.def.species_id)?.movement_traits ?? [])] as MovementTrait[];
     const slow = this.enemyDebuff(e, 'move_speed');
     const step = Math.min(d, speed * (1 - slow / 100) * dt);
     const nx = e.x + (dx / d) * step, ny = e.y + (dy / d) * step;
@@ -2887,10 +2929,18 @@ export class World {
     else if (this.walkable(null, e.x, ny, traits)) e.y = ny;
     else e.moveBlocked = true;
     e.dir = snap4(dx, dy);
+    // the straight line (or the old route) is blocked or barely moves: plan a route around the wall
+    // (a route is kept until it is walked, and re-planned each second so it follows a moving target)
+    const slow2 = e.moveBlocked || Math.hypot(e.x - e.lastX, e.y - e.lastY) < step * 0.3;
+    if ((slow2 || e.path?.length) && (e.pathUntil ?? 0) <= this.now) {
+      e.path = this.findPath(e, goalX, goalY, traits) ?? undefined;
+      e.pathUntil = this.now + 1000;
+    }
   }
 
   private thinkEnemy(e: EnemyEnt, dt: number) {
     e.moveBlocked = false;
+    e.moveTried = false;
     const ai = e.def.ai_profile;
     const phaseSpeed = e.awake === 'awakened' && e.def.awakening ? e.def.awakening.phase.speed_multiplier : e.phase > 0 ? e.def.phases[e.phase - 1]!.speed_multiplier : 1;
     const frozen = e.statuses.has('freeze') || e.statuses.has('petrify');
@@ -2903,7 +2953,7 @@ export class World {
     }
     if (frozen) return;
     const target = e.target ? this.players.get(e.target) : undefined;
-    if (e.target && (!target || target.st.life_state !== 'alive' || target.escapeUntil > this.now || Math.hypot(target.st.pos.x - e.x, target.st.pos.y - e.y) > ai.pursuit_range || target.duelId)) {
+    if (e.target && (!target || target.st.life_state !== 'alive' || target.escapeUntil > this.now || (Math.hypot(target.st.pos.x - e.x, target.st.pos.y - e.y) > ai.pursuit_range && this.now - (e.lastHitAt ?? -1e12) > 5000) || target.duelId)) {
       e.target = null;
       e.state = 'return';
     }
@@ -2937,7 +2987,8 @@ export class World {
       case 'chase': {
         if (!t) { e.state = 'return'; break; }
         const d = Math.hypot(t.st.pos.x - e.x, t.st.pos.y - e.y);
-        if (ai.tendency === 'territorial' && Math.hypot(e.x - e.spawnX, e.y - e.spawnY) > ai.pursuit_range * 0.6) { e.target = null; e.state = 'return'; break; }
+        // owner fix 2026-12-18: an enemy that is being hit keeps after its attacker past the territory edge
+        if (ai.tendency === 'territorial' && this.now - (e.lastHitAt ?? -1e12) > 5000 && Math.hypot(e.x - e.spawnX, e.y - e.spawnY) > ai.pursuit_range * 0.6) { e.target = null; e.state = 'return'; break; }
         const attacks = this.enemyAttacks(e);
         if ((e.transitionUntil ?? 0) > this.now) break; // 形態移行中は攻撃しない
         const usable = e.def.attack_loop ? this.loopChoice(e, attacks, d) : attacks.filter((a) => (e.attackReady[a.attack_id] ?? 0) <= this.now && (d <= a.range + 0.3 || (a.teleport && d > a.range)));
@@ -2990,10 +3041,20 @@ export class World {
     }
     // stuck recovery (経路詰まり回復): only when movement was tried and blocked for 4 s — standing still next to the
     // target between attacks is not stuck (owner fix 2026-12-16: bosses warped back to their start point). Bosses never warp.
-    if ((e.state === 'chase' || e.state === 'return') && !this.isBoss(e)) {
-      if (e.moveBlocked && Math.hypot(e.x - e.lastX, e.y - e.lastY) < 0.01) {
-        if (!e.stuckSince) e.stuckSince = this.now;
-        else if (this.now - e.stuckSince > 4000) { e.x = e.spawnX; e.y = e.spawnY; e.state = 'rest'; e.target = null; e.recoverUntil = this.now + 1500; e.stuckSince = 0; }
+    // owner fix 2026-12-18: an enemy that cannot reach its attacker (no route) for 3 s is never a free target —
+    // a boss appears next to the attacker, any other enemy goes home healed to full; one stuck walking home goes home.
+    if (e.state === 'chase' || e.state === 'return') {
+      if (e.moveTried && Math.hypot(e.x - e.lastX, e.y - e.lastY) < 0.01 && (e.moveBlocked || !e.path?.length)) {
+        const tg = e.target ? this.players.get(e.target) : undefined;
+        const wantsToMove = e.state === 'return' || (tg && Math.hypot(tg.st.pos.x - e.x, tg.st.pos.y - e.y) > Math.min(...this.enemyAttacks(e).map((a) => a.range)) + 0.3);
+        if (!wantsToMove) e.stuckSince = 0;
+        else if (!e.stuckSince) e.stuckSince = this.now;
+        else if (this.now - e.stuckSince > 3000) {
+          if (e.state === 'chase' && tg && this.isBoss(e)) this.blinkNear(e, tg, '転移');
+          else { e.x = e.spawnX; e.y = e.spawnY; e.state = 'rest'; e.target = null; e.recoverUntil = this.now + 1500; e.hp = e.maxHp; e.contributors.clear(); this.resetForm(e); }
+          e.path = undefined;
+          e.stuckSince = 0;
+        }
       } else e.stuckSince = 0;
     }
     e.lastX = e.x;

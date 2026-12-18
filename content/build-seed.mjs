@@ -403,6 +403,27 @@ for (const r of out.starter) if (r.kind === 'enemy' && ['enemy_hypnos', 'enemy_c
   r.data.attacks = r.data.attacks.map((x) => ({ ...x, cooldown_ms: Math.round(x.cooldown_ms / 2),
     ...(x.cooldown_by_hp ? { cooldown_by_hp: { ...x.cooldown_by_hp, max_ms: Math.round(x.cooldown_by_hp.max_ms / 2), min_ms: Math.round(x.cooldown_by_hp.min_ms / 2) } } : {}) }));
 }
+// owner decision 2026-12-18: area bosses become as strong as the divine bosses were made (HP ×10, 攻撃・魔法攻撃 ×10,
+// cooldowns halved); 希少種 and 上位種 get matching strength; the divine bosses go far past ordinary play
+{
+  const UPPER_DESC = 'この地の奥深くに棲む上位の個体。';
+  const spDesc = new Map(out.starter.filter((x) => x.kind === 'species').map((x) => [x.id, x.data.description]));
+  const scale = (r, hp, atk, def, cd) => {
+    const b = r.data.base_stats;
+    r.data.base_stats = { ...b, hp: Math.round(b.hp * hp), attack: Math.round(b.attack * atk), magic_attack: Math.round(b.magic_attack * atk),
+      defense: Math.round(b.defense * def), magic_defense: Math.round(b.magic_defense * def) };
+    if (cd !== 1) r.data.attacks = r.data.attacks.map((x) => ({ ...x, cooldown_ms: Math.round(x.cooldown_ms * cd),
+      ...(x.cooldown_by_hp ? { cooldown_by_hp: { ...x.cooldown_by_hp, max_ms: Math.round(x.cooldown_by_hp.max_ms * cd), min_ms: Math.round(x.cooldown_by_hp.min_ms * cd) } } : {}) }));
+  };
+  for (const r of out.starter) {
+    if (r.kind !== 'enemy') continue;
+    const c = r.data.enemy_class;
+    if (c === 'region_boss') scale(r, 10, 10, 1, 0.5);
+    else if (['enemy_hypnos', 'enemy_cthulhu', 'enemy_skyeye', 'enemy_thor'].includes(r.id)) scale(r, 3, 3, 2, 1);
+    else if (c === 'rare') scale(r, 4, 3, 1.5, 0.75);
+    else if (c === 'normal' && spDesc.get(r.data.species_id) === UPPER_DESC) scale(r, 2.5, 2, 1.3, 0.85);
+  }
+}
 // owner decision 2026-12-16: dungeon clear rewards repeat on every clear, so the god cores no longer say 「初めて」
 for (const r of out.starter) if (r.kind === 'item' && r.data.description.includes('を初めて討伐したときに残る')) r.data.description = r.data.description.replace('を初めて討伐したときに残る', 'を討伐するたびに残る');
 writeFileSync(join(here, 'seed/starter.json'), JSON.stringify(out.starter, null, 1) + '\n');

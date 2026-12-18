@@ -1858,11 +1858,11 @@
     15
    ],
    "base_stats": {
-    "hp": 900,
+    "hp": 9000,
     "mp": 60,
-    "attack": 30,
+    "attack": 300,
     "defense": 20,
-    "magic_attack": 20,
+    "magic_attack": 200,
     "magic_defense": 18,
     "speed": 8,
     "luck": 10
@@ -1874,7 +1874,7 @@
      "attack_id": "press",
      "windup_ms": 1000,
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "power": 1.6,
      "scaling": "attack",
      "element": "none",
@@ -1890,7 +1890,7 @@
      "attack_id": "wave",
      "windup_ms": 1300,
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "power": 1.3,
      "scaling": "magic_attack",
      "element": "water",
@@ -3668,12 +3668,12 @@
     16
    ],
    "base_stats": {
-    "hp": 443,
+    "hp": 1772,
     "mp": 21,
-    "attack": 36,
-    "defense": 43,
-    "magic_attack": 31,
-    "magic_defense": 33,
+    "attack": 108,
+    "defense": 65,
+    "magic_attack": 93,
+    "magic_defense": 50,
     "speed": 7,
     "luck": 8
    },
@@ -3697,7 +3697,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "breath",
@@ -3719,7 +3719,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -3771,12 +3771,12 @@
     15
    ],
    "base_stats": {
-    "hp": 238,
+    "hp": 952,
     "mp": 20,
-    "attack": 35,
-    "defense": 26,
-    "magic_attack": 38,
-    "magic_defense": 23,
+    "attack": 105,
+    "defense": 39,
+    "magic_attack": 114,
+    "magic_defense": 35,
     "speed": 8,
     "luck": 8
    },
@@ -3800,7 +3800,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -3817,7 +3817,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -3875,11 +3875,11 @@
     22
    ],
    "base_stats": {
-    "hp": 1540,
+    "hp": 15400,
     "mp": 84,
-    "attack": 44,
+    "attack": 440,
     "defense": 35,
-    "magic_attack": 31,
+    "magic_attack": 310,
     "magic_defense": 29,
     "speed": 8,
     "luck": 10
@@ -3905,7 +3905,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bubbles",
@@ -3926,7 +3926,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "spray",
@@ -3943,7 +3943,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "press",
@@ -4877,12 +4877,12 @@
     26
    ],
    "base_stats": {
-    "hp": 365,
+    "hp": 1460,
     "mp": 31,
-    "attack": 56,
-    "defense": 42,
-    "magic_attack": 48,
-    "magic_defense": 38,
+    "attack": 168,
+    "defense": 63,
+    "magic_attack": 144,
+    "magic_defense": 57,
     "speed": 13,
     "luck": 9
    },
@@ -4906,7 +4906,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "erupt",
@@ -4922,7 +4922,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -4975,12 +4975,12 @@
     27
    ],
    "base_stats": {
-    "hp": 403,
+    "hp": 1612,
     "mp": 32,
-    "attack": 59,
-    "defense": 43,
-    "magic_attack": 65,
-    "magic_defense": 39,
+    "attack": 177,
+    "defense": 65,
+    "magic_attack": 195,
+    "magic_defense": 59,
     "speed": 10,
     "luck": 9
    },
@@ -5004,7 +5004,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "vortex",
@@ -5020,7 +5020,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -5078,11 +5078,11 @@
     32
    ],
    "base_stats": {
-    "hp": 2240,
+    "hp": 22400,
     "mp": 104,
-    "attack": 64,
+    "attack": 640,
     "defense": 51,
-    "magic_attack": 45,
+    "magic_attack": 450,
     "magic_defense": 42,
     "speed": 8,
     "luck": 10
@@ -5108,7 +5108,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "surge",
@@ -5124,7 +5124,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "pillars",
@@ -5140,7 +5140,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "heat",
@@ -6087,12 +6087,12 @@
     18
    ],
    "base_stats": {
-    "hp": 491,
+    "hp": 1964,
     "mp": 23,
-    "attack": 40,
-    "defense": 47,
-    "magic_attack": 34,
-    "magic_defense": 35,
+    "attack": 120,
+    "defense": 71,
+    "magic_attack": 102,
+    "magic_defense": 53,
     "speed": 7,
     "luck": 8
    },
@@ -6118,7 +6118,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "pinch",
@@ -6135,7 +6135,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shine",
@@ -6194,12 +6194,12 @@
     17
    ],
    "base_stats": {
-    "hp": 265,
+    "hp": 1060,
     "mp": 22,
-    "attack": 39,
-    "defense": 29,
-    "magic_attack": 43,
-    "magic_defense": 26,
+    "attack": 117,
+    "defense": 44,
+    "magic_attack": 129,
+    "magic_defense": 39,
     "speed": 9,
     "luck": 8
    },
@@ -6223,7 +6223,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -6244,7 +6244,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -6304,11 +6304,11 @@
     24
    ],
    "base_stats": {
-    "hp": 1680,
+    "hp": 16800,
     "mp": 88,
-    "attack": 48,
+    "attack": 480,
     "defense": 38,
-    "magic_attack": 34,
+    "magic_attack": 340,
     "magic_defense": 31,
     "speed": 8,
     "luck": 10
@@ -6334,7 +6334,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "surf",
@@ -6351,7 +6351,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "crush",
@@ -6367,7 +6367,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "tide_shock",
@@ -7321,12 +7321,12 @@
     36
    ],
    "base_stats": {
-    "hp": 929,
+    "hp": 3716,
     "mp": 41,
-    "attack": 75,
-    "defense": 88,
-    "magic_attack": 65,
-    "magic_defense": 66,
+    "attack": 225,
+    "defense": 132,
+    "magic_attack": 195,
+    "magic_defense": 99,
     "speed": 9,
     "luck": 10
    },
@@ -7350,7 +7350,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "horn_rush",
@@ -7367,7 +7367,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -7419,12 +7419,12 @@
     37
    ],
    "base_stats": {
-    "hp": 508,
+    "hp": 2032,
     "mp": 42,
-    "attack": 78,
-    "defense": 57,
-    "magic_attack": 66,
-    "magic_defense": 52,
+    "attack": 234,
+    "defense": 86,
+    "magic_attack": 198,
+    "magic_defense": 78,
     "speed": 15,
     "luck": 10
    },
@@ -7447,7 +7447,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "lightning",
@@ -7464,7 +7464,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "dive",
@@ -7517,11 +7517,11 @@
     40
    ],
    "base_stats": {
-    "hp": 2800,
+    "hp": 28000,
     "mp": 120,
-    "attack": 80,
+    "attack": 800,
     "defense": 64,
-    "magic_attack": 56,
+    "magic_attack": 560,
     "magic_defense": 52,
     "speed": 8,
     "luck": 10
@@ -7547,7 +7547,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "quake",
@@ -7563,7 +7563,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "rockfall",
@@ -7584,7 +7584,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "rush",
@@ -8517,12 +8517,12 @@
     38
    ],
    "base_stats": {
-    "hp": 554,
+    "hp": 2216,
     "mp": 43,
-    "attack": 79,
-    "defense": 59,
-    "magic_attack": 88,
-    "magic_defense": 53,
+    "attack": 237,
+    "defense": 89,
+    "magic_attack": 264,
+    "magic_defense": 80,
     "speed": 12,
     "luck": 10
    },
@@ -8547,7 +8547,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "flare",
@@ -8564,7 +8564,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "frost",
@@ -8586,7 +8586,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -8639,12 +8639,12 @@
     39
    ],
    "base_stats": {
-    "hp": 1003,
+    "hp": 4012,
     "mp": 44,
-    "attack": 82,
-    "defense": 95,
-    "magic_attack": 70,
-    "magic_defense": 72,
+    "attack": 246,
+    "defense": 143,
+    "magic_attack": 210,
+    "magic_defense": 108,
     "speed": 9,
     "luck": 10
    },
@@ -8669,7 +8669,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -8685,7 +8685,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "prism",
@@ -8738,11 +8738,11 @@
     42
    ],
    "base_stats": {
-    "hp": 2940,
+    "hp": 29400,
     "mp": 124,
-    "attack": 84,
+    "attack": 840,
     "defense": 67,
-    "magic_attack": 59,
+    "magic_attack": 590,
     "magic_defense": 55,
     "speed": 8,
     "luck": 10
@@ -8768,7 +8768,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "prism_beam",
@@ -8785,7 +8785,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "leyline_burst",
@@ -8801,7 +8801,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "crush",
@@ -11416,12 +11416,12 @@
     53
    ],
    "base_stats": {
-    "hp": 760,
+    "hp": 3040,
     "mp": 58,
-    "attack": 109,
-    "defense": 79,
-    "magic_attack": 121,
-    "magic_defense": 73,
+    "attack": 327,
+    "defense": 119,
+    "magic_attack": 363,
+    "magic_defense": 110,
     "speed": 14,
     "luck": 11
    },
@@ -11445,7 +11445,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -11462,7 +11462,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -11519,12 +11519,12 @@
     54
    ],
    "base_stats": {
-    "hp": 729,
+    "hp": 2916,
     "mp": 59,
-    "attack": 111,
-    "defense": 81,
-    "magic_attack": 95,
-    "magic_defense": 74,
+    "attack": 333,
+    "defense": 122,
+    "magic_attack": 285,
+    "magic_defense": 111,
     "speed": 19,
     "luck": 11
    },
@@ -11549,7 +11549,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -11566,7 +11566,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "discharge",
@@ -11619,11 +11619,11 @@
     56
    ],
    "base_stats": {
-    "hp": 3920,
+    "hp": 39200,
     "mp": 152,
-    "attack": 112,
+    "attack": 1120,
     "defense": 90,
-    "magic_attack": 78,
+    "magic_attack": 780,
     "magic_defense": 73,
     "speed": 8,
     "luck": 10
@@ -11649,7 +11649,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "glow_line",
@@ -11666,7 +11666,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "current",
@@ -11682,7 +11682,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "dive_rush",
@@ -12601,12 +12601,12 @@
     42
    ],
    "base_stats": {
-    "hp": 572,
+    "hp": 2288,
     "mp": 47,
-    "attack": 87,
-    "defense": 64,
-    "magic_attack": 75,
-    "magic_defense": 59,
+    "attack": 261,
+    "defense": 96,
+    "magic_attack": 225,
+    "magic_defense": 89,
     "speed": 16,
     "luck": 10
    },
@@ -12630,7 +12630,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -12647,7 +12647,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "howl",
@@ -12704,12 +12704,12 @@
     43
    ],
    "base_stats": {
-    "hp": 1100,
+    "hp": 4400,
     "mp": 48,
-    "attack": 90,
-    "defense": 104,
-    "magic_attack": 77,
-    "magic_defense": 78,
+    "attack": 270,
+    "defense": 156,
+    "magic_attack": 231,
+    "magic_defense": 117,
     "speed": 10,
     "luck": 10
    },
@@ -12733,7 +12733,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "stomp",
@@ -12749,7 +12749,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -12806,11 +12806,11 @@
     44
    ],
    "base_stats": {
-    "hp": 3080,
+    "hp": 30800,
     "mp": 128,
-    "attack": 88,
+    "attack": 880,
     "defense": 70,
-    "magic_attack": 62,
+    "magic_attack": 620,
     "magic_defense": 57,
     "speed": 8,
     "luck": 10
@@ -12835,7 +12835,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "icicles",
@@ -12851,7 +12851,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "blizzard",
@@ -12873,7 +12873,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "freeze_floor",
@@ -13792,12 +13792,12 @@
     56
    ],
    "base_stats": {
-    "hp": 801,
+    "hp": 3204,
     "mp": 61,
-    "attack": 114,
-    "defense": 85,
-    "magic_attack": 129,
-    "magic_defense": 77,
+    "attack": 342,
+    "defense": 128,
+    "magic_attack": 387,
+    "magic_defense": 116,
     "speed": 14,
     "luck": 12
    },
@@ -13821,7 +13821,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slow_field",
@@ -13842,7 +13842,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -13895,12 +13895,12 @@
     57
    ],
    "base_stats": {
-    "hp": 1440,
+    "hp": 5760,
     "mp": 62,
-    "attack": 117,
-    "defense": 137,
-    "magic_attack": 100,
-    "magic_defense": 101,
+    "attack": 351,
+    "defense": 206,
+    "magic_attack": 300,
+    "magic_defense": 152,
     "speed": 11,
     "luck": 12
    },
@@ -13924,7 +13924,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -13941,7 +13941,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -13993,11 +13993,11 @@
     58
    ],
    "base_stats": {
-    "hp": 4060,
+    "hp": 40600,
     "mp": 156,
-    "attack": 116,
+    "attack": 1160,
     "defense": 93,
-    "magic_attack": 81,
+    "magic_attack": 810,
     "magic_defense": 75,
     "speed": 8,
     "luck": 10
@@ -14023,7 +14023,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "ice_wall_line",
@@ -14040,7 +14040,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "frost_nova",
@@ -14061,7 +14061,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "glacier_rush",
@@ -15019,12 +15019,12 @@
     58
    ],
    "base_stats": {
-    "hp": 830,
+    "hp": 3320,
     "mp": 63,
-    "attack": 118,
-    "defense": 87,
-    "magic_attack": 133,
-    "magic_defense": 79,
+    "attack": 354,
+    "defense": 131,
+    "magic_attack": 399,
+    "magic_defense": 119,
     "speed": 15,
     "luck": 12
    },
@@ -15047,7 +15047,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "blue_flame",
@@ -15069,7 +15069,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -15122,12 +15122,12 @@
     59
    ],
    "base_stats": {
-    "hp": 1489,
+    "hp": 5956,
     "mp": 64,
-    "attack": 121,
-    "defense": 142,
-    "magic_attack": 104,
-    "magic_defense": 105,
+    "attack": 363,
+    "defense": 213,
+    "magic_attack": 312,
+    "magic_defense": 158,
     "speed": 11,
     "luck": 12
    },
@@ -15151,7 +15151,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "hammer",
@@ -15167,7 +15167,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "breath",
@@ -15220,11 +15220,11 @@
     60
    ],
    "base_stats": {
-    "hp": 4200,
+    "hp": 42000,
     "mp": 160,
-    "attack": 120,
+    "attack": 1200,
     "defense": 96,
-    "magic_attack": 84,
+    "magic_attack": 840,
     "magic_defense": 78,
     "speed": 8,
     "luck": 10
@@ -15250,7 +15250,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "flame_breath",
@@ -15272,7 +15272,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "lava_wave",
@@ -15289,7 +15289,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "eruption",
@@ -16220,12 +16220,12 @@
     60
    ],
    "base_stats": {
-    "hp": 1512,
+    "hp": 6048,
     "mp": 65,
-    "attack": 122,
-    "defense": 143,
-    "magic_attack": 105,
-    "magic_defense": 107,
+    "attack": 366,
+    "defense": 215,
+    "magic_attack": 315,
+    "magic_defense": 161,
     "speed": 12,
     "luck": 12
    },
@@ -16249,7 +16249,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "laser",
@@ -16266,7 +16266,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -16318,12 +16318,12 @@
     61
    ],
    "base_stats": {
-    "hp": 871,
+    "hp": 3484,
     "mp": 66,
-    "attack": 125,
-    "defense": 91,
-    "magic_attack": 139,
-    "magic_defense": 83,
+    "attack": 375,
+    "defense": 137,
+    "magic_attack": 417,
+    "magic_defense": 125,
     "speed": 15,
     "luck": 12
    },
@@ -16347,7 +16347,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "probe",
@@ -16364,7 +16364,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -16417,11 +16417,11 @@
     62
    ],
    "base_stats": {
-    "hp": 4340,
+    "hp": 43400,
     "mp": 164,
-    "attack": 124,
+    "attack": 1240,
     "defense": 99,
-    "magic_attack": 87,
+    "magic_attack": 870,
     "magic_defense": 81,
     "speed": 8,
     "luck": 10
@@ -16447,7 +16447,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "laser",
@@ -16464,7 +16464,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "homing",
@@ -16481,7 +16481,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "floor_panel",
@@ -17419,12 +17419,12 @@
     62
    ],
    "base_stats": {
-    "hp": 884,
+    "hp": 3536,
     "mp": 67,
-    "attack": 126,
-    "defense": 92,
-    "magic_attack": 142,
-    "magic_defense": 85,
+    "attack": 378,
+    "defense": 138,
+    "magic_attack": 426,
+    "magic_defense": 128,
     "speed": 15,
     "luck": 12
    },
@@ -17448,7 +17448,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "requiem",
@@ -17465,7 +17465,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -17522,12 +17522,12 @@
     63
    ],
    "base_stats": {
-    "hp": 898,
+    "hp": 3592,
     "mp": 68,
-    "attack": 129,
-    "defense": 94,
-    "magic_attack": 143,
-    "magic_defense": 86,
+    "attack": 387,
+    "defense": 141,
+    "magic_attack": 429,
+    "magic_defense": 129,
     "speed": 15,
     "luck": 12
    },
@@ -17551,7 +17551,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "blue_fire",
@@ -17568,7 +17568,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -17620,11 +17620,11 @@
     64
    ],
    "base_stats": {
-    "hp": 4480,
+    "hp": 44800,
     "mp": 168,
-    "attack": 128,
+    "attack": 1280,
     "defense": 102,
-    "magic_attack": 90,
+    "magic_attack": 900,
     "magic_defense": 83,
     "speed": 8,
     "luck": 10
@@ -17650,7 +17650,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "soul_lance",
@@ -17667,7 +17667,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "soul_fire",
@@ -17688,7 +17688,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "grave_press",
@@ -18629,12 +18629,12 @@
     64
    ],
    "base_stats": {
-    "hp": 859,
+    "hp": 3436,
     "mp": 69,
-    "attack": 130,
-    "defense": 95,
-    "magic_attack": 112,
-    "magic_defense": 87,
+    "attack": 390,
+    "defense": 143,
+    "magic_attack": 336,
+    "magic_defense": 131,
     "speed": 21,
     "luck": 12
    },
@@ -18658,7 +18658,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -18675,7 +18675,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -18728,12 +18728,12 @@
     65
    ],
    "base_stats": {
-    "hp": 925,
+    "hp": 3700,
     "mp": 70,
-    "attack": 133,
-    "defense": 98,
-    "magic_attack": 148,
-    "magic_defense": 88,
+    "attack": 399,
+    "defense": 147,
+    "magic_attack": 444,
+    "magic_defense": 132,
     "speed": 16,
     "luck": 13
    },
@@ -18757,7 +18757,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "lightning",
@@ -18774,7 +18774,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -18831,11 +18831,11 @@
     66
    ],
    "base_stats": {
-    "hp": 4620,
+    "hp": 46200,
     "mp": 172,
-    "attack": 132,
+    "attack": 1320,
     "defense": 106,
-    "magic_attack": 92,
+    "magic_attack": 920,
     "magic_defense": 86,
     "speed": 8,
     "luck": 10
@@ -18861,7 +18861,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "gale",
@@ -18878,7 +18878,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "thundercloud",
@@ -18894,7 +18894,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "sky_dive",
@@ -19830,12 +19830,12 @@
     73
    ],
    "base_stats": {
-    "hp": 1829,
+    "hp": 7316,
     "mp": 78,
-    "attack": 148,
-    "defense": 173,
-    "magic_attack": 127,
-    "magic_defense": 129,
+    "attack": 444,
+    "defense": 260,
+    "magic_attack": 381,
+    "magic_defense": 194,
     "speed": 13,
     "luck": 13
    },
@@ -19859,7 +19859,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "left_wing",
@@ -19876,7 +19876,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "right_wing",
@@ -19929,12 +19929,12 @@
     74
    ],
    "base_stats": {
-    "hp": 1049,
+    "hp": 4196,
     "mp": 79,
-    "attack": 150,
-    "defense": 109,
-    "magic_attack": 168,
-    "magic_defense": 100,
+    "attack": 450,
+    "defense": 164,
+    "magic_attack": 504,
+    "magic_defense": 150,
     "speed": 17,
     "luck": 13
    },
@@ -19958,7 +19958,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -19975,7 +19975,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -20027,11 +20027,11 @@
     76
    ],
    "base_stats": {
-    "hp": 5320,
+    "hp": 53200,
     "mp": 192,
-    "attack": 152,
+    "attack": 1520,
     "defense": 122,
-    "magic_attack": 106,
+    "magic_attack": 1060,
     "magic_defense": 99,
     "speed": 8,
     "luck": 10
@@ -20057,7 +20057,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "judgement",
@@ -20074,7 +20074,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "halo_burst",
@@ -20090,7 +20090,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "light_step",
@@ -21020,12 +21020,12 @@
     83
    ],
    "base_stats": {
-    "hp": 1174,
+    "hp": 4696,
     "mp": 88,
-    "attack": 168,
-    "defense": 122,
-    "magic_attack": 187,
-    "magic_defense": 112,
+    "attack": 504,
+    "defense": 183,
+    "magic_attack": 561,
+    "magic_defense": 168,
     "speed": 18,
     "luck": 14
    },
@@ -21049,7 +21049,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -21066,7 +21066,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -21118,12 +21118,12 @@
     84
    ],
    "base_stats": {
-    "hp": 2095,
+    "hp": 8380,
     "mp": 89,
-    "attack": 169,
-    "defense": 199,
-    "magic_attack": 146,
-    "magic_defense": 147,
+    "attack": 507,
+    "defense": 299,
+    "magic_attack": 438,
+    "magic_defense": 221,
     "speed": 14,
     "luck": 14
    },
@@ -21147,7 +21147,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -21163,7 +21163,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "breath",
@@ -21216,11 +21216,11 @@
     86
    ],
    "base_stats": {
-    "hp": 6020,
+    "hp": 60200,
     "mp": 212,
-    "attack": 172,
+    "attack": 1720,
     "defense": 138,
-    "magic_attack": 120,
+    "magic_attack": 1200,
     "magic_defense": 112,
     "speed": 8,
     "luck": 10
@@ -21246,7 +21246,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "void_ray",
@@ -21263,7 +21263,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "gate_swap",
@@ -21279,7 +21279,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "chaos_rush",
@@ -22196,12 +22196,12 @@
     87
    ],
    "base_stats": {
-    "hp": 1229,
+    "hp": 4916,
     "mp": 92,
-    "attack": 176,
-    "defense": 129,
-    "magic_attack": 196,
-    "magic_defense": 117,
+    "attack": 528,
+    "defense": 194,
+    "magic_attack": 588,
+    "magic_defense": 176,
     "speed": 19,
     "luck": 15
    },
@@ -22225,7 +22225,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -22242,7 +22242,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -22295,12 +22295,12 @@
     88
    ],
    "base_stats": {
-    "hp": 1170,
+    "hp": 4680,
     "mp": 93,
-    "attack": 177,
-    "defense": 130,
-    "magic_attack": 152,
-    "magic_defense": 118,
+    "attack": 531,
+    "defense": 195,
+    "magic_attack": 456,
+    "magic_defense": 177,
     "speed": 26,
     "luck": 15
    },
@@ -22324,7 +22324,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -22345,7 +22345,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -22398,11 +22398,11 @@
     90
    ],
    "base_stats": {
-    "hp": 6300,
+    "hp": 63000,
     "mp": 220,
-    "attack": 180,
+    "attack": 1800,
     "defense": 144,
-    "magic_attack": 126,
+    "magic_attack": 1260,
     "magic_defense": 117,
     "speed": 8,
     "luck": 10
@@ -22428,7 +22428,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "phase_line",
@@ -22445,7 +22445,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "fate_ring",
@@ -22461,7 +22461,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "collapse",
@@ -23403,12 +23403,12 @@
     97
    ],
    "base_stats": {
-    "hp": 1366,
+    "hp": 5464,
     "mp": 102,
-    "attack": 195,
-    "defense": 143,
-    "magic_attack": 218,
-    "magic_defense": 130,
+    "attack": 585,
+    "defense": 215,
+    "magic_attack": 654,
+    "magic_defense": 195,
     "speed": 21,
     "luck": 16
    },
@@ -23432,7 +23432,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -23449,7 +23449,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 3750,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "burst",
@@ -23501,12 +23501,12 @@
     98
    ],
    "base_stats": {
-    "hp": 1381,
+    "hp": 5524,
     "mp": 103,
-    "attack": 196,
-    "defense": 144,
-    "magic_attack": 221,
-    "magic_defense": 131,
+    "attack": 588,
+    "defense": 216,
+    "magic_attack": 663,
+    "magic_defense": 197,
     "speed": 21,
     "luck": 16
    },
@@ -23530,7 +23530,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 3000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "beam",
@@ -23547,7 +23547,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -23600,11 +23600,11 @@
     100
    ],
    "base_stats": {
-    "hp": 7000,
+    "hp": 70000,
     "mp": 240,
-    "attack": 200,
+    "attack": 2000,
     "defense": 160,
-    "magic_attack": 140,
+    "magic_attack": 1400,
     "magic_defense": 130,
     "speed": 8,
     "luck": 10
@@ -23630,7 +23630,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 5000,
+     "cooldown_ms": 2500,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "create",
@@ -23646,7 +23646,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 4000,
+     "cooldown_ms": 2000,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "mutate",
@@ -23663,7 +23663,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "erase",
@@ -72441,12 +72441,12 @@
     59
    ],
    "base_stats": {
-    "hp": 515,
+    "hp": 1288,
     "mp": 60,
-    "attack": 108,
-    "defense": 57,
-    "magic_attack": 75,
-    "magic_defense": 58,
+    "attack": 216,
+    "defense": 74,
+    "magic_attack": 150,
+    "magic_defense": 75,
     "speed": 13,
     "luck": 8
    },
@@ -72467,7 +72467,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -72484,7 +72484,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -72584,12 +72584,12 @@
     36
    ],
    "base_stats": {
-    "hp": 308,
+    "hp": 770,
     "mp": 37,
-    "attack": 65,
-    "defense": 34,
-    "magic_attack": 45,
-    "magic_defense": 35,
+    "attack": 130,
+    "defense": 44,
+    "magic_attack": 90,
+    "magic_defense": 46,
     "speed": 10,
     "luck": 5
    },
@@ -72610,7 +72610,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -72627,7 +72627,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -72727,12 +72727,12 @@
     36
    ],
    "base_stats": {
-    "hp": 308,
+    "hp": 770,
     "mp": 37,
-    "attack": 65,
-    "defense": 34,
-    "magic_attack": 45,
-    "magic_defense": 35,
+    "attack": 130,
+    "defense": 44,
+    "magic_attack": 90,
+    "magic_defense": 46,
     "speed": 10,
     "luck": 5
    },
@@ -72753,7 +72753,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -72770,7 +72770,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -72870,12 +72870,12 @@
     35
    ],
    "base_stats": {
-    "hp": 299,
+    "hp": 748,
     "mp": 36,
-    "attack": 63,
-    "defense": 33,
-    "magic_attack": 43,
-    "magic_defense": 34,
+    "attack": 126,
+    "defense": 43,
+    "magic_attack": 86,
+    "magic_defense": 44,
     "speed": 10,
     "luck": 5
    },
@@ -72896,7 +72896,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -72913,7 +72913,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -73013,12 +73013,12 @@
     35
    ],
    "base_stats": {
-    "hp": 299,
+    "hp": 748,
     "mp": 36,
-    "attack": 63,
-    "defense": 33,
-    "magic_attack": 43,
-    "magic_defense": 34,
+    "attack": 126,
+    "defense": 43,
+    "magic_attack": 86,
+    "magic_defense": 44,
     "speed": 10,
     "luck": 5
    },
@@ -73039,7 +73039,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -73056,7 +73056,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -73156,12 +73156,12 @@
     59
    ],
    "base_stats": {
-    "hp": 515,
+    "hp": 1288,
     "mp": 60,
-    "attack": 108,
-    "defense": 57,
-    "magic_attack": 75,
-    "magic_defense": 58,
+    "attack": 216,
+    "defense": 74,
+    "magic_attack": 150,
+    "magic_defense": 75,
     "speed": 13,
     "luck": 8
    },
@@ -73182,7 +73182,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -73199,7 +73199,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -73299,12 +73299,12 @@
     60
    ],
    "base_stats": {
-    "hp": 976,
+    "hp": 3904,
     "mp": 63,
-    "attack": 148,
-    "defense": 78,
-    "magic_attack": 101,
-    "magic_defense": 79,
+    "attack": 444,
+    "defense": 117,
+    "magic_attack": 303,
+    "magic_defense": 119,
     "speed": 15,
     "luck": 12
    },
@@ -73325,7 +73325,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -73342,7 +73342,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -73456,12 +73456,12 @@
     37
    ],
    "base_stats": {
-    "hp": 603,
+    "hp": 2412,
     "mp": 40,
-    "attack": 92,
-    "defense": 48,
-    "magic_attack": 64,
-    "magic_defense": 49,
+    "attack": 276,
+    "defense": 72,
+    "magic_attack": 192,
+    "magic_defense": 74,
     "speed": 11,
     "luck": 10
    },
@@ -73482,7 +73482,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -73499,7 +73499,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -73613,12 +73613,12 @@
     36
    ],
    "base_stats": {
-    "hp": 587,
+    "hp": 2348,
     "mp": 39,
-    "attack": 90,
-    "defense": 47,
-    "magic_attack": 61,
-    "magic_defense": 48,
+    "attack": 270,
+    "defense": 71,
+    "magic_attack": 183,
+    "magic_defense": 72,
     "speed": 11,
     "luck": 9
    },
@@ -73639,7 +73639,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -73656,7 +73656,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -73770,12 +73770,12 @@
     60
    ],
    "base_stats": {
-    "hp": 976,
+    "hp": 3904,
     "mp": 63,
-    "attack": 148,
-    "defense": 78,
-    "magic_attack": 101,
-    "magic_defense": 79,
+    "attack": 444,
+    "defense": 117,
+    "magic_attack": 303,
+    "magic_defense": 119,
     "speed": 15,
     "luck": 12
    },
@@ -73796,7 +73796,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -73813,7 +73813,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -73913,12 +73913,12 @@
     37
    ],
    "base_stats": {
-    "hp": 603,
+    "hp": 2412,
     "mp": 40,
-    "attack": 92,
-    "defense": 48,
-    "magic_attack": 64,
-    "magic_defense": 49,
+    "attack": 276,
+    "defense": 72,
+    "magic_attack": 192,
+    "magic_defense": 74,
     "speed": 11,
     "luck": 10
    },
@@ -73939,7 +73939,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -73956,7 +73956,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -74056,12 +74056,12 @@
     37
    ],
    "base_stats": {
-    "hp": 603,
+    "hp": 2412,
     "mp": 40,
-    "attack": 92,
-    "defense": 48,
-    "magic_attack": 64,
-    "magic_defense": 49,
+    "attack": 276,
+    "defense": 72,
+    "magic_attack": 192,
+    "magic_defense": 74,
     "speed": 11,
     "luck": 10
    },
@@ -74082,7 +74082,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -74099,7 +74099,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -74199,12 +74199,12 @@
     36
    ],
    "base_stats": {
-    "hp": 587,
+    "hp": 2348,
     "mp": 39,
-    "attack": 90,
-    "defense": 47,
-    "magic_attack": 61,
-    "magic_defense": 48,
+    "attack": 270,
+    "defense": 71,
+    "magic_attack": 183,
+    "magic_defense": 72,
     "speed": 11,
     "luck": 9
    },
@@ -74225,7 +74225,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -74242,7 +74242,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -74342,12 +74342,12 @@
     36
    ],
    "base_stats": {
-    "hp": 587,
+    "hp": 2348,
     "mp": 39,
-    "attack": 90,
-    "defense": 47,
-    "magic_attack": 61,
-    "magic_defense": 48,
+    "attack": 270,
+    "defense": 71,
+    "magic_attack": 183,
+    "magic_defense": 72,
     "speed": 11,
     "luck": 9
    },
@@ -74368,7 +74368,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -74385,7 +74385,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -74485,12 +74485,12 @@
     60
    ],
    "base_stats": {
-    "hp": 976,
+    "hp": 3904,
     "mp": 63,
-    "attack": 148,
-    "defense": 78,
-    "magic_attack": 101,
-    "magic_defense": 79,
+    "attack": 444,
+    "defense": 117,
+    "magic_attack": 303,
+    "magic_defense": 119,
     "speed": 15,
     "luck": 12
    },
@@ -74511,7 +74511,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -74528,7 +74528,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -75048,12 +75048,12 @@
     35
    ],
    "base_stats": {
-    "hp": 239,
+    "hp": 598,
     "mp": 36,
-    "attack": 51,
-    "defense": 37,
-    "magic_attack": 43,
-    "magic_defense": 34,
+    "attack": 102,
+    "defense": 48,
+    "magic_attack": 86,
+    "magic_defense": 44,
     "speed": 13,
     "luck": 5
    },
@@ -75074,7 +75074,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -75174,12 +75174,12 @@
     42
    ],
    "base_stats": {
-    "hp": 282,
+    "hp": 705,
     "mp": 42,
-    "attack": 60,
-    "defense": 44,
-    "magic_attack": 51,
-    "magic_defense": 40,
+    "attack": 120,
+    "defense": 57,
+    "magic_attack": 102,
+    "magic_defense": 52,
     "speed": 14,
     "luck": 6
    },
@@ -75200,7 +75200,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -75300,12 +75300,12 @@
     42
    ],
    "base_stats": {
-    "hp": 282,
+    "hp": 705,
     "mp": 42,
-    "attack": 60,
-    "defense": 44,
-    "magic_attack": 51,
-    "magic_defense": 40,
+    "attack": 120,
+    "defense": 57,
+    "magic_attack": 102,
+    "magic_defense": 52,
     "speed": 14,
     "luck": 6
    },
@@ -75326,7 +75326,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -75426,12 +75426,12 @@
     28
    ],
    "base_stats": {
-    "hp": 182,
+    "hp": 455,
     "mp": 28,
-    "attack": 39,
-    "defense": 28,
-    "magic_attack": 33,
-    "magic_defense": 26,
+    "attack": 78,
+    "defense": 36,
+    "magic_attack": 66,
+    "magic_defense": 34,
     "speed": 11,
     "luck": 4
    },
@@ -75452,7 +75452,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -75552,12 +75552,12 @@
     28
    ],
    "base_stats": {
-    "hp": 182,
+    "hp": 455,
     "mp": 28,
-    "attack": 39,
-    "defense": 28,
-    "magic_attack": 33,
-    "magic_defense": 26,
+    "attack": 78,
+    "defense": 36,
+    "magic_attack": 66,
+    "magic_defense": 34,
     "speed": 11,
     "luck": 4
    },
@@ -75578,7 +75578,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -75678,12 +75678,12 @@
     35
    ],
    "base_stats": {
-    "hp": 239,
+    "hp": 598,
     "mp": 36,
-    "attack": 51,
-    "defense": 37,
-    "magic_attack": 43,
-    "magic_defense": 34,
+    "attack": 102,
+    "defense": 48,
+    "magic_attack": 86,
+    "magic_defense": 44,
     "speed": 13,
     "luck": 5
    },
@@ -75704,7 +75704,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -75804,12 +75804,12 @@
     36
    ],
    "base_stats": {
-    "hp": 470,
+    "hp": 1880,
     "mp": 39,
-    "attack": 72,
-    "defense": 52,
-    "magic_attack": 61,
-    "magic_defense": 48,
+    "attack": 216,
+    "defense": 78,
+    "magic_attack": 183,
+    "magic_defense": 72,
     "speed": 15,
     "luck": 9
    },
@@ -75830,7 +75830,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -75944,12 +75944,12 @@
     43
    ],
    "base_stats": {
-    "hp": 560,
+    "hp": 2240,
     "mp": 46,
-    "attack": 86,
-    "defense": 62,
-    "magic_attack": 73,
-    "magic_defense": 57,
+    "attack": 258,
+    "defense": 93,
+    "magic_attack": 219,
+    "magic_defense": 86,
     "speed": 16,
     "luck": 10
    },
@@ -75970,7 +75970,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -76084,12 +76084,12 @@
     29
    ],
    "base_stats": {
-    "hp": 378,
+    "hp": 1512,
     "mp": 32,
-    "attack": 59,
-    "defense": 43,
-    "magic_attack": 49,
-    "magic_defense": 39,
+    "attack": 177,
+    "defense": 65,
+    "magic_attack": 147,
+    "magic_defense": 59,
     "speed": 13,
     "luck": 9
    },
@@ -76110,7 +76110,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -76224,12 +76224,12 @@
     36
    ],
    "base_stats": {
-    "hp": 470,
+    "hp": 1880,
     "mp": 39,
-    "attack": 72,
-    "defense": 52,
-    "magic_attack": 61,
-    "magic_defense": 48,
+    "attack": 216,
+    "defense": 78,
+    "magic_attack": 183,
+    "magic_defense": 72,
     "speed": 15,
     "luck": 9
    },
@@ -76250,7 +76250,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -76350,12 +76350,12 @@
     43
    ],
    "base_stats": {
-    "hp": 560,
+    "hp": 2240,
     "mp": 46,
-    "attack": 86,
-    "defense": 62,
-    "magic_attack": 73,
-    "magic_defense": 57,
+    "attack": 258,
+    "defense": 93,
+    "magic_attack": 219,
+    "magic_defense": 86,
     "speed": 16,
     "luck": 10
    },
@@ -76376,7 +76376,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -76476,12 +76476,12 @@
     43
    ],
    "base_stats": {
-    "hp": 560,
+    "hp": 2240,
     "mp": 46,
-    "attack": 86,
-    "defense": 62,
-    "magic_attack": 73,
-    "magic_defense": 57,
+    "attack": 258,
+    "defense": 93,
+    "magic_attack": 219,
+    "magic_defense": 86,
     "speed": 16,
     "luck": 10
    },
@@ -76502,7 +76502,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -76602,12 +76602,12 @@
     29
    ],
    "base_stats": {
-    "hp": 378,
+    "hp": 1512,
     "mp": 32,
-    "attack": 59,
-    "defense": 43,
-    "magic_attack": 49,
-    "magic_defense": 39,
+    "attack": 177,
+    "defense": 65,
+    "magic_attack": 147,
+    "magic_defense": 59,
     "speed": 13,
     "luck": 9
    },
@@ -76628,7 +76628,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -76728,12 +76728,12 @@
     29
    ],
    "base_stats": {
-    "hp": 378,
+    "hp": 1512,
     "mp": 32,
-    "attack": 59,
-    "defense": 43,
-    "magic_attack": 49,
-    "magic_defense": 39,
+    "attack": 177,
+    "defense": 65,
+    "magic_attack": 147,
+    "magic_defense": 59,
     "speed": 13,
     "luck": 9
    },
@@ -76754,7 +76754,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -76854,12 +76854,12 @@
     36
    ],
    "base_stats": {
-    "hp": 470,
+    "hp": 1880,
     "mp": 39,
-    "attack": 72,
-    "defense": 52,
-    "magic_attack": 61,
-    "magic_defense": 48,
+    "attack": 216,
+    "defense": 78,
+    "magic_attack": 183,
+    "magic_defense": 72,
     "speed": 15,
     "luck": 9
    },
@@ -76880,7 +76880,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -77459,12 +77459,12 @@
     19
    ],
    "base_stats": {
-    "hp": 246,
+    "hp": 615,
     "mp": 21,
-    "attack": 28,
-    "defense": 33,
-    "magic_attack": 24,
-    "magic_defense": 25,
+    "attack": 56,
+    "defense": 43,
+    "magic_attack": 48,
+    "magic_defense": 33,
     "speed": 6,
     "luck": 4
    },
@@ -77485,7 +77485,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -77502,7 +77502,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -77609,12 +77609,12 @@
     54
    ],
    "base_stats": {
-    "hp": 692,
+    "hp": 1730,
     "mp": 54,
-    "attack": 78,
-    "defense": 91,
-    "magic_attack": 67,
-    "magic_defense": 68,
+    "attack": 156,
+    "defense": 118,
+    "magic_attack": 134,
+    "magic_defense": 88,
     "speed": 9,
     "luck": 7
    },
@@ -77635,7 +77635,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -77652,7 +77652,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -77752,12 +77752,12 @@
     54
    ],
    "base_stats": {
-    "hp": 692,
+    "hp": 1730,
     "mp": 54,
-    "attack": 78,
-    "defense": 91,
-    "magic_attack": 67,
-    "magic_defense": 68,
+    "attack": 156,
+    "defense": 118,
+    "magic_attack": 134,
+    "magic_defense": 88,
     "speed": 9,
     "luck": 7
    },
@@ -77778,7 +77778,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -77795,7 +77795,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -77895,12 +77895,12 @@
     16
    ],
    "base_stats": {
-    "hp": 206,
+    "hp": 515,
     "mp": 18,
-    "attack": 24,
-    "defense": 28,
-    "magic_attack": 20,
-    "magic_defense": 21,
+    "attack": 48,
+    "defense": 36,
+    "magic_attack": 40,
+    "magic_defense": 27,
     "speed": 5,
     "luck": 3
    },
@@ -77921,7 +77921,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -77938,7 +77938,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -78038,12 +78038,12 @@
     16
    ],
    "base_stats": {
-    "hp": 206,
+    "hp": 515,
     "mp": 18,
-    "attack": 24,
-    "defense": 28,
-    "magic_attack": 20,
-    "magic_defense": 21,
+    "attack": 48,
+    "defense": 36,
+    "magic_attack": 40,
+    "magic_defense": 27,
     "speed": 5,
     "luck": 3
    },
@@ -78064,7 +78064,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -78081,7 +78081,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -78181,12 +78181,12 @@
     19
    ],
    "base_stats": {
-    "hp": 246,
+    "hp": 615,
     "mp": 21,
-    "attack": 28,
-    "defense": 33,
-    "magic_attack": 24,
-    "magic_defense": 25,
+    "attack": 56,
+    "defense": 43,
+    "magic_attack": 48,
+    "magic_defense": 33,
     "speed": 6,
     "luck": 4
    },
@@ -78207,7 +78207,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -78224,7 +78224,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -78331,12 +78331,12 @@
     20
    ],
    "base_stats": {
-    "hp": 491,
+    "hp": 1964,
     "mp": 23,
-    "attack": 40,
-    "defense": 47,
-    "magic_attack": 34,
-    "magic_defense": 35,
+    "attack": 120,
+    "defense": 71,
+    "magic_attack": 102,
+    "magic_defense": 53,
     "speed": 7,
     "luck": 8
    },
@@ -78357,7 +78357,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -78374,7 +78374,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -78495,12 +78495,12 @@
     55
    ],
    "base_stats": {
-    "hp": 1343,
+    "hp": 5372,
     "mp": 58,
-    "attack": 109,
-    "defense": 127,
-    "magic_attack": 94,
-    "magic_defense": 95,
+    "attack": 327,
+    "defense": 191,
+    "magic_attack": 282,
+    "magic_defense": 143,
     "speed": 11,
     "luck": 11
    },
@@ -78521,7 +78521,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -78538,7 +78538,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -78652,12 +78652,12 @@
     17
    ],
    "base_stats": {
-    "hp": 419,
+    "hp": 1676,
     "mp": 20,
-    "attack": 35,
-    "defense": 40,
-    "magic_attack": 30,
-    "magic_defense": 30,
+    "attack": 105,
+    "defense": 60,
+    "magic_attack": 90,
+    "magic_defense": 45,
     "speed": 6,
     "luck": 8
    },
@@ -78678,7 +78678,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -78695,7 +78695,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -78809,12 +78809,12 @@
     20
    ],
    "base_stats": {
-    "hp": 491,
+    "hp": 1964,
     "mp": 23,
-    "attack": 40,
-    "defense": 47,
-    "magic_attack": 34,
-    "magic_defense": 35,
+    "attack": 120,
+    "defense": 71,
+    "magic_attack": 102,
+    "magic_defense": 53,
     "speed": 7,
     "luck": 8
    },
@@ -78835,7 +78835,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -78852,7 +78852,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -78959,12 +78959,12 @@
     55
    ],
    "base_stats": {
-    "hp": 1343,
+    "hp": 5372,
     "mp": 58,
-    "attack": 109,
-    "defense": 127,
-    "magic_attack": 94,
-    "magic_defense": 95,
+    "attack": 327,
+    "defense": 191,
+    "magic_attack": 282,
+    "magic_defense": 143,
     "speed": 11,
     "luck": 11
    },
@@ -78985,7 +78985,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -79002,7 +79002,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -79102,12 +79102,12 @@
     55
    ],
    "base_stats": {
-    "hp": 1343,
+    "hp": 5372,
     "mp": 58,
-    "attack": 109,
-    "defense": 127,
-    "magic_attack": 94,
-    "magic_defense": 95,
+    "attack": 327,
+    "defense": 191,
+    "magic_attack": 282,
+    "magic_defense": 143,
     "speed": 11,
     "luck": 11
    },
@@ -79128,7 +79128,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -79145,7 +79145,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -79245,12 +79245,12 @@
     17
    ],
    "base_stats": {
-    "hp": 419,
+    "hp": 1676,
     "mp": 20,
-    "attack": 35,
-    "defense": 40,
-    "magic_attack": 30,
-    "magic_defense": 30,
+    "attack": 105,
+    "defense": 60,
+    "magic_attack": 90,
+    "magic_defense": 45,
     "speed": 6,
     "luck": 8
    },
@@ -79271,7 +79271,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -79288,7 +79288,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -79388,12 +79388,12 @@
     17
    ],
    "base_stats": {
-    "hp": 419,
+    "hp": 1676,
     "mp": 20,
-    "attack": 35,
-    "defense": 40,
-    "magic_attack": 30,
-    "magic_defense": 30,
+    "attack": 105,
+    "defense": 60,
+    "magic_attack": 90,
+    "magic_defense": 45,
     "speed": 6,
     "luck": 8
    },
@@ -79414,7 +79414,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -79431,7 +79431,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -79531,12 +79531,12 @@
     20
    ],
    "base_stats": {
-    "hp": 491,
+    "hp": 1964,
     "mp": 23,
-    "attack": 40,
-    "defense": 47,
-    "magic_attack": 34,
-    "magic_defense": 35,
+    "attack": 120,
+    "defense": 71,
+    "magic_attack": 102,
+    "magic_defense": 53,
     "speed": 7,
     "luck": 8
    },
@@ -79557,7 +79557,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -79574,7 +79574,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -80151,12 +80151,12 @@
     14
    ],
    "base_stats": {
-    "hp": 91,
+    "hp": 228,
     "mp": 14,
-    "attack": 18,
-    "defense": 13,
-    "magic_attack": 16,
-    "magic_defense": 14,
+    "attack": 36,
+    "defense": 17,
+    "magic_attack": 32,
+    "magic_defense": 18,
     "speed": 6,
     "luck": 3
    },
@@ -80177,7 +80177,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -80194,7 +80194,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -80294,12 +80294,12 @@
     16
    ],
    "base_stats": {
-    "hp": 123,
+    "hp": 308,
     "mp": 18,
-    "attack": 24,
-    "defense": 17,
-    "magic_attack": 22,
-    "magic_defense": 19,
+    "attack": 48,
+    "defense": 22,
+    "magic_attack": 44,
+    "magic_defense": 25,
     "speed": 7,
     "luck": 3
    },
@@ -80320,7 +80320,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -80337,7 +80337,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -80437,12 +80437,12 @@
     16
    ],
    "base_stats": {
-    "hp": 123,
+    "hp": 308,
     "mp": 18,
-    "attack": 24,
-    "defense": 17,
-    "magic_attack": 22,
-    "magic_defense": 19,
+    "attack": 48,
+    "defense": 22,
+    "magic_attack": 44,
+    "magic_defense": 25,
     "speed": 7,
     "luck": 3
    },
@@ -80463,7 +80463,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -80480,7 +80480,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -80580,12 +80580,12 @@
     36
    ],
    "base_stats": {
-    "hp": 277,
+    "hp": 693,
     "mp": 37,
-    "attack": 52,
-    "defense": 38,
-    "magic_attack": 49,
-    "magic_defense": 42,
+    "attack": 104,
+    "defense": 49,
+    "magic_attack": 98,
+    "magic_defense": 55,
     "speed": 10,
     "luck": 5
    },
@@ -80606,7 +80606,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -80623,7 +80623,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -80723,12 +80723,12 @@
     36
    ],
    "base_stats": {
-    "hp": 277,
+    "hp": 693,
     "mp": 37,
-    "attack": 52,
-    "defense": 38,
-    "magic_attack": 49,
-    "magic_defense": 42,
+    "attack": 104,
+    "defense": 49,
+    "magic_attack": 98,
+    "magic_defense": 55,
     "speed": 10,
     "luck": 5
    },
@@ -80749,7 +80749,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -80766,7 +80766,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -80866,12 +80866,12 @@
     14
    ],
    "base_stats": {
-    "hp": 91,
+    "hp": 228,
     "mp": 14,
-    "attack": 18,
-    "defense": 13,
-    "magic_attack": 16,
-    "magic_defense": 14,
+    "attack": 36,
+    "defense": 17,
+    "magic_attack": 32,
+    "magic_defense": 18,
     "speed": 6,
     "luck": 3
    },
@@ -80892,7 +80892,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -80909,7 +80909,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -81009,12 +81009,12 @@
     15
    ],
    "base_stats": {
-    "hp": 221,
+    "hp": 884,
     "mp": 18,
-    "attack": 31,
-    "defense": 22,
-    "magic_attack": 29,
-    "magic_defense": 25,
+    "attack": 93,
+    "defense": 33,
+    "magic_attack": 87,
+    "magic_defense": 38,
     "speed": 8,
     "luck": 7
    },
@@ -81035,7 +81035,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -81052,7 +81052,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -81166,12 +81166,12 @@
     17
    ],
    "base_stats": {
-    "hp": 252,
+    "hp": 1008,
     "mp": 20,
-    "attack": 35,
-    "defense": 26,
-    "magic_attack": 33,
-    "magic_defense": 29,
+    "attack": 105,
+    "defense": 39,
+    "magic_attack": 99,
+    "magic_defense": 44,
     "speed": 8,
     "luck": 8
    },
@@ -81192,7 +81192,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -81209,7 +81209,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -81323,12 +81323,12 @@
     37
    ],
    "base_stats": {
-    "hp": 544,
+    "hp": 2176,
     "mp": 40,
-    "attack": 74,
-    "defense": 55,
-    "magic_attack": 69,
-    "magic_defense": 60,
+    "attack": 222,
+    "defense": 83,
+    "magic_attack": 207,
+    "magic_defense": 90,
     "speed": 11,
     "luck": 10
    },
@@ -81349,7 +81349,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -81366,7 +81366,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -81480,12 +81480,12 @@
     15
    ],
    "base_stats": {
-    "hp": 221,
+    "hp": 884,
     "mp": 18,
-    "attack": 31,
-    "defense": 22,
-    "magic_attack": 29,
-    "magic_defense": 25,
+    "attack": 93,
+    "defense": 33,
+    "magic_attack": 87,
+    "magic_defense": 38,
     "speed": 8,
     "luck": 7
    },
@@ -81506,7 +81506,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -81523,7 +81523,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -81623,12 +81623,12 @@
     17
    ],
    "base_stats": {
-    "hp": 252,
+    "hp": 1008,
     "mp": 20,
-    "attack": 35,
-    "defense": 26,
-    "magic_attack": 33,
-    "magic_defense": 29,
+    "attack": 105,
+    "defense": 39,
+    "magic_attack": 99,
+    "magic_defense": 44,
     "speed": 8,
     "luck": 8
    },
@@ -81649,7 +81649,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -81666,7 +81666,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -81766,12 +81766,12 @@
     17
    ],
    "base_stats": {
-    "hp": 252,
+    "hp": 1008,
     "mp": 20,
-    "attack": 35,
-    "defense": 26,
-    "magic_attack": 33,
-    "magic_defense": 29,
+    "attack": 105,
+    "defense": 39,
+    "magic_attack": 99,
+    "magic_defense": 44,
     "speed": 8,
     "luck": 8
    },
@@ -81792,7 +81792,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -81809,7 +81809,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -81909,12 +81909,12 @@
     37
    ],
    "base_stats": {
-    "hp": 544,
+    "hp": 2176,
     "mp": 40,
-    "attack": 74,
-    "defense": 55,
-    "magic_attack": 69,
-    "magic_defense": 60,
+    "attack": 222,
+    "defense": 83,
+    "magic_attack": 207,
+    "magic_defense": 90,
     "speed": 11,
     "luck": 10
    },
@@ -81935,7 +81935,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -81952,7 +81952,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -82052,12 +82052,12 @@
     37
    ],
    "base_stats": {
-    "hp": 544,
+    "hp": 2176,
     "mp": 40,
-    "attack": 74,
-    "defense": 55,
-    "magic_attack": 69,
-    "magic_defense": 60,
+    "attack": 222,
+    "defense": 83,
+    "magic_attack": 207,
+    "magic_defense": 90,
     "speed": 11,
     "luck": 10
    },
@@ -82078,7 +82078,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -82095,7 +82095,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -82195,12 +82195,12 @@
     15
    ],
    "base_stats": {
-    "hp": 221,
+    "hp": 884,
     "mp": 18,
-    "attack": 31,
-    "defense": 22,
-    "magic_attack": 29,
-    "magic_defense": 25,
+    "attack": 93,
+    "defense": 33,
+    "magic_attack": 87,
+    "magic_defense": 38,
     "speed": 8,
     "luck": 7
    },
@@ -82221,7 +82221,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -82238,7 +82238,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -82758,12 +82758,12 @@
     82
    ],
    "base_stats": {
-    "hp": 606,
+    "hp": 1515,
     "mp": 82,
-    "attack": 120,
-    "defense": 88,
-    "magic_attack": 134,
-    "magic_defense": 80,
+    "attack": 240,
+    "defense": 114,
+    "magic_attack": 268,
+    "magic_defense": 104,
     "speed": 17,
     "luck": 10
    },
@@ -82784,7 +82784,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -82884,12 +82884,12 @@
     61
    ],
    "base_stats": {
-    "hp": 453,
+    "hp": 1133,
     "mp": 62,
-    "attack": 90,
-    "defense": 66,
-    "magic_attack": 100,
-    "magic_defense": 60,
+    "attack": 180,
+    "defense": 86,
+    "magic_attack": 200,
+    "magic_defense": 78,
     "speed": 14,
     "luck": 8
    },
@@ -82910,7 +82910,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -83010,12 +83010,12 @@
     61
    ],
    "base_stats": {
-    "hp": 453,
+    "hp": 1133,
     "mp": 62,
-    "attack": 90,
-    "defense": 66,
-    "magic_attack": 100,
-    "magic_defense": 60,
+    "attack": 180,
+    "defense": 86,
+    "magic_attack": 200,
+    "magic_defense": 78,
     "speed": 14,
     "luck": 8
    },
@@ -83036,7 +83036,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -83136,12 +83136,12 @@
     57
    ],
    "base_stats": {
-    "hp": 422,
+    "hp": 1055,
     "mp": 58,
-    "attack": 84,
-    "defense": 61,
-    "magic_attack": 93,
-    "magic_defense": 56,
+    "attack": 168,
+    "defense": 79,
+    "magic_attack": 186,
+    "magic_defense": 73,
     "speed": 13,
     "luck": 7
    },
@@ -83162,7 +83162,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -83262,12 +83262,12 @@
     57
    ],
    "base_stats": {
-    "hp": 422,
+    "hp": 1055,
     "mp": 58,
-    "attack": 84,
-    "defense": 61,
-    "magic_attack": 93,
-    "magic_defense": 56,
+    "attack": 168,
+    "defense": 79,
+    "magic_attack": 186,
+    "magic_defense": 73,
     "speed": 13,
     "luck": 7
    },
@@ -83288,7 +83288,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -83388,12 +83388,12 @@
     82
    ],
    "base_stats": {
-    "hp": 606,
+    "hp": 1515,
     "mp": 82,
-    "attack": 120,
-    "defense": 88,
-    "magic_attack": 134,
-    "magic_defense": 80,
+    "attack": 240,
+    "defense": 114,
+    "magic_attack": 268,
+    "magic_defense": 104,
     "speed": 17,
     "luck": 10
    },
@@ -83414,7 +83414,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -83514,12 +83514,12 @@
     83
    ],
    "base_stats": {
-    "hp": 1147,
+    "hp": 4588,
     "mp": 86,
-    "attack": 164,
-    "defense": 120,
-    "magic_attack": 183,
-    "magic_defense": 109,
+    "attack": 492,
+    "defense": 180,
+    "magic_attack": 549,
+    "magic_defense": 164,
     "speed": 18,
     "luck": 14
    },
@@ -83540,7 +83540,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -83654,12 +83654,12 @@
     62
    ],
    "base_stats": {
-    "hp": 857,
+    "hp": 3428,
     "mp": 65,
-    "attack": 122,
-    "defense": 90,
-    "magic_attack": 137,
-    "magic_defense": 82,
+    "attack": 366,
+    "defense": 135,
+    "magic_attack": 411,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -83680,7 +83680,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -83794,12 +83794,12 @@
     58
    ],
    "base_stats": {
-    "hp": 801,
+    "hp": 3204,
     "mp": 61,
-    "attack": 114,
-    "defense": 85,
-    "magic_attack": 129,
-    "magic_defense": 77,
+    "attack": 342,
+    "defense": 128,
+    "magic_attack": 387,
+    "magic_defense": 116,
     "speed": 14,
     "luck": 12
    },
@@ -83820,7 +83820,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -83934,12 +83934,12 @@
     83
    ],
    "base_stats": {
-    "hp": 1147,
+    "hp": 4588,
     "mp": 86,
-    "attack": 164,
-    "defense": 120,
-    "magic_attack": 183,
-    "magic_defense": 109,
+    "attack": 492,
+    "defense": 180,
+    "magic_attack": 549,
+    "magic_defense": 164,
     "speed": 18,
     "luck": 14
    },
@@ -83960,7 +83960,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -84060,12 +84060,12 @@
     62
    ],
    "base_stats": {
-    "hp": 857,
+    "hp": 3428,
     "mp": 65,
-    "attack": 122,
-    "defense": 90,
-    "magic_attack": 137,
-    "magic_defense": 82,
+    "attack": 366,
+    "defense": 135,
+    "magic_attack": 411,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -84086,7 +84086,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -84186,12 +84186,12 @@
     62
    ],
    "base_stats": {
-    "hp": 857,
+    "hp": 3428,
     "mp": 65,
-    "attack": 122,
-    "defense": 90,
-    "magic_attack": 137,
-    "magic_defense": 82,
+    "attack": 366,
+    "defense": 135,
+    "magic_attack": 411,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -84212,7 +84212,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -84312,12 +84312,12 @@
     58
    ],
    "base_stats": {
-    "hp": 801,
+    "hp": 3204,
     "mp": 61,
-    "attack": 114,
-    "defense": 85,
-    "magic_attack": 129,
-    "magic_defense": 77,
+    "attack": 342,
+    "defense": 128,
+    "magic_attack": 387,
+    "magic_defense": 116,
     "speed": 14,
     "luck": 12
    },
@@ -84338,7 +84338,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -84438,12 +84438,12 @@
     58
    ],
    "base_stats": {
-    "hp": 801,
+    "hp": 3204,
     "mp": 61,
-    "attack": 114,
-    "defense": 85,
-    "magic_attack": 129,
-    "magic_defense": 77,
+    "attack": 342,
+    "defense": 128,
+    "magic_attack": 387,
+    "magic_defense": 116,
     "speed": 14,
     "luck": 12
    },
@@ -84464,7 +84464,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -84564,12 +84564,12 @@
     83
    ],
    "base_stats": {
-    "hp": 1147,
+    "hp": 4588,
     "mp": 86,
-    "attack": 164,
-    "defense": 120,
-    "magic_attack": 183,
-    "magic_defense": 109,
+    "attack": 492,
+    "defense": 180,
+    "magic_attack": 549,
+    "magic_defense": 164,
     "speed": 18,
     "luck": 14
    },
@@ -84590,7 +84590,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -85110,12 +85110,12 @@
     72
    ],
    "base_stats": {
-    "hp": 530,
+    "hp": 1325,
     "mp": 72,
-    "attack": 105,
-    "defense": 77,
-    "magic_attack": 117,
-    "magic_defense": 70,
+    "attack": 210,
+    "defense": 100,
+    "magic_attack": 234,
+    "magic_defense": 91,
     "speed": 15,
     "luck": 9
    },
@@ -85136,7 +85136,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -85236,12 +85236,12 @@
     64
    ],
    "base_stats": {
-    "hp": 468,
+    "hp": 1170,
     "mp": 64,
-    "attack": 93,
-    "defense": 68,
-    "magic_attack": 104,
-    "magic_defense": 62,
+    "attack": 186,
+    "defense": 88,
+    "magic_attack": 208,
+    "magic_defense": 81,
     "speed": 14,
     "luck": 8
    },
@@ -85262,7 +85262,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -85362,12 +85362,12 @@
     64
    ],
    "base_stats": {
-    "hp": 468,
+    "hp": 1170,
     "mp": 64,
-    "attack": 93,
-    "defense": 68,
-    "magic_attack": 104,
-    "magic_defense": 62,
+    "attack": 186,
+    "defense": 88,
+    "magic_attack": 208,
+    "magic_defense": 81,
     "speed": 14,
     "luck": 8
    },
@@ -85388,7 +85388,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -85488,12 +85488,12 @@
     72
    ],
    "base_stats": {
-    "hp": 530,
+    "hp": 1325,
     "mp": 72,
-    "attack": 105,
-    "defense": 77,
-    "magic_attack": 117,
-    "magic_defense": 70,
+    "attack": 210,
+    "defense": 100,
+    "magic_attack": 234,
+    "magic_defense": 91,
     "speed": 15,
     "luck": 9
    },
@@ -85514,7 +85514,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -85614,12 +85614,12 @@
     72
    ],
    "base_stats": {
-    "hp": 530,
+    "hp": 1325,
     "mp": 72,
-    "attack": 105,
-    "defense": 77,
-    "magic_attack": 117,
-    "magic_defense": 70,
+    "attack": 210,
+    "defense": 100,
+    "magic_attack": 234,
+    "magic_defense": 91,
     "speed": 15,
     "luck": 9
    },
@@ -85640,7 +85640,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -85740,12 +85740,12 @@
     72
    ],
    "base_stats": {
-    "hp": 530,
+    "hp": 1325,
     "mp": 72,
-    "attack": 105,
-    "defense": 77,
-    "magic_attack": 117,
-    "magic_defense": 70,
+    "attack": 210,
+    "defense": 100,
+    "magic_attack": 234,
+    "magic_defense": 91,
     "speed": 15,
     "luck": 9
    },
@@ -85766,7 +85766,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -85866,12 +85866,12 @@
     73
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 76,
-    "attack": 144,
-    "defense": 105,
-    "magic_attack": 161,
-    "magic_defense": 96,
+    "attack": 432,
+    "defense": 158,
+    "magic_attack": 483,
+    "magic_defense": 144,
     "speed": 17,
     "luck": 13
    },
@@ -85892,7 +85892,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -86006,12 +86006,12 @@
     65
    ],
    "base_stats": {
-    "hp": 898,
+    "hp": 3592,
     "mp": 68,
-    "attack": 129,
-    "defense": 94,
-    "magic_attack": 143,
-    "magic_defense": 86,
+    "attack": 387,
+    "defense": 141,
+    "magic_attack": 429,
+    "magic_defense": 129,
     "speed": 15,
     "luck": 12
    },
@@ -86032,7 +86032,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -86146,12 +86146,12 @@
     73
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 76,
-    "attack": 144,
-    "defense": 105,
-    "magic_attack": 161,
-    "magic_defense": 96,
+    "attack": 432,
+    "defense": 158,
+    "magic_attack": 483,
+    "magic_defense": 144,
     "speed": 17,
     "luck": 13
    },
@@ -86172,7 +86172,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -86286,12 +86286,12 @@
     73
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 76,
-    "attack": 144,
-    "defense": 105,
-    "magic_attack": 161,
-    "magic_defense": 96,
+    "attack": 432,
+    "defense": 158,
+    "magic_attack": 483,
+    "magic_defense": 144,
     "speed": 17,
     "luck": 13
    },
@@ -86312,7 +86312,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -86412,12 +86412,12 @@
     65
    ],
    "base_stats": {
-    "hp": 898,
+    "hp": 3592,
     "mp": 68,
-    "attack": 129,
-    "defense": 94,
-    "magic_attack": 143,
-    "magic_defense": 86,
+    "attack": 387,
+    "defense": 141,
+    "magic_attack": 429,
+    "magic_defense": 129,
     "speed": 15,
     "luck": 12
    },
@@ -86438,7 +86438,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -86538,12 +86538,12 @@
     65
    ],
    "base_stats": {
-    "hp": 898,
+    "hp": 3592,
     "mp": 68,
-    "attack": 129,
-    "defense": 94,
-    "magic_attack": 143,
-    "magic_defense": 86,
+    "attack": 387,
+    "defense": 141,
+    "magic_attack": 429,
+    "magic_defense": 129,
     "speed": 15,
     "luck": 12
    },
@@ -86564,7 +86564,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -86664,12 +86664,12 @@
     73
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 76,
-    "attack": 144,
-    "defense": 105,
-    "magic_attack": 161,
-    "magic_defense": 96,
+    "attack": 432,
+    "defense": 158,
+    "magic_attack": 483,
+    "magic_defense": 144,
     "speed": 17,
     "luck": 13
    },
@@ -86690,7 +86690,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -86790,12 +86790,12 @@
     73
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 76,
-    "attack": 144,
-    "defense": 105,
-    "magic_attack": 161,
-    "magic_defense": 96,
+    "attack": 432,
+    "defense": 158,
+    "magic_attack": 483,
+    "magic_defense": 144,
     "speed": 17,
     "luck": 13
    },
@@ -86816,7 +86816,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -86916,12 +86916,12 @@
     73
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 76,
-    "attack": 144,
-    "defense": 105,
-    "magic_attack": 161,
-    "magic_defense": 96,
+    "attack": 432,
+    "defense": 158,
+    "magic_attack": 483,
+    "magic_defense": 144,
     "speed": 17,
     "luck": 13
    },
@@ -86942,7 +86942,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -87510,12 +87510,12 @@
     57
    ],
    "base_stats": {
-    "hp": 746,
+    "hp": 1865,
     "mp": 58,
-    "attack": 84,
-    "defense": 98,
-    "magic_attack": 72,
-    "magic_defense": 73,
+    "attack": 168,
+    "defense": 127,
+    "magic_attack": 144,
+    "magic_defense": 95,
     "speed": 10,
     "luck": 7
    },
@@ -87536,7 +87536,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -87553,7 +87553,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -87652,12 +87652,12 @@
     35
    ],
    "base_stats": {
-    "hp": 449,
+    "hp": 1123,
     "mp": 36,
-    "attack": 51,
-    "defense": 59,
-    "magic_attack": 43,
-    "magic_defense": 44,
+    "attack": 102,
+    "defense": 77,
+    "magic_attack": 86,
+    "magic_defense": 57,
     "speed": 7,
     "luck": 5
    },
@@ -87678,7 +87678,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -87695,7 +87695,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -87794,12 +87794,12 @@
     35
    ],
    "base_stats": {
-    "hp": 449,
+    "hp": 1123,
     "mp": 36,
-    "attack": 51,
-    "defense": 59,
-    "magic_attack": 43,
-    "magic_defense": 44,
+    "attack": 102,
+    "defense": 77,
+    "magic_attack": 86,
+    "magic_defense": 57,
     "speed": 7,
     "luck": 5
    },
@@ -87820,7 +87820,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -87837,7 +87837,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -87936,12 +87936,12 @@
     64
    ],
    "base_stats": {
-    "hp": 827,
+    "hp": 2068,
     "mp": 64,
-    "attack": 93,
-    "defense": 109,
-    "magic_attack": 80,
-    "magic_defense": 81,
+    "attack": 186,
+    "defense": 142,
+    "magic_attack": 160,
+    "magic_defense": 105,
     "speed": 10,
     "luck": 8
    },
@@ -87962,7 +87962,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -87979,7 +87979,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -88078,12 +88078,12 @@
     64
    ],
    "base_stats": {
-    "hp": 827,
+    "hp": 2068,
     "mp": 64,
-    "attack": 93,
-    "defense": 109,
-    "magic_attack": 80,
-    "magic_defense": 81,
+    "attack": 186,
+    "defense": 142,
+    "magic_attack": 160,
+    "magic_defense": 105,
     "speed": 10,
     "luck": 8
    },
@@ -88104,7 +88104,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -88121,7 +88121,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -88220,12 +88220,12 @@
     57
    ],
    "base_stats": {
-    "hp": 746,
+    "hp": 1865,
     "mp": 58,
-    "attack": 84,
-    "defense": 98,
-    "magic_attack": 72,
-    "magic_defense": 73,
+    "attack": 168,
+    "defense": 127,
+    "magic_attack": 144,
+    "magic_defense": 95,
     "speed": 10,
     "luck": 7
    },
@@ -88246,7 +88246,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -88263,7 +88263,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -88362,12 +88362,12 @@
     58
    ],
    "base_stats": {
-    "hp": 1415,
+    "hp": 5660,
     "mp": 61,
-    "attack": 114,
-    "defense": 134,
-    "magic_attack": 99,
-    "magic_defense": 100,
+    "attack": 342,
+    "defense": 201,
+    "magic_attack": 297,
+    "magic_defense": 150,
     "speed": 11,
     "luck": 12
    },
@@ -88388,7 +88388,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -88405,7 +88405,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -88518,12 +88518,12 @@
     36
    ],
    "base_stats": {
-    "hp": 880,
+    "hp": 3520,
     "mp": 39,
-    "attack": 72,
-    "defense": 85,
-    "magic_attack": 61,
-    "magic_defense": 62,
+    "attack": 216,
+    "defense": 128,
+    "magic_attack": 183,
+    "magic_defense": 93,
     "speed": 9,
     "luck": 9
    },
@@ -88544,7 +88544,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -88561,7 +88561,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -88674,12 +88674,12 @@
     65
    ],
    "base_stats": {
-    "hp": 1586,
+    "hp": 6344,
     "mp": 68,
-    "attack": 129,
-    "defense": 151,
-    "magic_attack": 111,
-    "magic_defense": 112,
+    "attack": 387,
+    "defense": 227,
+    "magic_attack": 333,
+    "magic_defense": 168,
     "speed": 12,
     "luck": 12
    },
@@ -88700,7 +88700,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -88717,7 +88717,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -88830,12 +88830,12 @@
     58
    ],
    "base_stats": {
-    "hp": 1415,
+    "hp": 5660,
     "mp": 61,
-    "attack": 114,
-    "defense": 134,
-    "magic_attack": 99,
-    "magic_defense": 100,
+    "attack": 342,
+    "defense": 201,
+    "magic_attack": 297,
+    "magic_defense": 150,
     "speed": 11,
     "luck": 12
    },
@@ -88856,7 +88856,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -88873,7 +88873,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -88972,12 +88972,12 @@
     36
    ],
    "base_stats": {
-    "hp": 880,
+    "hp": 3520,
     "mp": 39,
-    "attack": 72,
-    "defense": 85,
-    "magic_attack": 61,
-    "magic_defense": 62,
+    "attack": 216,
+    "defense": 128,
+    "magic_attack": 183,
+    "magic_defense": 93,
     "speed": 9,
     "luck": 9
    },
@@ -88998,7 +88998,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -89015,7 +89015,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -89114,12 +89114,12 @@
     36
    ],
    "base_stats": {
-    "hp": 880,
+    "hp": 3520,
     "mp": 39,
-    "attack": 72,
-    "defense": 85,
-    "magic_attack": 61,
-    "magic_defense": 62,
+    "attack": 216,
+    "defense": 128,
+    "magic_attack": 183,
+    "magic_defense": 93,
     "speed": 9,
     "luck": 9
    },
@@ -89140,7 +89140,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -89157,7 +89157,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -89256,12 +89256,12 @@
     65
    ],
    "base_stats": {
-    "hp": 1586,
+    "hp": 6344,
     "mp": 68,
-    "attack": 129,
-    "defense": 151,
-    "magic_attack": 111,
-    "magic_defense": 112,
+    "attack": 387,
+    "defense": 227,
+    "magic_attack": 333,
+    "magic_defense": 168,
     "speed": 12,
     "luck": 12
    },
@@ -89282,7 +89282,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -89299,7 +89299,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -89398,12 +89398,12 @@
     65
    ],
    "base_stats": {
-    "hp": 1586,
+    "hp": 6344,
     "mp": 68,
-    "attack": 129,
-    "defense": 151,
-    "magic_attack": 111,
-    "magic_defense": 112,
+    "attack": 387,
+    "defense": 227,
+    "magic_attack": 333,
+    "magic_defense": 168,
     "speed": 12,
     "luck": 12
    },
@@ -89424,7 +89424,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -89441,7 +89441,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -89540,12 +89540,12 @@
     58
    ],
    "base_stats": {
-    "hp": 1415,
+    "hp": 5660,
     "mp": 61,
-    "attack": 114,
-    "defense": 134,
-    "magic_attack": 99,
-    "magic_defense": 100,
+    "attack": 342,
+    "defense": 201,
+    "magic_attack": 297,
+    "magic_defense": 150,
     "speed": 11,
     "luck": 12
    },
@@ -89566,7 +89566,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -89583,7 +89583,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -90150,12 +90150,12 @@
     35
    ],
    "base_stats": {
-    "hp": 449,
+    "hp": 1123,
     "mp": 36,
-    "attack": 51,
-    "defense": 59,
-    "magic_attack": 43,
-    "magic_defense": 44,
+    "attack": 102,
+    "defense": 77,
+    "magic_attack": 86,
+    "magic_defense": 57,
     "speed": 7,
     "luck": 5
    },
@@ -90176,7 +90176,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -90193,7 +90193,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -90292,12 +90292,12 @@
     36
    ],
    "base_stats": {
-    "hp": 462,
+    "hp": 1155,
     "mp": 37,
-    "attack": 52,
-    "defense": 61,
-    "magic_attack": 45,
-    "magic_defense": 46,
+    "attack": 104,
+    "defense": 79,
+    "magic_attack": 90,
+    "magic_defense": 60,
     "speed": 7,
     "luck": 5
    },
@@ -90318,7 +90318,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -90335,7 +90335,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -90434,12 +90434,12 @@
     36
    ],
    "base_stats": {
-    "hp": 462,
+    "hp": 1155,
     "mp": 37,
-    "attack": 52,
-    "defense": 61,
-    "magic_attack": 45,
-    "magic_defense": 46,
+    "attack": 104,
+    "defense": 79,
+    "magic_attack": 90,
+    "magic_defense": 60,
     "speed": 7,
     "luck": 5
    },
@@ -90460,7 +90460,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -90477,7 +90477,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -90576,12 +90576,12 @@
     42
    ],
    "base_stats": {
-    "hp": 530,
+    "hp": 1325,
     "mp": 42,
-    "attack": 60,
-    "defense": 70,
-    "magic_attack": 51,
-    "magic_defense": 52,
+    "attack": 120,
+    "defense": 91,
+    "magic_attack": 102,
+    "magic_defense": 68,
     "speed": 8,
     "luck": 6
    },
@@ -90602,7 +90602,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -90619,7 +90619,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -90718,12 +90718,12 @@
     42
    ],
    "base_stats": {
-    "hp": 530,
+    "hp": 1325,
     "mp": 42,
-    "attack": 60,
-    "defense": 70,
-    "magic_attack": 51,
-    "magic_defense": 52,
+    "attack": 120,
+    "defense": 91,
+    "magic_attack": 102,
+    "magic_defense": 68,
     "speed": 8,
     "luck": 6
    },
@@ -90744,7 +90744,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -90761,7 +90761,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -90860,12 +90860,12 @@
     35
    ],
    "base_stats": {
-    "hp": 449,
+    "hp": 1123,
     "mp": 36,
-    "attack": 51,
-    "defense": 59,
-    "magic_attack": 43,
-    "magic_defense": 44,
+    "attack": 102,
+    "defense": 77,
+    "magic_attack": 86,
+    "magic_defense": 57,
     "speed": 7,
     "luck": 5
    },
@@ -90886,7 +90886,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -90903,7 +90903,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -91002,12 +91002,12 @@
     36
    ],
    "base_stats": {
-    "hp": 880,
+    "hp": 3520,
     "mp": 39,
-    "attack": 72,
-    "defense": 85,
-    "magic_attack": 61,
-    "magic_defense": 62,
+    "attack": 216,
+    "defense": 128,
+    "magic_attack": 183,
+    "magic_defense": 93,
     "speed": 9,
     "luck": 9
    },
@@ -91028,7 +91028,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -91045,7 +91045,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -91158,12 +91158,12 @@
     37
    ],
    "base_stats": {
-    "hp": 905,
+    "hp": 3620,
     "mp": 40,
-    "attack": 74,
-    "defense": 86,
-    "magic_attack": 64,
-    "magic_defense": 64,
+    "attack": 222,
+    "defense": 129,
+    "magic_attack": 192,
+    "magic_defense": 96,
     "speed": 9,
     "luck": 10
    },
@@ -91184,7 +91184,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -91201,7 +91201,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -91314,12 +91314,12 @@
     43
    ],
    "base_stats": {
-    "hp": 1051,
+    "hp": 4204,
     "mp": 46,
-    "attack": 86,
-    "defense": 100,
-    "magic_attack": 73,
-    "magic_defense": 74,
+    "attack": 258,
+    "defense": 150,
+    "magic_attack": 219,
+    "magic_defense": 111,
     "speed": 9,
     "luck": 10
    },
@@ -91340,7 +91340,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -91357,7 +91357,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -91470,12 +91470,12 @@
     36
    ],
    "base_stats": {
-    "hp": 880,
+    "hp": 3520,
     "mp": 39,
-    "attack": 72,
-    "defense": 85,
-    "magic_attack": 61,
-    "magic_defense": 62,
+    "attack": 216,
+    "defense": 128,
+    "magic_attack": 183,
+    "magic_defense": 93,
     "speed": 9,
     "luck": 9
    },
@@ -91496,7 +91496,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -91513,7 +91513,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -91612,12 +91612,12 @@
     37
    ],
    "base_stats": {
-    "hp": 905,
+    "hp": 3620,
     "mp": 40,
-    "attack": 74,
-    "defense": 86,
-    "magic_attack": 64,
-    "magic_defense": 64,
+    "attack": 222,
+    "defense": 129,
+    "magic_attack": 192,
+    "magic_defense": 96,
     "speed": 9,
     "luck": 10
    },
@@ -91638,7 +91638,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -91655,7 +91655,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -91754,12 +91754,12 @@
     37
    ],
    "base_stats": {
-    "hp": 905,
+    "hp": 3620,
     "mp": 40,
-    "attack": 74,
-    "defense": 86,
-    "magic_attack": 64,
-    "magic_defense": 64,
+    "attack": 222,
+    "defense": 129,
+    "magic_attack": 192,
+    "magic_defense": 96,
     "speed": 9,
     "luck": 10
    },
@@ -91780,7 +91780,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -91797,7 +91797,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -91896,12 +91896,12 @@
     43
    ],
    "base_stats": {
-    "hp": 1051,
+    "hp": 4204,
     "mp": 46,
-    "attack": 86,
-    "defense": 100,
-    "magic_attack": 73,
-    "magic_defense": 74,
+    "attack": 258,
+    "defense": 150,
+    "magic_attack": 219,
+    "magic_defense": 111,
     "speed": 9,
     "luck": 10
    },
@@ -91922,7 +91922,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -91939,7 +91939,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -92038,12 +92038,12 @@
     43
    ],
    "base_stats": {
-    "hp": 1051,
+    "hp": 4204,
     "mp": 46,
-    "attack": 86,
-    "defense": 100,
-    "magic_attack": 73,
-    "magic_defense": 74,
+    "attack": 258,
+    "defense": 150,
+    "magic_attack": 219,
+    "magic_defense": 111,
     "speed": 9,
     "luck": 10
    },
@@ -92064,7 +92064,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -92081,7 +92081,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -92180,12 +92180,12 @@
     36
    ],
    "base_stats": {
-    "hp": 880,
+    "hp": 3520,
     "mp": 39,
-    "attack": 72,
-    "defense": 85,
-    "magic_attack": 61,
-    "magic_defense": 62,
+    "attack": 216,
+    "defense": 128,
+    "magic_attack": 183,
+    "magic_defense": 93,
     "speed": 9,
     "luck": 9
    },
@@ -92206,7 +92206,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -92223,7 +92223,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -92793,12 +92793,12 @@
     61
    ],
    "base_stats": {
-    "hp": 533,
+    "hp": 1333,
     "mp": 62,
-    "attack": 112,
-    "defense": 59,
-    "magic_attack": 77,
-    "magic_defense": 60,
+    "attack": 224,
+    "defense": 77,
+    "magic_attack": 154,
+    "magic_defense": 78,
     "speed": 14,
     "luck": 8
    },
@@ -92819,7 +92819,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -92836,7 +92836,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -92936,12 +92936,12 @@
     61
    ],
    "base_stats": {
-    "hp": 533,
+    "hp": 1333,
     "mp": 62,
-    "attack": 112,
-    "defense": 59,
-    "magic_attack": 77,
-    "magic_defense": 60,
+    "attack": 224,
+    "defense": 77,
+    "magic_attack": 154,
+    "magic_defense": 78,
     "speed": 14,
     "luck": 8
    },
@@ -92962,7 +92962,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -92979,7 +92979,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -93079,12 +93079,12 @@
     61
    ],
    "base_stats": {
-    "hp": 533,
+    "hp": 1333,
     "mp": 62,
-    "attack": 112,
-    "defense": 59,
-    "magic_attack": 77,
-    "magic_defense": 60,
+    "attack": 224,
+    "defense": 77,
+    "magic_attack": 154,
+    "magic_defense": 78,
     "speed": 14,
     "luck": 8
    },
@@ -93105,7 +93105,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -93122,7 +93122,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -93222,12 +93222,12 @@
     82
    ],
    "base_stats": {
-    "hp": 713,
+    "hp": 1783,
     "mp": 82,
-    "attack": 149,
-    "defense": 79,
-    "magic_attack": 103,
-    "magic_defense": 80,
+    "attack": 298,
+    "defense": 103,
+    "magic_attack": 206,
+    "magic_defense": 104,
     "speed": 17,
     "luck": 10
    },
@@ -93248,7 +93248,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -93265,7 +93265,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -93365,12 +93365,12 @@
     82
    ],
    "base_stats": {
-    "hp": 713,
+    "hp": 1783,
     "mp": 82,
-    "attack": 149,
-    "defense": 79,
-    "magic_attack": 103,
-    "magic_defense": 80,
+    "attack": 298,
+    "defense": 103,
+    "magic_attack": 206,
+    "magic_defense": 104,
     "speed": 17,
     "luck": 10
    },
@@ -93391,7 +93391,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -93408,7 +93408,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -93508,12 +93508,12 @@
     61
    ],
    "base_stats": {
-    "hp": 533,
+    "hp": 1333,
     "mp": 62,
-    "attack": 112,
-    "defense": 59,
-    "magic_attack": 77,
-    "magic_defense": 60,
+    "attack": 224,
+    "defense": 77,
+    "magic_attack": 154,
+    "magic_defense": 78,
     "speed": 14,
     "luck": 8
    },
@@ -93534,7 +93534,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -93551,7 +93551,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -93651,12 +93651,12 @@
     62
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 65,
-    "attack": 153,
-    "defense": 81,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 459,
+    "defense": 122,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -93677,7 +93677,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -93694,7 +93694,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -93808,12 +93808,12 @@
     62
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 65,
-    "attack": 153,
-    "defense": 81,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 459,
+    "defense": 122,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -93834,7 +93834,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -93851,7 +93851,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -93965,12 +93965,12 @@
     83
    ],
    "base_stats": {
-    "hp": 1348,
+    "hp": 5392,
     "mp": 86,
-    "attack": 204,
-    "defense": 108,
-    "magic_attack": 140,
-    "magic_defense": 109,
+    "attack": 612,
+    "defense": 162,
+    "magic_attack": 420,
+    "magic_defense": 164,
     "speed": 18,
     "luck": 14
    },
@@ -93991,7 +93991,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -94008,7 +94008,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -94122,12 +94122,12 @@
     62
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 65,
-    "attack": 153,
-    "defense": 81,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 459,
+    "defense": 122,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -94148,7 +94148,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -94165,7 +94165,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -94265,12 +94265,12 @@
     62
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 65,
-    "attack": 153,
-    "defense": 81,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 459,
+    "defense": 122,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -94291,7 +94291,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -94308,7 +94308,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -94408,12 +94408,12 @@
     62
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 65,
-    "attack": 153,
-    "defense": 81,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 459,
+    "defense": 122,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -94434,7 +94434,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -94451,7 +94451,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -94551,12 +94551,12 @@
     83
    ],
    "base_stats": {
-    "hp": 1348,
+    "hp": 5392,
     "mp": 86,
-    "attack": 204,
-    "defense": 108,
-    "magic_attack": 140,
-    "magic_defense": 109,
+    "attack": 612,
+    "defense": 162,
+    "magic_attack": 420,
+    "magic_defense": 164,
     "speed": 18,
     "luck": 14
    },
@@ -94577,7 +94577,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -94594,7 +94594,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -94694,12 +94694,12 @@
     83
    ],
    "base_stats": {
-    "hp": 1348,
+    "hp": 5392,
     "mp": 86,
-    "attack": 204,
-    "defense": 108,
-    "magic_attack": 140,
-    "magic_defense": 109,
+    "attack": 612,
+    "defense": 162,
+    "magic_attack": 420,
+    "magic_defense": 164,
     "speed": 18,
     "luck": 14
    },
@@ -94720,7 +94720,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -94737,7 +94737,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -94837,12 +94837,12 @@
     62
    ],
    "base_stats": {
-    "hp": 1008,
+    "hp": 4032,
     "mp": 65,
-    "attack": 153,
-    "defense": 81,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 459,
+    "defense": 122,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 15,
     "luck": 12
    },
@@ -94863,7 +94863,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -94880,7 +94880,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -95448,12 +95448,12 @@
     16
    ],
    "base_stats": {
-    "hp": 206,
+    "hp": 515,
     "mp": 18,
-    "attack": 24,
-    "defense": 28,
-    "magic_attack": 20,
-    "magic_defense": 21,
+    "attack": 48,
+    "defense": 36,
+    "magic_attack": 40,
+    "magic_defense": 27,
     "speed": 5,
     "luck": 3
    },
@@ -95474,7 +95474,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -95491,7 +95491,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -95590,12 +95590,12 @@
     36
    ],
    "base_stats": {
-    "hp": 462,
+    "hp": 1155,
     "mp": 37,
-    "attack": 52,
-    "defense": 61,
-    "magic_attack": 45,
-    "magic_defense": 46,
+    "attack": 104,
+    "defense": 79,
+    "magic_attack": 90,
+    "magic_defense": 60,
     "speed": 7,
     "luck": 5
    },
@@ -95616,7 +95616,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -95633,7 +95633,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -95732,12 +95732,12 @@
     36
    ],
    "base_stats": {
-    "hp": 462,
+    "hp": 1155,
     "mp": 37,
-    "attack": 52,
-    "defense": 61,
-    "magic_attack": 45,
-    "magic_defense": 46,
+    "attack": 104,
+    "defense": 79,
+    "magic_attack": 90,
+    "magic_defense": 60,
     "speed": 7,
     "luck": 5
    },
@@ -95758,7 +95758,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -95775,7 +95775,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -95874,12 +95874,12 @@
     82
    ],
    "base_stats": {
-    "hp": 1070,
+    "hp": 2675,
     "mp": 82,
-    "attack": 120,
-    "defense": 140,
-    "magic_attack": 103,
-    "magic_defense": 104,
+    "attack": 240,
+    "defense": 182,
+    "magic_attack": 206,
+    "magic_defense": 135,
     "speed": 12,
     "luck": 10
    },
@@ -95900,7 +95900,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -95917,7 +95917,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -96016,12 +96016,12 @@
     82
    ],
    "base_stats": {
-    "hp": 1070,
+    "hp": 2675,
     "mp": 82,
-    "attack": 120,
-    "defense": 140,
-    "magic_attack": 103,
-    "magic_defense": 104,
+    "attack": 240,
+    "defense": 182,
+    "magic_attack": 206,
+    "magic_defense": 135,
     "speed": 12,
     "luck": 10
    },
@@ -96042,7 +96042,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -96059,7 +96059,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -96158,12 +96158,12 @@
     16
    ],
    "base_stats": {
-    "hp": 206,
+    "hp": 515,
     "mp": 18,
-    "attack": 24,
-    "defense": 28,
-    "magic_attack": 20,
-    "magic_defense": 21,
+    "attack": 48,
+    "defense": 36,
+    "magic_attack": 40,
+    "magic_defense": 27,
     "speed": 5,
     "luck": 3
    },
@@ -96184,7 +96184,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -96201,7 +96201,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 2040,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -96300,12 +96300,12 @@
     17
    ],
    "base_stats": {
-    "hp": 419,
+    "hp": 1676,
     "mp": 20,
-    "attack": 35,
-    "defense": 40,
-    "magic_attack": 30,
-    "magic_defense": 30,
+    "attack": 105,
+    "defense": 60,
+    "magic_attack": 90,
+    "magic_defense": 45,
     "speed": 6,
     "luck": 8
    },
@@ -96326,7 +96326,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -96343,7 +96343,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -96456,12 +96456,12 @@
     37
    ],
    "base_stats": {
-    "hp": 905,
+    "hp": 3620,
     "mp": 40,
-    "attack": 74,
-    "defense": 86,
-    "magic_attack": 64,
-    "magic_defense": 64,
+    "attack": 222,
+    "defense": 129,
+    "magic_attack": 192,
+    "magic_defense": 96,
     "speed": 9,
     "luck": 10
    },
@@ -96482,7 +96482,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -96499,7 +96499,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -96612,12 +96612,12 @@
     83
    ],
    "base_stats": {
-    "hp": 2023,
+    "hp": 8092,
     "mp": 86,
-    "attack": 164,
-    "defense": 191,
-    "magic_attack": 140,
-    "magic_defense": 142,
+    "attack": 492,
+    "defense": 287,
+    "magic_attack": 420,
+    "magic_defense": 213,
     "speed": 14,
     "luck": 14
    },
@@ -96638,7 +96638,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -96655,7 +96655,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -96768,12 +96768,12 @@
     17
    ],
    "base_stats": {
-    "hp": 419,
+    "hp": 1676,
     "mp": 20,
-    "attack": 35,
-    "defense": 40,
-    "magic_attack": 30,
-    "magic_defense": 30,
+    "attack": 105,
+    "defense": 60,
+    "magic_attack": 90,
+    "magic_defense": 45,
     "speed": 6,
     "luck": 8
    },
@@ -96794,7 +96794,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -96811,7 +96811,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -96910,12 +96910,12 @@
     37
    ],
    "base_stats": {
-    "hp": 905,
+    "hp": 3620,
     "mp": 40,
-    "attack": 74,
-    "defense": 86,
-    "magic_attack": 64,
-    "magic_defense": 64,
+    "attack": 222,
+    "defense": 129,
+    "magic_attack": 192,
+    "magic_defense": 96,
     "speed": 9,
     "luck": 10
    },
@@ -96936,7 +96936,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -96953,7 +96953,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -97052,12 +97052,12 @@
     37
    ],
    "base_stats": {
-    "hp": 905,
+    "hp": 3620,
     "mp": 40,
-    "attack": 74,
-    "defense": 86,
-    "magic_attack": 64,
-    "magic_defense": 64,
+    "attack": 222,
+    "defense": 129,
+    "magic_attack": 192,
+    "magic_defense": 96,
     "speed": 9,
     "luck": 10
    },
@@ -97078,7 +97078,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -97095,7 +97095,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -97194,12 +97194,12 @@
     83
    ],
    "base_stats": {
-    "hp": 2023,
+    "hp": 8092,
     "mp": 86,
-    "attack": 164,
-    "defense": 191,
-    "magic_attack": 140,
-    "magic_defense": 142,
+    "attack": 492,
+    "defense": 287,
+    "magic_attack": 420,
+    "magic_defense": 213,
     "speed": 14,
     "luck": 14
    },
@@ -97220,7 +97220,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -97237,7 +97237,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -97336,12 +97336,12 @@
     83
    ],
    "base_stats": {
-    "hp": 2023,
+    "hp": 8092,
     "mp": 86,
-    "attack": 164,
-    "defense": 191,
-    "magic_attack": 140,
-    "magic_defense": 142,
+    "attack": 492,
+    "defense": 287,
+    "magic_attack": 420,
+    "magic_defense": 213,
     "speed": 14,
     "luck": 14
    },
@@ -97362,7 +97362,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -97379,7 +97379,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -97478,12 +97478,12 @@
     17
    ],
    "base_stats": {
-    "hp": 419,
+    "hp": 1676,
     "mp": 20,
-    "attack": 35,
-    "defense": 40,
-    "magic_attack": 30,
-    "magic_defense": 30,
+    "attack": 105,
+    "defense": 60,
+    "magic_attack": 90,
+    "magic_defense": 45,
     "speed": 6,
     "luck": 8
    },
@@ -97504,7 +97504,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "bump",
@@ -97521,7 +97521,7 @@
     },
     {
      "active_ms": 150,
-     "cooldown_ms": 2400,
+     "cooldown_ms": 1800,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "slam",
@@ -98040,12 +98040,12 @@
     61
    ],
    "base_stats": {
-    "hp": 426,
+    "hp": 1065,
     "mp": 62,
-    "attack": 90,
-    "defense": 66,
-    "magic_attack": 77,
-    "magic_defense": 60,
+    "attack": 180,
+    "defense": 86,
+    "magic_attack": 154,
+    "magic_defense": 78,
     "speed": 18,
     "luck": 8
    },
@@ -98066,7 +98066,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -98166,12 +98166,12 @@
     42
    ],
    "base_stats": {
-    "hp": 282,
+    "hp": 705,
     "mp": 42,
-    "attack": 60,
-    "defense": 44,
-    "magic_attack": 51,
-    "magic_defense": 40,
+    "attack": 120,
+    "defense": 57,
+    "magic_attack": 102,
+    "magic_defense": 52,
     "speed": 14,
     "luck": 6
    },
@@ -98192,7 +98192,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -98292,12 +98292,12 @@
     42
    ],
    "base_stats": {
-    "hp": 282,
+    "hp": 705,
     "mp": 42,
-    "attack": 60,
-    "defense": 44,
-    "magic_attack": 51,
-    "magic_defense": 40,
+    "attack": 120,
+    "defense": 57,
+    "magic_attack": 102,
+    "magic_defense": 52,
     "speed": 14,
     "luck": 6
    },
@@ -98318,7 +98318,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -98418,12 +98418,12 @@
     64
    ],
    "base_stats": {
-    "hp": 441,
+    "hp": 1103,
     "mp": 64,
-    "attack": 93,
-    "defense": 68,
-    "magic_attack": 80,
-    "magic_defense": 62,
+    "attack": 186,
+    "defense": 88,
+    "magic_attack": 160,
+    "magic_defense": 81,
     "speed": 19,
     "luck": 8
    },
@@ -98444,7 +98444,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -98544,12 +98544,12 @@
     64
    ],
    "base_stats": {
-    "hp": 441,
+    "hp": 1103,
     "mp": 64,
-    "attack": 93,
-    "defense": 68,
-    "magic_attack": 80,
-    "magic_defense": 62,
+    "attack": 186,
+    "defense": 88,
+    "magic_attack": 160,
+    "magic_defense": 81,
     "speed": 19,
     "luck": 8
    },
@@ -98570,7 +98570,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -98670,12 +98670,12 @@
     61
    ],
    "base_stats": {
-    "hp": 426,
+    "hp": 1065,
     "mp": 62,
-    "attack": 90,
-    "defense": 66,
-    "magic_attack": 77,
-    "magic_defense": 60,
+    "attack": 180,
+    "defense": 86,
+    "magic_attack": 154,
+    "magic_defense": 78,
     "speed": 18,
     "luck": 8
    },
@@ -98696,7 +98696,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -98796,12 +98796,12 @@
     62
    ],
    "base_stats": {
-    "hp": 806,
+    "hp": 3224,
     "mp": 65,
-    "attack": 122,
-    "defense": 90,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 366,
+    "defense": 135,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 20,
     "luck": 12
    },
@@ -98822,7 +98822,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -98936,12 +98936,12 @@
     43
    ],
    "base_stats": {
-    "hp": 560,
+    "hp": 2240,
     "mp": 46,
-    "attack": 86,
-    "defense": 62,
-    "magic_attack": 73,
-    "magic_defense": 57,
+    "attack": 258,
+    "defense": 93,
+    "magic_attack": 219,
+    "magic_defense": 86,
     "speed": 16,
     "luck": 10
    },
@@ -98962,7 +98962,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -99076,12 +99076,12 @@
     65
    ],
    "base_stats": {
-    "hp": 846,
+    "hp": 3384,
     "mp": 68,
-    "attack": 129,
-    "defense": 94,
-    "magic_attack": 111,
-    "magic_defense": 86,
+    "attack": 387,
+    "defense": 141,
+    "magic_attack": 333,
+    "magic_defense": 129,
     "speed": 21,
     "luck": 12
    },
@@ -99102,7 +99102,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -99216,12 +99216,12 @@
     62
    ],
    "base_stats": {
-    "hp": 806,
+    "hp": 3224,
     "mp": 65,
-    "attack": 122,
-    "defense": 90,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 366,
+    "defense": 135,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 20,
     "luck": 12
    },
@@ -99242,7 +99242,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -99342,12 +99342,12 @@
     43
    ],
    "base_stats": {
-    "hp": 560,
+    "hp": 2240,
     "mp": 46,
-    "attack": 86,
-    "defense": 62,
-    "magic_attack": 73,
-    "magic_defense": 57,
+    "attack": 258,
+    "defense": 93,
+    "magic_attack": 219,
+    "magic_defense": 86,
     "speed": 16,
     "luck": 10
    },
@@ -99368,7 +99368,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -99468,12 +99468,12 @@
     43
    ],
    "base_stats": {
-    "hp": 560,
+    "hp": 2240,
     "mp": 46,
-    "attack": 86,
-    "defense": 62,
-    "magic_attack": 73,
-    "magic_defense": 57,
+    "attack": 258,
+    "defense": 93,
+    "magic_attack": 219,
+    "magic_defense": 86,
     "speed": 16,
     "luck": 10
    },
@@ -99494,7 +99494,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -99594,12 +99594,12 @@
     65
    ],
    "base_stats": {
-    "hp": 846,
+    "hp": 3384,
     "mp": 68,
-    "attack": 129,
-    "defense": 94,
-    "magic_attack": 111,
-    "magic_defense": 86,
+    "attack": 387,
+    "defense": 141,
+    "magic_attack": 333,
+    "magic_defense": 129,
     "speed": 21,
     "luck": 12
    },
@@ -99620,7 +99620,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -99720,12 +99720,12 @@
     65
    ],
    "base_stats": {
-    "hp": 846,
+    "hp": 3384,
     "mp": 68,
-    "attack": 129,
-    "defense": 94,
-    "magic_attack": 111,
-    "magic_defense": 86,
+    "attack": 387,
+    "defense": 141,
+    "magic_attack": 333,
+    "magic_defense": 129,
     "speed": 21,
     "luck": 12
    },
@@ -99746,7 +99746,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -99846,12 +99846,12 @@
     62
    ],
    "base_stats": {
-    "hp": 806,
+    "hp": 3224,
     "mp": 65,
-    "attack": 122,
-    "defense": 90,
-    "magic_attack": 105,
-    "magic_defense": 82,
+    "attack": 366,
+    "defense": 135,
+    "magic_attack": 315,
+    "magic_defense": 123,
     "speed": 20,
     "luck": 12
    },
@@ -99872,7 +99872,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "charge",
@@ -100392,12 +100392,12 @@
     59
    ],
    "base_stats": {
-    "hp": 438,
+    "hp": 1095,
     "mp": 60,
-    "attack": 87,
-    "defense": 64,
-    "magic_attack": 97,
-    "magic_defense": 58,
+    "attack": 174,
+    "defense": 83,
+    "magic_attack": 194,
+    "magic_defense": 75,
     "speed": 13,
     "luck": 8
    },
@@ -100418,7 +100418,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -100518,12 +100518,12 @@
     86
    ],
    "base_stats": {
-    "hp": 637,
+    "hp": 1593,
     "mp": 86,
-    "attack": 126,
-    "defense": 92,
-    "magic_attack": 141,
-    "magic_defense": 84,
+    "attack": 252,
+    "defense": 120,
+    "magic_attack": 282,
+    "magic_defense": 109,
     "speed": 17,
     "luck": 10
    },
@@ -100544,7 +100544,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -100644,12 +100644,12 @@
     86
    ],
    "base_stats": {
-    "hp": 637,
+    "hp": 1593,
     "mp": 86,
-    "attack": 126,
-    "defense": 92,
-    "magic_attack": 141,
-    "magic_defense": 84,
+    "attack": 252,
+    "defense": 120,
+    "magic_attack": 282,
+    "magic_defense": 109,
     "speed": 17,
     "luck": 10
    },
@@ -100670,7 +100670,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -100770,12 +100770,12 @@
     97
    ],
    "base_stats": {
-    "hp": 721,
+    "hp": 1803,
     "mp": 97,
-    "attack": 142,
-    "defense": 104,
-    "magic_attack": 159,
-    "magic_defense": 95,
+    "attack": 284,
+    "defense": 135,
+    "magic_attack": 318,
+    "magic_defense": 124,
     "speed": 19,
     "luck": 11
    },
@@ -100796,7 +100796,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -100896,12 +100896,12 @@
     97
    ],
    "base_stats": {
-    "hp": 721,
+    "hp": 1803,
     "mp": 97,
-    "attack": 142,
-    "defense": 104,
-    "magic_attack": 159,
-    "magic_defense": 95,
+    "attack": 284,
+    "defense": 135,
+    "magic_attack": 318,
+    "magic_defense": 124,
     "speed": 19,
     "luck": 11
    },
@@ -100922,7 +100922,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -101022,12 +101022,12 @@
     59
    ],
    "base_stats": {
-    "hp": 438,
+    "hp": 1095,
     "mp": 60,
-    "attack": 87,
-    "defense": 64,
-    "magic_attack": 97,
-    "magic_defense": 58,
+    "attack": 174,
+    "defense": 83,
+    "magic_attack": 194,
+    "magic_defense": 75,
     "speed": 13,
     "luck": 8
    },
@@ -101048,7 +101048,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1360,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -101148,12 +101148,12 @@
     60
    ],
    "base_stats": {
-    "hp": 830,
+    "hp": 3320,
     "mp": 63,
-    "attack": 118,
-    "defense": 87,
-    "magic_attack": 133,
-    "magic_defense": 79,
+    "attack": 354,
+    "defense": 131,
+    "magic_attack": 399,
+    "magic_defense": 119,
     "speed": 15,
     "luck": 12
    },
@@ -101174,7 +101174,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -101288,12 +101288,12 @@
     87
    ],
    "base_stats": {
-    "hp": 1201,
+    "hp": 4804,
     "mp": 90,
-    "attack": 172,
-    "defense": 126,
-    "magic_attack": 192,
-    "magic_defense": 114,
+    "attack": 516,
+    "defense": 189,
+    "magic_attack": 576,
+    "magic_defense": 171,
     "speed": 19,
     "luck": 15
    },
@@ -101314,7 +101314,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -101428,12 +101428,12 @@
     98
    ],
    "base_stats": {
-    "hp": 1352,
+    "hp": 5408,
     "mp": 101,
-    "attack": 192,
-    "defense": 142,
-    "magic_attack": 216,
-    "magic_defense": 129,
+    "attack": 576,
+    "defense": 213,
+    "magic_attack": 648,
+    "magic_defense": 194,
     "speed": 20,
     "luck": 16
    },
@@ -101454,7 +101454,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -101568,12 +101568,12 @@
     60
    ],
    "base_stats": {
-    "hp": 830,
+    "hp": 3320,
     "mp": 63,
-    "attack": 118,
-    "defense": 87,
-    "magic_attack": 133,
-    "magic_defense": 79,
+    "attack": 354,
+    "defense": 131,
+    "magic_attack": 399,
+    "magic_defense": 119,
     "speed": 15,
     "luck": 12
    },
@@ -101594,7 +101594,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -101694,12 +101694,12 @@
     87
    ],
    "base_stats": {
-    "hp": 1201,
+    "hp": 4804,
     "mp": 90,
-    "attack": 172,
-    "defense": 126,
-    "magic_attack": 192,
-    "magic_defense": 114,
+    "attack": 516,
+    "defense": 189,
+    "magic_attack": 576,
+    "magic_defense": 171,
     "speed": 19,
     "luck": 15
    },
@@ -101720,7 +101720,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -101820,12 +101820,12 @@
     87
    ],
    "base_stats": {
-    "hp": 1201,
+    "hp": 4804,
     "mp": 90,
-    "attack": 172,
-    "defense": 126,
-    "magic_attack": 192,
-    "magic_defense": 114,
+    "attack": 516,
+    "defense": 189,
+    "magic_attack": 576,
+    "magic_defense": 171,
     "speed": 19,
     "luck": 15
    },
@@ -101846,7 +101846,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -101946,12 +101946,12 @@
     98
    ],
    "base_stats": {
-    "hp": 1352,
+    "hp": 5408,
     "mp": 101,
-    "attack": 192,
-    "defense": 142,
-    "magic_attack": 216,
-    "magic_defense": 129,
+    "attack": 576,
+    "defense": 213,
+    "magic_attack": 648,
+    "magic_defense": 194,
     "speed": 20,
     "luck": 16
    },
@@ -101972,7 +101972,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -102072,12 +102072,12 @@
     98
    ],
    "base_stats": {
-    "hp": 1352,
+    "hp": 5408,
     "mp": 101,
-    "attack": 192,
-    "defense": 142,
-    "magic_attack": 216,
-    "magic_defense": 129,
+    "attack": 576,
+    "defense": 213,
+    "magic_attack": 648,
+    "magic_defense": 194,
     "speed": 20,
     "luck": 16
    },
@@ -102098,7 +102098,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -102198,12 +102198,12 @@
     60
    ],
    "base_stats": {
-    "hp": 830,
+    "hp": 3320,
     "mp": 63,
-    "attack": 118,
-    "defense": 87,
-    "magic_attack": 133,
-    "magic_defense": 79,
+    "attack": 354,
+    "defense": 131,
+    "magic_attack": 399,
+    "magic_defense": 119,
     "speed": 15,
     "luck": 12
    },
@@ -102224,7 +102224,7 @@
    "attacks": [
     {
      "active_ms": 150,
-     "cooldown_ms": 1600,
+     "cooldown_ms": 1200,
      "dodgeable": true,
      "parryable": true,
      "attack_id": "shot",
@@ -297631,12 +297631,12 @@
     100
    ],
    "base_stats": {
-    "hp": 90000,
+    "hp": 270000,
     "mp": 400,
-    "attack": 2100,
-    "defense": 170,
-    "magic_attack": 2300,
-    "magic_defense": 180,
+    "attack": 6300,
+    "defense": 340,
+    "magic_attack": 6900,
+    "magic_defense": 360,
     "speed": 9,
     "luck": 12
    },
@@ -299376,12 +299376,12 @@
     100
    ],
    "base_stats": {
-    "hp": 120000,
+    "hp": 360000,
     "mp": 500,
-    "attack": 2300,
-    "defense": 190,
-    "magic_attack": 2400,
-    "magic_defense": 190,
+    "attack": 6900,
+    "defense": 380,
+    "magic_attack": 7200,
+    "magic_defense": 380,
     "speed": 10,
     "luck": 12
    },
@@ -305308,12 +305308,12 @@
     100
    ],
    "base_stats": {
-    "hp": 150000,
+    "hp": 450000,
     "mp": 500,
-    "attack": 2400,
-    "defense": 180,
-    "magic_attack": 2400,
-    "magic_defense": 200,
+    "attack": 7200,
+    "defense": 360,
+    "magic_attack": 7200,
+    "magic_defense": 400,
     "speed": 10,
     "luck": 12
    },
@@ -307232,12 +307232,12 @@
     100
    ],
    "base_stats": {
-    "hp": 300000,
+    "hp": 900000,
     "mp": 500,
-    "attack": 3400,
-    "defense": 220,
-    "magic_attack": 2800,
-    "magic_defense": 190,
+    "attack": 10200,
+    "defense": 440,
+    "magic_attack": 8400,
+    "magic_defense": 380,
     "speed": 12,
     "luck": 12
    },

@@ -173,6 +173,7 @@ describe('ヒュプノスの試練: boss', () => {
   it('HP stops at 1 against every kind of damage until the four conditions are met; then he restores full HP and can be defeated and only the core is given, on every clear', () => {
     const r = room(5);
     const p = r.add('a');
+    (p as unknown as { iframesUntil: number }).iframesUntil = Number.MAX_SAFE_INTEGER; // Hypnos now kills in one hit (owner 2026-12-18)
     r.step(200); // spawns Hypnos
     const b = bossOf(r.w);
     expect(b.awake).toBe('sleeping');
